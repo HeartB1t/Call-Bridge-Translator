@@ -95,7 +95,7 @@ La prima volta Whisper scarica il modello, circa 1,5 GB per `large-v3-turbo`.
 ## Test e demo
 
 ```powershell
-python -m unittest discover -s tests                 # 220 test
+python -m unittest discover -s tests                 # 238 test
 python anteprima\demo_grafica_tempo_reale.py         # la barra con una call simulata, senza audio né modelli
 ```
 

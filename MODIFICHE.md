@@ -24,8 +24,23 @@ e simulando l'ambiente di Windows.
   Nuovo `vb/qt_senza_schermo.py` indica `C:\Windows\Fonts` a test e demo; se comunque non trova caratteri, i 3 test che
   misurano il testo vengono saltati con un motivo chiaro invece di fallire.
 
-**Test**: 220 (3 nuovi: guardia con ambiente "come Windows", finestra su schermo piccolo, nessuna scheda che scorre su
-schermo grande). Linux: 219 ok, 1 saltato. Atteso su Windows: 218 ok, 2 saltati (campione Cicada, test DPAPI solo-Linux).
+**Dal collaudo dal vivo sulla VM (CPU, microfono vero)**
+- **Modello Ollama a tendina** (`vb/finestra_impostazioni.py`, `vb/traduzione_motori.py`): la finestra chiede a Ollama
+  i modelli installati (`/api/tags`, solo su questo PC o in rete locale, senza bloccare la finestra) e li mostra in un
+  menu; pulsante Aggiorna; messaggio chiaro se Ollama è spento, se non ha modelli o se il modello salvato non è
+  installato. Il nome si può sempre scrivere a mano.
+- **Frasi inventate da Whisper**: aggiunte "Tutti i diritti riservati", "All rights reserved", copyright, [musica],
+  (applausi). Filtro generale: l'audio della chiamata passa prima dal VAD neurale Silero incluso in faster-whisper
+  (toglie rumore, clic, silenzio); si scartano anche i segmenti ripetitivi (compressione > 2,4) e quelli a
+  fiducia bassissima (avg_logprob < -1,5). Il push-to-talk non usa il VAD: lì parli di sicuro.
+- **"data discontinuity in recording"** (`vb/cattura_audio_windows.py`): il buffer WASAPI era di 50 ms, uguale al
+  blocco letto, quindi zero margine. Ora 0,5 s (nessuna latenza in più: si legge sempre ogni 50 ms); un thread legge
+  soltanto e un altro elabora; i buchi vengono contati e riassunti nel log ogni 30 s invece di riempire la console.
+- **qwen3 "thinking"**: era già spento (`"think": false`); in più `/no_think` nelle istruzioni per le versioni vecchie
+  di Ollama che ignorano quel parametro.
+
+**Test**: 238 (21 nuovi: guardia con ambiente "come Windows", finestra su schermo piccolo, nessuna scheda che scorre su
+schermo grande). Linux: 237 ok, 1 saltato. Atteso su Windows: 236 ok, 2 saltati (campione Cicada, test DPAPI solo-Linux).
 
 ## 1.1 — 1 dicembre 2026
 
