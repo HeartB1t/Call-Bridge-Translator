@@ -187,10 +187,66 @@ class TestModelliOllama(unittest.TestCase):
 
         server = http.server.HTTPServer(("127.0.0.1", 0), Gestore)
         threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
         porta = server.server_address[1]
         self.assertEqual(elenca_modelli_ollama(f"http://127.0.0.1:{porta}/"), ["gemma3:4b", "qwen3:1.7b", "qwen3:8b"])
         self.assertEqual(elenca_modelli_ollama(f"127.0.0.1:{porta}"), ["gemma3:4b", "qwen3:1.7b", "qwen3:8b"])
+
+    def servi(self, stato: int, corpo: bytes, intestazioni: dict | None = None) -> str:
+        import http.server
+        import threading
+
+        class Gestore(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(stato)
+                for nome, valore in (intestazioni or {}).items():
+                    self.send_header(nome, valore)
+                self.end_headers()
+                self.wfile.write(corpo)
+
+            def log_message(self, *a):
+                pass
+
+        server = http.server.HTTPServer(("127.0.0.1", 0), Gestore)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        return f"http://127.0.0.1:{server.server_address[1]}"
+
+    def test_dimensione_e_parametri(self):
+        import json
+        from vb.traduzione_motori import ModelloOllama, modelli_ollama
+        corpo = json.dumps({"models": [
+            {"name": "qwen3:8b", "size": 5225388164, "details": {"parameter_size": "8.2B"}},
+            {"name": "qwen3:8b", "size": 1},  # doppione: vale il primo
+            {"name": "Gemma3:4b", "size": "tanto", "details": None},
+            {"name": ""}, {"name": 7}, "rotto", None,
+        ]}).encode()
+        self.assertEqual(modelli_ollama(self.servi(200, corpo)),
+                         [ModelloOllama("Gemma3:4b", 0, ""), ModelloOllama("qwen3:8b", 5225388164, "8.2B")])
+
+    def test_risposta_che_non_e_di_ollama(self):
+        from vb.traduzione_motori import modelli_ollama
+        for corpo in (b"<html>router</html>", b"[1, 2]", b'{"models": "no"}', b'{"altro": []}', b"\xff\xfe"):
+            with self.assertRaises(ValueError, msg=corpo):
+                modelli_ollama(self.servi(200, corpo))
+
+    def test_rinvio_non_seguito(self):
+        import json
+        import urllib.error
+        from vb.traduzione_motori import modelli_ollama
+        altrove = self.servi(200, json.dumps({"models": [{"name": "esca:1b"}]}).encode())
+        with self.assertRaises(urllib.error.HTTPError):
+            modelli_ollama(self.servi(302, b"", {"Location": altrove + "/api/tags"}))
+
+    def test_stesso_modello(self):
+        from vb.traduzione_motori import stesso_modello
+        self.assertTrue(stesso_modello("qwen3", "qwen3:latest"))
+        self.assertTrue(stesso_modello(" Qwen3:8B ", "qwen3:8b"))
+        self.assertTrue(stesso_modello("hf.co:443/utente/modello", "hf.co:443/utente/modello:latest"))
+        self.assertFalse(stesso_modello("qwen3:8b", "qwen3:1.7b"))
+        self.assertFalse(stesso_modello("qwen3", "qwen3:8b"))
 
     def test_ollama_spento_solleva(self):
         import socket
