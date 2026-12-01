@@ -1,6 +1,8 @@
 """Audio di Windows con la libreria soundcard (WASAPI).
 
 - Loopback: registra ciò che esce dalle tue cuffie/casse (la voce degli altri in Zoom/Teams), senza driver.
+- Modalità interprete: la call si cattura invece dal secondo cavo virtuale ("CABLE-A Output") come microfono, e in
+  cuffia va il mixer di interprete_cuffie.py (voce italiana + originale a volume basso).
 - Microfono: sempre aperto mentre l'app è attiva, così il push-to-talk ha subito il pre-roll.
 - Microfono virtuale: suona la voce tradotta su "CABLE Input"; in Zoom/Teams scegli "CABLE Output" come microfono.
 """
@@ -15,6 +17,7 @@ from collections.abc import Callable
 
 import numpy as np
 
+from .interprete_cuffie import FREQ_MIXER, Mixer, MixerCuffie, problemi_instradamento
 from .segmentatore_vad import FREQ
 from .sintesi_vocale_motori import ricampiona
 
@@ -97,13 +100,22 @@ def elenca_dispositivi() -> dict[str, list[str]]:
     return {"microfoni": [m.name for m in sc.all_microphones()], "uscite": [s.name for s in sc.all_speakers()]}
 
 
+def _mono(dati: np.ndarray) -> np.ndarray:
+    return (dati.mean(axis=1) if dati.ndim > 1 else dati).astype(np.float32)
+
+
 class _Registratore(threading.Thread):
     """Un thread legge e basta (così WASAPI non resta mai senza lettore); un secondo thread converte e passa
-    l'audio al resto dell'app. Se l'elaborazione rallenta, si accumula nella coda invece di perdere audio."""
+    l'audio al resto dell'app. Se l'elaborazione rallenta, si accumula nella coda invece di perdere audio.
 
-    def __init__(self, sorgente, on_blocco: Callable[[np.ndarray], None], nome: str):
+    `on_grezzo` (modalità interprete) riceve ogni blocco appena letto, mono a 48 kHz, direttamente dal thread che
+    legge: l'originale in cuffia non deve aspettare la coda né il ricampionamento a 16 kHz fatto per Whisper, e a
+    16 kHz si sentirebbe "telefonico". Deve essere una funzione che non blocca (il mixer copia e basta)."""
+
+    def __init__(self, sorgente, on_blocco: Callable[[np.ndarray], None], nome: str,
+                 on_grezzo: Callable[[np.ndarray], None] | None = None):
         super().__init__(daemon=True, name=nome)
-        self.sorgente, self.on_blocco = sorgente, on_blocco
+        self.sorgente, self.on_blocco, self.on_grezzo = sorgente, on_blocco, on_grezzo
         self._ferma = threading.Event()
         self._coda: queue.Queue = queue.Queue(maxsize=200)  # 10 s di audio
         self._elabora = threading.Thread(target=self._consegna, daemon=True, name=f"{nome}-elabora")
@@ -120,6 +132,8 @@ class _Registratore(threading.Thread):
             with self.sorgente.recorder(samplerate=FREQ_DISPOSITIVO, blocksize=BUFFER_WASAPI) as rec:
                 while not self._ferma.is_set():
                     dati = rec.record(numframes=BLOCCO)
+                    if self.on_grezzo is not None:
+                        self._passa_grezzo(dati)
                     try:
                         self._coda.put_nowait(dati)
                     except queue.Full:  # elaborazione bloccata da 10 s: meglio buttare il vecchio che fermarsi
@@ -129,11 +143,17 @@ class _Registratore(threading.Thread):
         finally:
             self._coda.put(None)
 
+    def _passa_grezzo(self, dati: np.ndarray) -> None:
+        try:
+            self.on_grezzo(_mono(dati))
+        except Exception:  # noqa: BLE001 - la cattura per Whisper deve continuare comunque
+            log.exception("passaggio dell'originale alle cuffie (%s): lo spengo", self.name)
+            self.on_grezzo = None
+
     def _consegna(self) -> None:
         while (dati := self._coda.get()) is not None:
             try:
-                mono = dati.mean(axis=1) if dati.ndim > 1 else dati
-                self.on_blocco(ricampiona(mono.astype(np.float32), FREQ_DISPOSITIVO, FREQ))
+                self.on_blocco(ricampiona(_mono(dati), FREQ_DISPOSITIVO, FREQ))
             except Exception:  # noqa: BLE001
                 log.exception("elaborazione audio %s", self.name)
 
@@ -142,24 +162,56 @@ class _Registratore(threading.Thread):
 
 
 class AudioWindows:
-    def __init__(self, nome_microfono: str, nome_uscita_chiamata: str, nome_microfono_virtuale: str):
+    """Dispositivi e thread audio. Con `nome_cattura_loro` (anche vuoto) al posto di None si è in modalità
+    interprete: la call arriva dal secondo cavo e in cuffia suona il mixer."""
+
+    def __init__(self, nome_microfono: str, nome_uscita_chiamata: str, nome_microfono_virtuale: str,
+                 nome_cattura_loro: str | None = None, nome_cuffie: str = "", volume_originale: int = 20):
         sc = _sc()
+        self.interprete = nome_cattura_loro is not None
+        self.on_errore: Callable[[str], None] | None = None
+        self.mixer: Mixer | None = None
+        self._cuffie_thread: MixerCuffie | None = None
         self.microfono = _trova(sc.all_microphones(), nome_microfono) or sc.default_microphone()
-        uscita = _trova(sc.all_speakers(), nome_uscita_chiamata) or sc.default_speaker()
-        self.loopback = sc.get_microphone(id=str(uscita.name), include_loopback=True)
         self.virtuale = _trova(sc.all_speakers(), nome_microfono_virtuale)
         if self.virtuale is None:
             raise RuntimeError("Microfono virtuale non trovato: installa VB-Cable (vb-audio.com/Cable) e riavvia")
-        if self.virtuale.name == uscita.name:
-            raise RuntimeError("Il microfono virtuale non può coincidere con l'uscita della chiamata (eco)")
+        if self.interprete:
+            # Niente ripiego sul microfono predefinito: tradurrebbe la tua voce al posto della call.
+            self.loopback = _trova(sc.all_microphones(), nome_cattura_loro)
+            self.cuffie = _trova(sc.all_speakers(), nome_cuffie)
+            if self.cuffie is None:
+                if nome_cuffie:
+                    log.warning("cuffie impostate non trovate: uso l'uscita predefinita di sistema")
+                self.cuffie = sc.default_speaker()
+            problemi = problemi_instradamento(
+                self.loopback.name if self.loopback is not None else nome_cattura_loro, self.loopback is not None,
+                self.virtuale.name, self.cuffie.name)
+            if problemi:
+                raise RuntimeError("Modalità interprete: " + problemi[0])
+            self.mixer = Mixer(volume_originale / 100)
+        else:
+            uscita = _trova(sc.all_speakers(), nome_uscita_chiamata) or sc.default_speaker()
+            self.loopback = sc.get_microphone(id=str(uscita.name), include_loopback=True)
+            if self.virtuale.name == uscita.name:
+                raise RuntimeError("Il microfono virtuale non può coincidere con l'uscita della chiamata (eco)")
         self._thread: list[_Registratore] = []
         self._lock_riproduzione = threading.Lock()
 
     def avvia(self, on_loro: Callable[[np.ndarray], None], on_mio: Callable[[np.ndarray], None]) -> None:
-        self._thread = [_Registratore(self.loopback, on_loro, "loopback"),
-                        _Registratore(self.microfono, on_mio, "microfono")]
+        if self.interprete:
+            self._cuffie_thread = MixerCuffie(self.cuffie, self.mixer, self._errore_cuffie)
+            self._cuffie_thread.start()
+            loro = _Registratore(self.loopback, on_loro, "call-dal-cavo", on_grezzo=self.mixer.aggiungi_originale)
+        else:
+            loro = _Registratore(self.loopback, on_loro, "loopback")
+        self._thread = [loro, _Registratore(self.microfono, on_mio, "microfono")]
         for t in self._thread:
             t.start()
+
+    def _errore_cuffie(self, testo: str) -> None:
+        if self.on_errore:
+            self.on_errore(testo)
 
     def riproduci(self, audio: np.ndarray, sr: int) -> None:
         dati = ricampiona(audio, sr, FREQ_DISPOSITIVO)
@@ -167,6 +219,14 @@ class AudioWindows:
         with self._lock_riproduzione:
             self.virtuale.play(dati, samplerate=FREQ_DISPOSITIVO)
 
+    def riproduci_cuffie(self, audio: np.ndarray, sr: int) -> bool:
+        """Modalità interprete: accoda la voce tradotta al mixer delle cuffie. Non blocca; False se la coda è piena."""
+        if self.mixer is None:
+            return False
+        return self.mixer.aggiungi_voce(np.clip(ricampiona(audio, sr, FREQ_MIXER), -1, 1))
+
     def ferma(self) -> None:
         for t in self._thread:
             t.ferma()
+        if self._cuffie_thread is not None:
+            self._cuffie_thread.ferma()

@@ -1,5 +1,52 @@
 # Modifiche
 
+## 1.5 — 1 dicembre 2026 (modalità interprete: l'interlocutore lo senti in italiano)
+
+Spenta di default: con la casella non spuntata niente cambia rispetto alla 1.4.
+
+- **Modalità interprete** (⚙ › Interprete, scheda nuova). In cuffia una voce italiana dice la traduzione di ciò che dice
+  l'interlocutore, con la sua voce originale sotto al 20% (regolabile, 0-100%). Istruzioni per Zoom e Teams nel README.
+  - **Instradamento.** Zoom/Teams manda l'altoparlante su un secondo cavo virtuale (`CABLE-A Input`, VB-Cable A+B);
+    Voice Bridge cattura `CABLE-A Output` **come microfono, non in loopback** (`vb/cattura_audio_windows.py`). In
+    loopback delle cuffie avrebbe riascoltato e ritradotto la propria voce italiana.
+  - **Voce frase per frase** (`vb/pipeline_traduzione_live.py`). La corsia "loro" ha una coda e un thread di sintesi
+    suoi: ogni frase tradotta parte appena è completa, mentre la traduzione del resto è ancora in corso. Una sola
+    traduzione alimenta sottotitoli e voce. Niente è in comune con la coda del microfono virtuale: la tua voce inglese
+    e la voce italiana non si aspettano mai. I sottotitoli parziali (GPU) si leggono ma non si dicono. Se
+    l'interlocutore parla già italiano non viene ridetto niente.
+  - **Voce sempre locale** (`vb/fabbrica_motori.py`). Piper nella tua lingua, in un'istanza separata da quella della
+    call; se la voce italiana manca, voce di Windows con un avviso. Mai il clone (né ElevenLabs né locale), qualunque
+    motore sia scelto in ⚙ › Voce: la pipeline rifiuta un motore cloud in cuffia anche con "solo locale" spento. La
+    modalità non aggiunge host alla guardia di rete.
+  - **Mixer delle cuffie** (`vb/interprete_cuffie.py`). Voce + originale a 48 kHz in trame da 20 ms. L'originale
+    scende al 35% del suo volume in 120 ms quando la voce attacca, resta basso 350 ms tra una frase e l'altra (niente
+    "pompaggio") e risale in 400 ms. L'originale arriva al mixer a 48 kHz direttamente dal thread che legge la
+    scheda, prima della coda e del ricampionamento a 16 kHz che servono a Whisper.
+  - **Deriva tra i due orologi.** Cavo virtuale e cuffie sono due dispositivi con due quarzi: senza correzione, in
+    qualche minuto l'originale si accumula (ritardo, poi un taglio) oppure finisce (buchi a ripetizione). Il mixer
+    tiene un cuscinetto di ~80 ms e lo mantiene a livello ricampionando l'originale di al massimo ±0,5%. Il taglio
+    oltre 240 ms resta come rete di sicurezza. Simulato a ±1000 ppm per 3 minuti: zero buchi, zero tagli (e la
+    controprova senza correzione li produce).
+  - **Se la voce resta indietro:** oltre 12 s di voce in coda (o 8 frasi in attesa di sintesi) le frasi in più si
+    saltano, con un avviso ogni 30 s al massimo. I sottotitoli restano completi.
+- **Errori di instradamento fermati con un messaggio**, nella scheda (in giallo) e all'avvio: secondo cavo assente
+  ("installa VB-Cable A+B, altoparlante di Zoom/Teams su CABLE-A Input…"), cattura dal capo del microfono virtuale
+  (eco della tua voce inglese), cuffie su un cavo virtuale (anche quando è l'uscita predefinita di Windows). In modalità
+  interprete non c'è ripiego sul microfono predefinito: tradurrebbe la tua voce al posto della call.
+- **Impostazioni nuove**: `modalita_interprete` (spenta), `cattura_loro`, `uscita_cuffie` (vuoto = predefinita),
+  `volume_originale` (20).
+- **Collaudo**: `controlla` dice se il secondo cavo è installato. A modalità accesa aggiunge 4 controlli (cavo, audio
+  della call, instradamento senza eco, voce Piper italiana); a modalità spenta è una riga informativa che non conta.
+- **Voce di Windows**: un lucchetto mette in fila le due corsie se ripiegano entrambe su SAPI (pyttsx3 ha un solo
+  motore per processo).
+- **README**: non avviare l'app da dentro Claude desktop. Il processo figlio del pacchetto MSIX riceve un microfono
+  quasi muto (picchi 0,003 contro 0,1 da un terminale normale).
+- Test: 365 (89 nuovi): mixer (volume, ducking, rampe, tetti, deriva), voce della corsia "loro", dispositivi finti e
+  errori di `AudioWindows`, nomi dei cavi, scheda Interprete, controllo d'ambiente.
+- **Da provare su Windows** (qui non c'è audio): nomi veri dei dispositivi di VB-Cable A+B, uscita WASAPI a trame da
+  20 ms senza buchi, ritardo reale dell'originale, deriva vera tra cavo e cuffie, livello della voce Piper rispetto
+  all'originale.
+
 ## 1.4 — 1 dicembre 2026 (dalla misura sulla voce vera di Utente)
 
 Latenza p90 sulla voce vera: 390 ms.

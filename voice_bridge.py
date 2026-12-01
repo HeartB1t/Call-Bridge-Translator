@@ -65,11 +65,22 @@ class Controllore(QObject):
             self.ponte.avviso(f"Carico Whisper {imp.modello_whisper} (la prima volta lo scarica)…")
             motori.riconoscitore.carica()
             log.info("Whisper pronto su %s", motori.riconoscitore.dispositivo)
-            audio = AudioWindows(imp.microfono, imp.uscita_chiamata, imp.microfono_virtuale)
+            interprete = {}
+            if imp.modalita_interprete:
+                # La call arriva dal secondo cavo virtuale e in cuffia suona il mixer (voce italiana + originale).
+                audio = AudioWindows(imp.microfono, imp.uscita_chiamata, imp.microfono_virtuale,
+                                     imp.cattura_loro, imp.uscita_cuffie, imp.volume_originale)
+                audio.on_errore = self.ponte.errore
+                interprete = {"sintesi_loro": getattr(motori, "sintesi_loro", None),
+                              "sintesi_loro_riserva": getattr(motori, "sintesi_loro_riserva", None),
+                              "riproduci_loro": audio.riproduci_cuffie}
+                self._scalda_voce(interprete["sintesi_loro"], imp.mia_lingua)
+            else:
+                audio = AudioWindows(imp.microfono, imp.uscita_chiamata, imp.microfono_virtuale)
             pipeline = PipelineVoiceBridge(
                 imp, motori.riconoscitore, motori.traduttore, motori.sintesi, audio.riproduci,
                 mascheratore=motori.mascheratore, eventi=self.ponte, sintesi_riserva=motori.sintesi_riserva,
-                sottotitoli_parziali=motori.riconoscitore.dispositivo == "cuda")
+                sottotitoli_parziali=motori.riconoscitore.dispositivo == "cuda", **interprete)
             if generazione != self._generazione:
                 pipeline.chiudi()
                 return
@@ -84,6 +95,20 @@ class Controllore(QObject):
             log.exception("avvio fallito")
             self.ponte.errore(f"Avvio non riuscito: {e}")
             self.ponte.stato("errore")
+
+    @staticmethod
+    def _scalda_voce(sintesi, lingua: str) -> None:
+        """La prima sintesi di Piper carica il modello (circa un secondo): meglio adesso che sulla prima frase."""
+        if not hasattr(sintesi, "disponibile"):  # solo Piper: la voce di Windows non ha niente da caricare
+            return
+
+        def scalda():
+            try:
+                sintesi.sintetizza("Pronto.", lingua)
+            except Exception:  # noqa: BLE001 - se non va, lo dirà la prima frase vera (con la riserva)
+                log.warning("precarico della voce in cuffia non riuscito", exc_info=True)
+
+        threading.Thread(target=scalda, daemon=True, name="scalda-voce-cuffie").start()
 
     def _parla(self, premuto: bool) -> None:
         if self.pipeline:

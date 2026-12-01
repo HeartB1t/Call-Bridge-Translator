@@ -163,5 +163,59 @@ class TestIntegrazione(unittest.TestCase):
         self.assertEqual(Audio.istanze[-1].suonate, [])
 
 
+class AudioInterprete(Audio):
+    def __init__(self, *a):
+        super().__init__(*a)
+        self.argomenti = a
+        self.in_cuffia = []
+
+    def riproduci_cuffie(self, audio, sr):
+        self.in_cuffia.append((len(audio), sr))
+        return True
+
+
+class TestIntegrazioneInterprete(unittest.TestCase):
+    def avvia(self, imp, motori_extra):
+        motori = SimpleNamespace(riconoscitore=STT(), traduttore=Traduttore(), sintesi=Sintesi(), sintesi_riserva=None,
+                                 mascheratore=None, avvisi=[], **motori_extra)
+        for p in (mock.patch("vb.fabbrica_motori.costruisci", return_value=motori),
+                  mock.patch("vb.cattura_audio_windows.AudioWindows", AudioInterprete),
+                  mock.patch("vb.tasto_windows_registerhotkey.crea_tasto", Tasto)):
+            p.start()
+            self.addCleanup(p.stop)
+        self.ponte = PonteEventi()
+        self.ctrl = voice_bridge.Controllore(self.ponte)
+        self.addCleanup(self.ctrl.ferma)
+        self.ctrl.avvia(imp)
+        self.assertTrue(attendi(lambda: self.ctrl.pipeline is not None))
+        return Audio.istanze[-1]
+
+    def test_accesa_la_frase_dell_interlocutore_arriva_in_cuffia(self):
+        voce = Sintesi()
+        dette = []
+        voce.sintetizza = lambda testo, lingua: (dette.append((testo, lingua)), (np.zeros(2205, np.float32), 22050))[1]
+        imp = Impostazioni(modalita_interprete=True, cattura_loro="CABLE-A Output (VB-Audio Cable A)",
+                           uscita_cuffie="Cuffie", volume_originale=35)
+        audio = self.avvia(imp, {"sintesi_loro": voce, "sintesi_loro_riserva": None})
+        self.assertEqual(audio.argomenti, ("", "", imp.microfono_virtuale, "CABLE-A Output (VB-Audio Cable A)",
+                                           "Cuffie", 35))
+        self.assertEqual(audio.on_errore, self.ponte.errore)
+        self.assertTrue(self.ctrl.pipeline.voce_loro_attiva)
+        self.ctrl.pipeline._q_loro.put(("finale", np.zeros(16000, np.float32)))
+        self.assertTrue(attendi(lambda: audio.in_cuffia))
+        self.assertEqual(dette, [("Puoi isolare l'host?", "it")])
+        self.assertEqual(audio.in_cuffia, [(2205, 22050)])
+        self.assertEqual(audio.suonate, [], "nel microfono virtuale non va niente")
+
+    def test_spenta_audio_e_pipeline_come_prima(self):
+        audio = self.avvia(Impostazioni(), {})
+        self.assertEqual(audio.argomenti, ("", "", Impostazioni().microfono_virtuale))
+        self.assertFalse(self.ctrl.pipeline.voce_loro_attiva)
+        self.ctrl.pipeline._q_loro.put(("finale", np.zeros(16000, np.float32)))
+        time.sleep(0.3)
+        APP.processEvents()
+        self.assertEqual(audio.in_cuffia, [])
+
+
 if __name__ == "__main__":
     unittest.main()
