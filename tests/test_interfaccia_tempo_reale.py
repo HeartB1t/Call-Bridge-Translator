@@ -1269,7 +1269,7 @@ class TestModelliOllama(ProvaFinestra):
 
     def test_tendina_con_i_modelli_installati(self):
         f = self.apri(Impostazioni(modello_ollama="qwen3:1.7b"))
-        with mock.patch("vb.finestra_impostazioni.elenca_modelli_ollama", return_value=["gemma3:4b", "qwen3:1.7b", "qwen3:8b"]) as chiedi:
+        with mock.patch("vb.finestra_impostazioni.modelli_ollama", return_value=["gemma3:4b", "qwen3:1.7b", "qwen3:8b"]) as chiedi:
             f.cerca_modelli()
             self.attendi_esito(f)
         chiedi.assert_called_once_with("http://127.0.0.1:11434")
@@ -1282,7 +1282,7 @@ class TestModelliOllama(ProvaFinestra):
 
     def test_ollama_spento_si_scrive_a_mano(self):
         f = self.apri()
-        with mock.patch("vb.finestra_impostazioni.elenca_modelli_ollama", side_effect=ConnectionRefusedError()):
+        with mock.patch("vb.finestra_impostazioni.modelli_ollama", side_effect=ConnectionRefusedError()):
             f.cerca_modelli()
             self.attendi_esito(f)
         self.assertFalse(f.stato_modelli.isHidden())
@@ -1294,14 +1294,14 @@ class TestModelliOllama(ProvaFinestra):
 
     def test_modello_salvato_non_installato(self):
         f = self.apri(Impostazioni(modello_ollama="qwen3:8b"))
-        with mock.patch("vb.finestra_impostazioni.elenca_modelli_ollama", return_value=["qwen3:1.7b"]):
+        with mock.patch("vb.finestra_impostazioni.modelli_ollama", return_value=["qwen3:1.7b"]):
             f.cerca_modelli()
             self.attendi_esito(f)
         self.assertIn("ollama pull qwen3:8b", f.stato_modelli.text())
 
     def test_nessun_modello_installato(self):
         f = self.apri()
-        with mock.patch("vb.finestra_impostazioni.elenca_modelli_ollama", return_value=[]):
+        with mock.patch("vb.finestra_impostazioni.modelli_ollama", return_value=[]):
             f.cerca_modelli()
             self.attendi_esito(f)
         self.assertIn("ollama pull", f.stato_modelli.text())
@@ -1309,7 +1309,7 @@ class TestModelliOllama(ProvaFinestra):
     def test_indirizzo_esterno_non_viene_interrogato(self):
         f = self.apri()
         f.indirizzo_ollama.setText("https://ollama.example.com")
-        with mock.patch("vb.finestra_impostazioni.elenca_modelli_ollama") as chiedi:
+        with mock.patch("vb.finestra_impostazioni.modelli_ollama") as chiedi:
             f.cerca_modelli()
             self.app.processEvents()
         chiedi.assert_not_called()
@@ -1320,6 +1320,115 @@ class TestModelliOllama(ProvaFinestra):
         f._ricerca_modelli = 5
         f._modelli_trovati(4, ["vecchio:1b"], "")
         self.assertEqual(f.modello_ollama.findText("vecchio:1b"), -1)
+
+    def cerca(self, f, **finta):
+        with mock.patch("vb.finestra_impostazioni.modelli_ollama", **finta) as chiedi:
+            f.cerca_modelli()
+            self.attendi_esito(f)
+        return chiedi
+
+    def test_dimensione_accanto_al_nome_ma_non_nel_valore(self):
+        from vb.finestra_impostazioni import TendinaModelli, dimensione_leggibile
+        from vb.traduzione_motori import ModelloOllama
+        f = self.apri(Impostazioni(modello_ollama="qwen3:8b"))
+        self.cerca(f, return_value=[ModelloOllama("gemma3:4b", 3_338_801_804, "4.3B"), ModelloOllama("qwen3:8b", 5_225_388_164, "8.2B")])
+        self.assertEqual(f.modello_ollama.currentIndex(), 1, "aprendo l'elenco è evidenziato il modello in uso")
+        self.assertEqual(f.modello_ollama.itemData(1, TendinaModelli.RUOLO_DIMENSIONE), "5,2 GB")
+        self.assertIn("8.2B", f.modello_ollama.itemData(1, Qt.ItemDataRole.ToolTipRole))
+        self.assertEqual(f.modello_ollama.itemText(1), "qwen3:8b")
+        self.assertEqual(f.impostazioni_correnti().modello_ollama, "qwen3:8b")
+        self.assertEqual((dimensione_leggibile(0), dimensione_leggibile(815_000_000)), ("", "815 MB"))
+
+    def test_avviso_sparisce_scegliendo_un_modello_installato(self):
+        f = self.apri(Impostazioni(modello_ollama="qwen3:8b"))
+        self.cerca(f, return_value=["gemma3:4b", "qwen3:1.7b"])
+        self.assertIn("non è installato", f.stato_modelli.text())
+        self.assertEqual(f.modello_ollama.text(), "qwen3:8b", "il nome salvato non viene cambiato di nascosto")
+        f.modello_ollama.setCurrentIndex(1)
+        self.assertTrue(f.stato_modelli.isHidden())
+        f.modello_ollama.setText("mistral:7b")
+        self.assertIn("ollama pull mistral:7b", f.stato_modelli.text())
+
+    def test_senza_etichetta_vale_latest(self):
+        f = self.apri(Impostazioni(modello_ollama="Qwen3"))
+        self.cerca(f, return_value=["gemma3:4b", "qwen3:latest"])
+        self.assertTrue(f.stato_modelli.isHidden(), f.stato_modelli.text())
+        self.assertEqual(f.modello_ollama.text(), "Qwen3")
+
+    def test_elenco_vecchio_tolto_se_il_server_non_risponde(self):
+        f = self.apri(Impostazioni(modello_ollama="qwen3:8b"))
+        self.cerca(f, return_value=["gemma3:4b", "qwen3:8b"])
+        f.indirizzo_ollama.setText("http://192.168.1.20:11434")
+        self.cerca(f, side_effect=TimeoutError())
+        self.assertEqual(f.modello_ollama.count(), 0, "quei modelli erano di un altro server")
+        self.assertEqual(f.modello_ollama.text(), "qwen3:8b")
+        self.assertIn("192.168.1.20", f.stato_modelli.text())
+
+    def test_indirizzo_esterno_durante_una_ricerca_non_blocca_aggiorna(self):
+        import threading
+        f = self.apri()
+        via = threading.Event()
+        self.addCleanup(via.set)
+        with mock.patch("vb.finestra_impostazioni.modelli_ollama", side_effect=lambda *a: via.wait(3) and ["lento:1b"]):
+            f.cerca_modelli()
+            self.assertFalse(f.pulsante_aggiorna_modelli.isEnabled())
+            self.assertEqual(f.pulsante_aggiorna_modelli.text(), "Cerco…")
+            f.indirizzo_ollama.setText("https://ollama.example.com")
+            f.indirizzo_ollama.editingFinished.emit()
+            self.assertTrue(f.pulsante_aggiorna_modelli.isEnabled())
+            self.assertEqual(f.pulsante_aggiorna_modelli.text(), "Aggiorna")
+            via.set()
+            fine = time.monotonic() + 0.3
+            while time.monotonic() < fine:
+                self.app.processEvents()
+        self.assertEqual(f.modello_ollama.findText("lento:1b"), -1, "la risposta arrivata dopo è vecchia")
+        self.assertIn("non ammesso", f.stato_modelli.text())
+
+    def test_uscire_dal_campo_indirizzo_non_ripete_la_ricerca(self):
+        f = self.apri()
+        self.cerca(f, return_value=["qwen3:8b"])
+        with mock.patch("vb.finestra_impostazioni.modelli_ollama", return_value=["qwen3:8b"]) as chiedi:
+            f.indirizzo_ollama.editingFinished.emit()
+            self.app.processEvents()
+            chiedi.assert_not_called()
+            f.indirizzo_ollama.setText("http://localhost:11434")
+            f.indirizzo_ollama.editingFinished.emit()
+            self.attendi_esito(f)
+            chiedi.assert_called_once_with("http://localhost:11434")
+
+    def test_messaggi_distinti_per_guardia_e_per_server_sbagliato(self):
+        import urllib.error
+        from vb.guardia_rete import ConnessioneBloccata
+        f = self.apri()
+        f.indirizzo_ollama.setText("http://192.168.1.20:11434")
+        self.cerca(f, side_effect=urllib.error.URLError(ConnessioneBloccata("bloccata")))
+        self.assertIn("protezione di rete", f.stato_modelli.text())
+        self.cerca(f, side_effect=ValueError("non è JSON"))
+        self.assertIn("non sembra Ollama", f.stato_modelli.text())
+        self.cerca(f, side_effect=urllib.error.HTTPError("http://x", 404, "Not Found", None, None))
+        self.assertIn("non sembra Ollama", f.stato_modelli.text())
+        self.cerca(f, side_effect=urllib.error.URLError(ConnectionRefusedError()))
+        self.assertIn("non risponde", f.stato_modelli.text())
+
+    def test_scrivere_a_mano_non_completa_da_solo_e_invio_non_salva(self):
+        from PySide6.QtTest import QTest
+        f = self.apri(Impostazioni(modello_ollama=""))
+        salvataggi = []
+        f.salvate.connect(salvataggi.append)
+        self.cerca(f, return_value=["qwen3:1.7b", "qwen3:8b"])
+        f.show()
+        f.tab.setCurrentIndex(2)
+        f.modello_ollama.setFocus()
+        QTest.keyClicks(f.modello_ollama.lineEdit(), "qwen3")
+        self.assertEqual(f.modello_ollama.text(), "qwen3", "niente completamento in riga")
+        self.assertTrue(f.stato_modelli.isHidden(), "l'avviso non lampeggia a ogni tasto")
+        f.modello_ollama.completer().popup().hide()
+        QTest.keyClick(f.modello_ollama, Qt.Key.Key_Return)
+        self.assertEqual(salvataggi, [], "Invio nel campo conferma il nome, non preme Salva")
+        self.assertTrue(f.isVisible())
+        self.assertIn("ollama pull qwen3", f.stato_modelli.text())
+        QTest.keyClicks(f.modello_ollama.lineEdit(), ":8b")
+        self.assertTrue(f.stato_modelli.isHidden(), "appena il nome è giusto l'avviso va via")
 
 
 class TestAudioETasto(ProvaFinestra):
