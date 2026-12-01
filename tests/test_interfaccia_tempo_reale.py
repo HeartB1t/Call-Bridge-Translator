@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 import wave
 from dataclasses import asdict, replace
@@ -1258,6 +1259,67 @@ class TestRegoleImpostazioni(ProvaFinestra):
                 if figlio.isVisible() and not isinstance(figlio.parentWidget(), QComboBox):  # quello di una tendina scrivibile la riempie già
                     self.assertGreaterEqual(figlio.height(), 30, f"{f.tab.tabText(indice)}: campo schiacciato")
         self.assertGreater(f.height(), altezza_iniziale)
+
+
+class TestModelliOllama(ProvaFinestra):
+    def attendi_esito(self, f):
+        fine = time.monotonic() + 3
+        while not f.pulsante_aggiorna_modelli.isEnabled() and time.monotonic() < fine:
+            self.app.processEvents()
+
+    def test_tendina_con_i_modelli_installati(self):
+        f = self.apri(Impostazioni(modello_ollama="qwen3:1.7b"))
+        with mock.patch("vb.finestra_impostazioni.elenca_modelli_ollama", return_value=["gemma3:4b", "qwen3:1.7b", "qwen3:8b"]) as chiedi:
+            f.cerca_modelli()
+            self.attendi_esito(f)
+        chiedi.assert_called_once_with("http://127.0.0.1:11434")
+        self.assertEqual([f.modello_ollama.itemText(i) for i in range(f.modello_ollama.count())],
+                         ["gemma3:4b", "qwen3:1.7b", "qwen3:8b"])
+        self.assertEqual(f.modello_ollama.text(), "qwen3:1.7b", "la scelta salvata resta")
+        self.assertTrue(f.stato_modelli.isHidden())
+        f.modello_ollama.setCurrentIndex(0)
+        self.assertEqual(f.impostazioni_correnti().modello_ollama, "gemma3:4b")
+
+    def test_ollama_spento_si_scrive_a_mano(self):
+        f = self.apri()
+        with mock.patch("vb.finestra_impostazioni.elenca_modelli_ollama", side_effect=ConnectionRefusedError()):
+            f.cerca_modelli()
+            self.attendi_esito(f)
+        self.assertFalse(f.stato_modelli.isHidden())
+        self.assertIn("non risponde", f.stato_modelli.text())
+        self.assertEqual(f.stato_modelli.objectName(), "avviso")
+        self.assertTrue(f.pulsante_aggiorna_modelli.isEnabled(), "si deve poter riprovare")
+        f.modello_ollama.setText("mistral:7b")
+        self.assertEqual(f.impostazioni_correnti().modello_ollama, "mistral:7b")
+
+    def test_modello_salvato_non_installato(self):
+        f = self.apri(Impostazioni(modello_ollama="qwen3:8b"))
+        with mock.patch("vb.finestra_impostazioni.elenca_modelli_ollama", return_value=["qwen3:1.7b"]):
+            f.cerca_modelli()
+            self.attendi_esito(f)
+        self.assertIn("ollama pull qwen3:8b", f.stato_modelli.text())
+
+    def test_nessun_modello_installato(self):
+        f = self.apri()
+        with mock.patch("vb.finestra_impostazioni.elenca_modelli_ollama", return_value=[]):
+            f.cerca_modelli()
+            self.attendi_esito(f)
+        self.assertIn("ollama pull", f.stato_modelli.text())
+
+    def test_indirizzo_esterno_non_viene_interrogato(self):
+        f = self.apri()
+        f.indirizzo_ollama.setText("https://ollama.example.com")
+        with mock.patch("vb.finestra_impostazioni.elenca_modelli_ollama") as chiedi:
+            f.cerca_modelli()
+            self.app.processEvents()
+        chiedi.assert_not_called()
+        self.assertIn("non ammesso", f.stato_modelli.text())
+
+    def test_risposta_vecchia_ignorata(self):
+        f = self.apri()
+        f._ricerca_modelli = 5
+        f._modelli_trovati(4, ["vecchio:1b"], "")
+        self.assertEqual(f.modello_ollama.findText("vecchio:1b"), -1)
 
 
 class TestAudioETasto(ProvaFinestra):

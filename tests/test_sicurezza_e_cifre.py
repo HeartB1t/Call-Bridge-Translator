@@ -168,5 +168,45 @@ class TestCifreDate(unittest.TestCase):
         self.assertTrue(self.ok("Isola [HOST1] adesso.", "Isolate [HOST1] now.").ok)
 
 
+class TestModelliOllama(unittest.TestCase):
+    def test_elenco_da_api_tags(self):
+        import http.server
+        import json
+        import threading
+        from vb.traduzione_motori import elenca_modelli_ollama
+
+        class Gestore(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                corpo = json.dumps({"models": [{"name": "qwen3:8b"}, {"name": "gemma3:4b"}, {"model": "qwen3:1.7b"}]})
+                self.send_response(200 if self.path == "/api/tags" else 404)
+                self.end_headers()
+                self.wfile.write(corpo.encode())
+
+            def log_message(self, *a):
+                pass
+
+        server = http.server.HTTPServer(("127.0.0.1", 0), Gestore)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.shutdown)
+        porta = server.server_address[1]
+        self.assertEqual(elenca_modelli_ollama(f"http://127.0.0.1:{porta}/"), ["gemma3:4b", "qwen3:1.7b", "qwen3:8b"])
+        self.assertEqual(elenca_modelli_ollama(f"127.0.0.1:{porta}"), ["gemma3:4b", "qwen3:1.7b", "qwen3:8b"])
+
+    def test_ollama_spento_solleva(self):
+        import socket
+        from vb.traduzione_motori import elenca_modelli_ollama
+        s = socket.socket()
+        s.bind(("127.0.0.1", 0))
+        porta = s.getsockname()[1]
+        s.close()
+        with self.assertRaises(OSError):
+            elenca_modelli_ollama(f"http://127.0.0.1:{porta}", timeout=1)
+
+    def test_qwen3_senza_ragionamento(self):
+        from vb.traduzione_motori import _senza_ragionamento
+        self.assertTrue(_senza_ragionamento("qwen3:1.7b", "Translate.").endswith("/no_think"))
+        self.assertEqual(_senza_ragionamento("gemma3:4b", "Translate."), "Translate.")
+
+
 if __name__ == "__main__":
     unittest.main()

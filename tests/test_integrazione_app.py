@@ -33,7 +33,7 @@ class STT:
     def carica(self):
         pass
 
-    def trascrivi(self, audio, lingua=None):
+    def trascrivi(self, audio, lingua=None, **_):
         return Trascrizione("Te lo mando entro le 15. Grazie.", "it") if lingua == "it" else \
             Trascrizione("Can you isolate the host?", "en")
 

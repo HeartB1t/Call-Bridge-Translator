@@ -16,7 +16,11 @@ log = logging.getLogger("voicebridge.whisper")
 _FANTASMI = re.compile(
     r"^\W*(grazie (a tutti )?per (la )?(visione|l'attenzione|aver guardato)|sottotitoli (creati )?(a cura|da)\b.*|"
     r"thanks? (you )?for watching|thank you\.?|subtitles by\b.*|.*amara\.org.*|iscriviti al canale|"
-    r"please subscribe|you\.?|\.+|…)\W*$",
+    r"please subscribe|you\.?|\.+|…|"
+    # Diciture legali e di fine video: compaiono su rumore, clic e silenzio (visto dal vivo: "Tutti i diritti riservati.")
+    r"(tutti i )?diritti riservati|all rights reserved|copyright\b.*|©.*|"
+    r"sottotitoli e revisione a cura di\b.*|trascrizione a cura di\b.*|traduzione a cura di\b.*|"
+    r"\W*(musica|music|applausi|applause|risate|laughter)\W*|♪+)\W*$",
     re.I,
 )
 
@@ -36,6 +40,16 @@ def cuda_disponibile() -> bool:
         return ctranslate2.get_cuda_device_count() > 0
     except Exception:  # noqa: BLE001
         return False
+
+
+def scartare_segmento(s) -> bool:
+    """Segmenti che Whisper produce senza voce vera: probabile silenzio con poca fiducia, oppure testo
+    ripetitivo (rapporto di compressione alto, il classico "grazie grazie grazie…")."""
+    if s.no_speech_prob > 0.6 and s.avg_logprob < -1.0:
+        return True
+    if getattr(s, "compression_ratio", 0.0) > 2.4:
+        return True
+    return s.avg_logprob < -1.5  # fiducia bassissima: meglio niente sottotitolo che uno inventato
 
 
 class RiconoscitoreWhisper:
@@ -67,22 +81,27 @@ class RiconoscitoreWhisper:
         self._modello = WhisperModel(self.risolvi_modello(nome), device="cpu", compute_type="int8")
         self.dispositivo = "cpu"
 
-    def trascrivi(self, audio: np.ndarray, lingua: str | None = None) -> Trascrizione:
-        """audio: float32 mono 16 kHz. lingua None = rilevamento automatico."""
+    def trascrivi(self, audio: np.ndarray, lingua: str | None = None, filtra_silenzio: bool = False) -> Trascrizione:
+        """audio: float32 mono 16 kHz. lingua None = rilevamento automatico.
+
+        filtra_silenzio (audio della chiamata): prima di Whisper passa il VAD neurale Silero incluso in
+        faster-whisper, che toglie rumore, clic e silenzio. È il filtro generale contro le frasi inventate:
+        Whisper "sente" qualcosa anche dove non c'è voce. Col push-to-talk non serve: lì parli di sicuro."""
         self.carica()
         with self._lock:
             segmenti, info = self._modello.transcribe(
                 audio.astype(np.float32),
                 language=lingua,
                 beam_size=1,
-                vad_filter=False,
+                vad_filter=filtra_silenzio,
+                vad_parameters={"min_silence_duration_ms": 300, "speech_pad_ms": 200} if filtra_silenzio else None,
                 condition_on_previous_text=False,
                 without_timestamps=True,
                 initial_prompt=self.glossario.prompt_whisper() or None,
                 hotwords=self.glossario.hotwords() or None,
             )
             segmenti = list(segmenti)
-        buoni = [s for s in segmenti if not (s.no_speech_prob > 0.6 and s.avg_logprob < -1.0)]
+        buoni = [s for s in segmenti if not scartare_segmento(s)]
         testo = " ".join(s.text.strip() for s in buoni).strip()
         return self.pulisci(testo, info.language, info.language_probability)
 
