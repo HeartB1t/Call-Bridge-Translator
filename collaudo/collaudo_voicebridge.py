@@ -250,7 +250,8 @@ def comando_cifre(args) -> int:
 
 # --------------------------------------------------------------------------------------------- registra
 def comando_registra(args) -> int:
-    import soundcard as sc
+    from vb.cattura_audio_windows import _sc
+    sc = _sc()
     imp = imp_mod.carica()
     microfoni = sc.all_microphones()
     mic = next((m for m in microfoni if imp.microfono and imp.microfono.lower() in m.name.lower()),
@@ -344,12 +345,27 @@ def comando_misura(args) -> int:
     GUARDIA.configura(imp.solo_locale, imp.indirizzo_ollama, provider_cloud(motori))
     for a in motori.avvisi:
         print("AVVISO motori:", a)
+    # Come voice_bridge.py: Ollama carica il modello mentre carichiamo Whisper.
+    precarico = None
+    if getattr(motori.traduttore, "precarica", None):
+        esito_precarico: dict = {}
+
+        def _precarica():
+            t0 = time.monotonic()
+            esito_precarico["ok"] = motori.traduttore.precarica()
+            esito_precarico["s"] = time.monotonic() - t0
+        precarico = threading.Thread(target=_precarica, daemon=True, name="precarica-ollama")
+        precarico.start()
     print("Carico Whisper...")
     t = time.monotonic()
     motori.riconoscitore.carica()
     print(f"Whisper {imp.modello_whisper} su {motori.riconoscitore.dispositivo} in {time.monotonic() - t:.1f} s")
     if motori.riconoscitore.dispositivo != "cuda":
         print("ATTENZIONE: Whisper è su CPU. L'obiettivo di 2,5 s vale con GPU.")
+    if precarico:
+        precarico.join(130)
+        print(f"Ollama {imp.modello_ollama} precaricato: {'sì' if esito_precarico.get('ok') else 'NO'}"
+              f" in {esito_precarico.get('s', 0):.1f} s")
     print(f"Traduzione: {type(motori.traduttore).__name__}  Voce: {type(motori.sintesi).__name__}  "
           f"Rete: {'solo locale' if imp.solo_locale else 'cloud'}")
 
@@ -523,7 +539,8 @@ def comando_controlla(args) -> int:
     for lingua, percorso in (("en", imp.voce_piper_en), ("it", imp.voce_piper_it)):
         voce(f"Voce Piper {lingua}", bool(percorso) and Path(percorso).is_file(), percorso or "non impostata")
     try:
-        import soundcard as sc
+        from vb.cattura_audio_windows import _sc
+        sc = _sc()
         uscite = [s.name for s in sc.all_speakers()]
         voce("VB-Cable installato (CABLE Input)", any("cable input" in u.lower() for u in uscite))
         voce("Microfono virtuale impostato esiste", any(imp.microfono_virtuale.lower() in u.lower() for u in uscite),

@@ -74,6 +74,8 @@ def aggancia_avvisi_soundcard() -> None:
 
 def _sc():
     import soundcard
+    from .compat_soundcard_wasapi import installa
+    installa()  # dispositivi con mix format non esteso (es. Jabra Link 370): vedi il modulo
     return soundcard
 
 

@@ -49,11 +49,15 @@ def _prepara_dll_cuda() -> None:
     radici = [os.path.join(sys.prefix, "Lib", "site-packages"), *site.getsitepackages()]
     if site.ENABLE_USER_SITE:  # pip install --user le mette qui
         radici.append(site.getusersitepackages())
-    cartelle: list[str] = []
-    for radice in dict.fromkeys(os.path.normcase(r) for r in radici):
-        cartelle += [c for c in sorted(glob.glob(os.path.join(radice, "nvidia", "*", "bin"))) if c not in cartelle]
+    # normcase solo per confrontare (su Windows mette tutto in minuscolo): nel PATH vanno i percorsi come sono
     attuale = os.environ.get("PATH", "")
-    nuove = [c for c in cartelle if c not in attuale.split(os.pathsep)]
+    visti = {os.path.normcase(p) for p in attuale.split(os.pathsep) if p}
+    nuove: list[str] = []
+    for radice in radici:
+        for c in sorted(glob.glob(os.path.join(radice, "nvidia", "*", "bin"))):
+            if os.path.normcase(c) not in visti:
+                visti.add(os.path.normcase(c))
+                nuove.append(c)
     if nuove:
         os.environ["PATH"] = os.pathsep.join(nuove + [attuale])
 
