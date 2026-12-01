@@ -25,6 +25,24 @@ def istruzioni_interprete(da: str, a: str, termini: str = "") -> str:
     return " ".join(parti)
 
 
+def elenca_modelli_ollama(indirizzo: str, timeout: float = 3.0) -> list[str]:
+    """I modelli installati nel server Ollama (GET /api/tags), in ordine alfabetico. Solleva un'eccezione
+    se Ollama non risponde: chi chiama decide cosa dire all'utente."""
+    indirizzo = indirizzo.strip().rstrip("/")
+    if "//" not in indirizzo:
+        indirizzo = "http://" + indirizzo
+    with urllib.request.urlopen(f"{indirizzo}/api/tags", timeout=timeout) as r:
+        dati = json.load(r)
+    nomi = {(m.get("name") or m.get("model") or "").strip() for m in dati.get("models", []) if isinstance(m, dict)}
+    return sorted(n for n in nomi if n)
+
+
+def _senza_ragionamento(modello: str, istruzioni: str) -> str:
+    # "think": false basta con Ollama recente. Con versioni vecchie qwen3 "pensa" lo stesso (token buttati,
+    # poi tolti da _senza_pensieri): l'interruttore /no_think nelle istruzioni lo spegne alla fonte.
+    return f"{istruzioni} /no_think" if modello.lower().startswith("qwen3") else istruzioni
+
+
 class TraduttoreOllama:
     cloud = False
 
@@ -36,7 +54,7 @@ class TraduttoreOllama:
         corpo = {
             "model": self.modello,
             "messages": [
-                {"role": "system", "content": istruzioni_interprete(da, a, self.termini)},
+                {"role": "system", "content": _senza_ragionamento(self.modello, istruzioni_interprete(da, a, self.termini))},
                 {"role": "user", "content": testo},
             ],
             "stream": True,

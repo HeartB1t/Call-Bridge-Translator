@@ -101,6 +101,7 @@ QComboBox, QLineEdit {{
     selection-background-color: {ACCENTO}; selection-color: white;
 }}
 QLineEdit {{ padding-left: 8px; }}
+QComboBox QLineEdit {{ background: transparent; border: none; padding: 0; min-height: 0; }}
 QComboBox:hover, QLineEdit:hover {{ border-color: #454B59; }}
 QComboBox:focus, QLineEdit:focus {{ border-color: {ACCENTO}; }}
 QComboBox:disabled, QLineEdit:disabled {{ color: {DISATTIVO}; }}

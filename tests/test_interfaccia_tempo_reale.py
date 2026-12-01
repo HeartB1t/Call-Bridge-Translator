@@ -29,7 +29,7 @@ from keyring.backend import KeyringBackend  # noqa: E402
 from PySide6.QtCore import QObject, QPoint, QPointF, Qt, QThread, QUrl  # noqa: E402
 from PySide6.QtGui import QFontDatabase, QImage, QKeySequence, QMouseEvent  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
-from PySide6.QtWidgets import QApplication, QLabel, QLineEdit  # noqa: E402
+from PySide6.QtWidgets import QApplication, QComboBox, QLabel, QLineEdit  # noqa: E402
 
 from vb import impostazioni as imp_mod  # noqa: E402
 from vb import protezione_dpapi  # noqa: E402
@@ -1255,7 +1255,7 @@ class TestRegoleImpostazioni(ProvaFinestra):
                     self.assertGreaterEqual(etichetta.height(), etichetta.heightForWidth(etichetta.width()),
                                             f"{f.tab.tabText(indice)}: «{etichetta.text()[:40]}» è tagliata")
             for figlio in pagina.findChildren(QLineEdit):
-                if figlio.isVisible():
+                if figlio.isVisible() and not isinstance(figlio.parentWidget(), QComboBox):  # quello di una tendina scrivibile la riempie già
                     self.assertGreaterEqual(figlio.height(), 30, f"{f.tab.tabText(indice)}: campo schiacciato")
         self.assertGreater(f.height(), altezza_iniziale)
 
