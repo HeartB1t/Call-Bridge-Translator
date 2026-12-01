@@ -1,0 +1,43 @@
+# Glossario Voice Bridge — una voce per riga. Modificalo dall'ingranaggio › Motori › Apri glossario.
+#
+#   Termine                    -> non va tradotto e viene suggerito a Whisper
+#   Termine = variante, altra  -> le varianti sentite male vengono corrette in "Termine"
+#   !Termine                   -> riservato: viene sempre mascherato prima di un servizio cloud
+#
+# Prodotti e piattaforme
+Trellix
+ePO = epo, e-po, e.p.o.
+ENS = e.n.s.
+EDR
+XDR
+SIEM = siem
+SOAR
+Splunk = splank
+QRadar = q radar, curadar, cu radar
+Sentinel
+Defender
+CrowdStrike = crowd strike
+Active Directory
+GPO
+VMware = vi em ware, v mware
+Proxmox = prox mox
+RHEL = rel
+SELinux = se linux
+Secure Boot
+UEFI
+MokManager = mok manager
+# Concetti
+IOC
+TTP
+MITRE ATT&CK = mitre attack, miter attack
+CVE
+phishing = fishing
+ransomware
+lateral movement
+privilege escalation
+false positive
+endpoint
+quarantine
+hash
+# Riservati (esempi: sostituisci con i tuoi, es. nomi di clienti o progetti interni)
+!ProgettoRiservato

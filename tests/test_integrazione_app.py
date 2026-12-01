@@ -1,0 +1,133 @@
+"""L'app vera (voice_bridge.py) con motori, audio e tasto finti: eventi motore -> barra e clic barra -> motore."""
+import os
+import sys
+import tempfile
+import time
+import unittest
+from types import SimpleNamespace
+from unittest import mock
+
+os.environ["QT_QPA_PLATFORM"] = "offscreen"
+os.environ["VB_SENZA_DISPOSITIVI"] = "1"
+os.environ["APPDATA"] = tempfile.mkdtemp()
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import numpy as np  # noqa: E402
+from PySide6.QtWidgets import QApplication  # noqa: E402
+
+import voice_bridge  # noqa: E402
+from vb.barra_sottotitoli import BarraSottotitoli  # noqa: E402
+from vb.impostazioni import Impostazioni  # noqa: E402
+from vb.ponte_segnali_qt import PonteEventi  # noqa: E402
+from vb.riconoscimento_whisper import Trascrizione  # noqa: E402
+
+APP = QApplication.instance() or QApplication([])
+
+
+class STT:
+    dispositivo = "cpu"
+
+    def carica(self):
+        pass
+
+    def trascrivi(self, audio, lingua=None):
+        return Trascrizione("Te lo mando entro le 15. Grazie.", "it") if lingua == "it" else \
+            Trascrizione("Can you isolate the host?", "en")
+
+
+class Traduttore:
+    cloud = False
+
+    def traduci_stream(self, testo, da, a):
+        yield from (["Puoi isolare ", "l'host?"] if a == "it" else ["I'll send it by 5 PM. ", "Thanks."])
+
+
+class Sintesi:
+    cloud = False
+
+    def sintetizza(self, testo, lingua):
+        return np.zeros(1600, np.float32), 16000
+
+
+class Audio:
+    istanze = []
+
+    def __init__(self, *a):
+        self.suonate = []
+        Audio.istanze.append(self)
+
+    def avvia(self, on_loro, on_mio):
+        self.on_loro, self.on_mio = on_loro, on_mio
+
+    def riproduci(self, audio, sr):
+        self.suonate.append(len(audio))
+
+    def ferma(self):
+        pass
+
+
+class Tasto:
+    def __init__(self, combinazione, on_cambio, modalita):
+        self.on_cambio = on_cambio
+
+    def avvia(self):
+        pass
+
+    def ferma(self):
+        pass
+
+
+def attendi(cond, timeout=5.0):
+    fine = time.monotonic() + timeout
+    while time.monotonic() < fine:
+        APP.processEvents()
+        if cond():
+            return True
+        time.sleep(0.01)
+    return False
+
+
+class TestIntegrazione(unittest.TestCase):
+    def setUp(self):
+        motori = SimpleNamespace(riconoscitore=STT(), traduttore=Traduttore(), sintesi=Sintesi(), sintesi_riserva=None,
+                                 mascheratore=None, avvisi=["Voce Piper non installata (prova)"])
+        patch = [mock.patch("vb.fabbrica_motori.costruisci", return_value=motori),
+                 mock.patch("vb.cattura_audio_windows.AudioWindows", Audio),
+                 mock.patch("vb.tasto_windows_registerhotkey.crea_tasto", Tasto)]
+        for p in patch:
+            p.start()
+            self.addCleanup(p.stop)
+        self.ponte = PonteEventi()
+        self.barra = BarraSottotitoli(Impostazioni(), self.ponte)
+        self.barra.show()
+        self.ctrl = voice_bridge.Controllore(self.ponte)
+        self.addCleanup(self.ctrl.ferma)
+        self.addCleanup(self.barra.close)
+        self.ctrl.avvia(Impostazioni())
+        self.assertTrue(attendi(lambda: self.ctrl.pipeline is not None and self.barra.fase == "pronto"))
+
+    def test_sottotitolo_loro_arriva_sulla_barra(self):
+        from PySide6.QtWidgets import QLabel
+        testi = lambda: [w.text() for w in self.barra.findChildren(QLabel)]  # noqa: E731
+        self.assertNotIn("Puoi isolare l'host?", testi())
+        self.ctrl.pipeline._q_loro.put(("finale", np.zeros(16000, np.float32)))
+        self.assertTrue(attendi(lambda: "Puoi isolare l'host?" in testi()))
+        self.assertIn("Can you isolate the host?", testi())
+
+    def test_push_to_talk_frase_trattenuta_e_invia_dalla_barra(self):
+        self.ctrl.tasto.on_cambio(True)
+        for _ in range(10):
+            Audio.istanze[-1].on_mio(np.full(1600, 0.05, np.float32))
+        self.ctrl.tasto.on_cambio(False)
+        pannello = self.barra.pannello_trattenute
+        self.assertTrue(attendi(lambda: pannello.in_attesa()))
+        audio = Audio.istanze[-1]
+        self.assertTrue(attendi(lambda: len(audio.suonate) == 1), "'Thanks.' parte, la frase con le 15 no")
+        id_frase = pannello.in_attesa()[0]
+        self.ponte.conferma_frase.emit(id_frase, True)
+        self.assertTrue(attendi(lambda: len(audio.suonate) == 2))
+        self.assertTrue(attendi(lambda: self.barra.fase == "pronto"))
+
+
+if __name__ == "__main__":
+    unittest.main()

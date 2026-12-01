@@ -1,0 +1,336 @@
+import os
+import sys
+import threading
+import time
+import unittest
+import wave
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from vb.glossario_termini_soc import Glossario  # noqa: E402
+from vb.impostazioni import Impostazioni  # noqa: E402
+from vb.pipeline_traduzione_live import PipelineVoiceBridge  # noqa: E402
+from vb.riconoscimento_whisper import RiconoscitoreWhisper, Trascrizione  # noqa: E402
+from vb.segmentatore_vad import FREQ, SegmentatoreVAD  # noqa: E402
+from vb.sintesi_vocale_motori import ricampiona  # noqa: E402
+from vb.traduzione_motori import _senza_pensieri, frasi_in_streaming  # noqa: E402
+
+CAMPIONE_CICADA = "/home/claude/cicada-lab/work/sample16k.wav"
+
+
+class STTFinto:
+    def __init__(self, testo, lingua="it"):
+        self.testo, self.lingua = testo, lingua
+
+    def trascrivi(self, audio, lingua=None):
+        return Trascrizione(self.testo, lingua or self.lingua)
+
+
+class TraduttoreFinto:
+    def __init__(self, uscita, cloud=False, ritardo=0.0, pezzo=6):
+        self.uscita, self.cloud, self.ritardo, self.pezzo = uscita, cloud, ritardo, pezzo
+        self.ricevuto = []
+        self.fine = None
+
+    def traduci_stream(self, testo, da, a):
+        self.ricevuto.append(testo)
+        out = self.uscita(testo) if callable(self.uscita) else self.uscita
+        for i in range(0, len(out), self.pezzo):
+            time.sleep(self.ritardo)
+            yield out[i:i + self.pezzo]
+        self.fine = time.monotonic()
+
+
+class SintesiFinta:
+    cloud = False
+
+    def __init__(self, ritardo=0.02, guasta=False):
+        self.ritardo, self.guasta, self.frasi = ritardo, guasta, []
+
+    def sintetizza(self, testo, lingua):
+        if self.guasta:
+            raise RuntimeError("voce mancante")
+        time.sleep(self.ritardo)
+        self.frasi.append(testo)
+        return np.zeros(1600, np.float32), 16000
+
+
+class Registro:
+    def __init__(self):
+        self.eventi = []
+        self.lock = threading.Lock()
+
+    def __getattr__(self, nome):
+        def registra(*a):
+            with self.lock:
+                self.eventi.append((nome, a, time.monotonic()))
+        return registra
+
+    def di(self, nome):
+        with self.lock:
+            return [a for n, a, _ in self.eventi if n == nome]
+
+
+def attendi(cond, timeout=5.0):
+    fine = time.monotonic() + timeout
+    while time.monotonic() < fine:
+        if cond():
+            return True
+        time.sleep(0.01)
+    return False
+
+
+def parla(p, secondi=1.0):
+    p.inizia_parlato()
+    for _ in range(int(secondi * 10)):
+        p.audio_mio(np.full(FREQ // 10, 0.05, np.float32))
+    p.fine_parlato()
+
+
+class TestPipeline(unittest.TestCase):
+    def costruisci(self, stt, trad, sintesi=None, riserva=None, **imp):
+        self.riprodotte = []
+        self.reg = Registro()
+        p = PipelineVoiceBridge(
+            Impostazioni(**imp), stt, trad, sintesi or SintesiFinta(),
+            lambda audio, sr: (self.riprodotte.append(time.monotonic()), time.sleep(0.05)),
+            eventi=self.reg, sintesi_riserva=riserva)
+        self.addCleanup(p.chiudi)
+        return p
+
+    def test_prima_frase_suona_prima_che_la_traduzione_finisca(self):
+        trad = TraduttoreFinto("Yes, that works for me. I will send the report today. Talk to you later.",
+                               ritardo=0.04, pezzo=4)
+        p = self.costruisci(STTFinto("Sì, va bene. Ti mando il report oggi. A dopo."), trad, verifica_cifre=False)
+        parla(p)
+        self.assertTrue(attendi(lambda: len(self.riprodotte) == 3))
+        self.assertLess(self.riprodotte[0], trad.fine, "la voce deve partire mentre la traduzione è ancora in corso")
+        lat = self.reg.di("latenza")[0][0]
+        self.assertLess(lat["prima_frase"], lat["primo_audio"] + 1)
+        self.assertLess(lat["primo_audio"], 800)
+
+    def test_cloud_riceve_solo_segnaposto_e_voce_ha_i_dati_veri(self):
+        trad = TraduttoreFinto(lambda t: t.replace("Isola", "Isolate").replace(" su ", " on ") + ".", cloud=True)
+        p = self.costruisci(STTFinto("Isola SRV-DC01 su 10.20.1.5"), trad, solo_locale=False)
+        parla(p)
+        self.assertTrue(attendi(lambda: self.reg.di("frase_mia")))
+        inviato = trad.ricevuto[0]
+        self.assertNotIn("SRV-DC01", inviato)
+        self.assertNotIn("10.20.1.5", inviato)
+        self.assertIn("[HOST1]", inviato)
+        detto = self.reg.di("frase_mia")[0][0]
+        self.assertIn("SRV-DC01", detto)
+        self.assertIn("10.20.1.5", detto)
+
+    def test_dato_perso_dalla_traduzione_segnalato(self):
+        trad = TraduttoreFinto("Isolate the server now.", cloud=True)
+        p = self.costruisci(STTFinto("Isola SRV-DC01 adesso"), trad, solo_locale=False)
+        parla(p)
+        self.assertTrue(attendi(lambda: any("SRV-DC01" in a[0] for a in self.reg.di("avviso"))))
+
+    def test_locale_non_maschera(self):
+        trad = TraduttoreFinto("Isolate SRV-DC01.")
+        p = self.costruisci(STTFinto("Isola SRV-DC01"), trad)
+        parla(p)
+        self.assertTrue(attendi(lambda: trad.ricevuto))
+        self.assertIn("SRV-DC01", trad.ricevuto[0])
+        self.assertFalse(p.maschera_attiva)
+
+    def test_solo_locale_rifiuta_motore_cloud(self):
+        with self.assertRaises(ValueError):
+            PipelineVoiceBridge(Impostazioni(solo_locale=True), STTFinto("x"), TraduttoreFinto("x", cloud=True),
+                                SintesiFinta(), lambda a, s: None)
+
+    def test_cifra_sbagliata_trattenuta_poi_confermata(self):
+        trad = TraduttoreFinto("I'll send it by 5 PM. Thanks a lot.")
+        p = self.costruisci(STTFinto("Te lo mando entro le 15. Grazie mille."), trad)
+        parla(p)
+        self.assertTrue(attendi(lambda: self.reg.di("avviso_cifre")))
+        self.assertTrue(attendi(lambda: len(self.riprodotte) == 1))
+        time.sleep(0.2)
+        self.assertEqual(len(self.riprodotte), 1, "la frase con l'orario sbagliato non deve partire da sola")
+        id_frase, frase, dettaglio = self.reg.di("avviso_cifre")[0]
+        self.assertIn("5 PM", frase)
+        self.assertIn("17:00", dettaglio)
+        p.conferma_frase(id_frase, True)
+        self.assertTrue(attendi(lambda: len(self.riprodotte) == 2))
+
+    def test_frase_scartata_non_suona(self):
+        trad = TraduttoreFinto("Deadline is Thursday.")
+        p = self.costruisci(STTFinto("La scadenza è mercoledì."), trad)
+        parla(p)
+        self.assertTrue(attendi(lambda: self.reg.di("avviso_cifre")))
+        p.conferma_frase(self.reg.di("avviso_cifre")[0][0], False)
+        time.sleep(0.3)
+        self.assertEqual(self.riprodotte, [])
+
+    def test_voce_di_riserva(self):
+        p = self.costruisci(STTFinto("Va bene."), TraduttoreFinto("All right."), sintesi=SintesiFinta(guasta=True),
+                            riserva=SintesiFinta())
+        parla(p)
+        self.assertTrue(attendi(lambda: self.riprodotte))
+        self.assertTrue(any("riserva" in a[0] for a in self.reg.di("avviso")))
+
+    def test_pre_roll_non_perde_la_prima_sillaba(self):
+        p = self.costruisci(STTFinto("ok"), TraduttoreFinto("ok."))
+        catturato = []
+        p.stt.trascrivi = lambda audio, lingua=None: (catturato.append(len(audio)), Trascrizione("", "it"))[1]
+        for _ in range(10):
+            p.audio_mio(np.full(1600, 0.01, np.float32))
+        parla(p, 0.5)
+        self.assertTrue(attendi(lambda: catturato))
+        self.assertGreaterEqual(catturato[0], int(0.8 * FREQ) - 1)
+
+    def test_pressione_troppo_breve_ignorata(self):
+        p = self.costruisci(STTFinto("x"), TraduttoreFinto("x."))
+        parla(p, 0.1)
+        time.sleep(0.2)
+        self.assertEqual(self.reg.di("frase_mia"), [])
+
+    def test_corsia_loro_sottotitoli_parziali_e_finale(self):
+        trad = TraduttoreFinto("Possiamo spostare la riunione a mercoledì?", ritardo=0.01)
+        p = self.costruisci(STTFinto("Can we move the meeting to Wednesday?", "en"), trad)
+        p._q_loro.put(("finale", np.zeros(FREQ, np.float32)))
+        self.assertTrue(attendi(lambda: any(a[2] for a in self.reg.di("sottotitolo_loro"))))
+        sub = self.reg.di("sottotitolo_loro")
+        self.assertGreater(len(sub), 2, "il sottotitolo deve crescere mentre arriva la traduzione")
+        self.assertEqual(sub[-1], ("Possiamo spostare la riunione a mercoledì?", "Can we move the meeting to Wednesday?", True))
+
+    def test_corsia_loro_stessa_lingua_non_traduce(self):
+        trad = TraduttoreFinto("no")
+        p = self.costruisci(STTFinto("Ciao a tutti", "it"), trad)
+        p._q_loro.put(("finale", np.zeros(FREQ, np.float32)))
+        self.assertTrue(attendi(lambda: self.reg.di("sottotitolo_loro")))
+        self.assertEqual(trad.ricevuto, [])
+
+
+class TestStreaming(unittest.TestCase):
+    def test_frasi_in_streaming(self):
+        pezzi = ["Yes, that wo", "rks. I'll send the ", "report by 12.30 today. ", "Bye"]
+        self.assertEqual(list(frasi_in_streaming(pezzi)),
+                         ["Yes, that works.", "I'll send the report by 12.30 today.", "Bye"])
+
+    def test_non_spezza_decimali_e_ip(self):
+        self.assertEqual(list(frasi_in_streaming(["Block 10.0.0.5 now, value 2.5 is high."])),
+                         ["Block 10.0.0.5 now, value 2.5 is high."])
+
+    def test_toglie_think(self):
+        pezzi = ["<thi", "nk>ragiono…</th", "ink>Hello ", "there."]
+        self.assertEqual("".join(_senza_pensieri(pezzi)), "Hello there.")
+
+
+class TestSegmentatoreEWhisper(unittest.TestCase):
+    def test_sintetico_due_frasi(self):
+        frasi = []
+        s = SegmentatoreVAD(frasi.append)
+        rumore = np.random.default_rng(0).normal(0, 0.002, FREQ).astype(np.float32)
+        tono = (0.1 * np.sin(np.linspace(0, 2 * np.pi * 220, FREQ))).astype(np.float32)
+        for blocco in (rumore, tono, rumore, tono, tono, rumore):
+            for i in range(0, FREQ, 1600):
+                s.alimenta(blocco[i:i + 1600])
+        s.svuota()
+        self.assertEqual(len(frasi), 2)
+        self.assertAlmostEqual(len(frasi[1]) / FREQ, 2.2, delta=0.4)
+
+    def test_massimo_6_secondi(self):
+        frasi = []
+        s = SegmentatoreVAD(frasi.append)
+        tono = (0.1 * np.sin(np.linspace(0, 2 * np.pi * 220 * 9, FREQ * 9))).astype(np.float32)
+        s.alimenta(tono)
+        s.svuota()
+        self.assertLessEqual(max(len(f) for f in frasi) / FREQ, 6.05)
+
+    @unittest.skipUnless(os.path.exists(CAMPIONE_CICADA), "campione di Cicada non presente")
+    def test_parlato_reale_campione_cicada(self):
+        with wave.open(CAMPIONE_CICADA) as w:
+            audio = np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(np.float32) / 32768
+        frasi = []
+        s = SegmentatoreVAD(frasi.append)
+        for i in range(0, len(audio), 1600):
+            s.alimenta(audio[i:i + 1600])
+        s.svuota()
+        self.assertGreaterEqual(len(frasi), 2)
+        self.assertLessEqual(max(len(f) for f in frasi) / FREQ, 6.05)
+        self.__class__.risultato_reale = [round(len(f) / FREQ, 2) for f in frasi]
+
+    def test_filtro_frasi_fantasma(self):
+        r = RiconoscitoreWhisper(glossario=Glossario.da_testo("ePO = epo"))
+        for fantasma in ("Grazie per la visione!", "Sottotitoli a cura di QTSS", "Thank you.", "..."):
+            self.assertEqual(r.pulisci(fantasma, "it").testo, "", fantasma)
+        t = r.pulisci("apri la console epo", "it")
+        self.assertEqual((t.testo, t.correzioni_glossario), ("apri la console ePO", 1))
+
+    def test_ricampiona(self):
+        x = np.sin(np.linspace(0, 100, 48000)).astype(np.float32)
+        self.assertEqual(len(ricampiona(x, 48000, 16000)), 16000)
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+class TestCorrezioniStato(unittest.TestCase):
+    def costruisci(self, stt, trad, sintesi=None, **imp):
+        self.reg = Registro()
+        self.riprodotte = []
+        p = PipelineVoiceBridge(Impostazioni(**imp), stt, trad, sintesi or SintesiFinta(),
+                                lambda a, s: (self.riprodotte.append(1), time.sleep(0.05)), eventi=self.reg)
+        self.addCleanup(p.chiudi)
+        return p
+
+    def test_mentre_parlo_la_corsia_loro_non_cambia_lo_stato(self):
+        p = self.costruisci(STTFinto("Hello", "en"), TraduttoreFinto("Ciao", ritardo=0.01))
+        p.inizia_parlato()
+        n = len(self.reg.di("stato"))
+        p._q_loro.put(("finale", np.zeros(FREQ, np.float32)))
+        self.assertTrue(attendi(lambda: any(a[2] for a in self.reg.di("sottotitolo_loro"))))
+        time.sleep(0.05)
+        self.assertEqual(self.reg.di("stato")[n:], [], "la fase 'registrazione' non deve essere sovrascritta")
+        p.fine_parlato()
+
+    def test_dopo_scarta_torna_pronto(self):
+        p = self.costruisci(STTFinto("Entro le 15."), TraduttoreFinto("By 5 PM."))
+        parla(p)
+        self.assertTrue(attendi(lambda: self.reg.di("avviso_cifre")))
+        p.conferma_frase(self.reg.di("avviso_cifre")[0][0], False)
+        self.assertTrue(attendi(lambda: self.reg.di("stato")[-1] == ("pronto",)))
+
+    def test_dettaglio_mostra_originale_e_traduzione(self):
+        p = self.costruisci(STTFinto("Entro le 15."), TraduttoreFinto("By 5 PM."))
+        parla(p)
+        self.assertTrue(attendi(lambda: self.reg.di("avviso_cifre")))
+        dettaglio = self.reg.di("avviso_cifre")[0][2]
+        self.assertIn("nell'originale: 15:00", dettaglio)
+        self.assertIn("nella traduzione: 17:00", dettaglio)
+
+    def test_errore_poi_di_nuovo_pronto(self):
+        class TraduttoreRotto:
+            cloud = False
+
+            def traduci_stream(self, *a):
+                raise ConnectionError("Ollama spento")
+                yield
+
+        p = self.costruisci(STTFinto("Ciao"), TraduttoreRotto())
+        parla(p)
+        self.assertTrue(attendi(lambda: self.reg.di("errore")))
+        self.assertIn("Ollama spento", self.reg.di("errore")[0][0])
+        self.assertTrue(attendi(lambda: self.reg.di("stato")[-1] == ("pronto",)))
+
+    def test_trascrizioni_solo_se_attive(self):
+        import tempfile
+        from pathlib import Path
+        os.environ["APPDATA"] = tempfile.mkdtemp()
+        p = self.costruisci(STTFinto("Va bene."), TraduttoreFinto("All right."))
+        parla(p)
+        self.assertTrue(attendi(lambda: self.riprodotte))
+        self.assertIsNone(p.trascrizioni)
+        self.assertFalse((Path(os.environ["APPDATA"]) / "VoiceBridge" / "trascrizioni").exists())
+        p2 = self.costruisci(STTFinto("Va bene."), TraduttoreFinto("All right."), salva_trascrizioni=True)
+        parla(p2)
+        self.assertTrue(attendi(lambda: p2.trascrizioni.file_di_oggi().exists()))
+        testo = p2.trascrizioni.file_di_oggi().read_text(encoding="utf-8")
+        self.assertIn("tu: Va bene.", testo)
+        self.assertIn("→ All right.", testo)

@@ -1,0 +1,115 @@
+# Voice Bridge
+
+Traduzione in tempo reale delle chiamate **Zoom, Teams e Meet**, italiano ↔ inglese, con una barra minimale sempre in primo piano.
+
+- **Loro → te:** l'audio della call viene catturato in loopback, trascritto e tradotto, e compare come sottotitolo sulla barra.
+- **Tu → loro:** tieni premuto il tasto, parli in italiano, e nella call esce la tua frase in inglese attraverso il microfono virtuale VB-Cable. Nessun bot entra nella riunione.
+
+## Cosa migliora rispetto a Cicada
+
+| Area | Voice Bridge |
+|---|---|
+| Privacy | **Solo locale di default.** Con il cloud, IP, hostname, utenti, email, hash e percorsi vengono mascherati prima dell'invio e rimessi dopo la traduzione. Se un dato si perde ricevi un avviso. |
+| Riconoscimento | Whisper `large-v3-turbo` su GPU. Glossario SOC usato come suggerimento al modello e per correggere i termini sentiti male. Filtro delle frasi fantasma ("Sottotitoli a cura di…"). |
+| Latenza | Push-to-talk: la frase finisce quando rilasci il tasto, senza aspettare il silenzio. Traduzione e voce lavorano frase per frase, e la sintesi della frase 2 avviene mentre suona la 1. Per la call, VAD a 0,45 s, massimo 6 s e taglio nel punto più silenzioso. |
+| Voce | Piper (neurale, locale) al posto di espeak. Voce di Windows come riserva automatica. Clone cloud ElevenLabs solo con il consenso spuntato. |
+| Cifre e date | Numeri, orari, giorni e mesi vengono confrontati tra originale e traduzione. Una frase che non torna viene **trattenuta**: la vedi in giallo e scegli Invia o Scarta. |
+
+## Installazione (Windows 10/11)
+
+1. **Python 3.11 o 3.12** da python.org. Durante l'installazione spunta "Add to PATH".
+2. **VB-Cable** da [vb-audio.com/Cable](https://vb-audio.com/Cable/): installa come amministratore e riavvia.
+3. **Ollama** da [ollama.com](https://ollama.com), poi scarica il modello di traduzione: `ollama pull qwen3:8b`.
+4. Nella cartella del progetto, da PowerShell:
+
+   ```powershell
+   py -3.12 -m venv .venv
+   .venv\Scripts\activate
+   pip install --require-hashes -r requirements.lock
+   python scarica_voci_piper.py
+   python voice_bridge.py
+   ```
+
+   `requirements.lock` blocca ogni pacchetto, comprese le dipendenze indirette, a una versione esatta e alla sua impronta SHA-256. Se un pacchetto su PyPI viene sostituito o manomesso, pip si rifiuta di installarlo. Per aggiornare il lock: `uv pip compile requirements.txt --python-platform x86_64-pc-windows-msvc --python-version 3.12 --generate-hashes -o requirements.lock`.
+
+5. **GPU NVIDIA (consigliata):** servono i driver aggiornati. Se faster-whisper non trova CUDA, installa le librerie cuBLAS e cuDNN con `pip install nvidia-cublas-cu12 nvidia-cudnn-cu12==9.*`. Senza GPU l'app passa da sola a Whisper `small` su CPU.
+
+6. **In Zoom o Teams:** come **microfono** scegli `CABLE Output (VB-Audio Virtual Cable)`. Gli altoparlanti restano le tue cuffie.
+
+7. **Nella barra:** apri ⚙ › Audio e controlla tre cose:
+   - in "Audio della chiamata" ci sono le cuffie che usi;
+   - in "Microfono virtuale" c'è `CABLE Input`;
+   - il tasto per parlare è quello che vuoi. Default `Ctrl+Space`; evita Spazio da solo, perché in Zoom riattiva il microfono.
+
+La prima volta Whisper scarica il modello, circa 1,5 GB per `large-v3-turbo`.
+
+## Rinforzi di sicurezza
+
+| Rinforzo | Cosa fa | Dove |
+|---|---|---|
+| **Guardia di rete** | Ogni connessione del processo passa da un controllo e viene registrata. In solo locale è permesso solo il loopback, più Ollama se è su un IP privato. In cloud passano solo gli host dei provider davvero in uso. Hugging Face è raggiungibile solo durante il download dei modelli. Anche il DNS degli host non permessi viene bloccato. | `vb/guardia_rete.py` |
+| **Firewall di Windows** | Barriera esterna: blocca in uscita tutto tranne il loopback, per il Python di Voice Bridge. | `regole_firewall_voicebridge.ps1` |
+| **Segreti** | Le chiavi API stanno nel Credential Manager. Il campione vocale viene cifrato con DPAPI (legato al tuo account Windows) e su disco non resta mai in chiaro. | `vb/chiavi_api_sicure.py`, `vb/protezione_dpapi.py` |
+| **Integrità dei modelli** | I modelli vengono scaricati in una cartella di Voice Bridge e al primo download si registra l'impronta SHA-256 di ogni file. A ogni avvio le impronte vengono riverificate: un file cambiato fa rifiutare il modello. I formati pickle (.pt/.pth/.ckpt), che possono eseguire codice, sono rifiutati a priori. | `vb/integrita_modelli.py` |
+| **Catena di fornitura** | Dipendenze con versione esatta e hash (`requirements.lock`). Su Windows `pynput` non c'è proprio. | `requirements.lock` |
+| **Barra fuori dalle condivisioni** | Con `SetWindowDisplayAffinity` la barra la vedi solo tu: in condivisione schermo, registrazioni e screenshot non compare, perché ci passano frasi e dati della call. Attivo di default (Impostazioni › Privacy). | `vb/barra_sottotitoli.py` |
+| **Tasto senza hook** | `RegisterHotKey`, l'API ufficiale di Windows: il programma riceve solo la tua combinazione e non vede mai gli altri tasti, quindi niente comportamento da keylogger agli occhi dell'EDR. In modalità "tieni premuto" il rilascio si legge interrogando solo quel tasto. In modalità "alterna" non c'è nessun controllo della tastiera. | `vb/tasto_windows_registerhotkey.py` |
+
+**Limiti da conoscere:**
+- La guardia di rete copre il codice Python del processo, ed è per questo che c'è anche il firewall.
+- Dietro un proxy aziendale, in modalità cloud l'host del proxy non è nella lista: va aggiunto, oppure si usa solo la modalità locale.
+- La fiducia nei modelli vale dal primo download in poi (trust on first use): verifica che il primo download avvenga su una rete affidabile.
+
+## Uso in sicurezza
+
+- **Call di lavoro:** lascia attivo **Solo locale**. Nessun audio e nessun testo esce dal PC.
+- **Cloud (Claude, ElevenLabs):** solo per uso personale o con un servizio approvato dall'azienda. Le chiavi API stanno nel **Windows Credential Manager**, mai nel file di configurazione.
+- **Clone vocale cloud:** il testo da pronunciare va a ElevenLabs **in chiaro**, perché la voce deve dire i dati veri. Non usarlo con dati riservati.
+- **Voce:** è un dato biometrico. Clona solo la tua, o quella di chi ti ha dato un consenso scritto.
+- **Log:** in `%APPDATA%\VoiceBridge\voicebridge.log` finiscono solo stati ed errori, mai il testo delle frasi. Le trascrizioni sono spente di default.
+
+## Struttura
+
+| File | Ruolo |
+|---|---|
+| `voice_bridge.py` | Avvio, collega interfaccia e motore |
+| `vb/pipeline_traduzione_live.py` | Le due corsie (loro / tu) con code e thread separati |
+| `vb/segmentatore_vad.py` | Divide in frasi l'audio della call |
+| `vb/riconoscimento_whisper.py` | faster-whisper, GPU/CPU, glossario, filtro fantasmi |
+| `vb/traduzione_motori.py` | Ollama e Claude in streaming, divisione in frasi |
+| `vb/sintesi_vocale_motori.py` | Piper, voce di Windows, ElevenLabs |
+| `vb/mascheramento_dati_sensibili.py` | Segnaposto per i dati sensibili prima del cloud |
+| `vb/verifica_cifre_date.py` | Controllo di numeri, orari, giorni e mesi |
+| `vb/glossario_termini_soc.py` + `dati/glossario_soc.txt` | Termini tecnici, varianti, termini riservati (`!`) |
+| `vb/cattura_audio_windows.py` | Loopback WASAPI, microfono, uscita su VB-Cable |
+| `vb/tasto_windows_registerhotkey.py` | Tasto push-to-talk con RegisterHotKey (Windows) |
+| `vb/tasto_push_to_talk.py` | Riserva pynput, solo per sviluppo su Linux/Mac |
+| `vb/guardia_rete.py`, `vb/integrita_modelli.py`, `vb/protezione_dpapi.py` | Rinforzi di sicurezza |
+| `vb/registro_trascrizioni.py` | Trascrizioni su disco, solo se le attivi |
+| `vb/ponte_segnali_qt.py` | Ponte thread-safe tra motore e interfaccia |
+| `anteprima/demo_grafica_tempo_reale.py` | Demo della barra con una call simulata, senza audio né modelli |
+| `vb/fabbrica_motori.py` | Sceglie i motori dalle impostazioni, con riserve e avvisi |
+| `vb/barra_sottotitoli.py`, `vb/finestra_impostazioni.py`, `vb/ponte_segnali_qt.py` | Interfaccia in tempo reale |
+
+## Test e demo
+
+```powershell
+python -m unittest discover -s tests                 # 203 test
+python anteprima\demo_grafica_tempo_reale.py         # la barra con una call simulata, senza audio né modelli
+```
+
+La demo è il modo più rapido per vedere l'interfaccia sul tuo schermo prima di installare VB-Cable, Ollama e i modelli.
+
+## Kit laboratorio per la prova dal vivo
+
+- **PC Windows 11** con GPU NVIDIA da almeno 6 GB di VRAM, cuffie e microfono.
+- **Secondo partecipante:** un telefono o una VM con un secondo account Zoom, nella stessa riunione di prova, per sentire cosa arriva dall'altra parte.
+- **Set di 20 frasi SOC** lette ad alta voce, con almeno 8 che contengono cifre, orari o date (es. "Isola SRV-WEB02 entro le 15", "Il ticket 4471 riguarda 3 host").
+
+| Misura | Come | Obiettivo |
+|---|---|---|
+| Latenza tu → loro | Badge sulla barra (rilascio tasto → primo audio) | < 2,5 s con GPU |
+| Frasi corrette | Frasi tradotte bene / 20 | ≥ 90% |
+| Cifre e date | Errori di cifre trattenuti / errori di cifre presenti | 100% |
+| Termini SOC | Termini del glossario scritti giusti / totale | ≥ 95% |
+| Privacy | Con Solo locale attivo e modelli già scaricati, nessuna connessione verso l'esterno durante la call (Resource Monitor o Wireshark sul PC; Ollama su 127.0.0.1 è locale) | 0 connessioni a servizi esterni |

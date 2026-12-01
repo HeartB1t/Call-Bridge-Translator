@@ -1,0 +1,133 @@
+"""Tema scuro minimale condiviso da barra e impostazioni."""
+from __future__ import annotations
+
+import sys
+
+from PySide6.QtGui import QColor, QFont
+
+ACCENTO = "#E8552B"
+SFONDO = "#15171C"
+CARTA = "#1E2128"
+TESTO = "#F3F4F6"
+GRIGIO = "#8A90A0"
+AMBRA = "#FFB020"
+VERDE = "#3DDC84"
+ROSSO = "#FF5C7A"
+
+CAMPO = "#262A33"
+BORDO = "#333844"
+BORDO_TENUE = "#2A2E37"
+DISATTIVO = "#5F6573"
+
+FAMIGLIE = ["Segoe UI", "Inter"]
+
+
+def colore(esadecimale: str, alfa: float = 1.0) -> QColor:
+    c = QColor(esadecimale)
+    c.setAlphaF(alfa)
+    return c
+
+
+def carattere(pixel: int, peso: QFont.Weight = QFont.Weight.Normal, corsivo: bool = False) -> QFont:
+    f = QFont()
+    f.setFamilies(FAMIGLIE)
+    f.setStyleHint(QFont.StyleHint.SansSerif)
+    f.setPixelSize(pixel)
+    f.setWeight(peso)
+    f.setItalic(corsivo)
+    return f
+
+
+def prepara_applicazione(app) -> None:
+    """Da chiamare una volta sulla QApplication: stessa resa su ogni sistema e finestre native scure.
+
+    I fogli di stile si appoggiano allo stile di base: con quello nativo di Windows tendine, cursori ed
+    elenchi cambiano aspetto da una versione all'altra, con Fusion restano come nelle anteprime.
+    """
+    app.setStyle("Fusion")
+    try:
+        from PySide6.QtCore import Qt
+
+        app.styleHints().setColorScheme(Qt.ColorScheme.Dark)
+    except AttributeError:  # Qt precedente alla 6.8: resta barra_titolo_scura() per le singole finestre
+        pass
+
+
+def barra_titolo_scura(finestra) -> None:
+    """Su Windows la barra del titolo nativa resta chiara anche con un tema scuro: la allinea."""
+    if sys.platform != "win32":
+        return
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        usa_modo_scuro = 20  # DWMWA_USE_IMMERSIVE_DARK_MODE
+        acceso = ctypes.c_int(1)
+        ctypes.windll.dwmapi.DwmSetWindowAttribute(
+            wintypes.HWND(int(finestra.winId())), usa_modo_scuro, ctypes.byref(acceso), ctypes.sizeof(acceso))
+    except Exception:  # noqa: BLE001 - è solo estetica: non deve mai impedire l'apertura della finestra
+        pass
+
+
+# Il riquadro a discesa di una tendina è una finestra a sé: va vestito direttamente, non eredita lo sfondo.
+STILE_RIQUADRO_TENDINA = f"QComboBoxPrivateContainer {{ background: {CAMPO}; border: 1px solid {BORDO}; }}"
+
+STILE_SUGGERIMENTO = f"""
+QToolTip {{ background: {CAMPO}; color: {TESTO}; border: 1px solid {BORDO}; padding: 4px 8px; font-size: 12px; }}
+"""
+
+FOGLIO_STILE = f"""
+QWidget {{ color: {TESTO}; font-family: "Segoe UI", "Inter", sans-serif; font-size: 13px; }}
+QDialog {{ background: {SFONDO}; }}
+
+QTabWidget::pane {{ border: 1px solid {BORDO_TENUE}; border-radius: 12px; background: {CARTA}; top: -1px; }}
+QTabBar {{ qproperty-drawBase: 0; background: transparent; }}
+QTabBar::tab {{
+    background: transparent; color: {GRIGIO}; padding: 8px 2px 9px 2px; margin: 0 20px 0 2px;
+    border: none; border-bottom: 2px solid transparent; font-weight: 500;
+}}
+QTabBar::tab:hover {{ color: {TESTO}; }}
+QTabBar::tab:selected {{ color: {TESTO}; border-bottom: 2px solid {ACCENTO}; }}
+QTabBar::tab:focus {{ color: {TESTO}; }}
+
+QLabel#etichetta {{ color: #C4C8D2; }}
+QLabel#sezione {{ color: {TESTO}; font-weight: 600; }}
+QLabel#aiuto {{ color: {GRIGIO}; font-size: 12px; }}
+QLabel#avviso {{ color: {AMBRA}; font-size: 12px; }}
+QLabel#valore {{ color: {GRIGIO}; }}
+
+QComboBox, QLineEdit {{
+    background: {CAMPO}; border: 1px solid {BORDO}; border-radius: 7px; padding: 6px 10px; min-height: 20px;
+    selection-background-color: {ACCENTO}; selection-color: white;
+}}
+QLineEdit {{ padding-left: 8px; }}
+QComboBox:hover, QLineEdit:hover {{ border-color: #454B59; }}
+QComboBox:focus, QLineEdit:focus {{ border-color: {ACCENTO}; }}
+QComboBox:disabled, QLineEdit:disabled {{ color: {DISATTIVO}; }}
+QComboBox::drop-down {{ border: none; width: 30px; }}
+QComboBox::down-arrow {{ image: none; }}
+QComboBox QAbstractItemView {{ background: {CAMPO}; border: none; padding: 4px; outline: none; }}
+QComboBox QAbstractItemView::item {{ padding: 6px 8px; min-height: 22px; border-radius: 5px; color: {TESTO}; }}
+QComboBox QAbstractItemView::item:selected {{ background: #3A3F4B; color: {TESTO}; }}
+QComboBox QAbstractItemView::item:disabled {{ background: transparent; color: {DISATTIVO}; }}
+QKeySequenceEdit {{ border: none; background: transparent; padding: 0; }}
+
+QSlider::groove:horizontal {{ height: 4px; background: {BORDO}; border-radius: 2px; }}
+QSlider::sub-page:horizontal {{ background: {ACCENTO}; border-radius: 2px; }}
+QSlider::handle:horizontal {{ width: 16px; margin: -6px 0; border-radius: 8px; background: {TESTO}; }}
+QSlider::handle:horizontal:focus {{ background: white; border: 2px solid {ACCENTO}; }}
+
+QPushButton {{ background: {CAMPO}; border: 1px solid {BORDO}; border-radius: 7px; padding: 6px 14px; min-height: 20px; }}
+QPushButton:hover {{ border-color: {GRIGIO}; }}
+QPushButton:focus {{ border-color: {ACCENTO}; }}
+QPushButton:pressed {{ background: #2E333D; }}
+QPushButton:disabled {{ color: {DISATTIVO}; }}
+QPushButton#primario {{ background: {ACCENTO}; border-color: {ACCENTO}; color: white; font-weight: 600; }}
+QPushButton#primario:hover {{ background: #F0623A; border-color: #F0623A; }}
+QPushButton#primario:focus {{ border-color: white; }}
+
+QScrollBar:vertical {{ background: transparent; width: 8px; margin: 2px; }}
+QScrollBar::handle:vertical {{ background: #454B59; border-radius: 3px; min-height: 24px; }}
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0; }}
+{STILE_SUGGERIMENTO}
+"""
