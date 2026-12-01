@@ -1,0 +1,1056 @@
+"""Barra minimale in tempo reale: sempre in primo piano, senza bordi, trascinabile.
+
+Riceve tutto dal PonteEventi (sul thread della GUI) e non ruba mai il fuoco all'app della riunione.
+"""
+from __future__ import annotations
+
+import math
+import sys
+
+from PySide6.QtCore import (
+    QEasingCurve, QElapsedTimer, QPoint, QPointF, QRectF, QSize, Qt, QTimer, QVariantAnimation, Signal, Slot,
+)
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPainterPath, QPalette, QPen
+from PySide6.QtWidgets import (
+    QAbstractButton, QGraphicsOpacityEffect, QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget,
+)
+
+from .impostazioni import LINGUE, Impostazioni
+from .ponte_segnali_qt import PonteEventi
+from .tema import ACCENTO, AMBRA, GRIGIO, ROSSO, SFONDO, STILE_SUGGERIMENTO, TESTO, VERDE, carattere, colore
+
+ETICHETTE_FASE = {
+    "pronto": "Pronto",
+    "ascolto_loro": "Ascolto…",
+    "registrazione": "Registro…",
+    "riconoscimento": "Riconosco…",
+    "traduzione": "Traduco…",
+    "sintesi": "Sintetizzo…",
+    "riproduzione": "Parlo…",
+    "errore": "Errore",
+    "spento": "Spento",
+}
+_TINTE_FASE = {"pronto": VERDE, "errore": ROSSO, "spento": GRIGIO}
+
+ETICHETTE_LATENZA = {
+    "riconoscimento": "Riconoscimento",
+    "prima_frase": "Prima frase tradotta",
+    "primo_audio": "Primo audio",
+}
+SOGLIA_LATENZA_LENTA_MS = 3000
+
+PAVIMENTO_DB = -54.0
+TETTO_DB = -6.0
+
+
+def scala_livello(rms: float) -> float:
+    """Da RMS lineare a posizione sul misuratore. In decibel, così il parlato normale riempie metà scala."""
+    if rms <= 0.0:
+        return 0.0
+    db = 20.0 * math.log10(rms)
+    return min(1.0, max(0.0, (db - PAVIMENTO_DB) / (TETTO_DB - PAVIMENTO_DB)))
+
+
+def formatta_latenza(ms: float) -> str:
+    decimi = int(max(0.0, ms) / 100 + 0.5)
+    return f"{decimi // 10},{decimi % 10} s"
+
+
+def _tingi(etichetta: QLabel, tinta: QColor) -> None:
+    tavolozza = etichetta.palette()
+    tavolozza.setColor(QPalette.ColorRole.WindowText, tinta)
+    etichetta.setPalette(tavolozza)
+
+
+def _riga_testo(a_capo: bool = True) -> QLabel:
+    riga = QLabel()
+    # Il testo arriva da trascrizione e traduzione automatica: mai interpretarlo come HTML.
+    riga.setTextFormat(Qt.TextFormat.PlainText)
+    riga.setWordWrap(a_capo)
+    return riga
+
+
+class Puntino(QWidget):
+    def __init__(self, parent: QWidget | None = None):
+        super().__init__(parent)
+        self._tinta = QColor(GRIGIO)
+        self.setFixedSize(8, 8)
+
+    def imposta_tinta(self, tinta: str) -> None:
+        self._tinta = QColor(tinta)
+        self.update()
+
+    def tinta(self) -> str:
+        return self._tinta.name().upper()
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(self._tinta)
+        p.drawEllipse(QRectF(self.rect()))
+
+
+class Distintivo(QWidget):
+    ALTEZZA = 20
+    MARGINE = 8
+
+    def __init__(self, parent: QWidget | None = None):
+        super().__init__(parent)
+        self._testo = ""
+        self._campione = ""
+        self._tinta = QColor(GRIGIO)
+        self._carattere = carattere(11, QFont.Weight.Medium)
+        self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+
+    def imposta(self, testo: str, tinta: str, campione: str = "") -> None:
+        """campione: testo tipico che fissa la larghezza minima, così il distintivo non balla a ogni cifra."""
+        self._testo, self._campione, self._tinta = testo, campione, QColor(tinta)
+        self.updateGeometry()
+        self.update()
+
+    def testo(self) -> str:
+        return self._testo
+
+    def tinta(self) -> str:
+        return self._tinta.name().upper()
+
+    def sizeHint(self) -> QSize:
+        metrica = QFontMetrics(self._carattere)
+        larghezza = max(metrica.horizontalAdvance(self._testo), metrica.horizontalAdvance(self._campione))
+        return QSize(larghezza + 2 * self.MARGINE, self.ALTEZZA)
+
+    def minimumSizeHint(self) -> QSize:
+        return self.sizeHint()
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        sfondo = QColor(self._tinta)
+        sfondo.setAlphaF(0.14)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(sfondo)
+        p.drawRoundedRect(QRectF(self.rect()), self.ALTEZZA / 2, self.ALTEZZA / 2)
+        p.setFont(self._carattere)
+        p.setPen(self._tinta)
+        p.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, self._testo)
+
+
+class MisuratoreLivello(QWidget):
+    """Misuratore di picco a segmenti: sale quasi subito, scende morbido, si ridisegna solo se cambia."""
+
+    SEGMENTI = 12
+    LARGHEZZA_SEGMENTO = 3
+    PASSO = 5
+    ALTEZZA = 10
+    SALITA_S = 0.03
+    DISCESA_AL_S = 1.6
+    MUTO_DOPO_S = 0.3
+    MINIMO_VISIBILE = 0.004
+
+    def __init__(self, tinta: str, parent: QWidget | None = None):
+        super().__init__(parent)
+        self._acceso = QColor(tinta)
+        self._fondo = colore(TESTO, 0.12)
+        self._bersaglio = 0.0
+        self._mostrato = 0.0
+        self._dipinto = 0.0
+        self._eta_campione = 0.0
+        self.setFixedSize((self.SEGMENTI - 1) * self.PASSO + self.LARGHEZZA_SEGMENTO, self.ALTEZZA)
+
+    @property
+    def valore(self) -> float:
+        return self._mostrato
+
+    def in_movimento(self) -> bool:
+        return self._mostrato > 0.0 or self._bersaglio > 0.0
+
+    def imposta_rms(self, rms: float) -> None:
+        self._bersaglio = scala_livello(rms)
+        self._eta_campione = 0.0
+
+    def avanza(self, dt: float) -> bool:
+        """Fa passare dt secondi. Restituisce False quando il misuratore è fermo a zero."""
+        self._eta_campione += dt
+        if self._eta_campione > self.MUTO_DOPO_S:
+            # Il motore ha smesso di mandare campioni: senza questo l'ultimo livello resterebbe acceso.
+            self._bersaglio = 0.0
+        if self._bersaglio > self._mostrato:
+            self._mostrato += (self._bersaglio - self._mostrato) * (1.0 - math.exp(-dt / self.SALITA_S))
+        else:
+            self._mostrato = max(self._bersaglio, self._mostrato - self.DISCESA_AL_S * dt)
+        if self._mostrato < self.MINIMO_VISIBILE and self._bersaglio == 0.0:
+            self._mostrato = 0.0
+        self._ridisegna_se_cambiato()
+        return self.in_movimento()
+
+    def assesta(self) -> None:
+        self._mostrato = self._bersaglio
+        self._ridisegna_se_cambiato()
+
+    def azzera(self) -> None:
+        self._bersaglio = self._mostrato = 0.0
+        self._ridisegna_se_cambiato()
+
+    def _ridisegna_se_cambiato(self) -> None:
+        if abs(self._mostrato - self._dipinto) >= self.MINIMO_VISIBILE or (self._mostrato == 0.0) != (self._dipinto == 0.0):
+            self.update()
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setPen(Qt.PenStyle.NoPen)
+        pieni = self._mostrato * self.SEGMENTI
+        raggio = self.LARGHEZZA_SEGMENTO / 2
+        for i in range(self.SEGMENTI):
+            segmento = QRectF(i * self.PASSO, 0, self.LARGHEZZA_SEGMENTO, self.ALTEZZA)
+            p.setBrush(self._fondo)
+            p.drawRoundedRect(segmento, raggio, raggio)
+            quota = min(1.0, max(0.0, pieni - i))
+            if quota > 0.0:
+                acceso = QColor(self._acceso)
+                acceso.setAlphaF(quota)
+                p.setBrush(acceso)
+                p.drawRoundedRect(segmento, raggio, raggio)
+        self._dipinto = self._mostrato
+
+
+def _disegna_microfono(p: QPainter) -> None:
+    p.drawRoundedRect(QRectF(-3.0, -7.5, 6.0, 10.0), 3.0, 3.0)
+    staffa = QPainterPath()
+    conca = QRectF(-5.5, -6.5, 11.0, 11.0)
+    staffa.arcMoveTo(conca, 180)
+    staffa.arcTo(conca, 180, 180)
+    staffa.moveTo(0.0, 4.5)
+    staffa.lineTo(0.0, 7.5)
+    staffa.moveTo(-3.0, 7.5)
+    staffa.lineTo(3.0, 7.5)
+    p.drawPath(staffa)
+
+
+def _disegna_ingranaggio(p: QPainter) -> None:
+    denti, raggio_denti, raggio_corpo = 8, 7.4, 5.5
+    passo = 2 * math.pi / denti
+    profilo = QPainterPath()
+    for i in range(denti):
+        for raggio, scarto in ((raggio_corpo, -0.27), (raggio_denti, -0.15), (raggio_denti, 0.15), (raggio_corpo, 0.27)):
+            angolo = (i + scarto) * passo
+            punto = QPointF(raggio * math.cos(angolo), raggio * math.sin(angolo))
+            if profilo.elementCount() == 0:
+                profilo.moveTo(punto)
+            else:
+                profilo.lineTo(punto)
+    profilo.closeSubpath()
+    p.drawPath(profilo)
+    p.drawEllipse(QPointF(0.0, 0.0), 2.3, 2.3)
+
+
+def _disegna_chiusura(p: QPainter) -> None:
+    p.drawLine(QPointF(-4.5, -4.5), QPointF(4.5, 4.5))
+    p.drawLine(QPointF(-4.5, 4.5), QPointF(4.5, -4.5))
+
+
+_DISEGNI = {"microfono": _disegna_microfono, "ingranaggio": _disegna_ingranaggio, "chiusura": _disegna_chiusura}
+
+
+class PulsanteIcona(QAbstractButton):
+    """Pulsante tondo con icona disegnata a mano: stesso aspetto su ogni sistema, niente emoji."""
+
+    LATO = 30
+
+    def __init__(self, disegno: str, suggerimento: str, parent: QWidget | None = None):
+        super().__init__(parent)
+        self._disegno = _DISEGNI[disegno]
+        self._attivo = False
+        self.setFixedSize(self.LATO, self.LATO)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.setAttribute(Qt.WidgetAttribute.WA_Hover)
+        self.setToolTip(suggerimento)
+        self.setAccessibleName(suggerimento)
+
+    def attivo(self) -> bool:
+        return self._attivo
+
+    def imposta_attivo(self, attivo: bool) -> None:
+        if attivo != self._attivo:
+            self._attivo = attivo
+            self.update()
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        sopra = self.underMouse()
+        if not self.isEnabled():
+            fondo, tratto = colore(TESTO, 0.04), colore(TESTO, 0.28)
+        elif self._attivo:
+            fondo, tratto = QColor(ACCENTO), QColor("#FFFFFF")
+        else:
+            fondo = colore(TESTO, 0.20 if self.isDown() else 0.13 if sopra else 0.06)
+            tratto = colore(TESTO, 1.0 if sopra else 0.82)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(fondo)
+        p.drawEllipse(QRectF(self.rect()))
+        p.translate(self.width() / 2, self.height() / 2)
+        p.setPen(QPen(tratto, 1.5, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        self._disegno(p)
+
+
+class PulsanteParla(PulsanteIcona):
+    """Premi e tieni premuto. Vale la pressione reale del mouse, anche se il cursore esce dal pulsante."""
+
+    tenuto = Signal(bool)
+
+    def __init__(self, parent: QWidget | None = None):
+        super().__init__("microfono", "Tieni premuto per parlare", parent)
+        self._premuto = False
+
+    def premuto(self) -> bool:
+        return self._premuto
+
+    def rilascia(self) -> None:
+        if self._premuto:
+            self._premuto = False
+            self.tenuto.emit(False)
+
+    def mousePressEvent(self, e):
+        if e.button() == Qt.MouseButton.LeftButton and not self._premuto:
+            self._premuto = True
+            self.tenuto.emit(True)
+        e.accept()
+
+    def mouseMoveEvent(self, e):
+        e.accept()
+
+    def mouseReleaseEvent(self, e):
+        if e.button() == Qt.MouseButton.LeftButton:
+            self.rilascia()
+        e.accept()
+
+
+class PulsanteTesto(QAbstractButton):
+    ALTEZZA = 28
+
+    def __init__(self, testo: str, tinta: str, parent: QWidget | None = None):
+        super().__init__(parent)
+        self.setText(testo)
+        self._tinta = QColor(tinta)
+        self._carattere = carattere(12, QFont.Weight.DemiBold)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.setAttribute(Qt.WidgetAttribute.WA_Hover)
+        self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+
+    def sizeHint(self) -> QSize:
+        return QSize(QFontMetrics(self._carattere).horizontalAdvance(self.text()) + 30, self.ALTEZZA)
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        fondo = QColor(self._tinta)
+        fondo.setAlphaF(0.36 if self.isDown() else 0.26 if self.underMouse() else 0.16)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(fondo)
+        p.drawRoundedRect(QRectF(self.rect()), self.ALTEZZA / 2, self.ALTEZZA / 2)
+        p.setFont(self._carattere)
+        p.setPen(self._tinta)
+        p.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, self.text())
+
+
+class PannelloFrasiTrattenute(QWidget):
+    """Frasi ferme perché le cifre non tornano: una alla volta, in ordine di arrivo, finché non si decide."""
+
+    decisa = Signal(int, bool)
+
+    STACCO = 10
+
+    def __init__(self, parent: QWidget | None = None):
+        super().__init__(parent)
+        self._coda: list[tuple[int, str, str]] = []
+
+        self.riga_frase = _riga_testo()
+        _tingi(self.riga_frase, QColor(TESTO))
+        self.titolo_motivo = _riga_testo(a_capo=False)
+        self.titolo_motivo.setText("Cifre da controllare")
+        self.titolo_motivo.setFont(carattere(12, QFont.Weight.DemiBold))
+        _tingi(self.titolo_motivo, QColor(AMBRA))
+        self.riga_motivo = _riga_testo()
+        self.riga_motivo.setFont(carattere(12))
+        _tingi(self.riga_motivo, colore(AMBRA, 0.86))
+        self.contatore = _riga_testo(a_capo=False)
+        self.contatore.setFont(carattere(11))
+        self.contatore.setAlignment(Qt.AlignmentFlag.AlignRight)
+        _tingi(self.contatore, QColor(GRIGIO))
+
+        self.pulsante_invia = PulsanteTesto("Invia", AMBRA)
+        self.pulsante_invia.setToolTip("Pronuncia la frase così com'è")
+        self.pulsante_invia.clicked.connect(lambda: self._decidi(True))
+        self.pulsante_scarta = PulsanteTesto("Scarta", TESTO)
+        self.pulsante_scarta.setToolTip("Non pronunciare questa frase")
+        self.pulsante_scarta.clicked.connect(lambda: self._decidi(False))
+
+        motivo = QHBoxLayout()
+        motivo.setSpacing(8)
+        motivo.addWidget(self.titolo_motivo, 0, Qt.AlignmentFlag.AlignTop)
+        motivo.addWidget(self.riga_motivo, 1, Qt.AlignmentFlag.AlignTop)
+        testi = QVBoxLayout()
+        testi.setSpacing(4)
+        testi.addStretch(1)
+        testi.addWidget(self.riga_frase)
+        testi.addLayout(motivo)
+        testi.addStretch(1)
+
+        pulsanti = QHBoxLayout()
+        pulsanti.setSpacing(8)
+        pulsanti.addWidget(self.pulsante_invia)
+        pulsanti.addWidget(self.pulsante_scarta)
+        azioni = QVBoxLayout()
+        azioni.setSpacing(4)
+        azioni.addLayout(pulsanti)
+        azioni.addWidget(self.contatore)
+
+        riga = QHBoxLayout(self)
+        riga.setContentsMargins(14, self.STACCO + 10, 12, 10)
+        riga.setSpacing(18)
+        riga.addLayout(testi, 1)
+        riga.addLayout(azioni, 0)
+        riga.setAlignment(azioni, Qt.AlignmentFlag.AlignVCenter)
+        self.imposta_dimensione(15)
+        self.hide()
+
+    def imposta_dimensione(self, pixel: int) -> None:
+        self.riga_frase.setFont(carattere(pixel, QFont.Weight.Medium))
+
+    def in_attesa(self) -> list[int]:
+        return [id_frase for id_frase, _, _ in self._coda]
+
+    def aggiungi(self, id_frase: int, frase: str, dettaglio: str) -> None:
+        voce = (id_frase, frase.strip(), dettaglio.strip())
+        for i, (esistente, _, _) in enumerate(self._coda):
+            if esistente == id_frase:
+                self._coda[i] = voce
+                break
+        else:
+            self._coda.append(voce)
+        self._mostra_prima()
+
+    def svuota(self) -> None:
+        self._coda.clear()
+        self._mostra_prima()
+
+    def _decidi(self, invia: bool) -> None:
+        if not self._coda:
+            return
+        id_frase = self._coda.pop(0)[0]
+        self._mostra_prima()
+        self.decisa.emit(id_frase, invia)
+
+    def _mostra_prima(self) -> None:
+        if not self._coda:
+            self.hide()
+            return
+        _, frase, dettaglio = self._coda[0]
+        self.riga_frase.setText(frase)
+        self.riga_motivo.setText(dettaglio or "non coincidono con l'originale")
+        altre = len(self._coda) - 1
+        self.contatore.setText("un'altra in attesa" if altre == 1 else f"altre {altre} in attesa")
+        self.contatore.setVisible(altre > 0)
+        self.show()
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setPen(QPen(colore(AMBRA, 0.30), 1))
+        p.setBrush(colore(AMBRA, 0.09))
+        p.drawRoundedRect(QRectF(self.rect()).adjusted(0.5, self.STACCO + 0.5, -0.5, -0.5), 10, 10)
+
+
+class RigaAvviso(QWidget):
+    """Una sola riga, ambra per gli avvisi e rossa per gli errori. Dopo `congeda` si dissolve da sola."""
+
+    sparita = Signal()
+
+    LATO_SIMBOLO = 14
+    STACCO = 9
+
+    def __init__(self, parent: QWidget | None = None):
+        super().__init__(parent)
+        self._tinta = QColor(AMBRA)
+        self._errore = False
+        self._durata_dissolvenza_ms = 450
+        self.testo = _riga_testo()
+        self.testo.setFont(carattere(12))
+        riga = QHBoxLayout(self)
+        riga.setContentsMargins(self.LATO_SIMBOLO + 7, self.STACCO, 0, 0)
+        riga.addWidget(self.testo)
+
+        self._effetto = QGraphicsOpacityEffect(self)
+        self._effetto.setOpacity(1.0)
+        self.setGraphicsEffect(self._effetto)
+        self._attesa = QTimer(self)
+        self._attesa.setSingleShot(True)
+        self._attesa.timeout.connect(self._dissolvi)
+        self._dissolvenza = QVariantAnimation(self)
+        self._dissolvenza.setStartValue(1.0)
+        self._dissolvenza.setEndValue(0.0)
+        self._dissolvenza.valueChanged.connect(self._effetto.setOpacity)
+        self._dissolvenza.finished.connect(self._sparisci)
+        self.hide()
+
+    def e_errore(self) -> bool:
+        return self._errore
+
+    def errore_in_vista(self) -> bool:
+        return self._errore and not self.isHidden()
+
+    def mostra(self, testo: str, errore: bool) -> None:
+        self.trattieni()
+        self._errore = errore
+        self._tinta = QColor(ROSSO if errore else AMBRA)
+        _tingi(self.testo, self._tinta)
+        self.testo.setText(testo.strip())
+        self.show()
+        self.update()
+
+    def congeda(self, tra_ms: int, dissolvenza_ms: int) -> None:
+        """Fa partire il conto alla rovescia: passato il tempo la riga si dissolve e sparisce."""
+        self._durata_dissolvenza_ms = dissolvenza_ms
+        self._attesa.start(tra_ms)
+
+    def trattieni(self) -> None:
+        """Ferma il conto alla rovescia: la riga resta, a piena opacità, fino al prossimo `congeda`."""
+        self._attesa.stop()
+        self._dissolvenza.stop()
+        self._effetto.setOpacity(1.0)
+
+    def _dissolvi(self) -> None:
+        if self._durata_dissolvenza_ms <= 0:
+            self._sparisci()
+            return
+        self._dissolvenza.setDuration(self._durata_dissolvenza_ms)
+        self._dissolvenza.start()
+
+    def _sparisci(self) -> None:
+        self.hide()
+        self._effetto.setOpacity(1.0)
+        self.sparita.emit()
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        lato = self.LATO_SIMBOLO
+        p.translate(lato / 2, self.STACCO + QFontMetrics(self.testo.font()).height() / 2)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(self._tinta)
+        if self._errore:
+            p.drawEllipse(QPointF(0.0, 0.0), lato / 2 - 0.5, lato / 2 - 0.5)
+        else:
+            triangolo = QPainterPath()
+            triangolo.moveTo(0.0, -6.2)
+            triangolo.lineTo(6.8, 5.6)
+            triangolo.lineTo(-6.8, 5.6)
+            triangolo.closeSubpath()
+            p.setPen(QPen(self._tinta, 1.6, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+            p.drawPath(triangolo)
+        centro_punto = 3.3 if self._errore else 3.6
+        p.setPen(QPen(QColor(SFONDO), 1.6, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+        p.drawLine(QPointF(0.0, centro_punto - 6.4), QPointF(0.0, centro_punto - 2.6))
+        p.drawPoint(QPointF(0.0, centro_punto))
+
+
+class BarraSottotitoli(QWidget):
+    apri_impostazioni = Signal()
+    parla_premuto = Signal(bool)
+
+    LARGHEZZA = 760
+    RAGGIO = 16
+    FRASI_MIE_VISIBILI = 2
+    FRASI_MIE_IN_MEMORIA = 20
+    INTERVALLO_FOTOGRAMMA_MS = 16
+
+    def __init__(self, imp: Impostazioni, ponte: PonteEventi):
+        super().__init__(None, Qt.WindowType.Tool | Qt.WindowType.FramelessWindowHint
+                         | Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.WindowDoesNotAcceptFocus)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
+        # La barra non è mai la finestra attiva: senza questo Qt non mostrerebbe i suggerimenti dei pulsanti.
+        self.setAttribute(Qt.WidgetAttribute.WA_AlwaysShowToolTips)
+        # Le finestre Tool non chiudono l'app quando spariscono: questa è la finestra principale, quindi sì.
+        self.setAttribute(Qt.WidgetAttribute.WA_QuitOnClose)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.setWindowTitle("Voice Bridge")
+        self.setStyleSheet(STILE_SUGGERIMENTO)
+        self.setFixedWidth(self.LARGHEZZA)
+
+        self.durata_avviso_ms = 6000
+        self.durata_dissolvenza_ms = 450
+        self.durata_altezza_ms = 150
+
+        self._ponte = ponte
+        self._imp = imp
+        self._opacita = 0.88
+        self._fase = "spento"
+        self._ultimo_errore = ""
+        self._sottotitolo: tuple[str, str, bool] | None = None
+        self._frasi_mie: list[tuple[str, str]] = []
+        self._frasi_mie_superate = False
+        self._trascina: QPoint | None = None
+        self._ancora_in_basso = False
+        self._altezza_in_cambio = False
+        self._altezza_bersaglio = 0
+
+        self.punto_fase = Puntino()
+        self.etichetta_fase = _riga_testo(a_capo=False)
+        self.etichetta_lingue = _riga_testo(a_capo=False)
+        self.distintivo_modo = Distintivo()
+        self.distintivo_latenza = Distintivo()
+        self.distintivo_latenza.hide()
+        self.misuratore_loro = MisuratoreLivello(TESTO)
+        self.misuratore_mio = MisuratoreLivello(ACCENTO)
+        self.pulsante_parla = PulsanteParla()
+        self.pulsante_parla.tenuto.connect(self._parla_dal_pulsante)
+        self.pulsante_impostazioni = PulsanteIcona("ingranaggio", "Impostazioni")
+        self.pulsante_impostazioni.clicked.connect(self.apri_impostazioni)
+        self.pulsante_chiudi = PulsanteIcona("chiusura", "Chiudi Voice Bridge")
+        self.pulsante_chiudi.clicked.connect(self.close)
+
+        self.riga_loro = _riga_testo()
+        self.riga_originale = _riga_testo()
+        self.riga_originale.setContentsMargins(0, 3, 0, 0)
+        self.riga_mia = _riga_testo()
+        self.riga_mia.setContentsMargins(0, 7, 0, 0)
+        self.pannello_trattenute = PannelloFrasiTrattenute()
+        self.pannello_trattenute.decisa.connect(self._frase_decisa)
+        self.riga_avviso = RigaAvviso()
+        self.riga_avviso.sparita.connect(self._pianifica_altezza)
+
+        testata = QHBoxLayout()
+        testata.setSpacing(0)
+        for elemento in (self.punto_fase, 8, self.etichetta_fase, 12, self.etichetta_lingue, 10,
+                         self.distintivo_modo, 6, self.distintivo_latenza, None,
+                         self._etichetta_canale("loro"), 6, self.misuratore_loro, 14,
+                         self._etichetta_canale("tu"), 6, self.misuratore_mio, 16,
+                         self.pulsante_parla, 6, self.pulsante_impostazioni, 6, self.pulsante_chiudi):
+            if elemento is None:
+                testata.addStretch(1)
+            elif isinstance(elemento, int):
+                testata.addSpacing(elemento)
+            else:
+                testata.addWidget(elemento)
+
+        # Il contenuto ha sempre la sua altezza piena; la finestra gli scorre sopra mentre cambia altezza,
+        # così durante l'animazione niente viene schiacciato.
+        self._contenuto = QWidget(self)
+        self._colonna = QVBoxLayout(self._contenuto)
+        self._colonna.setContentsMargins(18, 12, 18, 14)
+        self._colonna.setSpacing(0)
+        self._colonna.addLayout(testata)
+        self._colonna.addSpacing(8)
+        for riga in (self.riga_loro, self.riga_originale, self.riga_mia, self.pannello_trattenute, self.riga_avviso):
+            self._colonna.addWidget(riga)
+
+        self._orologio_misuratori = QTimer(self)
+        self._orologio_misuratori.setTimerType(Qt.TimerType.PreciseTimer)
+        self._orologio_misuratori.setInterval(self.INTERVALLO_FOTOGRAMMA_MS)
+        self._orologio_misuratori.timeout.connect(self._fotogramma)
+        self._cronometro = QElapsedTimer()
+
+        self._ricalcolo_altezza = QTimer(self)
+        self._ricalcolo_altezza.setSingleShot(True)
+        self._ricalcolo_altezza.setInterval(0)
+        self._ricalcolo_altezza.timeout.connect(self._aggiorna_altezza)
+        self._animazione_altezza = QVariantAnimation(self)
+        self._animazione_altezza.setEasingCurve(QEasingCurve.Type.OutCubic)
+        self._animazione_altezza.valueChanged.connect(self._imposta_altezza)
+
+        ponte.segnale_livello_audio.connect(self.imposta_livello)
+        ponte.segnale_stato.connect(self.imposta_fase)
+        ponte.segnale_sottotitolo_loro.connect(self.mostra_sottotitolo_loro)
+        ponte.segnale_frase_mia.connect(self.aggiungi_frase_mia)
+        ponte.segnale_avviso_cifre.connect(self.trattieni_frase)
+        ponte.segnale_avviso.connect(self.mostra_avviso)
+        ponte.segnale_latenza.connect(self.mostra_latenza)
+        ponte.segnale_errore.connect(self.mostra_errore)
+
+        self.applica(imp)
+        # Finché il motore non dice altro, la barra non promette niente: parte da "spento".
+        self.imposta_fase("spento")
+        self._aggiorna_altezza(animata=False)
+
+    @property
+    def impostazioni(self) -> Impostazioni:
+        return self._imp
+
+    @property
+    def fase(self) -> str:
+        return self._fase
+
+    @staticmethod
+    def _etichetta_canale(nome: str) -> QLabel:
+        etichetta = _riga_testo(a_capo=False)
+        etichetta.setText(nome)
+        etichetta.setFont(carattere(11))
+        _tingi(etichetta, colore(GRIGIO, 0.9))
+        return etichetta
+
+    # ---- impostazioni
+
+    @Slot(object)
+    def applica(self, imp: Impostazioni) -> None:
+        self._imp = imp
+        self._opacita = min(100, max(40, imp.opacita)) / 100
+        dimensione = imp.dimensione_testo
+
+        carattere_fase = carattere(12, QFont.Weight.Medium)
+        self.etichetta_fase.setFont(carattere_fase)
+        metrica = QFontMetrics(carattere_fase)
+        # Larghezza fissa: quando la fase cambia, il resto della testata non si sposta.
+        self.etichetta_fase.setFixedWidth(max(metrica.horizontalAdvance(t) for t in ETICHETTE_FASE.values()) + 2)
+        _tingi(self.etichetta_fase, QColor(TESTO))
+
+        mia = LINGUE.get(imp.mia_lingua, imp.mia_lingua)
+        loro = LINGUE.get(imp.lingua_interlocutore, imp.lingua_interlocutore)
+        self.etichetta_lingue.setFont(carattere(12))
+        self.etichetta_lingue.setText(f"{loro} → {mia}")
+        _tingi(self.etichetta_lingue, QColor(GRIGIO))
+
+        if imp.solo_locale:
+            self.distintivo_modo.imposta("solo locale", VERDE)
+            self.distintivo_modo.setToolTip("Nessun audio o testo esce da questo PC")
+        elif imp.cloud_attivo:
+            self.distintivo_modo.imposta("cloud", AMBRA)
+            self.distintivo_modo.setToolTip("Il testo delle frasi viene inviato al provider cloud scelto")
+        else:
+            self.distintivo_modo.imposta("locale", GRIGIO)
+            self.distintivo_modo.setToolTip("I motori scelti sono locali, ma il blocco «solo locale» è spento")
+
+        self.riga_originale.setFont(carattere(max(10, dimensione - 1)))
+        _tingi(self.riga_originale, QColor(GRIGIO))
+        self.riga_mia.setFont(carattere(dimensione))
+        self.pannello_trattenute.imposta_dimensione(dimensione)
+        self.pulsante_parla.setToolTip(f"Tieni premuto per parlare (oppure {imp.tasto_parla})")
+
+        self._escludi_da_cattura(imp.nascondi_in_condivisione)
+        self._dipingi_sottotitolo()
+        self._dipingi_frase_mia()
+        self.update()
+        self._pianifica_altezza()
+
+    # ---- eventi dal motore
+
+    @Slot(str, float)
+    def imposta_livello(self, canale: str, rms: float) -> None:
+        misuratore = {"loro": self.misuratore_loro, "mio": self.misuratore_mio}.get(canale)
+        if misuratore is None:
+            return
+        misuratore.imposta_rms(rms)
+        # Nel silenzio arrivano comunque 20-30 campioni al secondo: l'orologio parte solo se c'è qualcosa da muovere.
+        if misuratore.in_movimento() and self.isVisible() and not self._orologio_misuratori.isActive():
+            self._cronometro.start()
+            self._orologio_misuratori.start()
+
+    @Slot(str)
+    def imposta_fase(self, fase: str) -> None:
+        precedente, self._fase = self._fase, fase
+        self.punto_fase.imposta_tinta(_TINTE_FASE.get(fase, ACCENTO if fase in ETICHETTE_FASE else GRIGIO))
+        self.etichetta_fase.setText(ETICHETTE_FASE.get(fase, fase.replace("_", " ").capitalize()))
+        if fase == "registrazione" and precedente != "registrazione":
+            # Nuovo turno: l'anteprima del turno prima resta, ma attenuata, finché non arriva la prima frase nuova.
+            self._frasi_mie_superate = bool(self._frasi_mie)
+        spento = fase == "spento"
+        if spento:
+            # Motore fermo (avvio, o riavvio dopo un cambio di impostazioni): le frasi che teneva in sospeso
+            # non esistono più, e il microfono sulla barra non avrebbe nessuno ad ascoltarlo.
+            self.misuratore_loro.azzera()
+            self.misuratore_mio.azzera()
+            self.pannello_trattenute.svuota()
+            self.pulsante_parla.rilascia()
+        self.pulsante_parla.setEnabled(not spento)
+        if self.riga_avviso.errore_in_vista():
+            if fase == "errore":
+                # Finché il motore resta in errore il motivo deve restare leggibile: sparirebbe in sei secondi
+                # lasciando una barra ferma senza spiegazione (per esempio dopo un avvio non riuscito).
+                self.riga_avviso.trattieni()
+            elif precedente == "errore":
+                self.riga_avviso.congeda(self.durata_avviso_ms, self.durata_dissolvenza_ms)
+        self._aggiorna_suggerimento_fase()
+        self._aggiorna_pulsante_parla()
+        if self._sottotitolo is None:
+            self._dipingi_sottotitolo()
+        self._dipingi_frase_mia()
+        self._pianifica_altezza()
+
+    def _aggiorna_suggerimento_fase(self) -> None:
+        motivo = self._ultimo_errore if self._fase == "errore" else ""
+        self.etichetta_fase.setToolTip(motivo)
+        self.punto_fase.setToolTip(motivo)
+
+    @Slot(str, str, bool)
+    def mostra_sottotitolo_loro(self, traduzione: str, originale: str, definitivo: bool) -> None:
+        traduzione, originale = traduzione.strip(), originale.strip()
+        principale = traduzione or originale
+        self._sottotitolo = (principale, originale if traduzione else "", definitivo) if principale else None
+        self._dipingi_sottotitolo()
+        self._pianifica_altezza()
+
+    @Slot(str, str)
+    def aggiungi_frase_mia(self, traduzione: str, originale: str) -> None:
+        if not traduzione.strip():
+            return
+        if self._frasi_mie_superate:
+            self._frasi_mie.clear()
+            self._frasi_mie_superate = False
+        self._frasi_mie.append((traduzione.strip(), originale.strip()))
+        del self._frasi_mie[:-self.FRASI_MIE_IN_MEMORIA]
+        self._dipingi_frase_mia()
+        self._pianifica_altezza()
+
+    @Slot(int, str, str)
+    def trattieni_frase(self, id_frase: int, frase: str, dettaglio: str) -> None:
+        self.pannello_trattenute.aggiungi(id_frase, frase, dettaglio)
+        self._pianifica_altezza()
+
+    @Slot(str)
+    def mostra_avviso(self, testo: str) -> None:
+        self._mostra_riga_avviso(testo, errore=False)
+
+    @Slot(str)
+    def mostra_errore(self, testo: str) -> None:
+        self._ultimo_errore = testo.strip()
+        self._aggiorna_suggerimento_fase()
+        self._mostra_riga_avviso(testo, errore=True)
+
+    @Slot(object)
+    def mostra_latenza(self, ms: dict) -> None:
+        tempi = {k: float(v) for k, v in ms.items()
+                 if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)}
+        if not tempi:
+            return
+        principale = next((tempi[k] for k in ("primo_audio", "prima_frase", "riconoscimento") if k in tempi),
+                          max(tempi.values()))
+        lenta = principale > SOGLIA_LATENZA_LENTA_MS
+        self.distintivo_latenza.imposta(formatta_latenza(principale), AMBRA if lenta else GRIGIO, campione="0,0 s")
+        self.distintivo_latenza.setToolTip("\n".join(
+            f"{ETICHETTE_LATENZA.get(k, k.replace('_', ' ').capitalize())}: {formatta_latenza(v)}"
+            for k, v in tempi.items()))
+        self.distintivo_latenza.show()
+
+    # ---- disegno dei testi
+
+    def _dipingi_sottotitolo(self) -> None:
+        dimensione = self._imp.dimensione_testo + 3
+        if self._sottotitolo is None:
+            self.riga_loro.setFont(carattere(dimensione))
+            _tingi(self.riga_loro, QColor(GRIGIO))
+            principale, secondaria = self._testi_a_riposo()
+            self.riga_loro.setText(principale)
+            self.riga_originale.setText(secondaria)
+            self.riga_originale.show()
+            return
+        testo, originale, definitivo = self._sottotitolo
+        self.riga_loro.setFont(carattere(dimensione, QFont.Weight.DemiBold, corsivo=not definitivo))
+        _tingi(self.riga_loro, colore(TESTO, 1.0 if definitivo else 0.62))
+        self.riga_loro.setText(testo)
+        self.riga_originale.setText(originale)
+        self.riga_originale.setVisible(bool(originale) and self._imp.mostra_originale)
+
+    def _testi_a_riposo(self) -> tuple[str, str]:
+        if self._fase == "spento":
+            return "Traduzione non attiva.", "I sottotitoli compaiono qui appena il motore è pronto."
+        if self._fase == "errore":
+            return ("Traduzione ferma per un errore.",
+                    "Il motivo è nella riga rossa. Le impostazioni si aprono dall'ingranaggio.")
+        tasto = self._imp.tasto_parla
+        if self._imp.modalita_tasto == "alterna":
+            come = f"Per parlare premi {tasto} e ripremilo per finire, oppure tieni premuto il microfono."
+        else:
+            come = f"Per parlare tieni premuto {tasto}, oppure il microfono qui a destra."
+        return "I sottotitoli compaiono qui quando qualcuno parla.", come
+
+    def _dipingi_frase_mia(self) -> None:
+        if not self._frasi_mie:
+            self.riga_mia.hide()
+            return
+        visibili = self._frasi_mie[-self.FRASI_MIE_VISIBILI:]
+        testo = " ".join(traduzione for traduzione, _ in visibili)
+        if len(visibili) < len(self._frasi_mie):
+            testo = "… " + testo
+        self.riga_mia.setText(f"Tu → {testo}")
+        # Il motore ripete l'originale dell'intero turno a ogni frase: nel suggerimento compare una volta sola.
+        self.riga_mia.setToolTip(" ".join(dict.fromkeys(originale for _, originale in self._frasi_mie if originale)))
+        _tingi(self.riga_mia, colore(ACCENTO, 0.45 if self._frasi_mie_superate else 1.0))
+        self.riga_mia.show()
+
+    def _mostra_riga_avviso(self, testo: str, errore: bool) -> None:
+        if not testo.strip():
+            return
+        self.riga_avviso.mostra(testo, errore)
+        if not (errore and self._fase == "errore"):
+            self.riga_avviso.congeda(self.durata_avviso_ms, self.durata_dissolvenza_ms)
+        self._pianifica_altezza()
+
+    # ---- azioni dell'utente
+
+    def _parla_dal_pulsante(self, premuto: bool) -> None:
+        self._aggiorna_pulsante_parla()
+        self.parla_premuto.emit(premuto)
+        self._ponte.parla.emit(premuto)
+
+    def _aggiorna_pulsante_parla(self) -> None:
+        self.pulsante_parla.imposta_attivo(self.pulsante_parla.premuto() or self._fase == "registrazione")
+
+    def _frase_decisa(self, id_frase: int, invia: bool) -> None:
+        self._pianifica_altezza()
+        self._ponte.conferma_frase.emit(id_frase, invia)
+
+    # ---- misuratori
+
+    def _fotogramma(self) -> None:
+        dt = min(0.1, self._cronometro.nsecsElapsed() / 1e9)
+        self._cronometro.restart()
+        in_movimento = [m.avanza(dt) for m in (self.misuratore_loro, self.misuratore_mio)]
+        if not any(in_movimento):
+            self._orologio_misuratori.stop()
+
+    # ---- altezza della barra
+
+    def sizeHint(self) -> QSize:
+        return QSize(self.LARGHEZZA, self._altezza_contenuto())
+
+    def assesta(self) -> None:
+        """Porta subito a termine le transizioni in corso. Serve ad anteprime e test, non al normale uso."""
+        self._ricalcolo_altezza.stop()
+        self._aggiorna_altezza(animata=False)
+        self.misuratore_loro.assesta()
+        self.misuratore_mio.assesta()
+
+    def _altezza_contenuto(self) -> int:
+        self._colonna.invalidate()
+        self._colonna.activate()
+        if self._colonna.hasHeightForWidth():
+            return self._colonna.totalHeightForWidth(self.LARGHEZZA)
+        return self._colonna.totalSizeHint().height()
+
+    def _pianifica_altezza(self) -> None:
+        if not self._ricalcolo_altezza.isActive():
+            self._ricalcolo_altezza.start()
+
+    def _aggiorna_altezza(self, animata: bool = True) -> None:
+        altezza = self._altezza_contenuto()
+        self._contenuto.setGeometry(0, 0, self.LARGHEZZA, altezza)
+        in_corso = self._animazione_altezza.state() == QVariantAnimation.State.Running
+        if altezza == self._altezza_bersaglio and (in_corso and animata or self.height() == altezza):
+            return
+        self._altezza_bersaglio = altezza
+        self._animazione_altezza.stop()
+        if not animata or not self.isVisible() or self.durata_altezza_ms <= 0:
+            self._imposta_altezza(altezza)
+            return
+        self._animazione_altezza.setDuration(self.durata_altezza_ms)
+        self._animazione_altezza.setStartValue(float(self.height()))
+        self._animazione_altezza.setEndValue(float(altezza))
+        self._animazione_altezza.start()
+
+    def _scegli_ancora(self) -> None:
+        # In basso sullo schermo la barra cresce verso l'alto, come i sottotitoli; in alto cresce verso il basso.
+        # Si decide solo quando la barra viene posata, non a ogni cambio di altezza: altrimenti vicino alla
+        # metà dello schermo crescere e accorciarsi la farebbero scivolare.
+        schermo = self.screen()
+        self._ancora_in_basso = (schermo is not None
+                                 and self.geometry().center().y() > schermo.availableGeometry().center().y())
+
+    def _imposta_altezza(self, altezza: float) -> None:
+        altezza = int(round(altezza))
+        geometria = self.geometry()
+        y = geometria.y() + geometria.height() - altezza if self._ancora_in_basso else geometria.y()
+        self._altezza_in_cambio = True
+        try:
+            self.setGeometry(geometria.x(), y, self.LARGHEZZA, altezza)
+        finally:
+            self._altezza_in_cambio = False
+
+    # ---- finestra
+
+    def showEvent(self, e):
+        super().showEvent(e)
+        self._non_attivare_mai()
+        self._escludi_da_cattura(self._imp.nascondi_in_condivisione)
+        self._scegli_ancora()
+        self._aggiorna_altezza(animata=False)
+
+    def moveEvent(self, e):
+        super().moveEvent(e)
+        if not self._altezza_in_cambio:
+            self._scegli_ancora()
+
+    def hideEvent(self, e):
+        # Un microfono rimasto aperto a barra nascosta sarebbe un problema serio: si chiude sempre.
+        self.pulsante_parla.rilascia()
+        self._orologio_misuratori.stop()
+        super().hideEvent(e)
+
+    def closeEvent(self, e):
+        self.pulsante_parla.rilascia()
+        for figlia in self.findChildren(QWidget):
+            # Qt non chiude da solo le finestre figlie: le impostazioni resterebbero aperte senza più la barra.
+            if figlia.isWindow():
+                figlia.close()
+        super().closeEvent(e)
+
+    def _non_attivare_mai(self) -> None:
+        """Windows: un clic sulla barra non deve togliere il fuoco a Zoom o Teams."""
+        if sys.platform != "win32":
+            return
+        try:
+            import ctypes
+            from ctypes import wintypes
+
+            stile_esteso, non_attivare = -20, 0x08000000  # GWL_EXSTYLE, WS_EX_NOACTIVATE
+            utente = ctypes.windll.user32
+            leggi = getattr(utente, "GetWindowLongPtrW", utente.GetWindowLongW)
+            scrivi = getattr(utente, "SetWindowLongPtrW", utente.SetWindowLongW)
+            leggi.restype = scrivi.restype = ctypes.c_ssize_t
+            leggi.argtypes = [wintypes.HWND, ctypes.c_int]
+            scrivi.argtypes = [wintypes.HWND, ctypes.c_int, ctypes.c_ssize_t]
+            maniglia = wintypes.HWND(int(self.winId()))
+            scrivi(maniglia, stile_esteso, leggi(maniglia, stile_esteso) | non_attivare)
+        except Exception:  # noqa: BLE001 - Qt imposta già lo stesso stile: questa è solo una seconda cintura
+            pass
+
+    def _escludi_da_cattura(self, nascondi: bool) -> bool:
+        """Windows 10 2004+: la barra resta visibile a te ma esce nera/assente da condivisioni, registrazioni e
+        screenshot (WDA_EXCLUDEFROMCAPTURE). Sulla barra passano frasi e dati della chiamata: non vanno condivisi."""
+        if sys.platform != "win32" or not self.testAttribute(Qt.WidgetAttribute.WA_WState_Created):
+            return False
+        try:
+            import ctypes
+            from ctypes import wintypes
+
+            escludi, nessuna = 0x11, 0x0  # WDA_EXCLUDEFROMCAPTURE, WDA_NONE
+            utente = ctypes.windll.user32
+            utente.SetWindowDisplayAffinity.argtypes = [wintypes.HWND, wintypes.DWORD]
+            return bool(utente.SetWindowDisplayAffinity(wintypes.HWND(int(self.winId())), escludi if nascondi else nessuna))
+        except Exception:  # noqa: BLE001
+            return False
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setPen(QPen(colore("#FFFFFF", 0.07), 1))
+        p.setBrush(colore(SFONDO, self._opacita))
+        p.drawRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), self.RAGGIO, self.RAGGIO)
+
+    def mousePressEvent(self, e):
+        if e.button() == Qt.MouseButton.LeftButton:
+            self._trascina = e.globalPosition().toPoint() - self.frameGeometry().topLeft()
+            e.accept()
+
+    def mouseMoveEvent(self, e):
+        if self._trascina is not None and e.buttons() & Qt.MouseButton.LeftButton:
+            self.move(e.globalPosition().toPoint() - self._trascina)
+            e.accept()
+
+    def mouseReleaseEvent(self, e):
+        self._trascina = None
+        e.accept()

@@ -1,0 +1,149 @@
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from vb.glossario_termini_soc import Glossario  # noqa: E402
+from vb.mascheramento_dati_sensibili import MascheratoreDati  # noqa: E402
+from vb.verifica_cifre_date import confronta  # noqa: E402
+
+
+class TestMascheramento(unittest.TestCase):
+    def setUp(self):
+        self.m = MascheratoreDati(termini_riservati=["ProgettoAquila"], da_non_mascherare=["Azienda"])
+
+    def _maschera(self, testo):
+        esito = self.m.maschera(testo)
+        return esito.testo, esito.mappa
+
+    def test_ip_host_utente_email(self):
+        t, mappa = self._maschera("Riavvia SRV-DC01 su 10.20.1.5 per l'utente mrossi, scrivi a soc@banca.it")
+        for segreto in ("SRV-DC01", "10.20.1.5", "mrossi", "soc@banca.it"):
+            self.assertNotIn(segreto, t)
+        self.assertEqual(set(mappa.values()), {"SRV-DC01", "10.20.1.5", "mrossi", "soc@banca.it"})
+
+    def test_dominio_utente_percorso_hash_mac(self):
+        h = "d41d8cd98f00b204e9800998ecf8427e"
+        t, _ = self._maschera(rf"Login di CORP\fbianchi da C:\Users\fb\temp, hash {h}, MAC 00:1A:2B:3C:4D:5E")
+        for segreto in (r"CORP\fbianchi", r"C:\Users\fb\temp", h, "00:1A:2B:3C:4D:5E"):
+            self.assertNotIn(segreto, t)
+
+    def test_fqdn_e_cidr(self):
+        t, _ = self._maschera("Blocca 192.168.10.0/24 verso web01.intra.local")
+        self.assertNotIn("192.168.10.0/24", t)
+        self.assertNotIn("web01.intra.local", t)
+
+    def test_cve_e_consentiti_restano(self):
+        t, mappa = self._maschera("CVE-2024-3400 rilevata da Azienda")
+        self.assertIn("CVE-2024-3400", t)
+        self.assertIn("Azienda", t)
+        self.assertEqual(mappa, {})
+
+    def test_riservati(self):
+        t, _ = self._maschera("Il progettoaquila è in ritardo")
+        self.assertNotIn("progettoaquila", t.lower())
+
+    def test_stesso_valore_stesso_segnaposto(self):
+        t, mappa = self._maschera("10.0.0.1 e poi ancora 10.0.0.1")
+        self.assertEqual(len(mappa), 1)
+        self.assertEqual(t.count("[IP1]"), 2)
+
+    def test_ripristino_tollerante(self):
+        _, mappa = self._maschera("Isola SRV-DC01 e 10.0.0.9")
+        tradotto = "Isolate [host 1] and [ip1] now"
+        rimesso, persi = MascheratoreDati.ripristina(tradotto, mappa)
+        self.assertEqual(rimesso, "Isolate SRV-DC01 and 10.0.0.9 now")
+        self.assertEqual(persi, [])
+
+    def test_segnaposto_perso_segnalato(self):
+        _, mappa = self._maschera("Isola SRV-DC01 e 10.0.0.9")
+        _, persi = MascheratoreDati.ripristina("Isolate the server now", mappa)
+        self.assertEqual(sorted(persi), ["[HOST1]", "[IP1]"])
+
+    def test_testo_normale_intatto(self):
+        frase = "Possiamo spostare la riunione a mercoledì mattina?"
+        t, mappa = self._maschera(frase)
+        self.assertEqual(t, frase)
+        self.assertEqual(mappa, {})
+
+
+class TestGlossario(unittest.TestCase):
+    TESTO = "# commento\nAzienda\nePO = console, e-po\nQRadar = cu radar\n!ProgettoAquila\n"
+
+    def test_parsing(self):
+        g = Glossario.da_testo(self.TESTO)
+        self.assertEqual(g.termini, ["Azienda", "console", "QRadar"])
+        self.assertEqual(g.riservati, ["ProgettoAquila"])
+
+    def test_correzione(self):
+        g = Glossario.da_testo(self.TESTO)
+        testo, n = g.correggi("apri la console console e controlla cu radar")
+        self.assertEqual(testo, "apri la console console e controlla QRadar")
+        self.assertEqual(n, 2)
+
+    def test_non_tocca_parole_simili(self):
+        g = Glossario.da_testo(self.TESTO)
+        testo, n = g.correggi("l'epoca dei log")
+        self.assertEqual((testo, n), ("l'epoca dei log", 0))
+
+    def test_prompt_whisper(self):
+        g = Glossario.da_testo(self.TESTO)
+        self.assertIn("console", g.prompt_whisper())
+        self.assertNotIn("ProgettoAquila", g.prompt_whisper())
+
+    def test_file_predefinito(self):
+        base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        g = Glossario.da_file(os.path.join(base, "dati", "glossario_soc.txt"))
+        self.assertIn("Azienda", g.termini)
+        self.assertGreater(len(g.varianti), 5)
+
+
+class TestCifreDate(unittest.TestCase):
+    def ok(self, it, en):
+        return confronta(it, "it", en, "en")
+
+    def test_coincidono(self):
+        casi = [
+            ("Ti mando il report entro le 12.", "I'll send you the report by 12."),
+            ("Il budget è di 1.500 euro.", "The budget is 1,500 euros."),
+            ("Ci vediamo mercoledì alle 15:30.", "See you on Wednesday at 3:30 PM."),
+            ("Sono tre server, il 20% del totale.", "That's three servers, 20% of the total."),
+            ("Scadenza il 5 marzo.", "Deadline on March 5."),
+            ("Il valore è 2,5.", "The value is 2.5."),
+            ("Riunione alle 15.", "Meeting at 3 PM."),
+            ("A mezzogiorno.", "At noon."),
+        ]
+        for it, en in casi:
+            with self.subTest(it=it):
+                esito = self.ok(it, en)
+                self.assertTrue(esito.ok, esito.dettaglio)
+
+    def test_errori_rilevati(self):
+        casi = [
+            ("Entro le 15.", "By 5 PM."),
+            ("Il budget è di 1.500 euro.", "The budget is 15,000 euros."),
+            ("Ci vediamo mercoledì.", "See you on Thursday."),
+            ("Sono tre server.", "That's four servers."),
+            ("Scadenza il 5 marzo.", "Deadline on May 5."),
+        ]
+        for it, en in casi:
+            with self.subTest(it=it):
+                self.assertFalse(self.ok(it, en).ok)
+
+    def test_dettaglio_leggibile(self):
+        esito = self.ok("Entro le 15.", "By 5 PM.")
+        self.assertIn("15:00", esito.dettaglio)
+        self.assertIn("17:00", esito.dettaglio)
+
+    def test_frase_singola_contro_originale(self):
+        orig = "Controlla 3 host e chiudi il ticket entro le 18."
+        self.assertTrue(confronta(orig, "it", "Check 3 hosts.", "en", solo_aggiunti=True).ok)
+        self.assertFalse(confronta(orig, "it", "Check 30 hosts.", "en", solo_aggiunti=True).ok)
+
+    def test_segnaposto_ignorati(self):
+        self.assertTrue(self.ok("Isola [HOST1] adesso.", "Isolate [HOST1] now.").ok)
+
+
+if __name__ == "__main__":
+    unittest.main()

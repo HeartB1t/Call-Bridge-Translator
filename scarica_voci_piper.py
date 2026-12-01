@@ -1,0 +1,49 @@
+"""Scarica le voci neurali Piper (inglese e italiano) nella cartella dati di Voice Bridge e le imposta.
+
+Uso:  python scarica_voci_piper.py            (voci predefinite)
+      python scarica_voci_piper.py --elenco   (tutte le voci disponibili)
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+from dataclasses import replace
+
+from piper.download_voices import download_voice, list_voices
+
+from vb import impostazioni as imp_mod
+from vb.integrita_modelli import MANIFEST, verifica_file_singoli
+
+VOCI_PREDEFINITE = {"en": "en_US-lessac-medium", "it": "it_IT-paola-medium"}
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--en", default=VOCI_PREDEFINITE["en"])
+    ap.add_argument("--it", default=VOCI_PREDEFINITE["it"])
+    ap.add_argument("--elenco", action="store_true")
+    args = ap.parse_args()
+    if args.elenco:
+        list_voices()
+        return 0
+    cartella = imp_mod.cartella_dati() / "voci"
+    cartella.mkdir(exist_ok=True)
+    percorsi = {}
+    for lingua, voce in (("en", args.en), ("it", args.it)):
+        print(f"Scarico {voce}…")
+        download_voice(voce, cartella)
+        onnx = cartella / f"{voce}.onnx"
+        problemi = verifica_file_singoli([onnx, onnx.with_name(onnx.name + ".json")], cartella)
+        if problemi:
+            print(f"ATTENZIONE: {voce} non corrisponde alle impronte registrate: {problemi}")
+            print(f"Se l'hai riscaricata di proposito, cancella {cartella / MANIFEST} e riprova.")
+            return 1
+        percorsi[lingua] = str(onnx)
+    imp = imp_mod.carica()
+    imp_mod.salva(replace(imp, voce_piper_en=percorsi["en"], voce_piper_it=percorsi["it"]))
+    print("Fatto. Voci impostate in Voice Bridge (impronte SHA-256 registrate):", *percorsi.values(), sep="\n  ")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

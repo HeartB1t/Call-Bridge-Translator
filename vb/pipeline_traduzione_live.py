@@ -1,0 +1,296 @@
+"""Il motore di Voice Bridge: due corsie in parallelo.
+
+Corsia "loro":  audio della call -> frasi (VAD) -> Whisper -> traduzione -> sottotitoli sulla barra.
+Corsia "mio":   push-to-talk -> Whisper -> [mascheramento] -> traduzione in streaming, frase per frase
+                -> [ripristino] -> verifica cifre -> sintesi -> microfono virtuale (VB-Cable).
+
+Sintesi e riproduzione sono due thread separati: mentre suona la frase 1, la frase 2 è già in sintesi.
+"""
+from __future__ import annotations
+
+import itertools
+import logging
+import queue
+import threading
+import time
+from collections import deque
+from collections.abc import Callable, Iterator
+
+import numpy as np
+
+from .impostazioni import Impostazioni
+from .mascheramento_dati_sensibili import MascheratoreDati
+from .segmentatore_vad import FREQ, SegmentatoreVAD
+from .traduzione_motori import frasi_in_streaming
+from .registro_trascrizioni import RegistroTrascrizioni
+from .verifica_cifre_date import confronta, valori
+
+log = logging.getLogger("voicebridge.pipeline")
+_FINE = object()
+
+
+class EventiNulli:
+    def livello_audio(self, canale, rms): pass
+    def stato(self, fase): pass
+    def sottotitolo_loro(self, traduzione, originale, definitivo): pass
+    def frase_mia(self, traduzione, originale): pass
+    def avviso_cifre(self, id_frase, frase, dettaglio): pass
+    def avviso(self, testo): pass
+    def latenza(self, ms): pass
+    def errore(self, testo): pass
+
+
+def _rms(blocco: np.ndarray) -> float:
+    return float(np.sqrt(np.mean(blocco * blocco))) if len(blocco) else 0.0
+
+
+def _ms(t0: float) -> int:
+    return int((time.monotonic() - t0) * 1000)
+
+
+class PipelineVoiceBridge:
+    def __init__(self, imp: Impostazioni, riconoscitore, traduttore, sintesi, riproduci: Callable[[np.ndarray, int], None],
+                 mascheratore: MascheratoreDati | None = None, eventi=None, sintesi_riserva=None,
+                 sottotitoli_parziali: bool = False):
+        if imp.solo_locale and (getattr(traduttore, "cloud", False) or getattr(sintesi, "cloud", False)):
+            raise ValueError("Modalità solo locale: un motore cloud non può essere usato")
+        self.imp = imp
+        self.stt, self.traduttore, self.sintesi, self.sintesi_riserva = riconoscitore, traduttore, sintesi, sintesi_riserva
+        self.riproduci = riproduci
+        self.mascheratore = mascheratore or MascheratoreDati()
+        self.eventi = eventi or EventiNulli()
+        self.maschera_attiva = bool(getattr(traduttore, "cloud", False) and imp.maschera_dati_sensibili)
+        self._q_loro: queue.Queue = queue.Queue()
+        self._q_mio: queue.Queue = queue.Queue()
+        self._q_sintesi: queue.Queue = queue.Queue()
+        self._q_audio: queue.Queue = queue.Queue(maxsize=3)
+        self._in_attesa: dict[int, tuple[str, dict]] = {}
+        self._id = itertools.count(1)
+        self._registro = False
+        self._buffer_mio: list[np.ndarray] = []
+        self._pre_roll: deque = deque(maxlen=20)
+        self._lock = threading.Lock()
+        self.metriche: list[dict] = []
+        self._lavoro_loro = self._lavoro_mio = self._sintetizzo = self._riproduco = False
+        self.trascrizioni = RegistroTrascrizioni() if imp.salva_trascrizioni else None
+        self.vad = SegmentatoreVAD(
+            lambda a: self._q_loro.put(("finale", a)),
+            on_parziale=(lambda a: self._q_loro.put(("parziale", a))) if sottotitoli_parziali else None)
+        self._thread = [threading.Thread(target=f, daemon=True, name=f.__name__)
+                        for f in (self._lavora_loro, self._lavora_mio, self._lavora_sintesi, self._lavora_riproduzione)]
+        for t in self._thread:
+            t.start()
+        self.eventi.stato("pronto")
+
+    # ---- ingressi audio (chiamati dai thread di cattura, blocchi float32 16 kHz) ----
+    def audio_loro(self, blocco: np.ndarray) -> None:
+        self.eventi.livello_audio("loro", _rms(blocco))
+        self.vad.alimenta(blocco)
+
+    def audio_mio(self, blocco: np.ndarray) -> None:
+        self.eventi.livello_audio("mio", _rms(blocco))
+        with self._lock:
+            (self._buffer_mio if self._registro else self._pre_roll).append(blocco)
+
+    # ---- push-to-talk ----
+    def inizia_parlato(self) -> None:
+        with self._lock:
+            if self._registro:
+                return
+            self._registro = True
+            tenuti, durata = [], 0
+            for b in reversed(self._pre_roll):  # ~0,3 s prima del tasto: non perdi la prima sillaba
+                if durata >= 0.3 * FREQ:
+                    break
+                tenuti.insert(0, b)
+                durata += len(b)
+            self._pre_roll.clear()
+            self._buffer_mio = tenuti
+        self.eventi.stato("registrazione")
+
+    def fine_parlato(self) -> None:
+        with self._lock:
+            if not self._registro:
+                return
+            self._registro = False
+            audio = np.concatenate(self._buffer_mio) if self._buffer_mio else np.zeros(0, np.float32)
+            self._buffer_mio = []
+        self._q_mio.put((time.monotonic(), audio))
+
+    def conferma_frase(self, id_frase: int, invia: bool) -> None:
+        voce = self._in_attesa.pop(id_frase, None)
+        if voce and invia:
+            frase, metrica = voce
+            self.eventi.frase_mia(frase, "")
+            self._q_sintesi.put((frase, metrica))
+        else:
+            self._forse_pronto()
+
+    # ---- stato condiviso dalle due corsie ----
+    def _mio_impegnato(self) -> bool:
+        return (self._registro or self._lavoro_mio or self._sintetizzo or self._riproduco
+                or not self._q_mio.empty() or not self._q_sintesi.empty() or not self._q_audio.empty())
+
+    def _stato_loro(self, fase: str) -> None:
+        # Mentre parli tu, la tua fase ha la precedenza: la corsia "loro" lavora in silenzio.
+        if not self._mio_impegnato():
+            self.eventi.stato(fase)
+
+    def _forse_pronto(self) -> None:
+        if not self._mio_impegnato() and not self._lavoro_loro:
+            self.eventi.stato("pronto")
+
+    def chiudi(self) -> None:
+        for q in (self._q_loro, self._q_mio, self._q_sintesi):
+            q.put(_FINE)
+        try:
+            self._q_audio.put_nowait(_FINE)
+        except queue.Full:
+            pass
+
+    # ---- traduzione con mascheramento ----
+    def _proteggi(self, testo: str) -> tuple[str, dict[str, str]]:
+        if not self.maschera_attiva:
+            return testo, {}
+        esito = self.mascheratore.maschera(testo)
+        return esito.testo, esito.mappa
+
+    def _traduzione_progressiva(self, testo: str, da: str, a: str) -> Iterator[str]:
+        """Per i sottotitoli: il testo tradotto finora, già con i dati originali rimessi."""
+        protetto, mappa = self._proteggi(testo)
+        finora = ""
+        for pezzo in self.traduttore.traduci_stream(protetto, da, a):
+            finora += pezzo
+            yield MascheratoreDati.ripristina(finora, mappa)[0].strip()
+
+    def _frasi_tradotte(self, testo: str, da: str, a: str) -> Iterator[tuple[str, list[str]]]:
+        """Per la voce: una frase alla volta appena completa. L'ultima voce porta i dati persi."""
+        protetto, mappa = self._proteggi(testo)
+        visti: set[str] = set()
+        for frase in frasi_in_streaming(self.traduttore.traduci_stream(protetto, da, a)):
+            visti |= MascheratoreDati.trova_segnaposto(frase)
+            yield MascheratoreDati.ripristina(frase, mappa)[0], []
+        persi = [mappa[k] for k in mappa if k not in visti]
+        if persi:
+            yield "", persi
+
+    # ---- corsia loro ----
+    def _lavora_loro(self) -> None:
+        while (voce := self._q_loro.get()) is not _FINE:
+            tipo, audio = voce
+            definitivo = tipo == "finale"
+            if not definitivo and not self._q_loro.empty():
+                continue  # c'è già audio più nuovo: inutile trascrivere il parziale vecchio
+            self._lavoro_loro = True
+            try:
+                self._stato_loro("riconoscimento" if definitivo else "ascolto_loro")
+                lingua = None if self.imp.rileva_lingua_auto else self.imp.lingua_interlocutore
+                tr = self.stt.trascrivi(audio, lingua)
+                if not tr.testo:
+                    continue
+                if tr.lingua == self.imp.mia_lingua:
+                    self.eventi.sottotitolo_loro(tr.testo, "", definitivo)
+                    continue
+                self._stato_loro("traduzione")
+                ultimo = ""
+                for ultimo in self._traduzione_progressiva(tr.testo, tr.lingua, self.imp.mia_lingua):
+                    self.eventi.sottotitolo_loro(ultimo, tr.testo, False)
+                self.eventi.sottotitolo_loro(ultimo, tr.testo, definitivo)
+                if definitivo and self.trascrizioni:
+                    self.trascrizioni.scrivi("loro", tr.testo, ultimo)
+            except Exception as e:  # noqa: BLE001
+                self._errore("ascolto", e)
+            finally:
+                self._lavoro_loro = False
+                self._forse_pronto()
+
+    # ---- corsia mio ----
+    def _lavora_mio(self) -> None:
+        while (voce := self._q_mio.get()) is not _FINE:
+            t0, audio = voce
+            metrica: dict = {"t0": t0}
+            self._lavoro_mio = True
+            try:
+                if len(audio) < 0.25 * FREQ:
+                    continue
+                self.eventi.stato("riconoscimento")
+                tr = self.stt.trascrivi(audio, self.imp.mia_lingua)
+                metrica["riconoscimento"] = _ms(t0)
+                if not tr.testo:
+                    self.eventi.avviso("Non ho capito: riprova tenendo premuto il tasto mentre parli")
+                    continue
+                self.eventi.stato("traduzione")
+                da, a = self.imp.mia_lingua, self.imp.lingua_interlocutore
+                tradotte: list[str] = []
+                for frase, persi in self._frasi_tradotte(tr.testo, da, a):
+                    if persi:
+                        self.eventi.avviso("Dato non riportato nella traduzione: " + ", ".join(persi))
+                    if not frase:
+                        continue
+                    tradotte.append(frase)
+                    metrica.setdefault("prima_frase", _ms(t0))
+                    if self.imp.verifica_cifre:
+                        esito = confronta(tr.testo, da, frase, a, solo_aggiunti=True)
+                        if not esito.ok:
+                            i = next(self._id)
+                            self._in_attesa[i] = (frase, metrica)
+                            originali = ", ".join(valori(tr.testo, da)) or "nessuna cifra"
+                            self.eventi.avviso_cifre(
+                                i, frase, f"nell'originale: {originali} — nella traduzione: {', '.join(esito.aggiunti)}")
+                            continue
+                    self.eventi.frase_mia(frase, tr.testo)
+                    self._q_sintesi.put((frase, metrica))
+                if self.imp.verifica_cifre and tradotte:
+                    esito = confronta(tr.testo, da, " ".join(tradotte), a)
+                    if esito.mancanti:
+                        self.eventi.avviso("Cifra o data forse persa: " + ", ".join(esito.mancanti))
+                self.metriche.append(metrica)
+                if self.trascrizioni and tradotte:
+                    self.trascrizioni.scrivi("tu", tr.testo, " ".join(tradotte))
+            except Exception as e:  # noqa: BLE001
+                self._errore("parlato", e)
+            finally:
+                self._lavoro_mio = False
+                self._forse_pronto()
+
+    # ---- voce ----
+    def _lavora_sintesi(self) -> None:
+        while (voce := self._q_sintesi.get()) is not _FINE:
+            frase, metrica = voce
+            self._sintetizzo = True
+            try:
+                self.eventi.stato("sintesi")
+                try:
+                    audio, sr = self.sintesi.sintetizza(frase, self.imp.lingua_interlocutore)
+                except Exception as e:  # noqa: BLE001
+                    if not self.sintesi_riserva:
+                        raise
+                    self.eventi.avviso(f"Voce principale non disponibile ({type(e).__name__}): uso la voce di riserva")
+                    audio, sr = self.sintesi_riserva.sintetizza(frase, self.imp.lingua_interlocutore)
+                self._q_audio.put((audio, sr, metrica))
+            except Exception as e:  # noqa: BLE001
+                self._errore("voce", e)
+            finally:
+                self._sintetizzo = False
+            self._forse_pronto()
+
+    def _lavora_riproduzione(self) -> None:
+        while (voce := self._q_audio.get()) is not _FINE:
+            audio, sr, metrica = voce
+            if "primo_audio" not in metrica:
+                metrica["primo_audio"] = _ms(metrica["t0"])
+                self.eventi.latenza({k: v for k, v in metrica.items() if k != "t0"})
+            self.eventi.stato("riproduzione")
+            self._riproduco = True
+            try:
+                self.riproduci(audio, sr)
+            except Exception as e:  # noqa: BLE001
+                self._errore("riproduzione", e)
+            finally:
+                self._riproduco = False
+            self._forse_pronto()
+
+    def _errore(self, dove: str, e: Exception) -> None:
+        log.exception("errore nella corsia %s", dove)
+        self.eventi.errore(f"{dove}: {type(e).__name__}: {e}"[:200])
+        self.eventi.stato("errore")
