@@ -133,7 +133,8 @@ class TestIntegrazione(unittest.TestCase):
         self.assertTrue(attendi(lambda: self.barra.fase == "pronto"))
 
     def test_conferma_cifre_capite_tutto_aspetta_invia(self):
-        self.assertTrue(self.ctrl.pipeline.imp.conferma_cifre_capite, "attiva di default")
+        self.assertFalse(Impostazioni().conferma_cifre_capite, "spenta di default")
+        self.ctrl.pipeline.imp.conferma_cifre_capite = True
         self.ctrl.tasto.on_cambio(True)
         for _ in range(10):
             Audio.istanze[-1].on_mio(np.full(1600, 0.05, np.float32))

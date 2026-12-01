@@ -13,14 +13,12 @@ Latenza p90 sulla voce vera: 390 ms.
   - **frasi fantasma "dubbie"** ("grazie", "grazie a tutti/mille", "thank you all", "ciao a tutti", "ok"). Si scartano
     solo se il VAD Silero non trova almeno 0,25 s di voce nell'audio: un "grazie" detto davvero passa. Il VAD è stato
     provato su voce sintetica (espeak) come controllo positivo e su silenzio come negativo.
-- **Cifre sentite male da Whisper** ("2.000" → "200"). L'errore è già nell'originale, quindi il controllo sulla
-  traduzione non lo può vedere. Nuova opzione **"Fammi confermare le cifre capite prima di dirle"** (⚙ › Privacy, attiva
-  di default). Ogni frase detta che contiene numeri, date o orari resta sulla barra con la traduzione intera e con
+- **Opzione di riserva "Fammi confermare le cifre capite prima di dirle"** (⚙ › Privacy, **spenta** di default).
+  Quando è attiva, ogni frase detta che contiene numeri, date o orari resta sulla barra con la traduzione intera e con
   «quello che ha capito Whisper», e parte solo con Invia. Se anche la traduzione ha un problema, compare ATTENZIONE.
-  Le frasi senza cifre partono come prima. Costo: un clic sulle frasi con cifre.
-  - Scartata l'altra strada, cioè suggerire a Whisper il formato con il separatore delle migliaia. "Duemila" e
-    "duecento" sono suoni diversi: è più probabile un errore acustico (microfono saturo) che di formato. È un'ipotesi
-    da verificare.
+  - Correzione rispetto alla prima stesura della 1.4: il "200" della frase 05 Utente l'aveva detto davvero, quindi
+    Whisper aveva trascritto giusto. **Nel collaudo nessun errore di Whisper sulle cifre**: per questo l'opzione è spenta.
+    Serve solo se un errore del genere comparirà in futuro. Il controllo automatico cifre/date sulla traduzione resta attivo come prima.
 - **Glossario**: "l'ascita" → "l'hash", "quelli P" → "quell'IP", "indirizzo i p" → "indirizzo IP". Nel glossario già
   installato in `%APPDATA%` le nuove voci vengono aggiunte in coda una volta sola, senza toccare le tue.
 - **Microfono saturo**: se oltre lo 0,2% dei campioni è a fondo scala, la barra avvisa (al massimo ogni 2 minuti).
