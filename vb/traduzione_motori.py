@@ -5,9 +5,11 @@ import json
 import re
 import urllib.request
 from collections.abc import Iterable, Iterator
+from typing import NamedTuple
 
 from .impostazioni import LINGUE, MODELLO_CLAUDE
 
+_MAX_RISPOSTA_MODELLI = 4 * 1024 * 1024
 _NOMI_EN = {"it": "Italian", "en": "English", "fr": "French", "de": "German", "es": "Spanish"}
 
 
@@ -25,16 +27,62 @@ def istruzioni_interprete(da: str, a: str, termini: str = "") -> str:
     return " ".join(parti)
 
 
-def elenca_modelli_ollama(indirizzo: str, timeout: float = 3.0) -> list[str]:
-    """I modelli installati nel server Ollama (GET /api/tags), in ordine alfabetico. Solleva un'eccezione
-    se Ollama non risponde: chi chiama decide cosa dire all'utente."""
+class ModelloOllama(NamedTuple):
+    nome: str
+    dimensione: int = 0  # byte su disco, 0 se Ollama non lo dice
+    parametri: str = ""  # es. "8.2B"
+
+
+class _SenzaRinvii(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):  # un server locale non deve poterci mandare altrove
+        return None
+
+
+def modelli_ollama(indirizzo: str, timeout: float = 3.0) -> list[ModelloOllama]:
+    """I modelli installati nel server Ollama (GET /api/tags), in ordine alfabetico, con dimensione e parametri.
+
+    Solleva OSError se Ollama non risponde e ValueError se la risposta non è quella di Ollama: chi chiama
+    decide cosa dire all'utente. Niente proxy e niente rinvii: la richiesta va solo all'indirizzo dato.
+    """
     indirizzo = indirizzo.strip().rstrip("/")
     if "//" not in indirizzo:
         indirizzo = "http://" + indirizzo
-    with urllib.request.urlopen(f"{indirizzo}/api/tags", timeout=timeout) as r:
-        dati = json.load(r)
-    nomi = {(m.get("name") or m.get("model") or "").strip() for m in dati.get("models", []) if isinstance(m, dict)}
-    return sorted(n for n in nomi if n)
+    apri = urllib.request.build_opener(urllib.request.ProxyHandler({}), _SenzaRinvii).open
+    with apri(f"{indirizzo}/api/tags", timeout=timeout) as r:
+        grezzo = r.read(_MAX_RISPOSTA_MODELLI + 1)
+    if len(grezzo) > _MAX_RISPOSTA_MODELLI:
+        raise ValueError("risposta troppo grande per essere l'elenco dei modelli")
+    dati = json.loads(grezzo)  # JSONDecodeError e UnicodeDecodeError sono ValueError
+    voci = dati.get("models") if isinstance(dati, dict) else None
+    if not isinstance(voci, list):
+        raise ValueError("la risposta non è l'elenco dei modelli di Ollama")
+    trovati: dict[str, ModelloOllama] = {}
+    for voce in voci:
+        if not isinstance(voce, dict):
+            continue
+        nome = voce.get("name") or voce.get("model")
+        if not isinstance(nome, str) or not nome.strip():
+            continue
+        dimensione, dettagli = voce.get("size"), voce.get("details")
+        parametri = dettagli.get("parameter_size") if isinstance(dettagli, dict) else ""
+        trovati.setdefault(nome.strip(), ModelloOllama(
+            nome.strip(),
+            dimensione if isinstance(dimensione, int) and not isinstance(dimensione, bool) and dimensione > 0 else 0,
+            parametri.strip() if isinstance(parametri, str) else ""))
+    return sorted(trovati.values(), key=lambda m: m.nome.lower())
+
+
+def elenca_modelli_ollama(indirizzo: str, timeout: float = 3.0) -> list[str]:
+    """Solo i nomi dei modelli installati (vedi `modelli_ollama`)."""
+    return [m.nome for m in modelli_ollama(indirizzo, timeout)]
+
+
+def stesso_modello(a: str, b: str) -> bool:
+    """Per Ollama «qwen3» e «qwen3:latest» sono lo stesso modello, e le maiuscole non contano."""
+    def intero(nome: str) -> str:
+        nome = nome.strip().lower()
+        return nome if ":" in nome.rsplit("/", 1)[-1] else f"{nome}:latest"
+    return intero(a) == intero(b)
 
 
 def _senza_ragionamento(modello: str, istruzioni: str) -> str:

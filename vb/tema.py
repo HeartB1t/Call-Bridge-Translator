@@ -71,6 +71,14 @@ def barra_titolo_scura(finestra) -> None:
 
 # Il riquadro a discesa di una tendina è una finestra a sé: va vestito direttamente, non eredita lo sfondo.
 STILE_RIQUADRO_TENDINA = f"QComboBoxPrivateContainer {{ background: {CAMPO}; border: 1px solid {BORDO}; }}"
+# L'elenco dei suggerimenti di una tendina scrivibile è una finestra a sé: il foglio di stile della finestra non ci
+# arriva. Niente margine interno: Qt calcola l'altezza dalle sole righe e comparirebbe una barra di scorrimento.
+STILE_SUGGERIMENTI_TENDINA = f"""
+QAbstractItemView {{ background: {CAMPO}; color: {TESTO}; border: 1px solid {BORDO}; padding: 0; outline: none;
+    font-family: "Segoe UI", "Inter", sans-serif; font-size: 13px; }}
+QAbstractItemView::item {{ padding: 6px 8px; min-height: 22px; border-radius: 5px; color: {TESTO}; }}
+QAbstractItemView::item:selected {{ background: #3A3F4B; color: {TESTO}; }}
+"""
 
 STILE_SUGGERIMENTO = f"""
 QToolTip {{ background: {CAMPO}; color: {TESTO}; border: 1px solid {BORDO}; padding: 4px 8px; font-size: 12px; }}
