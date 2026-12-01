@@ -28,7 +28,11 @@ e simulando l'ambiente di Windows.
 - **Modello Ollama a tendina** (`vb/finestra_impostazioni.py`, `vb/traduzione_motori.py`): la finestra chiede a Ollama
   i modelli installati (`/api/tags`, solo su questo PC o in rete locale, senza bloccare la finestra) e li mostra in un
   menu; pulsante Aggiorna; messaggio chiaro se Ollama è spento, se non ha modelli o se il modello salvato non è
-  installato. Il nome si può sempre scrivere a mano.
+  installato. Il nome si può sempre scrivere a mano. Rivista da Fable: dimensione di ogni modello nell'elenco
+  (es. "5,2 GB"), suggerimenti mentre scrivi senza riscrivere il nome, Invio che conferma il nome invece di salvare e
+  chiudere, "qwen3" e "qwen3:latest" riconosciuti come lo stesso modello, elenco svuotato se cambi indirizzo e il
+  nuovo non risponde, messaggi distinti (Ollama spento / non è Ollama / indirizzo bloccato dalla guardia), risposta
+  limitata a 4 MB, niente proxy e niente rinvii.
 - **Frasi inventate da Whisper**: aggiunte "Tutti i diritti riservati", "All rights reserved", copyright, [musica],
   (applausi). Filtro generale: l'audio della chiamata passa prima dal VAD neurale Silero incluso in faster-whisper
   (toglie rumore, clic, silenzio); si scartano anche i segmenti ripetitivi (compressione > 2,4) e quelli a
@@ -39,8 +43,8 @@ e simulando l'ambiente di Windows.
 - **qwen3 "thinking"**: era già spento (`"think": false`); in più `/no_think` nelle istruzioni per le versioni vecchie
   di Ollama che ignorano quel parametro.
 
-**Test**: 238 (21 nuovi: guardia con ambiente "come Windows", finestra su schermo piccolo e grande, tendina dei
-modelli, frasi fantasma, VAD, cattura audio con sorgente finta). Linux: 237 ok, 1 saltato. Atteso su Windows: 236 ok, 2 saltati (campione Cicada, test DPAPI solo-Linux).
+**Test**: 250 (33 nuovi: guardia con ambiente "come Windows", finestra su schermo piccolo e grande, tendina dei
+modelli, frasi fantasma, VAD, cattura audio con sorgente finta). Linux: 249 ok, 1 saltato. Atteso su Windows: 248 ok, 2 saltati (campione Cicada, test DPAPI solo-Linux).
 
 ## 1.1 — 1 dicembre 2026
 
