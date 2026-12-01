@@ -16,6 +16,7 @@ Riavvia la VM su Proxmox dopo le 18.;Restart the VM on Proxmox after 8 PM.;orari
 Controlla su Splunk gli accessi falliti delle ultime 24 ore.;Check Splunk for failed logins in the last 48 hours.;numero cambiato
 Il 1° dicembre migriamo il SIEM.;On December 2nd we migrate the SIEM.;data con ordinale
 Abbiamo tredici alert aperti.;We have thirty open alerts.;numero in lettere
+Martedì alle 9 e 30.;Tuesday at 9:40.;orario cambiato
 Riunione alle 3 del pomeriggio.;Meeting at 3 PM.;corretta
 Ci sentiamo alle 9 e mezza.;Let's talk at 9:30.;corretta
 Serve una GPO per le macro.;We need a GPO for macros.;corretta
@@ -26,3 +27,4 @@ Abbiamo tredici alert aperti.;We have thirteen open alerts.;corretta
 Ho 1 alert aperto.;I have one open alert.;corretta
 Entro mezzogiorno.;By noon.;corretta
 Sono tre server, il 20% del totale.;That's three servers, 20% of the total.;corretta
+Martedì alle 9 e 30.;Tuesday at 9:30.;corretta

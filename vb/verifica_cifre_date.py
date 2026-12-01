@@ -57,6 +57,10 @@ _ORD_DOPO_IL_MESE = re.compile(rf"\b({_MESI_RX})\s+(?:the\s+)?({_ORD_RX})\b", re
 _PRIMO_IT = re.compile(rf"\bprimo\s+({_MESI_RX})\b", re.I)
 _MEZZA_IT = re.compile(r"\b(\d{1,2})\s+e\s+(mezz[ao]|un quarto|tre quarti)\b", re.I)
 _POMERIGGIO_IT = re.compile(r"\b((?:alle|le|ore|dalle|verso le)\s+)(\d{1,2})((?::\d{2})?\s+(?:del pomeriggio|di sera|della sera))", re.I)
+# "alle 9 e 30", "le 14 e 05": solo dopo una parola d'ora, così "tra 9 e 30 giorni" resta due numeri.
+_ORA_E_MINUTI_IT = re.compile(
+    r"\b((?:alle|le|ore|dalle|entro le|verso le|fino alle)\s+)([01]?\d|2[0-3])\s+e\s+([0-5]\d)\b(?!\s*(?:%|per|euro|minut))",
+    re.I)
 _MINUTI_IT = {"mezza": 30, "mezzo": 30, "un quarto": 15, "tre quarti": 45}
 
 
@@ -69,6 +73,7 @@ def _ordinali_in_cifre(testo: str, lingua: str) -> str:
     elif lingua == "it":
         testo = _ORD_CIFRA_IT.sub(r"\1", testo)
         testo = _PRIMO_IT.sub(r"1 \1", testo)
+        testo = _ORA_E_MINUTI_IT.sub(lambda m: f"{m.group(1)}{m.group(2)}:{m.group(3)}", testo)
         testo = _MEZZA_IT.sub(lambda m: f"{m.group(1)}:{_MINUTI_IT[m.group(2).lower()]:02d}", testo)
         testo = _POMERIGGIO_IT.sub(
             lambda m: f"{m.group(1)}{int(m.group(2)) + 12 if int(m.group(2)) < 12 else m.group(2)}{m.group(3)}", testo)

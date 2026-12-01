@@ -2,12 +2,15 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 import urllib.request
 from collections.abc import Iterable, Iterator
 from typing import NamedTuple
 
 from .impostazioni import LINGUE, MODELLO_CLAUDE
+
+log = logging.getLogger("voicebridge.traduzione")
 
 _MAX_RISPOSTA_MODELLI = 4 * 1024 * 1024
 _NOMI_EN = {"it": "Italian", "en": "English", "fr": "French", "de": "German", "es": "Spanish"}
@@ -91,12 +94,32 @@ def _senza_ragionamento(modello: str, istruzioni: str) -> str:
     return f"{istruzioni} /no_think" if modello.lower().startswith("qwen3") else istruzioni
 
 
+# Quanto Ollama tiene il modello in memoria dopo l'ultima richiesta. Il primo caricamento di qwen3:8b costa
+# ~15-20 s: senza precarico e con un keep_alive corto, lo paga la prima frase della call.
+KEEP_ALIVE_OLLAMA = "2h"
+
+
 class TraduttoreOllama:
     cloud = False
 
     def __init__(self, modello: str = "qwen3:8b", indirizzo: str = "http://127.0.0.1:11434", termini: str = "",
                  timeout: float = 30.0):
         self.modello, self.indirizzo, self.termini, self.timeout = modello, indirizzo.rstrip("/"), termini, timeout
+
+    def precarica(self, timeout: float = 120.0) -> bool:
+        """Fa caricare il modello a Ollama adesso, all'avvio, invece che alla prima frase.
+        Una richiesta /api/generate senza prompt carica il modello e risponde subito dopo, senza generare."""
+        corpo = {"model": self.modello, "keep_alive": KEEP_ALIVE_OLLAMA}
+        req = urllib.request.Request(f"{self.indirizzo}/api/generate", data=json.dumps(corpo).encode(),
+                                     headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                r.read(65536)
+            return True
+        except Exception as e:  # noqa: BLE001
+            log.warning("Precarico di %s non riuscito (%s): la prima frase sarà più lenta", self.modello,
+                        type(e).__name__)
+            return False
 
     def traduci_stream(self, testo: str, da: str, a: str) -> Iterator[str]:
         corpo = {
@@ -107,7 +130,7 @@ class TraduttoreOllama:
             ],
             "stream": True,
             "think": False,
-            "keep_alive": "30m",
+            "keep_alive": KEEP_ALIVE_OLLAMA,
             "options": {"temperature": 0.2},
         }
         req = urllib.request.Request(f"{self.indirizzo}/api/chat", data=json.dumps(corpo).encode(),

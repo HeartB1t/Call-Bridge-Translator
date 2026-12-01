@@ -34,7 +34,32 @@ class Trascrizione:
     scartata: str = ""
 
 
+def _prepara_dll_cuda() -> None:
+    """Su Windows le librerie CUDA installate con pip (nvidia-cublas-cu12, nvidia-cudnn-cu12) stanno in
+    site-packages\\nvidia\\*\\bin. ctranslate2 carica cuBLAS solo alla prima inferenza con la ricerca standard
+    di Windows, che guarda il PATH e non le cartelle di os.add_dll_directory: le mettiamo in testa al PATH
+    del solo processo. Visto sul PC di collaudo: senza questo il modello si carica su cuda e poi la prima
+    trascrizione fallisce con "cublas64_12.dll is not found"."""
+    import os
+    import sys
+    if sys.platform != "win32":
+        return
+    import glob
+    import site
+    radici = [os.path.join(sys.prefix, "Lib", "site-packages"), *site.getsitepackages()]
+    if site.ENABLE_USER_SITE:  # pip install --user le mette qui
+        radici.append(site.getusersitepackages())
+    cartelle: list[str] = []
+    for radice in dict.fromkeys(os.path.normcase(r) for r in radici):
+        cartelle += [c for c in sorted(glob.glob(os.path.join(radice, "nvidia", "*", "bin"))) if c not in cartelle]
+    attuale = os.environ.get("PATH", "")
+    nuove = [c for c in cartelle if c not in attuale.split(os.pathsep)]
+    if nuove:
+        os.environ["PATH"] = os.pathsep.join(nuove + [attuale])
+
+
 def cuda_disponibile() -> bool:
+    _prepara_dll_cuda()
     try:
         import ctranslate2
         return ctranslate2.get_cuda_device_count() > 0
@@ -70,7 +95,12 @@ class RiconoscitoreWhisper:
         if self.usa_gpu and cuda_disponibile():
             percorso = self.risolvi_modello(self.nome_modello)  # fuori dal try: un modello alterato deve fermare tutto
             try:
-                self._modello = WhisperModel(percorso, device="cuda", compute_type="float16")
+                modello = WhisperModel(percorso, device="cuda", compute_type="float16")
+                # Prova vera sulla GPU: cuBLAS/cuDNN si caricano solo alla prima inferenza, quindi un modello
+                # "caricato su cuda" non basta a dire che la GPU funziona. Mezzo secondo di silenzio.
+                list(modello.transcribe(np.zeros(8000, dtype=np.float32), language="en", beam_size=1,
+                                        without_timestamps=True)[0])
+                self._modello = modello
                 self.dispositivo = "cuda"
                 return
             except Exception as e:  # noqa: BLE001
