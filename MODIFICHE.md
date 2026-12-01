@@ -1,5 +1,28 @@
 # Modifiche
 
+## 1.3 — 1 dicembre 2026 (dal collaudo su Windows nativo, RTX 3090)
+
+Risultati della 1.2 sul PC con GPU: 250 test ok (2 saltati), `controlla --whisper` 14/14, cifre 37/37 con 0/30 falsi
+allarmi, latenza (voce Piper, 3 ripetizioni) mediana 359 ms e p90 422 ms.
+
+- **Whisper su GPU che falliva alla prima frase** (`vb/riconoscimento_whisper.py`). ctranslate2 carica
+  `cublas64_12.dll` solo alla prima trascrizione, cercandola nel PATH (`os.add_dll_directory` non basta). Il modello
+  risultava "caricato su cuda", poi la prima frase falliva e il controllo dava un OK falso. Ora:
+  - le cartelle `site-packages\nvidia\*\bin` (venv, Python di sistema e installazioni `--user`) vanno in testa al PATH del solo processo;
+  - `carica()` fa una trascrizione di prova di 0,5 s sulla GPU e, se fallisce, passa a Whisper `small` su CPU con un avviso.
+    Così `controlla` dice il vero.
+- **`requirements-cuda.lock`** (nuovo): cuBLAS 12.9.2.10, NVRTC 12.9.86, cuDNN 9.28.1.4 con hash SHA-256, verificati
+  contro le ruote `win_amd64` su PyPI. README, passo 5, aggiornato.
+- **Falso allarme sulle cifre** (`vb/verifica_cifre_date.py`): "alle 9 e 30" ora vale 9:30 (prima solo "9 e mezza").
+  Vale solo dopo una parola d'ora (alle, le, ore, dalle, entro le, verso le, fino alle): "tra 9 e 30 giorni" resta due numeri.
+  Nuovo caso nel kit: 38 errori iniettati e 31 controlli corretti.
+- **Prima frase a freddo da 19 s** (`vb/traduzione_motori.py`, `voice_bridge.py`): all'avvio VoiceBridge chiede a
+  Ollama di caricare il modello (`/api/generate` senza prompt) mentre carica Whisper, e `keep_alive` passa da 30 minuti
+  a 2 ore. Se Ollama è spento c'è solo un avviso nel log.
+- **README, nota MSIX**: l'app Claude desktop è un pacchetto MSIX, e i processi che lancia vedono un `AppData` virtualizzato
+  (`%LOCALAPPDATA%\Packages\Claude_…\LocalCache`). Voci Piper e modelli scaricati da lì non si vedono da un terminale normale.
+- Test: 256 (6 nuovi: GPU che fallisce alla prima trascrizione, PATH delle DLL, precarico Ollama acceso e spento, orari "9 e 30").
+
 ## 1.2 — 1 dicembre 2026 (dal primo collaudo su Windows 10, VM VirtualBox)
 
 Il collaudo di Fabio: 217 test, 4 falliti, 1 errore. Riprodotti tutti su Linux togliendo i caratteri a Qt
