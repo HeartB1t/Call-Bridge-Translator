@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import os
 import threading
+import urllib.error
 from dataclasses import replace
 from ipaddress import ip_address
 from urllib.parse import urlsplit
@@ -17,18 +18,18 @@ from PySide6.QtCore import QEvent, QObject, QRectF, QSize, Qt, QTimer, QUrl, Sig
 from PySide6.QtGui import QColor, QDesktopServices, QKeySequence, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDialog, QFileDialog, QGridLayout, QHBoxLayout, QInputDialog, QKeySequenceEdit,
-    QFrame, QLabel, QLineEdit, QPushButton, QScrollArea, QSlider, QStyledItemDelegate, QTabWidget, QVBoxLayout,
-    QWidget,
+    QCompleter, QFrame, QLabel, QLineEdit, QPushButton, QScrollArea, QSlider, QStyledItemDelegate, QTabWidget,
+    QVBoxLayout, QWidget,
 )
 
 from . import impostazioni as imp_mod
 from . import protezione_dpapi
 from .chiavi_api_sicure import SERVIZI, imposta_chiave, leggi_chiave, oscura
 from .impostazioni import Impostazioni
-from .traduzione_motori import elenca_modelli_ollama
+from .traduzione_motori import ModelloOllama, modelli_ollama, stesso_modello
 from .tema import (
     ACCENTO, AMBRA, CAMPO, DISATTIVO, FOGLIO_STILE, GRIGIO, ROSSO, STILE_RIQUADRO_TENDINA, TESTO, VERDE,
-    barra_titolo_scura, colore,
+    STILE_SUGGERIMENTI_TENDINA, barra_titolo_scura, colore,
 )
 
 MOTORI_CLOUD = {"claude"}
@@ -51,6 +52,17 @@ def motori_consentiti(solo_locale: bool, consenso_clonazione: bool) -> tuple[set
     if not consenso_clonazione:
         voce -= VOCI_CLONATE
     return traduzione, voce
+
+
+def _tipo_errore_modelli(errore: Exception) -> str:
+    """Perché l'elenco dei modelli non è arrivato: "bloccato" (guardia di rete), "non_ollama" (a quell'indirizzo
+    risponde altro) oppure "spento" (nessuna risposta)."""
+    causa = getattr(errore, "reason", None)
+    if any(type(e).__name__ == "ConnessioneBloccata" for e in (errore, causa)):
+        return "bloccato"
+    if isinstance(errore, (urllib.error.HTTPError, ValueError, AttributeError, TypeError)):
+        return "non_ollama"
+    return "spento"
 
 
 def posizione_ollama(indirizzo: str) -> str:
@@ -221,14 +233,65 @@ class Tendina(QComboBox):
         p.drawPath(freccia)
 
 
+def dimensione_leggibile(byte: int) -> str:
+    """Spazio su disco di un modello, all'italiana e con le stesse unità di «ollama list»: «5,2 GB», «815 MB»."""
+    if byte <= 0:
+        return ""
+    if byte >= 1000 ** 3:
+        return f"{byte / 1000 ** 3:.1f} GB".replace(".", ",")
+    return f"{max(1, round(byte / 1000 ** 2))} MB"
+
+
+class _DelegatoModelli(QStyledItemDelegate):
+    """Voce dell'elenco dei modelli: il nome a sinistra e, in grigio a destra, quanto occupa su disco."""
+    MARGINE, STACCO = 10, 14
+
+    def initStyleOption(self, opzione, indice):
+        super().initStyleOption(opzione, indice)
+        dimensione = indice.data(TendinaModelli.RUOLO_DIMENSIONE)
+        if dimensione and opzione.rect.width() > 0:
+            # Un nome lungo (hf.co/…) non deve finire sotto la dimensione: si accorcia nel mezzo.
+            libero = opzione.rect.width() - opzione.fontMetrics.horizontalAdvance(dimensione) - 2 * self.MARGINE - self.STACCO
+            opzione.text = opzione.fontMetrics.elidedText(opzione.text, Qt.TextElideMode.ElideMiddle, max(libero, 60))
+
+    def paint(self, p, opzione, indice):
+        super().paint(p, opzione, indice)
+        dimensione = indice.data(TendinaModelli.RUOLO_DIMENSIONE)
+        if dimensione:
+            p.save()
+            p.setPen(QColor(GRIGIO))
+            p.drawText(opzione.rect.adjusted(0, 0, -self.MARGINE, 0),
+                       Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignRight, dimensione)
+            p.restore()
+
+    def sizeHint(self, opzione, indice):
+        misura = super().sizeHint(opzione, indice)
+        dimensione = indice.data(TendinaModelli.RUOLO_DIMENSIONE)
+        if dimensione:
+            misura.setWidth(misura.width() + opzione.fontMetrics.horizontalAdvance(dimensione) + self.STACCO)
+        return misura
+
+
 class TendinaModelli(Tendina):
     """Modello Ollama: si sceglie tra quelli installati, oppure si scrive il nome a mano."""
+    RUOLO_DIMENSIONE = Qt.ItemDataRole.UserRole + 1
 
     def __init__(self, attuale: str, parent: QWidget | None = None):
         super().__init__([attuale] if attuale else [], attuale, parent=parent)
         self.setEditable(True)
         self.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
+        self.setItemDelegate(_DelegatoModelli(self))
         self.lineEdit().setPlaceholderText("es. qwen3:8b")
+        # Il completamento "in riga" di Qt scrive da solo il resto del nome e, uscendo dal campo, lo lascia lì:
+        # chi vuole «qwen3» si ritroverebbe «qwen3:1.7b». Qui i suggerimenti stanno in un elenco sotto il campo
+        # (anche per un pezzo di nome, es. «8b») e quello che si scrive resta com'è finché non se ne sceglie uno.
+        suggerimenti = QCompleter(self.model(), self)
+        suggerimenti.setCompletionMode(QCompleter.CompletionMode.PopupCompletion)
+        suggerimenti.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
+        suggerimenti.setFilterMode(Qt.MatchFlag.MatchContains)
+        suggerimenti.popup().setItemDelegate(_DelegatoModelli(suggerimenti.popup()))
+        suggerimenti.popup().setStyleSheet(STILE_SUGGERIMENTI_TENDINA)
+        self.setCompleter(suggerimenti)
         self.setCurrentText(attuale)
 
     # Come un campo di testo: chi usa la finestra (e i test) legge e scrive il nome.
@@ -238,14 +301,38 @@ class TendinaModelli(Tendina):
     def setText(self, testo: str) -> None:
         self.setCurrentText(testo)
 
-    def imposta_elenco(self, modelli: list[str]) -> None:
+    def nomi(self) -> list[str]:
+        return [self.itemText(i) for i in range(self.count())]
+
+    def imposta_elenco(self, modelli: list[ModelloOllama | str]) -> None:
+        """Riempie l'elenco senza toccare quello che c'è scritto nel campo (e senza far credere che sia cambiato)."""
         scritto = self.currentText()
         self.blockSignals(True)
-        self.clear()
-        for nome in modelli:
-            self.addItem(nome, nome)
-        self.blockSignals(False)
-        self.setCurrentText(scritto)
+        try:
+            self.clear()
+            for modello in modelli:
+                if isinstance(modello, str):
+                    modello = ModelloOllama(modello)
+                self.addItem(modello.nome, modello.nome)
+                riga = self.count() - 1
+                dimensione = dimensione_leggibile(modello.dimensione)
+                self.setItemData(riga, dimensione, self.RUOLO_DIMENSIONE)
+                dettagli = [d for d in (f"{modello.parametri} parametri" if modello.parametri else "",
+                                        f"{dimensione} su disco" if dimensione else "") if d]
+                self.setItemData(riga, " · ".join([modello.nome, *dettagli]), Qt.ItemDataRole.ToolTipRole)
+            # Aprendo l'elenco deve essere evidenziato il modello scritto nel campo, non il primo in ordine alfabetico.
+            self.setCurrentIndex(self.findText(scritto, Qt.MatchFlag.MatchFixedString))
+            self.setEditText(scritto)
+        finally:
+            self.blockSignals(False)
+
+    def keyPressEvent(self, e):
+        # Invio conferma il nome scritto: non deve arrivare al pulsante Salva e chiudere la finestra a metà scelta.
+        if e.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and not e.modifiers() & ~Qt.KeyboardModifier.KeypadModifier:
+            self.lineEdit().editingFinished.emit()
+            e.accept()
+            return
+        super().keyPressEvent(e)
 
 
 class _EsitoModelli(QObject):
@@ -450,7 +537,9 @@ class FinestraImpostazioni(QDialog):
         self.motore_traduzione.currentIndexChanged.connect(self._aggiorna_avvisi)
         self.motore_voce.currentIndexChanged.connect(self._aggiorna_avvisi)
         self.indirizzo_ollama.textChanged.connect(self._aggiorna_avvisi)
-        self.indirizzo_ollama.editingFinished.connect(self.cerca_modelli)
+        self.indirizzo_ollama.editingFinished.connect(self._indirizzo_modificato)
+        self.modello_ollama.currentTextChanged.connect(self._modello_cambiato)
+        self.modello_ollama.lineEdit().editingFinished.connect(self._verifica_modello)
         if not os.environ.get("VB_SENZA_DISPOSITIVI"):  # nei test niente rete: la ricerca si prova a parte
             QTimer.singleShot(0, self.cerca_modelli)
         self.microfono_virtuale.currentIndexChanged.connect(self._aggiorna_avvisi)
@@ -508,12 +597,18 @@ class FinestraImpostazioni(QDialog):
         self.whisper_su_gpu = Casella("Usa la GPU NVIDIA (CUDA) se presente", self._imp.whisper_su_gpu)
         self.motore_traduzione = Tendina(imp_mod.MOTORI_TRADUZIONE, self._imp.motore_traduzione)
         self.modello_ollama = TendinaModelli(self._imp.modello_ollama)
-        self.pulsante_aggiorna_modelli = QPushButton("Aggiorna")
+        self.pulsante_aggiorna_modelli = QPushButton(self.TESTO_CERCA)
+        # Larga quanto il testo più lungo dei due: durante la ricerca la riga non deve muoversi.
+        self.pulsante_aggiorna_modelli.setMinimumWidth(self.pulsante_aggiorna_modelli.sizeHint().width())
+        self.pulsante_aggiorna_modelli.setText(self.TESTO_AGGIORNA)
         self.pulsante_aggiorna_modelli.setToolTip("Rilegge da Ollama l'elenco dei modelli installati")
         self.pulsante_aggiorna_modelli.clicked.connect(self.cerca_modelli)
         self._esito_modelli = _EsitoModelli(self)
         self._esito_modelli.pronto.connect(self._modelli_trovati)
         self._ricerca_modelli = 0
+        self._indirizzo_cercato = ""
+        self._modelli_noti: list[str] = []  # nomi letti da Ollama all'ultima ricerca riuscita
+        self._modello_mancante = False  # la nota sotto il campo sta dicendo «non è installato»
         self.indirizzo_ollama = QLineEdit(self._imp.indirizzo_ollama)
         self.pulsante_chiave_claude = QPushButton("Chiave Claude API…")
         self.stato_chiave_claude = self._riga_chiave("anthropic", self.pulsante_chiave_claude)
@@ -808,22 +903,36 @@ class FinestraImpostazioni(QDialog):
             self.resize(self.width(), voluta)
 
     # ---- modelli Ollama ----
+    TESTO_AGGIORNA, TESTO_CERCA = "Aggiorna", "Cerco…"
+
+    def _indirizzo_ollama_scritto(self) -> str:
+        return self.indirizzo_ollama.text().strip() or Impostazioni().indirizzo_ollama
+
+    def _indirizzo_modificato(self) -> None:
+        # editingFinished arriva anche solo uscendo dal campo: si richiede l'elenco solo se l'indirizzo è un altro.
+        if self._indirizzo_ollama_scritto() != self._indirizzo_cercato:
+            self.cerca_modelli()
+
     def cerca_modelli(self) -> None:
         """Chiede a Ollama i modelli installati, senza bloccare la finestra."""
-        indirizzo = self.indirizzo_ollama.text().strip() or Impostazioni().indirizzo_ollama
-        self._ricerca_modelli += 1
+        indirizzo = self._indirizzo_ollama_scritto()
+        self._ricerca_modelli += 1  # una risposta ancora in viaggio da qui in poi è vecchia
+        self._indirizzo_cercato = indirizzo
         if posizione_ollama(indirizzo) == "esterno":
+            self._fine_ricerca()
+            self._dimentica_modelli()
             self._stato_modelli("Indirizzo non ammesso: l'elenco si legge solo da questo PC o dalla rete locale.", True)
             return
-        self._stato_modelli("Cerco i modelli installati in Ollama…", False)
+        # Niente nota «sto cercando»: di solito Ollama risponde in un attimo e la scheda farebbe un salto.
         self.pulsante_aggiorna_modelli.setEnabled(False)
+        self.pulsante_aggiorna_modelli.setText(self.TESTO_CERCA)
         numero, esito = self._ricerca_modelli, self._esito_modelli
 
         def lavoro():
             try:
-                modelli, errore = elenca_modelli_ollama(indirizzo), ""
+                modelli, errore = modelli_ollama(indirizzo), ""
             except Exception as e:  # noqa: BLE001 - Ollama spento, indirizzo sbagliato, risposta strana
-                modelli, errore = None, type(e).__name__
+                modelli, errore = None, _tipo_errore_modelli(e)
             try:
                 esito.pronto.emit(numero, modelli, errore)
             except RuntimeError:  # finestra già chiusa
@@ -831,27 +940,73 @@ class FinestraImpostazioni(QDialog):
 
         threading.Thread(target=lavoro, daemon=True, name="modelli-ollama").start()
 
+    def _fine_ricerca(self) -> None:
+        self.pulsante_aggiorna_modelli.setText(self.TESTO_AGGIORNA)
+        self.pulsante_aggiorna_modelli.setEnabled(True)
+
+    def _dimentica_modelli(self) -> None:
+        """L'elenco in tendina viene da un server che non è più quello scritto: resta solo il nome nel campo."""
+        self._modelli_noti = []
+        self.modello_ollama.imposta_elenco([])
+        self.modello_ollama.setToolTip("")
+
     def _modelli_trovati(self, numero: int, modelli, errore: str) -> None:
         if numero != self._ricerca_modelli:
             return  # risposta di una ricerca vecchia (l'indirizzo è cambiato nel frattempo)
-        self.pulsante_aggiorna_modelli.setEnabled(True)
-        indirizzo = self.indirizzo_ollama.text().strip() or Impostazioni().indirizzo_ollama
-        scritto = self.modello_ollama.text().strip()
-        if modelli is None:
+        self._fine_ricerca()
+        indirizzo = self._indirizzo_cercato
+        a_mano = "Intanto puoi scrivere il nome del modello a mano."
+        if not modelli:
+            self._dimentica_modelli()
+        if modelli is None and errore == "bloccato":
+            self._stato_modelli(f"La protezione di rete di Voice Bridge non lascia ancora passare {indirizzo}: salva, "
+                                f"poi riapri questa finestra per leggere l'elenco. {a_mano}", True)
+        elif modelli is None and errore == "non_ollama":
+            self._stato_modelli(f"A {indirizzo} risponde qualcosa che non sembra Ollama: controlla l'indirizzo "
+                                f"(di solito la porta è 11434) e premi Aggiorna. {a_mano}", True)
+        elif modelli is None:
             self._stato_modelli(f"Ollama non risponde su {indirizzo}: avvialo (o controlla l'indirizzo) e premi "
-                                "Aggiorna. Intanto puoi scrivere il nome del modello a mano.", True)
+                                f"Aggiorna. {a_mano}", True)
         elif not modelli:
             self._stato_modelli("Ollama risponde ma non ha modelli installati: da PowerShell "
                                 "«ollama pull qwen3:1.7b», poi Aggiorna.", True)
         else:
             self.modello_ollama.imposta_elenco(modelli)
-            if scritto and scritto not in modelli:
-                self._stato_modelli(f"«{scritto}» non è installato in Ollama: sceglilo dall'elenco "
-                                    f"o installalo con «ollama pull {scritto}».", True)
-            else:
-                self._stato_modelli("", False)  # l'elenco nella tendina dice già tutto
+            self._modelli_noti = self.modello_ollama.nomi()
+            quanti = "1 modello installato" if len(modelli) == 1 else f"{len(modelli)} modelli installati"
+            self.modello_ollama.setToolTip(f"{quanti} in Ollama ({indirizzo})")
+            self._verifica_modello()
+
+    def _modello_installato(self, nome: str) -> bool:
+        return any(stesso_modello(nome, noto) for noto in self._modelli_noti)
+
+    def _verifica_modello(self) -> None:
+        """Con l'elenco di Ollama in mano, dice se il nome scritto nel campo è tra i modelli installati."""
+        if not self._modelli_noti:
+            return  # senza elenco non c'è niente da confrontare: resta il messaggio della ricerca
+        scritto = self.modello_ollama.text().strip()
+        manca = bool(scritto) and not self._modello_installato(scritto)
+        if manca:
+            self._stato_modelli(f"«{scritto}» non è installato in Ollama: scegline uno dall'elenco "
+                                f"o installalo con «ollama pull {scritto}», poi Aggiorna.", True)
+        else:
+            self._stato_modelli("", False)  # l'elenco nella tendina dice già tutto
+        self._modello_mancante = manca
+
+    def _modello_cambiato(self, _testo: str) -> None:
+        if not self._modelli_noti:
+            return
+        # isModified: il testo viene dalla tastiera e non da una scelta in elenco. Mentre si scrive l'avviso
+        # può solo andare via (appena il nome è giusto); compare a fine modifica, non a ogni tasto.
+        if not self.modello_ollama.lineEdit().isModified() or (
+                self._modello_mancante and self._modello_installato(self.modello_ollama.text())):
+            self._verifica_modello()
 
     def _stato_modelli(self, testo: str, avviso: bool) -> None:
+        self._modello_mancante = False
+        if (testo == self.stato_modelli.text() and bool(testo) != self.stato_modelli.isHidden()
+                and self.stato_modelli.objectName() == ("avviso" if avviso else "aiuto")):
+            return  # già così: niente ricalcolo della scheda a ogni tasto
         self.stato_modelli.setText(testo)
         self.stato_modelli.setVisible(bool(testo))
         self.stato_modelli.setObjectName("avviso" if avviso else "aiuto")
