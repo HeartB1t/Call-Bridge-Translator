@@ -39,8 +39,8 @@ e simulando l'ambiente di Windows.
 - **qwen3 "thinking"**: era già spento (`"think": false`); in più `/no_think` nelle istruzioni per le versioni vecchie
   di Ollama che ignorano quel parametro.
 
-**Test**: 238 (21 nuovi: guardia con ambiente "come Windows", finestra su schermo piccolo, nessuna scheda che scorre su
-schermo grande). Linux: 237 ok, 1 saltato. Atteso su Windows: 236 ok, 2 saltati (campione Cicada, test DPAPI solo-Linux).
+**Test**: 238 (21 nuovi: guardia con ambiente "come Windows", finestra su schermo piccolo e grande, tendina dei
+modelli, frasi fantasma, VAD, cattura audio con sorgente finta). Linux: 237 ok, 1 saltato. Atteso su Windows: 236 ok, 2 saltati (campione Cicada, test DPAPI solo-Linux).
 
 ## 1.1 — 1 dicembre 2026
 
