@@ -61,19 +61,29 @@ Accesa, in cuffia senti **una voce italiana** (Piper, locale) che dice la traduz
 Perché serve un secondo cavo. Se Voice Bridge suonasse l'italiano nelle stesse cuffie da cui cattura la call in loopback, riascolterebbe la propria voce e la ritradurrebbe (eco). Quindi Zoom/Teams manda il suo audio in un **secondo cavo virtuale**, Voice Bridge lo cattura da lì e in cuffia ci metti solo ciò che esce da Voice Bridge. **La call non la senti più direttamente:** se Voice Bridge è chiuso, in cuffia non arriva niente finché non rimetti le cuffie come altoparlante in Zoom/Teams.
 
 ```
-interlocutore ─▶ Zoom/Teams ─altoparlante─▶ CABLE-A Input ══▶ CABLE-A Output ─▶ Voice Bridge ─▶ cuffie
+interlocutore ─▶ Zoom/Teams ─altoparlante─▶ Hi-Fi Cable Input ══▶ Hi-Fi Cable Output ─▶ Voice Bridge ─▶ cuffie
                                                                   (Whisper → traduzione → voce italiana + originale al 20%)
 tu ─microfono─▶ Voice Bridge ─▶ CABLE Input ══▶ CABLE Output ─microfono─▶ Zoom/Teams ─▶ interlocutore
 ```
 
 **Una volta sola**
 
-1. Installa **VB-Cable A+B** da [vb-audio.com/Cable](https://vb-audio.com/Cable/) (pacchetto separato dal VB-Cable base, che resta installato), come amministratore, e riavvia. Compaiono `CABLE-A Input` / `CABLE-A Output` (e i `CABLE-B`, che non servono).
+1. Installa un **secondo cavo virtuale**, come amministratore, poi riavvia. Il VB-Cable base resta installato: è il microfono virtuale.
+
+   | Cavo | Costo | Dispositivi che compaiono |
+   |---|---|---|
+   | **VB-Audio Hi-Fi Cable** (consigliato) | gratuito ([vb-audio.com/Cable](https://vb-audio.com/Cable/)) | `Hi-Fi Cable Input` / `Hi-Fi Cable Output` |
+   | VB-Cable A+B | ~15 € | `CABLE-A Input` / `CABLE-A Output` (i `CABLE-B` non servono) |
+   | Voicemeeter (se lo usi già) | gratuito | `Voicemeeter Input` / `Voicemeeter Out B1` (o `VoiceMeeter Output`) |
+
+   Con **Voicemeeter** sul canale "VAIO" accendi solo il bus **B1** e spegni **A1**: con A1 acceso sentiresti l'inglese a pieno volume in cuffia, direttamente, oltre a quello di Voice Bridge. Voice Bridge riconosce i dispositivi di Voicemeeter come cavo virtuale (dal nome del driver), quindi i controlli antieco valgono anche per loro.
+
+   Negli esempi sotto c'è Hi-Fi Cable; con un altro cavo usa i suoi nomi.
 2. In Windows › Suono controlla che l'**uscita predefinita siano le tue cuffie**: l'installazione dei cavi a volte la sposta su un cavo.
 3. `python scarica_voci_piper.py` deve aver scaricato anche la voce **italiana** (⚙ › Voce › "Voce Piper italiano"). Senza, in cuffia parla la voce di Windows e la barra ti avvisa.
 4. In Voice Bridge apri ⚙ › **Interprete**:
    - spunta "Fammi sentire l'interlocutore nella mia lingua, in cuffia";
-   - "Audio della call (2° cavo)": `CABLE-A Output (VB-Audio Cable A)`;
+   - "Audio della call (2° cavo)": `Hi-Fi Cable Output (VB-Audio Hi-Fi Cable)`;
    - "Le mie cuffie": le tue cuffie vere (o "Predefinito di sistema");
    - "Volume dell'originale": 20% per cominciare. A 0% senti solo la traduzione.
    Se qualcosa è instradato male la scheda lo dice subito in giallo, e all'avvio la barra mostra lo stesso messaggio.
@@ -82,14 +92,14 @@ tu ─microfono─▶ Voice Bridge ─▶ CABLE Input ══▶ CABLE Output ─
 
 | Voce | Valore |
 |---|---|
-| Altoparlante | `CABLE-A Input (VB-Audio Cable A)` |
+| Altoparlante | `Hi-Fi Cable Input (VB-Audio Hi-Fi Cable)` |
 | Microfono | `CABLE Output (VB-Audio Virtual Cable)` |
 
 **Teams** (… › Impostazioni › Dispositivi)
 
 | Voce | Valore |
 |---|---|
-| Altoparlante | `CABLE-A Input (VB-Audio Cable A)` |
+| Altoparlante | `Hi-Fi Cable Input (VB-Audio Hi-Fi Cable)` |
 | Microfono | `CABLE Output (VB-Audio Virtual Cable)` |
 
 In entrambi i dispositivi si possono cambiare anche a riunione iniziata. Il microfono è lo stesso di prima: cambia solo l'altoparlante.
@@ -100,7 +110,7 @@ In entrambi i dispositivi si possono cambiare anche a riunione iniziata. Il micr
 |---|---|
 | "Audio della call" = `CABLE Output` (il capo del microfono virtuale) | Voice Bridge sentirebbe la tua voce inglese e te la ritradurrebbe in italiano |
 | "Le mie cuffie" = `CABLE Input` | la voce italiana finirebbe nella call |
-| "Le mie cuffie" = `CABLE-A Input` (anche come uscita predefinita di Windows) | la voce italiana rientrerebbe nella cattura e verrebbe ritradotta senza fine |
+| "Le mie cuffie" = `Hi-Fi Cable Input` (anche come uscita predefinita di Windows) | la voce italiana rientrerebbe nella cattura e verrebbe ritradotta senza fine |
 
 **Da sapere**
 - **Ritardo:** la voce italiana parte quando l'interlocutore finisce una frase (pausa di 0,45 s) più circa 0,4-0,6 s su GPU. L'originale sotto arriva con 0,1-0,2 s di ritardo rispetto al video.
@@ -165,7 +175,7 @@ In entrambi i dispositivi si possono cambiare anche a riunione iniziata. Il micr
 ## Test e demo
 
 ```powershell
-python -m unittest discover -s tests                 # 365 test
+python -m unittest discover -s tests                 # 367 test
 python anteprima\demo_grafica_tempo_reale.py         # la barra con una call simulata, senza audio né modelli
 ```
 

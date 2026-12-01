@@ -356,6 +356,34 @@ class TestMixerCuffie(unittest.TestCase):
 
 # ------------------------------------------------------------------------------------------------ nomi dei cavi
 class TestStessoCavo(unittest.TestCase):
+    def test_voicemeeter(self):
+        # Nessun "cable" nel nome e capi con nomi diversi: li lega il driver tra parentesi.
+        vaio_in, aux_in = "Voicemeeter Input (VB-Audio Voicemeeter VAIO)", "Voicemeeter AUX Input (VB-Audio Voicemeeter AUX VAIO)"
+        for uscita_vaio in ("VoiceMeeter Output (VB-Audio VoiceMeeter VAIO)", "Voicemeeter Out B1 (VB-Audio Voicemeeter VAIO)"):
+            self.assertTrue(cavo_virtuale(uscita_vaio))
+            self.assertTrue(stesso_cavo(uscita_vaio, vaio_in), uscita_vaio)
+            self.assertFalse(stesso_cavo(uscita_vaio, aux_in), "VAIO e AUX sono due cavi")
+            self.assertFalse(stesso_cavo(uscita_vaio, CAVO))
+        self.assertTrue(stesso_cavo("Voicemeeter Out B2 (VB-Audio Voicemeeter AUX VAIO)", aux_in))
+        self.assertTrue(stesso_cavo("Voicemeeter Out B1", "Voicemeeter Input"), "nomi accorciati")
+        # cuffie su un ingresso di Voicemeeter: è un cavo virtuale, non delle cuffie
+        p = problemi_instradamento(CAVO_A_REC, True, CAVO, vaio_in)
+        self.assertEqual(len(p), 1)
+        self.assertIn("cavo virtuale", p[0])
+        # Voicemeeter come secondo cavo, con le cuffie vere: tutto a posto
+        self.assertEqual(problemi_instradamento("Voicemeeter Out B1 (VB-Audio Voicemeeter VAIO)", True, CAVO, CUFFIE), [])
+        # e le cuffie sullo stesso VAIO da cui si cattura: eco
+        p = problemi_instradamento("Voicemeeter Out B1 (VB-Audio Voicemeeter VAIO)", True, CAVO, vaio_in)
+        self.assertIn("eco", p[0])
+
+    def test_hi_fi_cable_predefinito(self):
+        from vb.impostazioni import CATTURA_LORO_PREDEFINITA
+        self.assertEqual(Impostazioni().cattura_loro, "Hi-Fi Cable Output (VB-Audio Hi-Fi Cable)")
+        self.assertEqual(CATTURA_LORO_PREDEFINITA, Impostazioni().cattura_loro)
+        self.assertEqual(problemi_instradamento(CATTURA_LORO_PREDEFINITA, True, CAVO, CUFFIE), [])
+        self.assertTrue(problemi_instradamento(CATTURA_LORO_PREDEFINITA, True, CAVO,
+                                               "Hi-Fi Cable Input (VB-Audio Hi-Fi Cable)"))
+
     def test_due_capi_dello_stesso_cavo(self):
         self.assertTrue(stesso_cavo(CAVO_REC, CAVO))
         self.assertTrue(stesso_cavo(CAVO_A_REC, CAVO_A))
@@ -389,14 +417,14 @@ class TestProblemiInstradamento(unittest.TestCase):
     def test_secondo_cavo_assente(self):
         p = problemi_instradamento(CAVO_A_REC, False, CAVO, CUFFIE)
         self.assertEqual(len(p), 1)
-        for pezzo in ("VB-Cable A+B", "CABLE-A Input", "CABLE-A Output", "altoparlante"):
+        for pezzo in ("Hi-Fi Cable", "gratuito", "VB-Cable A+B", "Hi-Fi Cable Input", "Hi-Fi Cable Output", "altoparlante"):
             self.assertIn(pezzo, p[0])
 
     def test_cattura_dal_capo_del_microfono_virtuale(self):
         p = problemi_instradamento(CAVO_REC, True, CAVO, CUFFIE)
         self.assertEqual(len(p), 1)
         self.assertIn("eco", p[0])
-        self.assertIn("CABLE-A Input", p[0])
+        self.assertIn("Hi-Fi Cable Input", p[0])
 
     def test_cuffie_su_un_cavo(self):
         nella_call = problemi_instradamento(CAVO_A_REC, True, CAVO, CAVO)
@@ -562,7 +590,7 @@ class TestAudioWindows(unittest.TestCase):
         with self.assertRaises(RuntimeError) as e:
             ca.AudioWindows("", "", CAVO, CAVO_A_REC, CUFFIE)
         testo = str(e.exception)
-        for pezzo in ("Modalità interprete", "VB-Cable A+B", "altoparlante", "CABLE-A Input", "CABLE-A Output"):
+        for pezzo in ("Modalità interprete", "Hi-Fi Cable", "altoparlante", "Hi-Fi Cable Input", "Hi-Fi Cable Output"):
             self.assertIn(pezzo, testo)
 
     def test_cattura_non_impostata_non_ripiega_sul_microfono(self):
@@ -1023,14 +1051,15 @@ class TestControlloAmbiente(unittest.TestCase):
     def test_accesa_senza_secondo_cavo(self):
         righe = self.controlli(Impostazioni(modalita_interprete=True), self.MIC, self.USCITE)
         esiti = {nome: ok for nome, ok, _ in righe}
-        self.assertFalse(esiti["Modalità interprete: secondo cavo virtuale installato (VB-Cable A+B)"])
+        self.assertFalse(esiti["Modalità interprete: secondo cavo virtuale installato (Hi-Fi Cable, A+B o Voicemeeter)"])
         self.assertFalse(esiti["Modalità interprete: audio della call impostato esiste"])
 
     def test_accesa_e_a_posto(self):
         voce = tempfile.NamedTemporaryFile(suffix=".onnx", delete=False)
         voce.close()
         self.addCleanup(os.unlink, voce.name)
-        imp = Impostazioni(modalita_interprete=True, uscita_cuffie=CUFFIE, voce_piper_it=voce.name)
+        imp = Impostazioni(modalita_interprete=True, cattura_loro=CAVO_A_REC, uscita_cuffie=CUFFIE,
+                           voce_piper_it=voce.name)
         righe = self.controlli(imp, self.MIC + [CAVO_A_REC], self.USCITE + [CAVO_A])
         self.assertEqual([ok for _, ok, _ in righe], [True, True, True, True], righe)
 

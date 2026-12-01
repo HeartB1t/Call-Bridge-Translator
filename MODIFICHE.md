@@ -1,5 +1,18 @@
 # Modifiche
 
+## 1.5.1 — in preparazione (in attesa della prova dal vivo della modalità interprete)
+
+- **VB-Audio Hi-Fi Cable come secondo cavo consigliato** (gratuito; VB-Cable A+B costa ~15 €). È il nuovo valore
+  predefinito di "Audio della call (2° cavo)". Aggiornati i testi che citavano solo A+B: messaggi d'errore
+  (`COME_SI_FA`), note della scheda Interprete, righe di `controlla`, schema in `vb/interprete_cuffie.py`, README
+  (tabella dei tre cavi possibili) e passo 12 di COLLAUDO.md.
+- **Voicemeeter riconosciuto come cavo virtuale** (`cavo_virtuale`). I suoi dispositivi non hanno "cable" nel nome
+  e i capi si chiamano in modo diverso ("Voicemeeter Input" / "Voicemeeter Out B1" o "VoiceMeeter Output"): li lega il
+  nome del driver tra parentesi ("VB-Audio Voicemeeter VAIO", "… AUX VAIO"). Ora controllo e antieco li vedono.
+  È un'approssimazione: dentro Voicemeeter l'ingresso VAIO può andare a più bus. Il README dice di usare
+  solo B1 e di spegnere A1, altrimenti l'inglese arriva in cuffia anche direttamente.
+- Test: 367 (2 nuovi: Voicemeeter, Hi-Fi Cable predefinito).
+
 ## 1.5 — 1 dicembre 2026 (modalità interprete: l'interlocutore lo senti in italiano)
 
 Spenta di default: con la casella non spuntata niente cambia rispetto alla 1.4.

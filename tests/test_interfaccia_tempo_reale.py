@@ -1593,7 +1593,7 @@ class TestFinestraAccantoAllaBarra(ProvaInterfaccia):
 
 
 class TestSchedaInterprete(ProvaFinestra):
-    CAVO_A, CAVO_A_REC = "CABLE-A Input (VB-Audio Cable A)", "CABLE-A Output (VB-Audio Cable A)"
+    CAVO_A, CAVO_A_REC = "Hi-Fi Cable Input (VB-Audio Hi-Fi Cable)", "Hi-Fi Cable Output (VB-Audio Hi-Fi Cable)"
     CAVO_REC = "CABLE Output (VB-Audio Virtual Cable)"
 
     def apri_con(self, imp: Impostazioni, secondo_cavo: bool = True) -> FinestraImpostazioni:
@@ -1605,7 +1605,7 @@ class TestSchedaInterprete(ProvaFinestra):
     def test_di_default_spenta_e_senza_avvisi(self):
         f = self.apri()
         self.assertFalse(f.modalita_interprete.isChecked())
-        self.assertEqual(f.cattura_loro.currentData(), "CABLE-A Output (VB-Audio Cable A)")
+        self.assertEqual(f.cattura_loro.currentData(), self.CAVO_A_REC)
         self.assertEqual(f.uscita_cuffie.currentData(), "")
         self.assertEqual(f.uscita_cuffie.currentText(), "Predefinito di sistema")
         self.assertEqual(f.volume_originale.value(), 20)
@@ -1614,7 +1614,7 @@ class TestSchedaInterprete(ProvaFinestra):
             self.assertFalse(campo.isEnabled(), "a modalità spenta i campi non servono")
         imp = f.impostazioni_correnti()
         self.assertEqual((imp.modalita_interprete, imp.cattura_loro, imp.uscita_cuffie, imp.volume_originale),
-                         (False, "CABLE-A Output (VB-Audio Cable A)", "", 20))
+                         (False, self.CAVO_A_REC, "", 20))
 
     def test_accendendola_i_campi_si_attivano(self):
         f = self.apri_con(Impostazioni())
@@ -1631,13 +1631,13 @@ class TestSchedaInterprete(ProvaFinestra):
 
     def test_secondo_cavo_assente(self):
         f = self.apri_con(Impostazioni(modalita_interprete=True), secondo_cavo=False)
-        self.assertEqual(f.cattura_loro.currentText(), "CABLE-A Output (VB-Audio Cable A) (non trovato)")
+        self.assertEqual(f.cattura_loro.currentText(), f"{self.CAVO_A_REC} (non trovato)")
         self.assertFalse(f.avviso_interprete.isHidden())
-        for pezzo in ("VB-Cable A+B", "CABLE-A Input", "altoparlante"):
+        for pezzo in ("Hi-Fi Cable", "gratuito", "Hi-Fi Cable Input", "altoparlante"):
             self.assertIn(pezzo, f.avviso_interprete.text())
         f.modalita_interprete.setChecked(False)
         self.assertTrue(f.avviso_interprete.isHidden(), "spenta la modalità l'avviso non serve più")
-        self.assertEqual(f.impostazioni_correnti().cattura_loro, "CABLE-A Output (VB-Audio Cable A)",
+        self.assertEqual(f.impostazioni_correnti().cattura_loro, self.CAVO_A_REC,
                          "il dispositivo assente resta salvato")
 
     def test_cattura_dallo_stesso_cavo_del_microfono_virtuale(self):

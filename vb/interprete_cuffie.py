@@ -2,11 +2,12 @@
 
 Instradamento (vedi README):
 
-    Zoom/Teams ──altoparlante──▶ "CABLE-A Input" ══cavo virtuale══▶ "CABLE-A Output" ──▶ VoiceBridge (cattura)
-                                                                                          │
+    Zoom/Teams ──altoparlante──▶ "Hi-Fi Cable Input" ══cavo virtuale══▶ "Hi-Fi Cable Output" ──▶ VoiceBridge (cattura)
+                                                                                                  │
     cuffie ◀── MixerCuffie: voce tradotta (Piper) + originale a volume basso, abbassato ancora mentre parla la voce
 
-L'audio della call si cattura dal secondo cavo come MICROFONO, non in loopback delle cuffie: in loopback
+Il secondo cavo: VB-Audio Hi-Fi Cable (gratuito, consigliato) oppure VB-Cable A+B ("CABLE-A Input/Output") o un
+ingresso virtuale di Voicemeeter. L'audio della call si cattura dal secondo cavo come MICROFONO, non in loopback delle cuffie: in loopback
 VoiceBridge riascolterebbe la propria voce italiana e la ritradurrebbe (eco). Tu non senti più la call
 direttamente: la senti solo attraverso il mixer.
 
@@ -22,6 +23,7 @@ Il taglio netto resta solo come rete di sicurezza (uscita ferma per un attimo, p
 from __future__ import annotations
 
 import logging
+import re
 import threading
 from collections import deque
 from collections.abc import Callable
@@ -218,12 +220,26 @@ class MixerCuffie(threading.Thread):
 
 # ---- controlli sull'instradamento: gli stessi per la finestra, per l'avvio e per il collaudo ----
 _CAPI = {"input", "output", "in", "out", "16ch"}
+_DRIVER = re.compile(r"\(([^()]*voicemeeter[^()]*)\)")
+_BUS = re.compile(r"[ab][1-5]")
 
 
 def cavo_virtuale(nome: str) -> str:
     """Il nome del cavo VB-Audio senza il capo ("CABLE-A Input (VB-Audio Cable A)" -> "cable-a vb-audio cable a"),
-    oppure "" se il dispositivo non è un cavo virtuale."""
+    oppure "" se il dispositivo non è un cavo virtuale.
+
+    Voicemeeter: i suoi dispositivi non hanno "cable" nel nome e i due capi si chiamano in modo diverso
+    ("Voicemeeter Input" in uscita, "Voicemeeter Out B1" o "VoiceMeeter Output" in registrazione). Li lega il nome
+    del driver tra parentesi ("VB-Audio Voicemeeter VAIO", "… AUX VAIO", "… VAIO3"): è quello l'identità del cavo.
+    Approssimazione voluta: dentro Voicemeeter l'ingresso VAIO può andare a più bus, ma VAIO In -> B1 è il caso
+    tipico, e trattarli come un cavo solo è ciò che serve all'antieco."""
     n = nome.lower()
+    if "voicemeeter" in n:
+        driver = _DRIVER.search(n)
+        if driver:
+            return " ".join(driver.group(1).split())
+        parole = n.replace("(", " ").replace(")", " ").split()
+        return " ".join(p for p in parole if p not in _CAPI and not _BUS.fullmatch(p))
     if "cable" not in n or not (n.lstrip().startswith("cable") or "vb-audio" in n):
         return ""
     parole = n.replace("(", " ").replace(")", " ").split()
@@ -237,8 +253,9 @@ def stesso_cavo(a: str, b: str) -> bool:
     return bool(cavo_a) and cavo_a == cavo_b
 
 
-COME_SI_FA = ("Installa VB-Cable A+B (vb-audio.com/Cable), in Zoom/Teams imposta l'altoparlante su «CABLE-A Input» "
-              "e in ⚙ › Interprete scegli «CABLE-A Output» come audio della call.")
+COME_SI_FA = ("Installa VB-Audio Hi-Fi Cable (gratuito, vb-audio.com/Cable; va bene anche VB-Cable A+B), in Zoom/Teams "
+              "imposta l'altoparlante su «Hi-Fi Cable Input» e in ⚙ › Interprete scegli «Hi-Fi Cable Output» "
+              "come audio della call.")
 
 
 def problemi_instradamento(cattura: str, cattura_presente: bool, microfono_virtuale: str, cuffie: str) -> list[str]:
@@ -246,7 +263,7 @@ def problemi_instradamento(cattura: str, cattura_presente: bool, microfono_virtu
     `cuffie` vuoto = uscita predefinita di sistema non ancora nota: non si giudica."""
     problemi = []
     if not cattura_presente:
-        problemi.append(f"Il secondo cavo virtuale non c'è (cercavo «{cattura or 'CABLE-A Output'}»): senza, la call "
+        problemi.append(f"Il secondo cavo virtuale non c'è (cercavo «{cattura or 'Hi-Fi Cable Output'}»): senza, la call "
                         f"non arriva a Voice Bridge. {COME_SI_FA}")
     elif stesso_cavo(cattura, microfono_virtuale):
         problemi.append(f"«{cattura}» è l'altro capo del microfono virtuale: Voice Bridge riascolterebbe la tua voce "
