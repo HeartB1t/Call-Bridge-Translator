@@ -69,9 +69,9 @@ class Impostazioni:
     solo_locale: bool = True
     maschera_dati_sensibili: bool = True
     verifica_cifre: bool = True
-    # Whisper può sentire male un numero (sulla voce di Fabio "2.000" -> "200"): il controllo sulla traduzione non
-    # lo vede, perché l'errore è già nell'originale. Con questa opzione le frasi con cifre aspettano un tuo Invia.
-    conferma_cifre_capite: bool = True
+    # Se Whisper sentisse male un numero, il controllo sulla traduzione non lo vedrebbe (l'errore sarebbe già
+    # nell'originale). Opzione di riserva, spenta: nel collaudo non si è visto un errore così.
+    conferma_cifre_capite: bool = False
     salva_trascrizioni: bool = False
     nascondi_in_condivisione: bool = True
     # Aspetto

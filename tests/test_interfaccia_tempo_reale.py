@@ -1616,7 +1616,7 @@ class TestSalvataggio(ProvaFinestra):
         f.voce_elevenlabs.setText(" VoceFabio123 ")
         f.maschera_dati_sensibili.setChecked(False)
         f.verifica_cifre.setChecked(False)
-        f.conferma_cifre_capite.setChecked(False)
+        f.conferma_cifre_capite.setChecked(True)
         f.salva_trascrizioni.setChecked(True)
         f.nascondi_in_condivisione.setChecked(False)
         f.opacita.setValue(64)
@@ -1631,7 +1631,7 @@ class TestSalvataggio(ProvaFinestra):
             motore_voce="clone_cloud", voce_piper_en=r"C:\voci\en_US-ryan-high.onnx",
             voce_piper_it=r"C:\voci\it_IT-paola-medium.onnx", voce_elevenlabs="VoceFabio123", campione_voce="",
             consenso_clonazione=True, solo_locale=False, maschera_dati_sensibili=False, verifica_cifre=False,
-            conferma_cifre_capite=False,
+            conferma_cifre_capite=True,
             salva_trascrizioni=True, nascondi_in_condivisione=False, opacita=64, dimensione_testo=21,
             mostra_originale=False)
 

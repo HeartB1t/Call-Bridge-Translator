@@ -73,7 +73,7 @@ La prima volta Whisper scarica il modello, circa 1,5 GB per `large-v3-turbo`.
 - **Cloud (Claude, ElevenLabs):** solo per uso personale o con un servizio approvato dall'azienda. Le chiavi API stanno nel **Windows Credential Manager**, mai nel file di configurazione.
 - **Clone vocale cloud:** il testo da pronunciare va a ElevenLabs **in chiaro**, perché la voce deve dire i dati veri. Non usarlo con dati riservati.
 - **Voce:** è un dato biometrico. Clona solo la tua, o quella di chi ti ha dato un consenso scritto.
-- **Cifre capite male:** se Whisper sente "200" invece di "2.000", la traduzione ripete "200" e nessun controllo automatico se ne accorge. Per questo, di default, ogni frase con numeri, date o orari aspetta un tuo **Invia** e ti mostra cosa ha capito Whisper. Si spegne in ⚙ › Privacy.
+- **Cifre capite male da Whisper:** se succedesse, la traduzione ripeterebbe il numero sbagliato e nessun controllo automatico se ne accorgerebbe. Nel collaudo non è mai successo. Se vuoi una rete in più, attiva in ⚙ › Privacy "Fammi confermare le cifre capite prima di dirle": le frasi con numeri, date o orari aspettano un tuo **Invia** e ti mostrano cosa ha capito Whisper.
 - **Microfono:** se satura (picchi a fondo scala) la barra te lo dice; abbassa il livello in Windows › Suono › Input. Un microfono saturo fa sbagliare Whisper di più.
 - **Log:** in `%APPDATA%\VoiceBridge\voicebridge.log` finiscono solo stati ed errori, mai il testo delle frasi. Le trascrizioni sono spente di default.
 
