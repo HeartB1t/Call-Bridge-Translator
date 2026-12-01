@@ -3,9 +3,9 @@
 Kit preparato il 1 dicembre 2026 da Claude, partendo da `voicebridge-v1.zip`.
 Il kit gira sul tuo PC: io da Linux non ho audio, GPU, VB-Cable, Ollama né Windows.
 
-## Versione da collaudare: voicebridge-v1.1
+## Versione da collaudare: voicebridge-v1.2
 
-La 1.1 corregge i punti deboli trovati sulla v1 (dettagli più sotto). Usa `voicebridge-v1.1.zip`: il kit è già dentro, nella cartella `collaudo`.
+La 1.1 corregge i punti deboli trovati sulla v1; la 1.2 corregge quanto emerso dal primo collaudo su Windows (vedi `MODIFICHE.md` nella cartella di voicebridge). Usa `voicebridge-v1.2.zip`: il kit è già dentro, nella cartella `collaudo`.
 
 ## Cosa ho già verificato (da Linux)
 
@@ -66,15 +66,15 @@ nessun confronto lo può vedere. Per questo nel passo 6 guarda la colonna `trasc
 
 ## Passi del collaudo (sul tuo PC)
 
-**Prima:** in `voicebridge-v1.1.zip` il kit è già al suo posto. (Se usi `voicebridge-collaudo.zip` da solo, estrailo dentro la cartella di voicebridge.) La struttura è:
+**Prima:** in `voicebridge-v1.2.zip` il kit è già al suo posto. (Se usi `voicebridge-collaudo.zip` da solo, estrailo dentro la cartella di voicebridge.) La struttura è:
 `voicebridge\voice_bridge.py`, `voicebridge\collaudo\collaudo_voicebridge.py`.
 Tutti i comandi si lanciano da `voicebridge\` con il venv attivo (`.venv\Scripts\activate`).
 
-1. **Installa la v1.1** seguendo il suo README (Python 3.12, VB-Cable, Ollama + `ollama pull qwen3:8b`, `pip install --require-hashes -r requirements.lock`, `python scarica_voci_piper.py`). Annota se `--require-hashes` fallisce: vorrebbe dire che il lock non torna per la tua macchina.
-2. **Test unitari sul tuo PC:** `python -m unittest discover -s tests`. Atteso: 217, 1 saltato. Su Windows alcuni test potrebbero comportarsi diversamente da Linux: se fallisce qualcosa, mandami l'output.
+1. **Installa la v1.2** seguendo il suo README (Python 3.12, VB-Cable, Ollama + `ollama pull qwen3:8b`, `pip install --require-hashes -r requirements.lock`, `python scarica_voci_piper.py`). Annota se `--require-hashes` fallisce: vorrebbe dire che il lock non torna per la tua macchina.
+2. **Test unitari sul tuo PC:** `python -m unittest discover -s tests`. Atteso su Windows: 220 eseguiti, 2 saltati (campione Cicada e un test DPAPI che vale solo fuori da Windows). Se vedi 3 test in più saltati con "Qt non trova caratteri", i caratteri di `C:\Windows\Fonts` non sono stati trovati: mandami l'output.
 3. **Controllo ambiente:** `python collaudo\collaudo_voicebridge.py controlla --whisper`.
    Devono essere tutti `[OK]`. In particolare: GPU CUDA vista, Whisper su `cuda`, Ollama con il modello, VB-Cable, proxy spenti e guardia che blocca `example.com`. La prima volta Whisper scarica circa 1,5 GB.
-4. **Cifre:** `python collaudo\collaudo_voicebridge.py cifre`. Atteso con la v1.1: 37/37 e 0 falsi allarmi su 30.
+4. **Cifre:** `python collaudo\collaudo_voicebridge.py cifre`. Atteso dalla v1.1 in poi: 37/37 e 0 falsi allarmi su 30.
 5. **Registra le 20 frasi:** `python collaudo\collaudo_voicebridge.py registra`. Leggi ogni frase come in una call vera, con le cuffie e il microfono che userai. Le registrazioni restano in `collaudo\registrazioni\`.
 6. **Chiudi Zoom/Teams e altre app pesanti sulla GPU**, poi misura: `python collaudo\collaudo_voicebridge.py misura --ripeti 3`.
    Lo script fa 2 frasi di riscaldamento (escluse), poi 60 misure. Esempio di uscita: `[01]  1430 ms  WER 0%  «Isolate SRV-WEB02 by 3 PM.»`.

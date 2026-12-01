@@ -12,11 +12,12 @@ from dataclasses import replace
 from ipaddress import ip_address
 from urllib.parse import urlsplit
 
-from PySide6.QtCore import QRectF, QSize, Qt, QUrl, Signal
+from PySide6.QtCore import QEvent, QRectF, QSize, Qt, QUrl, Signal
 from PySide6.QtGui import QColor, QDesktopServices, QKeySequence, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDialog, QFileDialog, QGridLayout, QHBoxLayout, QInputDialog, QKeySequenceEdit,
-    QLabel, QLineEdit, QPushButton, QSlider, QStyledItemDelegate, QTabWidget, QVBoxLayout, QWidget,
+    QFrame, QLabel, QLineEdit, QPushButton, QScrollArea, QSlider, QStyledItemDelegate, QTabWidget, QVBoxLayout,
+    QWidget,
 )
 
 from . import impostazioni as imp_mod
@@ -315,6 +316,49 @@ class _Pagina(QWidget):
         return self
 
 
+class _Scorrevole(QScrollArea):
+    """Contiene una scheda. Su uno schermo grande è alta quanto la scheda e non scorre; su uno schermo piccolo
+    (portatile 1366x768, VM) la finestra si può accorciare per non coprire la barra, e la scheda scorre."""
+
+    ALTEZZA_MINIMA = 160
+
+    def __init__(self, pagina: QWidget):
+        super().__init__()
+        self.pagina = pagina
+        self.setObjectName("scorrevole")
+        # Larghezza decisa qui e non da Qt: con setWidgetResizable la scheda non scenderebbe sotto la sua
+        # larghezza minima e i campi finirebbero tagliati a destra.
+        self.setWidgetResizable(False)
+        self.setFrameShape(QFrame.Shape.NoFrame)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setWidget(pagina)
+        self.viewport().setObjectName("scorrevole_vista")
+        self.setStyleSheet("QScrollArea#scorrevole, QWidget#scorrevole_vista { background: transparent; border: none; }")
+        self.viewport().setAutoFillBackground(False)
+        pagina.setAutoFillBackground(False)
+        pagina.installEventFilter(self)
+
+    def eventFilter(self, oggetto, evento):
+        if oggetto is self.pagina and evento.type() == QEvent.Type.LayoutRequest:
+            self._adatta()
+            self.updateGeometry()
+        return super().eventFilter(oggetto, evento)
+
+    def resizeEvent(self, evento):
+        super().resizeEvent(evento)
+        self._adatta()
+
+    def _adatta(self) -> None:
+        vista = self.viewport()
+        self.pagina.resize(vista.width(), max(vista.height(), self.pagina.sizeHint().height()))
+
+    def sizeHint(self) -> QSize:
+        return self.pagina.sizeHint()
+
+    def minimumSizeHint(self) -> QSize:
+        return QSize(self.pagina.minimumSizeHint().width(), self.ALTEZZA_MINIMA)
+
+
 def _affianca(*widget: QWidget) -> QWidget:
     contenitore = QWidget()
     riga = QHBoxLayout(contenitore)
@@ -345,7 +389,7 @@ class FinestraImpostazioni(QDialog):
         self.tab = QTabWidget()
         for titolo, crea in (("Audio", self._tab_audio), ("Lingue", self._tab_lingue), ("Motori", self._tab_motori),
                              ("Voce", self._tab_voce), ("Privacy", self._tab_privacy), ("Aspetto", self._tab_aspetto)):
-            self.tab.addTab(crea(), titolo)
+            self.tab.addTab(_Scorrevole(crea()), titolo)
 
         self.errore_salvataggio = QLabel("")
         self.errore_salvataggio.setStyleSheet(f"color: {ROSSO}; font-size: 12px;")
@@ -694,7 +738,27 @@ class FinestraImpostazioni(QDialog):
         self.avviso_tasto.setVisible(not combinazione_registrabile(self._tasti_scelti()))
         for i in range(self.tab.count()):
             # Un avviso comparso in una scheda nascosta deve comunque far crescere la finestra.
+            self.pagina(i).updateGeometry()
             self.tab.widget(i).updateGeometry()
+        self._cresci_se_serve()
+
+    def _cresci_se_serve(self) -> None:
+        """Un avviso nuovo allunga la scheda: la finestra cresce quanto serve, finché lo schermo lo permette.
+        Oltre, la scheda scorre invece di schiacciare le righe."""
+        if not self.isVisible() or self.layout() is None:
+            return
+        self.layout().invalidate()
+        voluta = self.sizeHint().height()
+        schermo = self.screen()
+        if schermo is not None:
+            bordi = self.frameGeometry().height() - self.height()
+            voluta = min(voluta, schermo.availableGeometry().height() - bordi)
+        if voluta > self.height():
+            self.resize(self.width(), voluta)
+
+    def pagina(self, indice: int) -> QWidget:
+        """La scheda vera (dentro l'area che scorre)."""
+        return self.tab.widget(indice).pagina
 
     def _tasti_scelti(self) -> str:
         scelti = self.tasto_parla.keySequence().toString(QKeySequence.SequenceFormat.PortableText)
@@ -772,6 +836,9 @@ class FinestraImpostazioni(QDialog):
         barra_titolo_scura(self)
         if not self._gia_mostrata:
             self._gia_mostrata = True
+            # Qt apre i dialoghi al massimo a 2/3 dello schermo: qui si prende l'altezza che serve davvero
+            # (se lo schermo la permette), poi ci si accosta alla barra, accorciandosi solo se manca spazio.
+            self._cresci_se_serve()
             self._accosta_alla_barra()
 
     def _accosta_alla_barra(self) -> None:
@@ -787,3 +854,15 @@ class FinestraImpostazioni(QDialog):
             self.move(x, sopra)
         elif sotto + cornice.height() - 1 <= libero.bottom():
             self.move(x, sotto)
+        else:
+            # Schermo piccolo: la finestra si accorcia (le schede scorrono) dalla parte con più spazio,
+            # così né la barra né i pulsanti Salva/Annulla restano coperti (la barra sta sempre in primo piano).
+            bordi = cornice.height() - self.height()
+            spazio_sopra = attorno.top() - self.DISTANZA_DALLA_BARRA - libero.top()
+            spazio_sotto = libero.bottom() + 1 - sotto
+            altezza = max(self.minimumSizeHint().height(), max(spazio_sopra, spazio_sotto) - bordi)
+            self.resize(self.width(), altezza)
+            if spazio_sopra >= spazio_sotto:
+                self.move(x, max(libero.top(), attorno.top() - self.DISTANZA_DALLA_BARRA - altezza - bordi))
+            else:
+                self.move(x, sotto)

@@ -39,10 +39,11 @@ def _leggi_argomenti() -> argparse.Namespace:
 ARGOMENTI = _leggi_argomenti()
 # Va deciso prima di importare Qt: la piattaforma e la cartella dati si leggono all'avvio.
 os.environ["APPDATA"] = tempfile.mkdtemp(prefix="voicebridge-demo-")
-if ARGOMENTI.screenshot:
-    os.environ["QT_QPA_PLATFORM"] = "offscreen"
-    os.environ["VB_SENZA_DISPOSITIVI"] = "1"
 sys.path.insert(0, str(RADICE))
+if ARGOMENTI.screenshot:
+    from vb import qt_senza_schermo  # noqa: E402
+    qt_senza_schermo.prepara(forza=True)
+    os.environ["VB_SENZA_DISPOSITIVI"] = "1"
 
 from PySide6.QtCore import QObject, QTimer, Signal  # noqa: E402
 from PySide6.QtGui import QColor, QPainter, QPixmap  # noqa: E402

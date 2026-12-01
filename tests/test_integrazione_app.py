@@ -7,10 +7,13 @@ import unittest
 from types import SimpleNamespace
 from unittest import mock
 
-os.environ["QT_QPA_PLATFORM"] = "offscreen"
 os.environ["VB_SENZA_DISPOSITIVI"] = "1"
 os.environ["APPDATA"] = tempfile.mkdtemp()
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from vb import qt_senza_schermo  # noqa: E402
+
+qt_senza_schermo.prepara(forza=True)
 
 import numpy as np  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402

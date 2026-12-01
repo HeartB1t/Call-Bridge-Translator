@@ -174,6 +174,31 @@ class TestGuardiaProxy(unittest.TestCase):
                          "il proxy non deve ricevere la richiesta")
 
 
+def ambiente_come_windows(iniziale: dict[str, str]):
+    """os.environ di Windows: le chiavi non distinguono maiuscole e minuscole (https_proxy == HTTPS_PROXY)."""
+    dati = {k.upper(): v for k, v in iniziale.items()}
+    return os._Environ(dati, lambda k: str(k).upper(), str, str, str)
+
+
+class TestGuardiaProxyWindows(unittest.TestCase):
+    """Su Windows il collaudo ha trovato HTTPS_PROXY cancellato dopo disinstalla(): qui si riproduce."""
+
+    def test_disinstalla_rimette_il_proxy_com_era(self):
+        finto = ambiente_come_windows({"HTTPS_PROXY": "http://127.0.0.1:8080", "Path": "C:\\Windows"})
+        with mock.patch.object(os, "environ", finto):
+            g = GuardiaRete()
+            g.installa()
+            try:
+                self.assertNotIn("https_proxy", os.environ)
+                self.assertEqual(os.environ["no_proxy"], "*")
+            finally:
+                g.disinstalla()
+            self.assertEqual(os.environ["https_proxy"], "http://127.0.0.1:8080")
+            self.assertEqual(os.environ["HTTPS_PROXY"], "http://127.0.0.1:8080")
+            self.assertNotIn("NO_PROXY", os.environ)
+            self.assertEqual(os.environ["PATH"], "C:\\Windows")
+
+
 class TestCampioneCifrato(unittest.TestCase):
     def test_su_disco_mai_in_chiaro(self):
         with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f:
