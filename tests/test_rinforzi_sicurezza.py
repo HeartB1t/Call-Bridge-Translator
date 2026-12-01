@@ -91,6 +91,89 @@ def _finto_cifra(dati: bytes) -> bytes:
 WAV = b"RIFF\x24\x00\x00\x00WAVEfmt " + b"\x00" * 30
 
 
+class TestGuardiaProxy(unittest.TestCase):
+    """Un proxy su 127.0.0.1 non deve diventare una porta sul retro verso Internet."""
+
+    def setUp(self):
+        self.server = socket.socket()
+        self.server.bind(("127.0.0.1", 0))
+        self.server.listen(5)
+        self.porta = self.server.getsockname()[1]
+        self.ricevuto = []
+
+        def accetta():
+            while True:
+                try:
+                    c, _ = self.server.accept()
+                except OSError:
+                    return
+                with c:
+                    c.settimeout(1)
+                    try:
+                        self.ricevuto.append(c.recv(1024))
+                        c.sendall(b"HTTP/1.1 200 Connection established\r\n\r\n")
+                    except OSError:
+                        pass
+
+        threading.Thread(target=accetta, daemon=True).start()
+        self.addCleanup(self.server.close)
+        self.vecchio = {k: os.environ.get(k) for k in ("HTTPS_PROXY", "https_proxy", "NO_PROXY", "no_proxy")}
+        os.environ["HTTPS_PROXY"] = os.environ["https_proxy"] = f"http://127.0.0.1:{self.porta}"
+        os.environ.pop("NO_PROXY", None)
+        os.environ.pop("no_proxy", None)
+        self.g = GuardiaRete()
+        self.g.configura(solo_locale=True, indirizzo_ollama="http://127.0.0.1:11434")
+        self.g.installa()
+        self.addCleanup(self._ripristina)
+
+    def _ripristina(self):
+        self.g.disinstalla()
+        for k, v in self.vecchio.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
+    def test_proxy_del_processo_spenti(self):
+        self.assertNotIn("https", urllib.request.getproxies())
+        self.assertEqual(os.environ["NO_PROXY"], "*")
+
+    def test_disinstalla_ripristina_le_variabili(self):
+        self.g.disinstalla()
+        self.assertEqual(os.environ["HTTPS_PROXY"], f"http://127.0.0.1:{self.porta}")
+        self.assertNotIn("NO_PROXY", os.environ)
+
+    def test_connect_verso_host_esterno_bloccato(self):
+        with socket.create_connection(("127.0.0.1", self.porta), timeout=2) as s:
+            with self.assertRaises(ConnessioneBloccata):
+                s.sendall(b"CONNECT example.com:443 HTTP/1.1\r\nHost: example.com:443\r\n\r\n")
+        self.assertTrue(any(not v.permessa and v.host == "example.com" for v in self.g.registro))
+
+    def test_richiesta_assoluta_via_proxy_bloccata(self):
+        with socket.create_connection(("127.0.0.1", self.porta), timeout=2) as s:
+            with self.assertRaises(ConnessioneBloccata):
+                s.send(b"GET http://93.184.216.34/ HTTP/1.1\r\n\r\n")
+
+    def test_connect_verso_host_permesso_passa(self):
+        self.g.configura(solo_locale=False, provider=("claude",))
+        with socket.create_connection(("127.0.0.1", self.porta), timeout=2) as s:
+            s.sendall(b"CONNECT api.anthropic.com:443 HTTP/1.1\r\n\r\n")
+
+    def test_richieste_normali_non_toccate(self):
+        with socket.create_connection(("127.0.0.1", self.porta), timeout=2) as s:
+            s.sendall(b"POST /api/chat HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n")
+
+    def test_urllib_con_proxy_in_ambiente_non_esce(self):
+        # Anche se qualcuno rimette la variabile dopo l'avvio, la richiesta al proxy viene fermata.
+        os.environ["https_proxy"] = f"http://127.0.0.1:{self.porta}"
+        os.environ.pop("no_proxy", None)
+        os.environ.pop("NO_PROXY", None)
+        with self.assertRaises((urllib.error.URLError, ConnessioneBloccata)):
+            urllib.request.urlopen("https://example.com/", timeout=3)
+        self.assertFalse(any(r.startswith(b"CONNECT example.com") for r in self.ricevuto),
+                         "il proxy non deve ricevere la richiesta")
+
+
 class TestCampioneCifrato(unittest.TestCase):
     def test_su_disco_mai_in_chiaro(self):
         with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f:

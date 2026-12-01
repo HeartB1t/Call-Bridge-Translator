@@ -141,6 +141,29 @@ class TestCifreDate(unittest.TestCase):
         self.assertTrue(confronta(orig, "it", "Check 3 hosts.", "en", solo_aggiunti=True).ok)
         self.assertFalse(confronta(orig, "it", "Check 30 hosts.", "en", solo_aggiunti=True).ok)
 
+    def test_ordinali_inglesi(self):
+        self.assertTrue(self.ok("La patch esce il 3 marzo.", "The patch ships on March 3rd.").ok)
+        self.assertFalse(self.ok("La patch esce il 3 marzo.", "The patch ships on March 4th.").ok)
+        self.assertTrue(self.ok("Il 1° dicembre migriamo.", "On December 1st we migrate.").ok)
+        self.assertFalse(self.ok("Il 1° dicembre migriamo.", "On December 2nd we migrate.").ok)
+        self.assertTrue(self.ok("Il primo dicembre.", "On the first of December.").ok)
+        self.assertFalse(self.ok("Il primo dicembre.", "On December second.").ok)
+        self.assertTrue(self.ok("Entro il 21 maggio.", "By May twenty-first.").ok)
+
+    def test_articoli_non_sono_numeri(self):
+        self.assertTrue(self.ok("Serve una GPO per le macro.", "We need a GPO for macros.").ok)
+        self.assertTrue(self.ok("Un'altra cosa.", "One more thing.").ok)
+        self.assertTrue(self.ok("Ho 1 alert aperto.", "I have one open alert.").ok)
+        self.assertFalse(self.ok("Ho una VM.", "I have two VMs.").ok)
+        self.assertFalse(self.ok("Ci sono 2 host.", "There is one host.").ok)
+
+    def test_orari_detti_a_parole(self):
+        self.assertTrue(self.ok("Alle 9 e mezza.", "At 9:30.").ok)
+        self.assertTrue(self.ok("Riunione alle 3 del pomeriggio.", "Meeting at 3 PM.").ok)
+        self.assertFalse(self.ok("Riunione alle 3 del pomeriggio.", "Meeting at 3 AM.").ok)
+        self.assertTrue(self.ok("Abbiamo tredici alert.", "We have thirteen alerts.").ok)
+        self.assertFalse(self.ok("Abbiamo tredici alert.", "We have thirty alerts.").ok)
+
     def test_segnaposto_ignorati(self):
         self.assertTrue(self.ok("Isola [HOST1] adesso.", "Isolate [HOST1] now.").ok)
 

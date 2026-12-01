@@ -5,12 +5,19 @@
 - Download dei modelli: Hugging Face è permesso solo dentro `consenti_download()`, poi si richiude.
 
 Blocca anche la risoluzione DNS degli host non permessi (niente esfiltrazione via DNS).
+
+Proxy: un proxy su 127.0.0.1 sembrerebbe "loopback" e risolverebbe lui il nome dell'host, aggirando sia la
+guardia sia il firewall (il proxy è un altro processo). Per questo la guardia (1) spegne i proxy del processo
+(variabili *_PROXY e proxy di sistema di Windows, con NO_PROXY=*) e (2) legge l'inizio di ogni richiesta in
+uscita: un "CONNECT host:porta" o una richiesta "GET http://host/..." verso un host non permesso viene fermata.
 È difesa in profondità: il firewall di Windows (regole_firewall_voicebridge.ps1) resta la barriera esterna.
 """
 from __future__ import annotations
 
 import ipaddress
 import logging
+import os
+import re
 import socket
 import threading
 import time
@@ -23,6 +30,11 @@ log = logging.getLogger("voicebridge.rete")
 
 HOST_DOWNLOAD = ("huggingface.co", "hf.co")
 HOST_PROVIDER = {"claude": "api.anthropic.com", "elevenlabs": "api.elevenlabs.io"}
+VARIABILI_PROXY = ("http_proxy", "https_proxy", "all_proxy", "ftp_proxy", "ws_proxy", "wss_proxy")
+# Prima riga di una richiesta verso un proxy: "CONNECT host:443 HTTP/1.1" o "GET http://host/percorso HTTP/1.1".
+_RICHIESTA_PROXY = re.compile(
+    rb"^(?:CONNECT\s+(\[[^\]]+\]|[^\s:/]+)|[A-Z]+\s+[a-zA-Z][a-zA-Z0-9+.-]*://(?:[^\s/@]*@)?(\[[^\]]+\]|[^\s:/?#@]+))"
+    rb"(?=[\s:/?#])")
 
 
 class ConnessioneBloccata(ConnectionRefusedError):
@@ -69,6 +81,7 @@ class GuardiaRete:
         self._download = 0
         self._lock = threading.Lock()
         self._originali = None
+        self._ambiente_proxy: dict[str, str | None] = {}
         self.modalita = "solo_locale"
 
     # ---- politica ----
@@ -130,7 +143,6 @@ class GuardiaRete:
             return
         guardia = self
         orig_getaddrinfo, orig_connect, orig_connect_ex = socket.getaddrinfo, socket.socket.connect, socket.socket.connect_ex
-        self._originali = (orig_getaddrinfo, orig_connect, orig_connect_ex)
 
         def getaddrinfo(host, port, *a, **k):
             nome = host.decode() if isinstance(host, bytes) else (host or "")
@@ -160,14 +172,61 @@ class GuardiaRete:
             _verifica(sock, indirizzo)
             return orig_connect_ex(sock, indirizzo)
 
+        orig_send, orig_sendall = socket.socket.send, socket.socket.sendall
+
+        def _verifica_richiesta(sock, dati):
+            # Costa un confronto di pochi byte: le richieste normali ("GET /api ...") non corrispondono.
+            if sock.family not in (socket.AF_INET, socket.AF_INET6):
+                return
+            m = _RICHIESTA_PROXY.match(bytes(dati[:512]))
+            if not m:
+                return
+            host = (m.group(1) or m.group(2)).decode("latin-1").strip("[]")
+            ok, motivo = guardia.permesso_host(host)
+            if not ok and not _e_loopback(host):
+                ok, _ = guardia.permesso_ip(host)
+            guardia._annota(host, None, ok, "via proxy: " + motivo)
+            if not ok:
+                raise ConnessioneBloccata(f"Voice Bridge: richiesta via proxy verso {host} bloccata ({motivo})")
+
+        def send(sock, dati, *a):
+            _verifica_richiesta(sock, dati)
+            return orig_send(sock, dati, *a)
+
+        def sendall(sock, dati, *a):
+            _verifica_richiesta(sock, dati)
+            return orig_sendall(sock, dati, *a)
+
         socket.getaddrinfo = getaddrinfo
         socket.socket.connect = connect
         socket.socket.connect_ex = connect_ex
+        socket.socket.send = send
+        socket.socket.sendall = sendall
+        self._originali = (orig_getaddrinfo, orig_connect, orig_connect_ex, orig_send, orig_sendall)
+        self._spegni_proxy()
+
+    def _spegni_proxy(self) -> None:
+        """Nessun proxy per questo processo: né variabili d'ambiente né proxy di sistema di Windows.
+        Con NO_PROXY=* urllib, requests e httpx non leggono neppure il registro."""
+        for nome in (*VARIABILI_PROXY, "no_proxy"):
+            for variante in (nome, nome.upper()):
+                self._ambiente_proxy[variante] = os.environ.pop(variante, None)
+        os.environ["NO_PROXY"] = os.environ["no_proxy"] = "*"
+        trovati = [k for k, v in self._ambiente_proxy.items() if v and k.lower() != "no_proxy"]
+        if trovati:
+            log.warning("proxy disattivati per Voice Bridge: %s", ", ".join(sorted(trovati)))
 
     def disinstalla(self) -> None:
         if self._originali:
-            socket.getaddrinfo, socket.socket.connect, socket.socket.connect_ex = self._originali
+            (socket.getaddrinfo, socket.socket.connect, socket.socket.connect_ex,
+             socket.socket.send, socket.socket.sendall) = self._originali
             self._originali = None
+            for nome, valore in self._ambiente_proxy.items():
+                if valore is None:
+                    os.environ.pop(nome, None)
+                else:
+                    os.environ[nome] = valore
+            self._ambiente_proxy = {}
 
     def riepilogo(self) -> dict[str, int]:
         voci = list(self.registro)
