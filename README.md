@@ -13,7 +13,7 @@ Traduzione in tempo reale delle chiamate **Zoom, Teams e Meet**, italiano ↔ in
 | Riconoscimento | Whisper `large-v3-turbo` su GPU. Glossario SOC usato come suggerimento al modello e per correggere i termini sentiti male. Filtro delle frasi fantasma ("Sottotitoli a cura di…"). |
 | Latenza | Push-to-talk: la frase finisce quando rilasci il tasto, senza aspettare il silenzio. Traduzione e voce lavorano frase per frase, e la sintesi della frase 2 avviene mentre suona la 1. Per la call, VAD a 0,45 s, massimo 6 s e taglio nel punto più silenzioso. |
 | Voce | Piper (neurale, locale) al posto di espeak. Voce di Windows come riserva automatica. Clone cloud ElevenLabs solo con il consenso spuntato. |
-| Cifre e date | Numeri, orari, giorni e mesi vengono confrontati tra originale e traduzione. Una frase che non torna viene **trattenuta**: la vedi in giallo e scegli Invia o Scarta. |
+| Cifre e date | Numeri, orari, giorni e mesi vengono confrontati tra originale e traduzione. Una frase che non torna viene **trattenuta**: la vedi in giallo e scegli Invia o Scarta. Vale anche per una cifra che la traduzione **perde**: se l'originale ha cifre, la voce parte appena la traduzione le contiene tutte. Legge anche ordinali ("March 3rd", "il primo dicembre") e orari a parole ("9 e mezza", "le 3 del pomeriggio"); "un/una" non contano come 1. |
 
 ## Installazione (Windows 10/11)
 
@@ -47,7 +47,7 @@ La prima volta Whisper scarica il modello, circa 1,5 GB per `large-v3-turbo`.
 
 | Rinforzo | Cosa fa | Dove |
 |---|---|---|
-| **Guardia di rete** | Ogni connessione del processo passa da un controllo e viene registrata. In solo locale è permesso solo il loopback, più Ollama se è su un IP privato. In cloud passano solo gli host dei provider davvero in uso. Hugging Face è raggiungibile solo durante il download dei modelli. Anche il DNS degli host non permessi viene bloccato. | `vb/guardia_rete.py` |
+| **Guardia di rete** | Ogni connessione del processo passa da un controllo e viene registrata. In solo locale è permesso solo il loopback, più Ollama se è su un IP privato. In cloud passano solo gli host dei provider davvero in uso. Hugging Face è raggiungibile solo durante il download dei modelli. Anche il DNS degli host non permessi viene bloccato. I proxy (variabili e proxy di sistema) sono spenti per il processo, e un `CONNECT` verso un host non permesso viene fermato anche se passa da un proxy su 127.0.0.1. | `vb/guardia_rete.py` |
 | **Firewall di Windows** | Barriera esterna: blocca in uscita tutto tranne il loopback, per il Python di Voice Bridge. | `regole_firewall_voicebridge.ps1` |
 | **Segreti** | Le chiavi API stanno nel Credential Manager. Il campione vocale viene cifrato con DPAPI (legato al tuo account Windows) e su disco non resta mai in chiaro. | `vb/chiavi_api_sicure.py`, `vb/protezione_dpapi.py` |
 | **Integrità dei modelli** | I modelli vengono scaricati in una cartella di Voice Bridge e al primo download si registra l'impronta SHA-256 di ogni file. A ogni avvio le impronte vengono riverificate: un file cambiato fa rifiutare il modello. I formati pickle (.pt/.pth/.ckpt), che possono eseguire codice, sono rifiutati a priori. | `vb/integrita_modelli.py` |
@@ -57,7 +57,8 @@ La prima volta Whisper scarica il modello, circa 1,5 GB per `large-v3-turbo`.
 
 **Limiti da conoscere:**
 - La guardia di rete copre il codice Python del processo, ed è per questo che c'è anche il firewall.
-- Dietro un proxy aziendale, in modalità cloud l'host del proxy non è nella lista: va aggiunto, oppure si usa solo la modalità locale.
+- Voice Bridge non usa proxy: dietro un proxy aziendale obbligatorio la modalità cloud non funziona, si usa solo la modalità locale.
+- La guardia legge le richieste HTTP verso i proxy, non i proxy SOCKS: un SOCKS locale resta un limite noto (c'è il firewall, ma non copre un proxy che gira come altro processo).
 - La fiducia nei modelli vale dal primo download in poi (trust on first use): verifica che il primo download avvenga su una rete affidabile.
 
 ## Uso in sicurezza
@@ -94,7 +95,7 @@ La prima volta Whisper scarica il modello, circa 1,5 GB per `large-v3-turbo`.
 ## Test e demo
 
 ```powershell
-python -m unittest discover -s tests                 # 203 test
+python -m unittest discover -s tests                 # 217 test
 python anteprima\demo_grafica_tempo_reale.py         # la barra con una call simulata, senza audio né modelli
 ```
 

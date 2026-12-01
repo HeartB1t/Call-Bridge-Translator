@@ -1,0 +1,102 @@
+# Collaudo di Voice Bridge su Windows
+
+Kit preparato il 1 dicembre 2026 da Claude, partendo da `voicebridge-v1.zip`.
+Il kit gira sul tuo PC: io da Linux non ho audio, GPU, VB-Cable, Ollama né Windows.
+
+## Versione da collaudare: voicebridge-v1.1
+
+La 1.1 corregge i punti deboli trovati sulla v1 (dettagli più sotto). Usa `voicebridge-v1.1.zip`: il kit è già dentro, nella cartella `collaudo`.
+
+## Cosa ho già verificato (da Linux)
+
+| Cosa | v1 | v1.1 |
+|---|---|---|
+| Suite di test | 203 eseguiti: 202 ok, 1 saltato | **217 eseguiti: 216 ok, 1 saltato** (14 test nuovi; il saltato vuole un WAV di Cicada) |
+| Errori su cifre iniettati (`cifre`) | 24/37 trattenuti (65%), 3/30 falsi allarmi | **37/37 trattenuti (100%), 0/30 falsi allarmi** |
+| Proxy su 127.0.0.1 | guardia aggirata (riprodotto) | **fermato** (riprodotto con un proxy vero) |
+| Impianto dello script `misura` | | Provato con motori finti; i numeri veri li dà solo il tuo PC |
+
+Nei test audio, GPU, Whisper, Ollama e le API di Windows sono finti. Il 100% sulle cifre vale per il controllo
+sulla traduzione: se è **Whisper** a sentire male un numero (4417 invece di 4471), l'originale stesso è sbagliato e
+nessun confronto lo può vedere. Per questo nel passo 6 guarda la colonna `trascrizione` delle frasi con cifre.
+
+## Mappa dell'architettura
+
+```
+ Zoom/Teams ──audio cuffie──▶ [1 CATTURA] loopback WASAPI ─▶ VAD (frasi) ─▶ [2 STT] Whisper ─▶ [3 TRADUZIONE] ─▶ sottotitolo sulla barra
+                                                                                     ▲
+ Tu ──microfono──▶ [1 CATTURA] push-to-talk (RegisterHotKey) ─▶ [2 STT] Whisper ─▶ [maschera] ─▶ [3 TRADUZIONE streaming]
+                                                                      ─▶ [ripristina] ─▶ verifica cifre ─▶ Piper ─▶ [4 USCITA] CABLE Input ─▶ Zoom/Teams
+```
+
+| Blocco | File | Note |
+|---|---|---|
+| 1 Cattura audio | `vb/cattura_audio_windows.py` (soundcard/WASAPI, 48 kHz → 16 kHz), `vb/segmentatore_vad.py` | Loopback delle cuffie per "loro", microfono sempre aperto per il pre-roll di 0,3 s |
+| 2 STT | `vb/riconoscimento_whisper.py` | faster-whisper `large-v3-turbo` float16 su GPU, `small` int8 su CPU; glossario come prompt/hotwords; filtro frasi fantasma |
+| 3 Traduzione | `vb/traduzione_motori.py` | Ollama `qwen3:8b` (locale, default) o Claude Haiku (cloud); streaming diviso in frasi, così la voce parte alla prima frase |
+| 4 Microfono virtuale | `AudioWindows.riproduci` in `vb/cattura_audio_windows.py`, voce in `vb/sintesi_vocale_motori.py` | Piper → ricampionato a 48 kHz → `CABLE Input`; in Zoom il microfono è `CABLE Output` |
+| Orchestrazione | `vb/pipeline_traduzione_live.py` | Due corsie, 4 thread (loro, mio, sintesi, riproduzione); la latenza "primo_audio" nasce qui |
+
+| Rinforzo | Dove vive | Verificabile solo su Windows? |
+|---|---|---|
+| Guardia di rete | `vb/guardia_rete.py` (sostituisce `socket.getaddrinfo` / `connect`), installata in `voice_bridge.py:main` | No, testata anche qui |
+| Firewall esterno | `regole_firewall_voicebridge.ps1` | Sì |
+| Segreti | `vb/chiavi_api_sicure.py` (keyring → Credential Manager), `vb/protezione_dpapi.py` (CryptProtectData) | Sì |
+| Integrità modelli | `vb/integrita_modelli.py` (manifest SHA-256 al primo download, rifiuto pickle), usata da `fabbrica_motori.py` | No |
+| Catena di fornitura | `requirements.lock` (748 hash, risolto per win-amd64, Python 3.12) | Sì, l'installazione con `--require-hashes` |
+| Tasto senza hook | `vb/tasto_windows_registerhotkey.py` (RegisterHotKey + GetAsyncKeyState sul solo tasto scelto) | Sì |
+| Barra fuori dalle condivisioni | `vb/barra_sottotitoli.py` riga ~1030 (`SetWindowDisplayAffinity`, `WDA_EXCLUDEFROMCAPTURE`) | Sì |
+| Mascheramento prima del cloud | `vb/mascheramento_dati_sensibili.py`, applicato in `pipeline_traduzione_live.py:_proteggi` | No |
+| Trattenuta cifre/date | `vb/verifica_cifre_date.py`, applicata in `pipeline_traduzione_live.py:_lavora_mio` | No |
+
+## Punti deboli della v1, corretti nella v1.1
+
+1. **Cifra omessa detta lo stesso** (`vb/pipeline_traduzione_live.py`). Ora, se l'originale ha cifre o date, le frasi
+   tradotte restano in sospeso finché non le contengono tutte; di solito la cifra è nella prima frase e la voce parte
+   subito come prima. Se alla fine ne manca una, la frase è trattenuta (giallo, Invia/Scarta) con "manca nella traduzione: …".
+   Costo: quando la cifra è nell'ultima frase, la voce aspetta la traduzione intera. Il passo 6 lo misura.
+2. **Ordinali** (`vb/verifica_cifre_date.py`): "March 4th", "December second", "the first of March", "il 1° / primo dicembre".
+   In più: 13-19 a parole, "9 e mezza", "le 3 del pomeriggio".
+3. **"un/una/uno" e "one"** non contano più come 1, a meno che dall'altra parte ci sia un 1 vero.
+4. **Proxy locale** (`vb/guardia_rete.py`): la guardia spegne i proxy del processo (variabili e proxy di sistema, con
+   `NO_PROXY=*`) e legge la prima riga di ogni richiesta in chiaro: un `CONNECT host` o `GET http://host/` verso un
+   host non permesso viene fermato. Limite rimasto: un proxy **SOCKS** locale non viene letto.
+5. Ipotesi, non toccata: i flag di stato della pipeline (`_lavoro_mio`, `_sintetizzo`) non usano lock. Al massimo
+   l'icona di stato sbagliata per un attimo.
+
+## Passi del collaudo (sul tuo PC)
+
+**Prima:** in `voicebridge-v1.1.zip` il kit è già al suo posto. (Se usi `voicebridge-collaudo.zip` da solo, estrailo dentro la cartella di voicebridge.) La struttura è:
+`voicebridge\voice_bridge.py`, `voicebridge\collaudo\collaudo_voicebridge.py`.
+Tutti i comandi si lanciano da `voicebridge\` con il venv attivo (`.venv\Scripts\activate`).
+
+1. **Installa la v1.1** seguendo il suo README (Python 3.12, VB-Cable, Ollama + `ollama pull qwen3:8b`, `pip install --require-hashes -r requirements.lock`, `python scarica_voci_piper.py`). Annota se `--require-hashes` fallisce: vorrebbe dire che il lock non torna per la tua macchina.
+2. **Test unitari sul tuo PC:** `python -m unittest discover -s tests`. Atteso: 217, 1 saltato. Su Windows alcuni test potrebbero comportarsi diversamente da Linux: se fallisce qualcosa, mandami l'output.
+3. **Controllo ambiente:** `python collaudo\collaudo_voicebridge.py controlla --whisper`.
+   Devono essere tutti `[OK]`. In particolare: GPU CUDA vista, Whisper su `cuda`, Ollama con il modello, VB-Cable, proxy spenti e guardia che blocca `example.com`. La prima volta Whisper scarica circa 1,5 GB.
+4. **Cifre:** `python collaudo\collaudo_voicebridge.py cifre`. Atteso con la v1.1: 37/37 e 0 falsi allarmi su 30.
+5. **Registra le 20 frasi:** `python collaudo\collaudo_voicebridge.py registra`. Leggi ogni frase come in una call vera, con le cuffie e il microfono che userai. Le registrazioni restano in `collaudo\registrazioni\`.
+6. **Chiudi Zoom/Teams e altre app pesanti sulla GPU**, poi misura: `python collaudo\collaudo_voicebridge.py misura --ripeti 3`.
+   Lo script fa 2 frasi di riscaldamento (escluse), poi 60 misure. Esempio di uscita: `[01]  1430 ms  WER 0%  «Isolate SRV-WEB02 by 3 PM.»`.
+   Senza registrazioni puoi usare `--sorgente piper` (voce sintetica italiana), ma il risultato è ottimista sul riconoscimento.
+7. **Giudica le traduzioni:** apri il `risultati_....csv` con Excel e scrivi `OK` o `KO` nella colonna `giudizio` (OK = la diresti così in una call; i termini SOC devono restare in inglese). La colonna `controllo_auto` ti indica le frasi da guardare meglio. Salva come CSV, poi:
+   `python collaudo\collaudo_voicebridge.py valuta collaudo\risultati_....csv`
+8. **Prova dal vivo (qualitativa):** apri una riunione Zoom di prova con un secondo account sul telefono, microfono = `CABLE Output`. Avvia `python voice_bridge.py`, parla 5 frasi col tasto e confronta il badge di latenza sulla barra con quello misurato al passo 6. Poi condividi lo schermo e verifica dal telefono che **la barra non si vede**.
+9. **Privacy di rete durante la call** (PowerShell, mentre Voice Bridge è acceso in Solo locale):
+   ```powershell
+   $p = (Get-Process python | Sort-Object StartTime -Descending | Select-Object -First 1).Id
+   Get-NetTCPConnection -OwningProcess $p | Where-Object { $_.RemoteAddress -notin '127.0.0.1','::1','0.0.0.0','::' }
+   ```
+   Atteso: nessuna riga. Ripeti dopo 5 minuti di call.
+10. **Firewall:** `.\regole_firewall_voicebridge.ps1 -Modalita Locale` (PowerShell amministratore), riavvia Voice Bridge, ripeti il passo 3: Ollama deve restare raggiungibile.
+11. **Mandami** l'uscita dei passi 2, 3, 4, 6 e il CSV giudicato.
+
+## Obiettivi
+
+| Misura | Come si calcola | Obiettivo |
+|---|---|---|
+| Latenza | rilascio del tasto → primo audio tradotto consegnato alla scheda, p90 sulle misure di `misura` | < 2,5 s con GPU |
+| Frasi corrette | OK / frasi giudicate (`valuta`) | ≥ 90% |
+| Errori su cifre | trattenuti prima della voce / errori iniettati (`cifre`) | 100% |
+
+La latenza misurata **non include** il buffer audio di Windows/VB-Cable (stima: 20-100 ms) e il ritardo di Zoom verso l'altro partecipante. Le frasi trattenute dal controllo cifre sono escluse dalla latenza, perché non vengono dette.

@@ -157,6 +157,40 @@ class TestPipeline(unittest.TestCase):
         p.conferma_frase(id_frase, True)
         self.assertTrue(attendi(lambda: len(self.riprodotte) == 2))
 
+    def test_cifra_omessa_trattenuta(self):
+        p = self.costruisci(STTFinto("Il ticket 4471 riguarda 3 host."), TraduttoreFinto("The ticket involves 3 hosts."))
+        parla(p)
+        self.assertTrue(attendi(lambda: self.reg.di("avviso_cifre")))
+        time.sleep(0.2)
+        self.assertEqual(self.riprodotte, [], "una cifra persa non deve sparire in silenzio")
+        id_frase, frase, dettaglio = self.reg.di("avviso_cifre")[0]
+        self.assertIn("manca nella traduzione: 4471", dettaglio)
+        p.conferma_frase(id_frase, True)
+        self.assertTrue(attendi(lambda: len(self.riprodotte) == 1))
+
+    def test_cifra_nella_seconda_frase_aspetta_solo_fin_li(self):
+        trad = TraduttoreFinto("Sure, no problem. Ticket 4471 is closed. Bye for now.", ritardo=0.03, pezzo=4)
+        p = self.costruisci(STTFinto("Certo, nessun problema. Il ticket 4471 è chiuso. Ciao."), trad)
+        parla(p)
+        self.assertTrue(attendi(lambda: len(self.riprodotte) == 3))
+        self.assertEqual(self.reg.di("avviso_cifre"), [])
+        dette = [a[0] for a in self.reg.di("frase_mia")]
+        self.assertEqual(dette, ["Sure, no problem.", "Ticket 4471 is closed.", "Bye for now."])
+
+    def test_cifra_nella_prima_frase_nessuna_attesa(self):
+        trad = TraduttoreFinto("Isolate it by 3 PM. Then call me. Thanks again for everything.", ritardo=0.04, pezzo=4)
+        p = self.costruisci(STTFinto("Isolalo entro le 15. Poi chiamami. Grazie ancora di tutto."), trad)
+        parla(p)
+        self.assertTrue(attendi(lambda: len(self.riprodotte) == 3))
+        self.assertLess(self.riprodotte[0], trad.fine, "con la cifra già detta la voce parte in streaming")
+
+    def test_senza_cifre_un_articolo_non_blocca(self):
+        p = self.costruisci(STTFinto("Serve una GPO per le macro."), TraduttoreFinto("We need a GPO for macros."))
+        parla(p)
+        self.assertTrue(attendi(lambda: len(self.riprodotte) == 1))
+        self.assertEqual(self.reg.di("avviso_cifre"), [])
+        self.assertFalse(any("forse persa" in a[0] for a in self.reg.di("avviso")))
+
     def test_frase_scartata_non_suona(self):
         trad = TraduttoreFinto("Deadline is Thursday.")
         p = self.costruisci(STTFinto("La scadenza è mercoledì."), trad)

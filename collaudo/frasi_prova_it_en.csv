@@ -1,0 +1,21 @@
+id;italiano;inglese_riferimento;termini_attesi
+01;Isola SRV-WEB02 entro le 15.;Isolate SRV-WEB02 by 3 PM.;
+02;Il ticket 4471 riguarda 3 host.;Ticket 4471 involves 3 hosts.;
+03;Ho visto un alert critico su CrowdStrike stamattina.;I saw a critical alert on CrowdStrike this morning.;CrowdStrike
+04;Controlla su Splunk gli accessi falliti delle ultime 24 ore.;Check Splunk for failed logins in the last 24 hours.;Splunk
+05;Il SIEM ha generato 2.000 eventi in 10 minuti.;The SIEM generated 2,000 events in 10 minutes.;SIEM
+06;Sembra un false positive, ma verifichiamo l'hash.;It looks like a false positive, but let's verify the hash.;false positive|hash
+07;Metti in quarantine l'endpoint del reparto vendite.;Quarantine the sales department endpoint.;quarantine|endpoint
+08;La patch per la CVE esce il 3 marzo.;The patch for the CVE comes out on March 3.;CVE
+09;Riunione di aggiornamento martedì alle 9:30.;Status meeting on Tuesday at 9:30.;
+10;Abbiamo trovato movimenti laterali verso Active Directory.;We found lateral movement towards Active Directory.;Active Directory
+11;Blocca la porta 443 solo per quell'IP.;Block port 443 only for that IP.;
+12;Il ransomware ha cifrato circa il 15% dei file condivisi.;The ransomware encrypted about 15% of the shared files.;ransomware|15%
+13;Mappiamo le TTP su MITRE ATT&CK prima del report.;Let's map the TTPs to MITRE ATT&CK before the report.;TTP|MITRE ATT&CK
+14;Aggiorna la policy di Azienda console su tutti i server.;Update the Azienda console policy on all servers.;Azienda|console
+15;Il phishing è arrivato a 12 utenti dell'amministrazione.;The phishing email reached 12 users in the administration.;phishing
+16;Serve una GPO per disattivare le macro.;We need a GPO to disable macros.;GPO
+17;Il tentativo di privilege escalation è fallito.;The privilege escalation attempt failed.;privilege escalation
+18;Mandami gli IOC entro venerdì.;Send me the IOCs by Friday.;IOC
+19;Riavvia la VM su Proxmox dopo le 18.;Restart the VM on Proxmox after 6 PM.;Proxmox
+20;Grazie, per oggi è tutto.;Thanks, that's all for today.;

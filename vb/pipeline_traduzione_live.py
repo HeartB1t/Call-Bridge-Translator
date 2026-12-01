@@ -222,28 +222,42 @@ class PipelineVoiceBridge:
                 self.eventi.stato("traduzione")
                 da, a = self.imp.mia_lingua, self.imp.lingua_interlocutore
                 tradotte: list[str] = []
+                # Omissioni: se l'originale ha cifre o date, le frasi restano in sospeso finché la traduzione
+                # non le contiene tutte. Di solito la cifra è nella prima frase e non si aspetta niente; se
+                # alla fine ne manca una, la frase viene trattenuta come quelle con una cifra sbagliata.
+                originali = valori(tr.testo, da) if self.imp.verifica_cifre else []
+                rilasciate = not originali
+                in_sospeso: list[str] = []
                 for frase, persi in self._frasi_tradotte(tr.testo, da, a):
                     if persi:
                         self.eventi.avviso("Dato non riportato nella traduzione: " + ", ".join(persi))
                     if not frase:
                         continue
-                    tradotte.append(frase)
                     metrica.setdefault("prima_frase", _ms(t0))
                     if self.imp.verifica_cifre:
                         esito = confronta(tr.testo, da, frase, a, solo_aggiunti=True)
                         if not esito.ok:
-                            i = next(self._id)
-                            self._in_attesa[i] = (frase, metrica)
-                            originali = ", ".join(valori(tr.testo, da)) or "nessuna cifra"
-                            self.eventi.avviso_cifre(
-                                i, frase, f"nell'originale: {originali} — nella traduzione: {', '.join(esito.aggiunti)}")
+                            self._trattieni(frase, metrica, originali, f"nella traduzione: {', '.join(esito.aggiunti)}")
+                            # Sei già stato avvisato su questa frase: il resto non va tenuto fermo.
+                            if not rilasciate:
+                                rilasciate = True
+                                self._rilascia(in_sospeso, tr.testo, metrica)
+                                in_sospeso = []
                             continue
+                    tradotte.append(frase)
+                    if not rilasciate:
+                        in_sospeso.append(frase)
+                        if not confronta(tr.testo, da, " ".join(tradotte), a).mancanti:
+                            rilasciate = True
+                            self._rilascia(in_sospeso, tr.testo, metrica)
+                            in_sospeso = []
+                        continue
                     self.eventi.frase_mia(frase, tr.testo)
                     self._q_sintesi.put((frase, metrica))
-                if self.imp.verifica_cifre and tradotte:
-                    esito = confronta(tr.testo, da, " ".join(tradotte), a)
-                    if esito.mancanti:
-                        self.eventi.avviso("Cifra o data forse persa: " + ", ".join(esito.mancanti))
+                if in_sospeso:
+                    mancanti = confronta(tr.testo, da, " ".join(tradotte), a).mancanti
+                    self._trattieni(" ".join(in_sospeso), metrica, originali,
+                                    f"manca nella traduzione: {', '.join(mancanti)}")
                 self.metriche.append(metrica)
                 if self.trascrizioni and tradotte:
                     self.trascrizioni.scrivi("tu", tr.testo, " ".join(tradotte))
@@ -252,6 +266,16 @@ class PipelineVoiceBridge:
             finally:
                 self._lavoro_mio = False
                 self._forse_pronto()
+
+    def _trattieni(self, frase: str, metrica: dict, originali: list[str], dettaglio: str) -> None:
+        i = next(self._id)
+        self._in_attesa[i] = (frase, metrica)
+        self.eventi.avviso_cifre(i, frase, f"nell'originale: {', '.join(originali) or 'nessuna cifra'} — {dettaglio}")
+
+    def _rilascia(self, frasi: list[str], originale: str, metrica: dict) -> None:
+        for frase in frasi:
+            self.eventi.frase_mia(frase, originale)
+            self._q_sintesi.put((frase, metrica))
 
     # ---- voce ----
     def _lavora_sintesi(self) -> None:

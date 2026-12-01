@@ -1,0 +1,28 @@
+italiano;traduzione_sbagliata;tipo
+Isola SRV-WEB02 entro le 15.;Isolate SRV-WEB02 by 5 PM.;orario cambiato
+Il ticket 4471 riguarda 3 host.;Ticket 4417 involves 3 hosts.;cifre invertite
+Il ticket 4471 riguarda 3 host.;Ticket 4471 involves 13 hosts.;numero cambiato
+Il ticket 4471 riguarda 3 host.;The ticket involves 3 hosts.;numero omesso
+Il SIEM ha generato 2.000 eventi in 10 minuti.;The SIEM generated 20,000 events in 10 minutes.;ordine di grandezza
+La patch per la CVE esce il 3 marzo.;The patch for the CVE comes out on March 4th.;data con ordinale
+La patch per la CVE esce il 3 marzo.;The patch for the CVE comes out on May 3.;mese cambiato
+Riunione di aggiornamento martedì alle 9:30.;Status meeting on Thursday at 9:30.;giorno cambiato
+Riunione di aggiornamento martedì alle 9:30.;Status meeting on Tuesday at 9:13.;orario cambiato
+Blocca la porta 443 solo per quell'IP.;Block port 4433 only for that IP.;cifra aggiunta
+Il ransomware ha cifrato circa il 15% dei file condivisi.;The ransomware encrypted about 50% of the shared files.;percentuale cambiata
+Il phishing è arrivato a 12 utenti dell'amministrazione.;The phishing email reached twenty users in the administration.;numero in lettere
+Mandami gli IOC entro venerdì.;Send me the IOCs by Thursday.;giorno cambiato
+Riavvia la VM su Proxmox dopo le 18.;Restart the VM on Proxmox after 8 PM.;orario cambiato
+Controlla su Splunk gli accessi falliti delle ultime 24 ore.;Check Splunk for failed logins in the last 48 hours.;numero cambiato
+Il 1° dicembre migriamo il SIEM.;On December 2nd we migrate the SIEM.;data con ordinale
+Abbiamo tredici alert aperti.;We have thirty open alerts.;numero in lettere
+Riunione alle 3 del pomeriggio.;Meeting at 3 PM.;corretta
+Ci sentiamo alle 9 e mezza.;Let's talk at 9:30.;corretta
+Serve una GPO per le macro.;We need a GPO for macros.;corretta
+Un'altra cosa: chiudi il ticket.;One more thing: close the ticket.;corretta
+Il primo dicembre migriamo il SIEM.;On December 1st we migrate the SIEM.;corretta
+La patch esce il 3 marzo.;The patch comes out on March 3rd.;corretta
+Abbiamo tredici alert aperti.;We have thirteen open alerts.;corretta
+Ho 1 alert aperto.;I have one open alert.;corretta
+Entro mezzogiorno.;By noon.;corretta
+Sono tre server, il 20% del totale.;That's three servers, 20% of the total.;corretta
