@@ -1,5 +1,23 @@
 # Modifiche
 
+## 1.3.1 — 1 dicembre 2026 (verifiche della 1.3 sulla RTX 3090)
+
+Sul PC con GPU: ritorno alla CPU verificato, primo token della prima frase in 191 ms con il precarico.
+
+- **Test del PATH delle DLL che falliva su Windows** (`vb/riconoscimento_whisper.py`). Il difetto era nel codice, non nel
+  test: `os.path.normcase` su Windows mette tutto in minuscolo, e la 1.3 metteva nel PATH i percorsi così trasformati.
+  Per Windows funzionava lo stesso, ma era sbagliato. Ora `normcase` serve solo per confrontare e il PATH riceve i
+  percorsi come sono. Il test simula `normcase` di Windows.
+- **Cuffie con mix format WASAPI "semplice"** (nuovo `vb/compat_soundcard_wasapi.py`, correzione scritta sul PC di
+  collaudo). Il Jabra Link 370 dichiara un WAVEFORMATEX float (tag 0x0003, cbSize 0) e soundcard 0.4.6 si ferma su un
+  `assert` che vuole 0xFFFE. La struct cffi di soundcard non è packed: 44 byte invece di 40. Per questo soundcard
+  confronta valori del GUID "trovati empiricamente". Per questi dispositivi costruiamo in un buffer nostro i 40 byte
+  esatti di un WAVEFORMATEXTENSIBLE float32 e lasciamo a Windows la conversione (AUTOCONVERTPCM). Per tutti gli altri
+  il codice di soundcard resta invariato. È applicata in `cattura_audio_windows._sc()` e nei due punti del collaudo
+  che usano soundcard. Nessuna dipendenza nuova.
+- **`collaudo misura` precarica Ollama** come l'app, mentre carica Whisper, e stampa il tempo del precarico.
+- Test: 260 (4 nuovi: layout del formato, maschera dei canali, strada originale e strada Jabra dentro un soundcard finto).
+
 ## 1.3 — 1 dicembre 2026 (dal collaudo su Windows nativo, RTX 3090)
 
 Risultati della 1.2 sul PC con GPU: 250 test ok (2 saltati), `controlla --whisper` 14/14, cifre 37/37 con 0/30 falsi

@@ -417,7 +417,8 @@ class TestWhisperSuGpu(unittest.TestCase):
             ambiente = {"PATH": "cartella_sistema"}
             with mock.patch.object(sys, "platform", "win32"), mock.patch.object(sys, "prefix", radice), \
                     mock.patch("site.getsitepackages", return_value=[sp]), \
-                    mock.patch("site.ENABLE_USER_SITE", False), mock.patch.dict(os.environ, ambiente, clear=True):
+                    mock.patch("site.ENABLE_USER_SITE", False), mock.patch.dict(os.environ, ambiente, clear=True), \
+                    mock.patch("os.path.normcase", str.lower):  # come su Windows: il PATH deve tenere le maiuscole
                 rw._prepara_dll_cuda()
                 rw._prepara_dll_cuda()  # la seconda volta non aggiunge doppioni
                 parti = os.environ["PATH"].split(os.pathsep)
