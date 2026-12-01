@@ -363,6 +363,68 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class TestWhisperSuGpu(unittest.TestCase):
+    """Collaudo su Windows con RTX 3090: il modello si caricava "su cuda", poi la prima trascrizione falliva
+    perché cublas64_12.dll non era nel PATH. Il caricamento deve provare davvero la GPU e ricadere sulla CPU."""
+
+    def finto_whisper(self, gpu_rotta: bool):
+        import types
+        creati = []
+
+        class Modello:
+            def __init__(self, percorso, device, compute_type):
+                self.device = device
+                creati.append((percorso, device))
+
+            def transcribe(self, audio, **kw):
+                if self.device == "cuda" and gpu_rotta:
+                    raise RuntimeError("Library cublas64_12.dll is not found or cannot be loaded")
+                return iter([]), types.SimpleNamespace(language="en", language_probability=1.0)
+
+        modulo = types.ModuleType("faster_whisper")
+        modulo.WhisperModel = Modello
+        return modulo, creati
+
+    def carica(self, gpu_rotta: bool):
+        from unittest import mock
+        from vb import riconoscimento_whisper as rw
+        modulo, creati = self.finto_whisper(gpu_rotta)
+        with mock.patch.dict(sys.modules, {"faster_whisper": modulo}), \
+                mock.patch.object(rw, "cuda_disponibile", return_value=True):
+            r = rw.RiconoscitoreWhisper("large-v3-turbo", usa_gpu=True)
+            r.carica()
+        return r, creati
+
+    def test_gpu_che_fallisce_alla_prima_trascrizione(self):
+        with self.assertLogs("voicebridge.whisper", "WARNING"):
+            r, creati = self.carica(gpu_rotta=True)
+        self.assertEqual(r.dispositivo, "cpu")
+        self.assertEqual(creati, [("large-v3-turbo", "cuda"), ("small", "cpu")])
+
+    def test_gpu_buona(self):
+        r, creati = self.carica(gpu_rotta=False)
+        self.assertEqual(r.dispositivo, "cuda")
+        self.assertEqual(creati, [("large-v3-turbo", "cuda")])
+
+    def test_dll_nvidia_nel_path_su_windows(self):
+        import tempfile
+        from unittest import mock
+        from vb import riconoscimento_whisper as rw
+        with tempfile.TemporaryDirectory() as radice:
+            sp = os.path.join(radice, "Lib", "site-packages")
+            for pacchetto in ("cublas", "cudnn"):
+                os.makedirs(os.path.join(sp, "nvidia", pacchetto, "bin"))
+            ambiente = {"PATH": "cartella_sistema"}
+            with mock.patch.object(sys, "platform", "win32"), mock.patch.object(sys, "prefix", radice), \
+                    mock.patch("site.getsitepackages", return_value=[sp]), \
+                    mock.patch("site.ENABLE_USER_SITE", False), mock.patch.dict(os.environ, ambiente, clear=True):
+                rw._prepara_dll_cuda()
+                rw._prepara_dll_cuda()  # la seconda volta non aggiunge doppioni
+                parti = os.environ["PATH"].split(os.pathsep)
+        self.assertEqual(parti, [os.path.join(sp, "nvidia", "cublas", "bin"), os.path.join(sp, "nvidia", "cudnn", "bin"),
+                                 "cartella_sistema"])
+
+
 class TestCorrezioniStato(unittest.TestCase):
     def costruisci(self, stt, trad, sintesi=None, **imp):
         self.reg = Registro()

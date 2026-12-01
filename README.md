@@ -32,7 +32,13 @@ Traduzione in tempo reale delle chiamate **Zoom, Teams e Meet**, italiano ↔ in
 
    `requirements.lock` blocca ogni pacchetto, comprese le dipendenze indirette, a una versione esatta e alla sua impronta SHA-256. Se un pacchetto su PyPI viene sostituito o manomesso, pip si rifiuta di installarlo. Per aggiornare il lock: `uv pip compile requirements.txt --python-platform x86_64-pc-windows-msvc --python-version 3.12 --generate-hashes -o requirements.lock`.
 
-5. **GPU NVIDIA (consigliata):** servono i driver aggiornati. Se faster-whisper non trova CUDA, installa le librerie cuBLAS e cuDNN con `pip install nvidia-cublas-cu12 nvidia-cudnn-cu12==9.*`. Senza GPU l'app passa da sola a Whisper `small` su CPU.
+5. **GPU NVIDIA (consigliata):** servono i driver aggiornati (collaudato con RTX 3090, driver 621.47) e le librerie CUDA 12 di cuBLAS, cuDNN e NVRTC. Installale con gli hash, come il resto:
+   ```powershell
+   pip install --require-hashes -r requirements-cuda.lock
+   ```
+   VoiceBridge mette da solo le cartelle `site-packages\nvidia\*\bin` nel PATH del proprio processo, perché ctranslate2 cerca `cublas64_12.dll` solo lì e solo alla prima trascrizione. All'avvio fa anche una trascrizione di prova di mezzo secondo: se la GPU non funziona davvero passa a Whisper `small` su CPU e il controllo del collaudo lo segnala. Senza GPU l'app passa da sola alla CPU.
+
+   **Se usi Claude desktop per lanciare comandi:** l'app Claude è un pacchetto MSIX, quindi i processi che avvia vedono un `AppData` virtualizzato (`%LOCALAPPDATA%\Packages\Claude_…\LocalCache\…`). Le voci Piper, i modelli Whisper e le impostazioni scaricati da lì non compaiono nell'`AppData` vero e un terminale normale non li vede. Scarica voci e modelli da un PowerShell normale, oppure copiali da quella cartella.
 
 6. **In Zoom o Teams:** come **microfono** scegli `CABLE Output (VB-Audio Virtual Cable)`. Gli altoparlanti restano le tue cuffie.
 

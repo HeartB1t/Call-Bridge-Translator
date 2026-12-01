@@ -59,6 +59,9 @@ class Controllore(QObject):
             GUARDIA.configura(imp.solo_locale, imp.indirizzo_ollama, provider_cloud(motori))
             for a in motori.avvisi:
                 self.ponte.avviso(a)
+            precarica = getattr(motori.traduttore, "precarica", None)
+            if precarica:  # Ollama carica il modello mentre noi carichiamo Whisper: i due tempi si sovrappongono
+                threading.Thread(target=precarica, daemon=True, name="precarica-ollama").start()
             self.ponte.avviso(f"Carico Whisper {imp.modello_whisper} (la prima volta lo scarica)…")
             motori.riconoscitore.carica()
             log.info("Whisper pronto su %s", motori.riconoscitore.dispositivo)

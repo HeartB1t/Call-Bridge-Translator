@@ -164,6 +164,17 @@ class TestCifreDate(unittest.TestCase):
         self.assertTrue(self.ok("Abbiamo tredici alert.", "We have thirteen alerts.").ok)
         self.assertFalse(self.ok("Abbiamo tredici alert.", "We have thirty alerts.").ok)
 
+    def test_ora_e_minuti_a_parole(self):
+        # Visto nel collaudo su Windows: "alle 9 e 30" contro "9:30" era un falso allarme.
+        self.assertTrue(self.ok("Martedì alle 9 e 30.", "Tuesday at 9:30.").ok)
+        self.assertFalse(self.ok("Martedì alle 9 e 30.", "Tuesday at 9:40.").ok)
+        self.assertTrue(self.ok("Entro le 14 e 05.", "By 2:05 PM.").ok)
+        self.assertTrue(self.ok("Alle 3 e 45 del pomeriggio.", "At 3:45 PM.").ok)
+        self.assertFalse(self.ok("Alle 3 e 45 del pomeriggio.", "At 3:45 AM.").ok)
+        # senza parola d'ora restano due numeri
+        self.assertTrue(self.ok("Tra 9 e 30 giorni.", "In 9 to 30 days.").ok)
+        self.assertFalse(self.ok("Tra 9 e 30 giorni.", "In 9:30 days.").ok)
+
     def test_segnaposto_ignorati(self):
         self.assertTrue(self.ok("Isola [HOST1] adesso.", "Isolate [HOST1] now.").ok)
 
@@ -213,6 +224,40 @@ class TestModelliOllama(unittest.TestCase):
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
         return f"http://127.0.0.1:{server.server_address[1]}"
+
+    def test_precarico_ollama(self):
+        import http.server
+        import json
+        import threading
+        from vb.traduzione_motori import KEEP_ALIVE_OLLAMA, TraduttoreOllama
+        ricevute = []
+
+        class Gestore(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):
+                ricevute.append((self.path, json.loads(self.rfile.read(int(self.headers["Content-Length"])))))
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b'{"model":"qwen3:8b","done":true,"done_reason":"load"}')
+
+            def log_message(self, *a):
+                pass
+
+        server = http.server.HTTPServer(("127.0.0.1", 0), Gestore)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        t = TraduttoreOllama("qwen3:8b", f"http://127.0.0.1:{server.server_address[1]}")
+        self.assertTrue(t.precarica())
+        self.assertEqual(ricevute, [("/api/generate", {"model": "qwen3:8b", "keep_alive": KEEP_ALIVE_OLLAMA})])
+
+    def test_precarico_con_ollama_spento(self):
+        import socket
+        from vb.traduzione_motori import TraduttoreOllama
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            porta = s.getsockname()[1]
+        with self.assertLogs("voicebridge.traduzione", "WARNING"):
+            self.assertFalse(TraduttoreOllama("qwen3:8b", f"http://127.0.0.1:{porta}").precarica(timeout=2))
 
     def test_dimensione_e_parametri(self):
         import json
