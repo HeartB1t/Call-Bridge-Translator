@@ -38,6 +38,10 @@ privilege escalation
 false positive
 endpoint
 quarantine
-hash
+# aggiunte 1.4: errori di Whisper visti sulla voce di Fabio
+hash = ascita
+IP
+quell'IP = quelli P, quelli pi, quell'i p
+indirizzo IP = indirizzo i p, indirizzo ipi
 # Riservati (esempi: sostituisci con i tuoi, es. nomi di clienti o progetti interni)
 !ProgettoRiservato

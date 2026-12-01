@@ -23,6 +23,7 @@ from .mascheramento_dati_sensibili import MascheratoreDati
 from .segmentatore_vad import FREQ, SegmentatoreVAD
 from .traduzione_motori import frasi_in_streaming
 from .registro_trascrizioni import RegistroTrascrizioni
+from .riconoscimento_whisper import SOGLIA_VOCE_RMS, energia_voce, saturazione
 from .verifica_cifre_date import confronta, valori
 
 log = logging.getLogger("voicebridge.pipeline")
@@ -72,6 +73,7 @@ class PipelineVoiceBridge:
         self._lock = threading.Lock()
         self.metriche: list[dict] = []
         self._lavoro_loro = self._lavoro_mio = self._sintetizzo = self._riproduco = False
+        self._ultimo_avviso_saturo = -1e9
         self.trascrizioni = RegistroTrascrizioni() if imp.salva_trascrizioni else None
         self.vad = SegmentatoreVAD(
             lambda a: self._q_loro.put(("finale", a)),
@@ -213,6 +215,14 @@ class PipelineVoiceBridge:
             try:
                 if len(audio) < 0.25 * FREQ:
                     continue
+                if energia_voce(audio, FREQ) < SOGLIA_VOCE_RMS:
+                    # Tasto premuto senza parlare: Whisper qui inventa ("Grazie a tutti.") e lo diremmo nella call.
+                    self.eventi.avviso("Non ho sentito la tua voce: controlla il microfono")
+                    continue
+                if saturazione(audio) > 0.002 and time.monotonic() - self._ultimo_avviso_saturo > 120:
+                    self._ultimo_avviso_saturo = time.monotonic()
+                    self.eventi.avviso("Il microfono satura: abbassane il volume in Windows (Suono › Input) "
+                                       "o allontanalo un po', Whisper sbaglia di più")
                 self.eventi.stato("riconoscimento")
                 tr = self.stt.trascrivi(audio, self.imp.mia_lingua)
                 metrica["riconoscimento"] = _ms(t0)
@@ -227,6 +237,8 @@ class PipelineVoiceBridge:
                 # alla fine ne manca una, la frase viene trattenuta come quelle con una cifra sbagliata.
                 originali = valori(tr.testo, da) if self.imp.verifica_cifre else []
                 rilasciate = not originali
+                # Conferma: con cifre nell'originale tutto aspetta un Invia, con la trascrizione sotto gli occhi.
+                conferma = bool(originali) and self.imp.conferma_cifre_capite
                 in_sospeso: list[str] = []
                 for frase, persi in self._frasi_tradotte(tr.testo, da, a):
                     if persi:
@@ -234,6 +246,9 @@ class PipelineVoiceBridge:
                     if not frase:
                         continue
                     metrica.setdefault("prima_frase", _ms(t0))
+                    if conferma:
+                        tradotte.append(frase)
+                        continue
                     if self.imp.verifica_cifre:
                         esito = confronta(tr.testo, da, frase, a, solo_aggiunti=True)
                         if not esito.ok:
@@ -254,6 +269,11 @@ class PipelineVoiceBridge:
                         continue
                     self.eventi.frase_mia(frase, tr.testo)
                     self._q_sintesi.put((frase, metrica))
+                if conferma and tradotte:
+                    esito = confronta(tr.testo, da, " ".join(tradotte), a)
+                    problema = f" — ATTENZIONE {esito.dettaglio}" if not esito.ok else ""
+                    self._trattieni(" ".join(tradotte), metrica, originali,
+                                    f"Whisper ha capito «{tr.testo}»{problema}")
                 if in_sospeso:
                     mancanti = confronta(tr.testo, da, " ".join(tradotte), a).mancanti
                     self._trattieni(" ".join(in_sospeso), metrica, originali,

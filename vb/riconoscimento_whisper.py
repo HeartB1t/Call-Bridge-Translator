@@ -24,6 +24,48 @@ _FANTASMI = re.compile(
     re.I,
 )
 
+# Frasi vere ma che Whisper "inventa" anche quando premi il tasto senza parlare (visto sulla voce di Fabio,
+# large-v3-turbo su audio a rms ~0,001: "Grazie a tutti." 6 volte su 6). Non si scartano a priori, perché un
+# "grazie" detto davvero deve passare: si scartano solo se nell'audio il VAD non trova voce.
+_FANTASMI_DUBBI = re.compile(
+    r"^\W*(grazie( a tutti| mille| a voi)?|thank you( all| everyone| very much)?|thanks( everyone| all)?|"
+    r"ciao( a tutti)?|bye|okay|ok)\W*$",
+    re.I,
+)
+
+# Sotto questa energia (rms della finestra di 200 ms più forte) nel push-to-talk non c'è voce: Whisper non parte.
+# Silenzio misurato col Jabra: ~0,001. Voce normale: 0,02-0,3.
+SOGLIA_VOCE_RMS = 0.005
+
+
+def energia_voce(audio: np.ndarray, freq: int = 16000) -> float:
+    """Energia della voce nel tratto più forte: rms su trame da 20 ms, mediana su 200 ms, poi il massimo.
+    La mediana ignora un clic (una trama sola); la voce invece riempie le trame di fila, quindi anche una parola
+    breve dentro una pressione lunga conta per intero (la media su tutto l'audio la nasconderebbe)."""
+    trama = int(0.02 * freq)
+    n = len(audio) // trama
+    if n == 0:
+        return float(np.sqrt(np.mean(audio.astype(np.float64) ** 2))) if len(audio) else 0.0
+    rms = np.sqrt(np.mean(audio[:n * trama].astype(np.float64).reshape(n, trama) ** 2, axis=1))
+    k = min(10, n)
+    finestre = np.lib.stride_tricks.sliding_window_view(rms, k)
+    return float(np.max(np.median(finestre, axis=1)))
+
+
+def saturazione(audio: np.ndarray) -> float:
+    """Frazione di campioni vicini al fondo scala: oltre ~0,1% il microfono distorce e Whisper sente peggio."""
+    return float(np.mean(np.abs(audio) >= 0.97)) if len(audio) else 0.0
+
+
+def c_e_voce(audio: np.ndarray, minima_s: float = 0.25) -> bool:
+    """Silero VAD (incluso in faster-whisper): almeno minima_s secondi di parlato. Se il VAD non c'è, si fida."""
+    try:
+        from faster_whisper.vad import VadOptions, get_speech_timestamps
+    except ImportError:
+        return True
+    pezzi = get_speech_timestamps(audio.astype(np.float32), VadOptions(min_silence_duration_ms=300, speech_pad_ms=100))
+    return sum(p["end"] - p["start"] for p in pezzi) >= minima_s * 16000
+
 
 @dataclass
 class Trascrizione:
@@ -137,6 +179,9 @@ class RiconoscitoreWhisper:
             segmenti = list(segmenti)
         buoni = [s for s in segmenti if not scartare_segmento(s)]
         testo = " ".join(s.text.strip() for s in buoni).strip()
+        if not filtra_silenzio and _FANTASMI_DUBBI.match(testo) and not c_e_voce(audio):
+            # col VAD a monte (filtra_silenzio) il controllo è già fatto
+            return Trascrizione("", info.language, info.language_probability, scartata=testo)
         return self.pulisci(testo, info.language, info.language_probability)
 
     def pulisci(self, testo: str, lingua: str, prob: float = 1.0) -> Trascrizione:

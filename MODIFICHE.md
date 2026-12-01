@@ -1,5 +1,33 @@
 # Modifiche
 
+## 1.4 — 1 dicembre 2026 (dalla misura sulla voce vera di Fabio)
+
+Latenza p90 sulla voce vera: 390 ms.
+
+- **Tasto premuto senza parlare = "Thank you all." nella call** (`vb/pipeline_traduzione_live.py`,
+  `vb/riconoscimento_whisper.py`). Su audio quasi muto (rms ~0,001) large-v3-turbo restituiva sempre "Grazie a tutti."
+  o "Grazie.". Due difese:
+  - **soglia di energia** nel push-to-talk. Si misura l'rms su trame da 20 ms e si prende la mediana su 200 ms nel
+    tratto più forte. Un clic del tasto non la supera, una parola breve sì. Sotto 0,005 Whisper non parte e la barra
+    dice "Non ho sentito la tua voce";
+  - **frasi fantasma "dubbie"** ("grazie", "grazie a tutti/mille", "thank you all", "ciao a tutti", "ok"). Si scartano
+    solo se il VAD Silero non trova almeno 0,25 s di voce nell'audio: un "grazie" detto davvero passa. Il VAD è stato
+    provato su voce sintetica (espeak) come controllo positivo e su silenzio come negativo.
+- **Cifre sentite male da Whisper** ("2.000" → "200"). L'errore è già nell'originale, quindi il controllo sulla
+  traduzione non lo può vedere. Nuova opzione **"Fammi confermare le cifre capite prima di dirle"** (⚙ › Privacy, attiva
+  di default). Ogni frase detta che contiene numeri, date o orari resta sulla barra con la traduzione intera e con
+  «quello che ha capito Whisper», e parte solo con Invia. Se anche la traduzione ha un problema, compare ATTENZIONE.
+  Le frasi senza cifre partono come prima. Costo: un clic sulle frasi con cifre.
+  - Scartata l'altra strada, cioè suggerire a Whisper il formato con il separatore delle migliaia. "Duemila" e
+    "duecento" sono suoni diversi: è più probabile un errore acustico (microfono saturo) che di formato. È un'ipotesi
+    da verificare.
+- **Glossario**: "l'ascita" → "l'hash", "quelli P" → "quell'IP", "indirizzo i p" → "indirizzo IP". Nel glossario già
+  installato in `%APPDATA%` le nuove voci vengono aggiunte in coda una volta sola, senza toccare le tue.
+- **Microfono saturo**: se oltre lo 0,2% dei campioni è a fondo scala, la barra avvisa (al massimo ogni 2 minuti).
+- **Collaudo**: `cifre` e `misura` provano la catena automatica (conferma manuale spenta), quindi i numeri restano
+  confrontabili con quelli precedenti.
+- Test: 276 (16 nuovi).
+
 ## 1.3.1 — 1 dicembre 2026 (verifiche della 1.3 sulla RTX 3090)
 
 Sul PC con GPU: ritorno alla CPU verificato, primo token della prima frase in 191 ms con il precarico.

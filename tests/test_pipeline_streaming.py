@@ -3,6 +3,7 @@ import sys
 import threading
 import time
 import unittest
+from types import SimpleNamespace
 import wave
 
 import numpy as np
@@ -95,6 +96,7 @@ class TestPipeline(unittest.TestCase):
     def costruisci(self, stt, trad, sintesi=None, riserva=None, **imp):
         self.riprodotte = []
         self.reg = Registro()
+        imp.setdefault("conferma_cifre_capite", False)  # i test di questa classe provano la verifica automatica
         p = PipelineVoiceBridge(
             Impostazioni(**imp), stt, trad, sintesi or SintesiFinta(),
             lambda audio, sr: (self.riprodotte.append(time.monotonic()), time.sleep(0.05)),
@@ -158,6 +160,55 @@ class TestPipeline(unittest.TestCase):
         self.assertIn("17:00", dettaglio)
         p.conferma_frase(id_frase, True)
         self.assertTrue(attendi(lambda: len(self.riprodotte) == 2))
+
+    def test_conferma_cifre_capite(self):
+        # Whisper ha sentito "200" invece di "2.000": la traduzione è coerente, solo tu puoi accorgertene.
+        trad = TraduttoreFinto("I blocked 200 IPs. Now I'm checking the logs.")
+        p = self.costruisci(STTFinto("Ho bloccato 200 IP. Ora controllo i log."), trad, conferma_cifre_capite=True)
+        parla(p)
+        self.assertTrue(attendi(lambda: self.reg.di("avviso_cifre")))
+        time.sleep(0.2)
+        self.assertEqual(self.riprodotte, [], "niente voce prima della conferma")
+        avvisi = self.reg.di("avviso_cifre")
+        self.assertEqual(len(avvisi), 1)
+        id_frase, frase, dettaglio = avvisi[0]
+        self.assertEqual(frase, "I blocked 200 IPs. Now I'm checking the logs.")
+        self.assertIn("«Ho bloccato 200 IP. Ora controllo i log.»", dettaglio)
+        self.assertNotIn("ATTENZIONE", dettaglio)
+        p.conferma_frase(id_frase, True)
+        self.assertTrue(attendi(lambda: len(self.riprodotte) == 1))
+
+    def test_conferma_segnala_anche_la_traduzione_sbagliata(self):
+        p = self.costruisci(STTFinto("Te lo mando entro le 15."), TraduttoreFinto("I'll send it by 5 PM."),
+                            conferma_cifre_capite=True)
+        parla(p)
+        self.assertTrue(attendi(lambda: self.reg.di("avviso_cifre")))
+        self.assertIn("ATTENZIONE", self.reg.di("avviso_cifre")[0][2])
+
+    def test_conferma_non_ferma_le_frasi_senza_cifre(self):
+        p = self.costruisci(STTFinto("Va bene, procedi."), TraduttoreFinto("Okay, go ahead."), conferma_cifre_capite=True)
+        parla(p)
+        self.assertTrue(attendi(lambda: len(self.riprodotte) == 1))
+        self.assertEqual(self.reg.di("avviso_cifre"), [])
+
+    def test_tasto_senza_voce_non_chiama_whisper(self):
+        stt = STTFinto("Grazie a tutti.")
+        p = self.costruisci(stt, TraduttoreFinto("Thank you all."))
+        p.inizia_parlato()
+        for _ in range(10):
+            p.audio_mio(np.full(FREQ // 10, 0.001, np.float32))
+        p.fine_parlato()
+        self.assertTrue(attendi(lambda: any("Non ho sentito" in a[0] for a in self.reg.di("avviso"))))
+        self.assertEqual(stt.opzioni, [])
+        self.assertEqual(self.riprodotte, [])
+
+    def test_microfono_saturo_avvisato(self):
+        p = self.costruisci(STTFinto("Va bene."), TraduttoreFinto("Okay."))
+        p.inizia_parlato()
+        for _ in range(10):
+            p.audio_mio(np.full(FREQ // 10, 0.99, np.float32))
+        p.fine_parlato()
+        self.assertTrue(attendi(lambda: any("satura" in a[0] for a in self.reg.di("avviso"))))
 
     def test_cifra_omessa_trattenuta(self):
         p = self.costruisci(STTFinto("Il ticket 4471 riguarda 3 host."), TraduttoreFinto("The ticket involves 3 hosts."))
@@ -359,8 +410,82 @@ class TestSegmentatoreEWhisper(unittest.TestCase):
         self.assertEqual(len(ricampiona(x, 48000, 16000)), 16000)
 
 
-if __name__ == "__main__":
-    unittest.main()
+
+class TestTastoAVuoto(unittest.TestCase):
+    """Sulla voce di Fabio: premere il tasto senza parlare faceva dire "Thank you all." nella call."""
+
+    def test_energia_voce(self):
+        from vb.riconoscimento_whisper import SOGLIA_VOCE_RMS, energia_voce
+        silenzio = (np.random.default_rng(1).standard_normal(FREQ * 4) * 0.001).astype(np.float32)
+        self.assertLess(energia_voce(silenzio), SOGLIA_VOCE_RMS)
+        clic = silenzio.copy()
+        clic[FREQ] = 0.9  # un clic del tasto non basta
+        self.assertLess(energia_voce(clic), SOGLIA_VOCE_RMS)
+        parola = silenzio.copy()  # "sì" di 0,3 s dentro 4 s di silenzio: deve passare
+        parola[FREQ:FREQ + 4800] += (np.sin(np.arange(4800) * 0.1) * 0.05).astype(np.float32)
+        self.assertGreater(energia_voce(parola), SOGLIA_VOCE_RMS)
+        self.assertEqual(energia_voce(np.zeros(0, np.float32)), 0.0)
+
+    def test_saturazione(self):
+        from vb.riconoscimento_whisper import saturazione
+        self.assertEqual(saturazione(np.full(100, 0.5, np.float32)), 0.0)
+        self.assertGreater(saturazione(np.array([0.99, -0.98, 0.1, 0.2], np.float32)), 0.4)
+
+    def riconoscitore(self, testo, voce):
+        from unittest import mock
+        from vb import riconoscimento_whisper as rw
+        segmento = SimpleNamespace(text=testo, no_speech_prob=0.1, avg_logprob=-0.2, compression_ratio=1.0)
+
+        class Modello:
+            def transcribe(self, audio, **k):
+                return iter([segmento]), SimpleNamespace(language="it", language_probability=0.9)
+
+        r = rw.RiconoscitoreWhisper("small", usa_gpu=False)
+        r._modello = Modello()
+        verifica = mock.patch.object(rw, "c_e_voce", return_value=voce)
+        verifica.start()
+        self.addCleanup(verifica.stop)
+        return r
+
+    def test_grazie_a_tutti_senza_voce_scartato(self):
+        for testo in ("Grazie a tutti.", "Grazie.", " Thank you all.", "Grazie mille!"):
+            tr = self.riconoscitore(testo, voce=False).trascrivi(np.zeros(FREQ, np.float32), "it")
+            self.assertEqual(tr.testo, "", testo)
+            self.assertEqual(tr.scartata, testo.strip())
+
+    def test_grazie_detto_davvero_passa(self):
+        tr = self.riconoscitore("Grazie a tutti.", voce=True).trascrivi(np.zeros(FREQ, np.float32), "it")
+        self.assertEqual(tr.testo, "Grazie a tutti.")
+
+    def test_frase_normale_non_interroga_il_vad(self):
+        from vb import riconoscimento_whisper as rw
+        r = self.riconoscitore("Grazie a tutti per la pazienza, procedo con l'isolamento.", voce=False)
+        self.assertEqual(r.trascrivi(np.zeros(FREQ, np.float32), "it").testo,
+                         "Grazie a tutti per la pazienza, procedo con l'isolamento.")
+        self.assertFalse(rw.c_e_voce.called)
+
+    def test_vad_silero_vero(self):
+        import shutil
+        import subprocess
+        import tempfile
+        import wave
+        try:
+            import importlib.util
+            if importlib.util.find_spec("faster_whisper") is None:
+                raise ImportError
+        except ImportError:
+            self.skipTest("faster-whisper non installato")
+        from vb.riconoscimento_whisper import c_e_voce
+        silenzio = (np.random.default_rng(2).standard_normal(FREQ * 3) * 0.001).astype(np.float32)
+        self.assertFalse(c_e_voce(silenzio))
+        if not shutil.which("espeak-ng"):
+            self.skipTest("espeak-ng non installato: controllo positivo saltato")
+        with tempfile.TemporaryDirectory() as d:
+            wav = os.path.join(d, "v.wav")
+            subprocess.run(["espeak-ng", "-v", "it", "-w", wav, "Grazie a tutti"], check=True)
+            with wave.open(wav) as w:
+                sr, dati = w.getframerate(), np.frombuffer(w.readframes(w.getnframes()), np.int16)
+        self.assertTrue(c_e_voce(ricampiona(dati.astype(np.float32) / 32768, sr, FREQ)))
 
 
 class TestWhisperSuGpu(unittest.TestCase):
@@ -489,3 +614,7 @@ class TestCorrezioniStato(unittest.TestCase):
         testo = p2.trascrizioni.file_di_oggi().read_text(encoding="utf-8")
         self.assertIn("tu: Va bene.", testo)
         self.assertIn("→ All right.", testo)
+
+
+if __name__ == "__main__":
+    unittest.main()

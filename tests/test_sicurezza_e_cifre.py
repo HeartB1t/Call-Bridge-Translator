@@ -179,6 +179,35 @@ class TestCifreDate(unittest.TestCase):
         self.assertTrue(self.ok("Isola [HOST1] adesso.", "Isolate [HOST1] now.").ok)
 
 
+class TestGlossarioAggiornato(unittest.TestCase):
+    def test_errori_di_whisper_sulla_voce_di_fabio(self):
+        g = Glossario.da_file(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                           "dati", "glossario_soc.txt"))
+        self.assertEqual(g.correggi("Calcola l'ascita del file.")[0], "Calcola l'hash del file.")
+        self.assertEqual(g.correggi("Blocca quelli P adesso.")[0], "Blocca quell'IP adesso.")
+
+    def test_aggiunte_al_glossario_gia_installato(self):
+        import tempfile
+        from pathlib import Path
+        from vb.impostazioni import AGGIUNTE_GLOSSARIO, aggiorna_glossario
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "glossario.txt"
+            p.write_text("# mio\nTrellix\nhash\n", encoding="utf-8")
+            aggiorna_glossario(p)
+            aggiorna_glossario(p)  # una volta sola
+            testo = p.read_text(encoding="utf-8")
+        self.assertTrue(testo.startswith("# mio\nTrellix\nhash\n"), "le voci dell'utente restano")
+        self.assertEqual(testo.count(AGGIUNTE_GLOSSARIO["1.4"].splitlines()[0]), 1)
+        self.assertEqual(Glossario.da_testo(testo).correggi("quelli P")[0], "quell'IP")
+
+    def test_glossario_predefinito_ha_gia_le_aggiunte(self):
+        from pathlib import Path
+        from vb.impostazioni import AGGIUNTE_GLOSSARIO
+        testo = (Path(__file__).resolve().parent.parent / "dati" / "glossario_soc.txt").read_text(encoding="utf-8")
+        for blocco in AGGIUNTE_GLOSSARIO.values():
+            self.assertIn(blocco.splitlines()[0], testo)
+
+
 class TestModelliOllama(unittest.TestCase):
     def test_elenco_da_api_tags(self):
         import http.server
