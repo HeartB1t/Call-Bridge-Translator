@@ -24,6 +24,9 @@ class Motori:
     sintesi_riserva: object | None
     mascheratore: MascheratoreDati
     avvisi: list[str] = field(default_factory=list)
+    # Modalità interprete: la voce che senti in cuffia. Sempre locale e mai la tua voce clonata; None se spenta.
+    sintesi_loro: object | None = None
+    sintesi_loro_riserva: object | None = None
 
 
 def costruisci(imp: Impostazioni) -> Motori:
@@ -79,7 +82,19 @@ def costruisci(imp: Impostazioni) -> Motori:
     if sintesi is piper and not piper.disponibile(imp.lingua_interlocutore):
         avvisi.append("Voce Piper non installata: esegui scarica_voci_piper.py. Intanto uso la voce di Windows")
         sintesi, riserva = SintesiSistema(), None
-    return Motori(riconoscitore, traduttore, sintesi, riserva, mascheratore, avvisi)
+    sintesi_loro = riserva_loro = None
+    if imp.modalita_interprete:
+        # Un'istanza di Piper tutta sua: il thread della voce in cuffia e quello del microfono virtuale lavorano
+        # insieme e non devono contendersi lo stesso oggetto. Il motore scelto in ⚙ › Voce qui non conta: in cuffia
+        # non parla mai il clone (né locale né cloud), e niente di ciò che dice l'interlocutore esce dal PC.
+        piper_loro = SintesiPiper(voci)
+        if piper_loro.disponibile(imp.mia_lingua):
+            sintesi_loro, riserva_loro = piper_loro, SintesiSistema()
+        else:
+            avvisi.append(f"Modalità interprete: voce Piper «{imp.mia_lingua}» non installata (scarica_voci_piper.py). "
+                          "In cuffia uso intanto la voce di Windows")
+            sintesi_loro = SintesiSistema()
+    return Motori(riconoscitore, traduttore, sintesi, riserva, mascheratore, avvisi, sintesi_loro, riserva_loro)
 
 
 def provider_cloud(motori: Motori) -> tuple[str, ...]:

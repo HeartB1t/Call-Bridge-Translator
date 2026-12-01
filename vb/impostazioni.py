@@ -37,6 +37,7 @@ MODALITA_TASTO = {
 }
 
 MODELLO_CLAUDE = "claude-haiku-5-5"
+CATTURA_LORO_PREDEFINITA = "CABLE-A Output (VB-Audio Cable A)"
 
 
 @dataclass
@@ -47,6 +48,12 @@ class Impostazioni:
     microfono_virtuale: str = "CABLE Input (VB-Audio Virtual Cable)"
     tasto_parla: str = "Ctrl+Space"
     modalita_tasto: str = "tieni"  # "tieni" premuto oppure "alterna" (premi per iniziare, ripremi per finire)
+    # Modalità interprete: in cuffia senti l'interlocutore nella tua lingua (vedi interprete_cuffie.py).
+    # Spenta, tutto resta com'era: sottotitoli e basta, call catturata in loopback.
+    modalita_interprete: bool = False
+    cattura_loro: str = CATTURA_LORO_PREDEFINITA  # capo di registrazione del SECONDO cavo virtuale
+    uscita_cuffie: str = ""                        # vuoto = uscita predefinita di sistema
+    volume_originale: int = 20                     # percento: la voce originale sotto la traduzione
     # Lingue
     mia_lingua: str = "it"
     lingua_interlocutore: str = "en"
@@ -137,6 +144,10 @@ def carica() -> Impostazioni:
         imp.motore_voce = "piper"
     if imp.modalita_tasto not in MODALITA_TASTO:
         imp.modalita_tasto = "tieni"
+    try:
+        imp.volume_originale = min(100, max(0, int(imp.volume_originale)))
+    except (TypeError, ValueError):
+        imp.volume_originale = Impostazioni().volume_originale
     return imp
 
 

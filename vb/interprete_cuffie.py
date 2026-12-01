@@ -11,59 +11,107 @@ VoiceBridge riascolterebbe la propria voce italiana e la ritradurrebbe (eco). Tu
 direttamente: la senti solo attraverso il mixer.
 
 Il cuore è `Mixer`, senza dispositivi e testabile ovunque; `MixerCuffie` lo collega a un'uscita WASAPI.
+
+Due orologi diversi. Il cavo virtuale e le cuffie sono due dispositivi, ognuno col suo quarzo: "48000 Hz" dell'uno
+non sono i 48000 Hz dell'altro (decine o centinaia di parti per milione). Senza correzione, in qualche minuto
+l'originale o si accumula (ritardo che cresce, poi un taglio) o finisce (buchi e clic a ripetizione). Il mixer
+tiene quindi un piccolo cuscinetto (~80 ms) e lo mantiene a livello ricampionando l'originale di una frazione
+impercettibile (al massimo ±0,5%): se il cuscinetto cresce ne consuma un po' di più, se cala un po' di meno.
+Il taglio netto resta solo come rete di sicurezza (uscita ferma per un attimo, portatile che si sveglia).
 """
 from __future__ import annotations
 
 import logging
 import threading
 from collections import deque
+from collections.abc import Callable
 
 import numpy as np
 
 log = logging.getLogger("voicebridge.interprete")
 
 FREQ_MIXER = 48000
-TRAMA = FREQ_MIXER // 50          # 20 ms per giro
-MAX_ORIGINALE = FREQ_MIXER // 5   # 200 ms: oltre, l'originale accumulato si butta (resta in tempo reale)
-MAX_VOCE = FREQ_MIXER * 20        # 20 s di voce in coda al massimo
-DUCKING = 0.35                    # mentre parla la voce, l'originale scende a questa frazione del suo volume
-RAMPA = 0.08                      # quanto si muove il guadagno per giro (20 ms): ~250 ms per una discesa intera
+TRAMA = FREQ_MIXER // 50               # 20 ms per giro
+# La cattura consegna blocchi da 50 ms e le cuffie ne chiedono 20 alla volta: il livello del cuscinetto fa su e giù
+# di ~50 ms anche quando tutto va bene. Con il centro a 80 ms restano ~30 ms di margine per un thread in ritardo.
+PARTENZA = FREQ_MIXER // 10            # 100 ms: l'originale parte (e riparte dopo un buco) solo con questo margine
+CENTRO = FREQ_MIXER * 8 // 100         # 80 ms: il livello (misurato prima di ogni prelievo) tenuto dalla correzione
+MAX_ORIGINALE = FREQ_MIXER * 24 // 100  # 240 ms: oltre, l'originale accumulato si butta (resta in tempo reale)
+CORREZIONE_MAX = 0.005                 # ±0,5% di velocità: non si sente, e copre qualsiasi coppia di schede audio
+TEMPO_MEDIA = 2.0                      # secondi su cui si media il livello (i blocchi da 50 ms lo fanno oscillare)
+MAX_VOCE = FREQ_MIXER * 12             # 12 s di voce in coda al massimo: oltre, la frase si salta (resta il sottotitolo)
+DUCKING = 0.35                         # mentre parla la voce, l'originale scende a questa frazione del suo volume
+TEMPO_DISCESA = 0.12                   # secondi per abbassare l'originale quando la voce attacca
+TEMPO_RISALITA = 0.40                  # secondi per rialzarlo quando la voce ha finito
+TENUTA = FREQ_MIXER * 35 // 100        # 350 ms: tra una frase e l'altra l'originale resta basso (niente "pompaggio")
 
 
 class Mixer:
+    """Somma originale (attenuato) e voce tradotta. Gli ingressi arrivano da altri thread, `prossimo` da uno solo."""
+
     def __init__(self, volume_originale: float = 0.2):
-        self.volume_originale = min(max(volume_originale, 0.0), 1.0)
+        self._volume = 0.0
+        self.volume_originale = volume_originale
         self._originale: deque[np.ndarray] = deque()
         self._n_originale = 0
         self._voce: deque[np.ndarray] = deque()
         self._n_voce = 0
-        self._guadagno = self.volume_originale
+        self._riempio = True           # all'inizio e dopo un buco: si aspetta PARTENZA prima di suonare l'originale
+        self._media = float(CENTRO)    # livello medio del cuscinetto, per la correzione della deriva
+        self._resto = 0.0              # frazione di campione avanzata dal giro prima
+        self._abbasso = 1.0            # 1 = originale al suo volume, DUCKING = abbassato sotto la voce
+        self._tenuta = 0
+        self._guadagno = self._volume  # ultimo guadagno applicato: la trama dopo riparte da qui, senza scalini
         self._lock = threading.Lock()
-        self.buttati_ms = 0  # originale scartato per restare in tempo reale (diagnostica)
+        # diagnostica
+        self.buttati_ms = 0            # originale scartato per restare in tempo reale
+        self.buchi = 0                 # volte in cui l'originale è finito (cuscinetto vuoto)
+
+    @property
+    def volume_originale(self) -> float:
+        return self._volume
+
+    @volume_originale.setter
+    def volume_originale(self, valore: float) -> None:
+        self._volume = min(max(float(valore), 0.0), 1.0)
 
     # ---- ingressi (da altri thread) ----
     def aggiungi_originale(self, blocco: np.ndarray) -> None:
         """Audio della call, mono float32 a 48 kHz, appena catturato."""
+        blocco = np.asarray(blocco, np.float32)
+        if not len(blocco):
+            return
         with self._lock:
-            self._originale.append(np.asarray(blocco, np.float32))
+            self._originale.append(blocco)
             self._n_originale += len(blocco)
-            while self._n_originale > MAX_ORIGINALE and self._originale:
-                vecchio = self._originale.popleft()
-                self._n_originale -= len(vecchio)
-                self.buttati_ms += len(vecchio) * 1000 // FREQ_MIXER
+            if self._n_originale > MAX_ORIGINALE:
+                # Nessuno sta suonando (o l'uscita si è fermata un attimo): si torna al livello normale in un colpo,
+                # buttando il più vecchio. Tornare solo sotto il tetto lascerebbe il ritardo lì per mezzo minuto.
+                troppi = self._n_originale - CENTRO
+                self._scarta(self._originale, troppi)
+                self._n_originale -= troppi
+                self.buttati_ms += troppi * 1000 // FREQ_MIXER
+                self._media = float(CENTRO)
 
     def aggiungi_voce(self, audio: np.ndarray) -> bool:
         """Voce tradotta, mono float32 a 48 kHz. False se la coda è piena (la traduzione non sta dietro)."""
+        audio = np.asarray(audio, np.float32)
         with self._lock:
-            if self._n_voce + len(audio) > MAX_VOCE:
+            # Una frase da sola più lunga del tetto passa lo stesso, se la coda è vuota: altrimenti non si direbbe mai.
+            if self._n_voce and self._n_voce + len(audio) > MAX_VOCE:
                 return False
-            self._voce.append(np.asarray(audio, np.float32))
-            self._n_voce += len(audio)
+            if len(audio):
+                self._voce.append(audio)
+                self._n_voce += len(audio)
             return True
 
     @property
     def voce_in_coda_s(self) -> float:
         return self._n_voce / FREQ_MIXER
+
+    @property
+    def originale_in_coda_ms(self) -> float:
+        return self._n_originale * 1000 / FREQ_MIXER
 
     @property
     def parla(self) -> bool:
@@ -85,17 +133,56 @@ class Mixer:
                 coda[0] = pezzo[k:]
         return out, presi
 
+    @staticmethod
+    def _scarta(coda: deque, n: int) -> None:
+        while n > 0 and coda:
+            pezzo = coda[0]
+            if len(pezzo) <= n:
+                coda.popleft()
+                n -= len(pezzo)
+            else:
+                coda[0] = pezzo[n:]
+                n = 0
+
+    def _prendi_originale(self, n: int) -> np.ndarray:
+        """n campioni di originale, consumandone un filo di più o di meno per tenere il cuscinetto a CENTRO."""
+        if self._riempio:
+            if self._n_originale < PARTENZA:
+                return np.zeros(n, np.float32)
+            self._riempio = False
+            self._media, self._resto = float(CENTRO), 0.0
+        self._media += (self._n_originale - self._media) * min(1.0, n / (FREQ_MIXER * TEMPO_MEDIA))
+        errore = (self._media - CENTRO) / CENTRO
+        rapporto = 1.0 + max(-CORREZIONE_MAX, min(CORREZIONE_MAX, errore * CORREZIONE_MAX))
+        voluti = n * rapporto + self._resto
+        m = int(voluti)
+        self._resto = voluti - m
+        grezzo, presi = self._preleva(self._originale, m)
+        self._n_originale -= presi
+        if presi < m:  # finito: il resto della trama è silenzio, e si riparte solo con il margine ricostruito
+            self.buchi += 1
+            self._riempio = True
+        if m == n:
+            return grezzo
+        return np.interp(np.linspace(0.0, m - 1.0, n), np.arange(m), grezzo).astype(np.float32)
+
     def prossimo(self, n: int = TRAMA) -> np.ndarray:
+        """La prossima trama da mandare alle cuffie (mono float32 a 48 kHz)."""
         with self._lock:
-            originale, k = self._preleva(self._originale, n)
-            self._n_originale -= k
+            originale = self._prendi_originale(n)
             voce, k = self._preleva(self._voce, n)
             self._n_voce -= k
-            obiettivo = self.volume_originale * (DUCKING if k else 1.0)
-        # rampa lineare dentro la trama: niente "clic" quando il volume cambia
-        inizio = self._guadagno
-        passo = max(-RAMPA, min(RAMPA, obiettivo - inizio))
-        self._guadagno = inizio + passo
+            volume = self._volume
+        if k:
+            self._tenuta = TENUTA
+        else:
+            self._tenuta = max(0, self._tenuta - n)
+        obiettivo = DUCKING if (k or self._tenuta) else 1.0
+        # rampa a tempo fisso, lineare dentro la trama: niente "clic" quando il volume cambia
+        tempo = TEMPO_DISCESA if obiettivo < self._abbasso else TEMPO_RISALITA
+        passo = (1.0 - DUCKING) * n / (FREQ_MIXER * tempo)
+        self._abbasso += max(-passo, min(passo, obiettivo - self._abbasso))
+        inizio, self._guadagno = self._guadagno, volume * self._abbasso
         guadagno = np.linspace(inizio, self._guadagno, n, dtype=np.float32)
         return np.clip(originale * guadagno + voce, -1.0, 1.0)
 
@@ -103,9 +190,9 @@ class Mixer:
 class MixerCuffie(threading.Thread):
     """Suona il mixer sulle cuffie, una trama da 20 ms per volta. Il ritmo lo dà WASAPI (play è bloccante)."""
 
-    def __init__(self, cuffie, mixer: Mixer):
+    def __init__(self, cuffie, mixer: Mixer, on_errore: Callable[[str], None] | None = None):
         super().__init__(daemon=True, name="interprete-cuffie")
-        self.cuffie, self.mixer = cuffie, mixer
+        self.cuffie, self.mixer, self.on_errore = cuffie, mixer, on_errore
         self._ferma = threading.Event()
 
     def run(self) -> None:
@@ -119,22 +206,59 @@ class MixerCuffie(threading.Thread):
             with self.cuffie.player(samplerate=FREQ_MIXER, blocksize=FREQ_MIXER * 6 // 100) as player:
                 while not self._ferma.is_set():
                     player.play(self.mixer.prossimo())
-        except Exception:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001
             log.exception("uscita cuffie della modalità interprete interrotta")
+            if self.on_errore and not self._ferma.is_set():
+                self.on_errore(f"Modalità interprete: l'uscita in cuffia si è interrotta ({type(e).__name__}). "
+                               "Controlla le cuffie e riapri le impostazioni.")
 
     def ferma(self) -> None:
         self._ferma.set()
 
 
-def stesso_cavo(cattura: str, uscita: str) -> bool:
-    """True se un dispositivo di cattura ("CABLE-A Output …") e un'uscita ("CABLE-A Input …") sono i due capi
-    dello stesso cavo virtuale VB-Audio. Serve a fermare due errori di configurazione che fanno eco."""
-    def cavo(nome: str) -> str:
-        n = nome.lower()
-        if "cable" not in n:
-            return ""
-        for capo in ("output", "input"):
-            n = n.replace(capo, "")
-        return " ".join(n.replace("(", " ").replace(")", " ").split())
-    a, b = cavo(cattura), cavo(uscita)
-    return bool(a) and a == b
+# ---- controlli sull'instradamento: gli stessi per la finestra, per l'avvio e per il collaudo ----
+_CAPI = {"input", "output", "in", "out", "16ch"}
+
+
+def cavo_virtuale(nome: str) -> str:
+    """Il nome del cavo VB-Audio senza il capo ("CABLE-A Input (VB-Audio Cable A)" -> "cable-a vb-audio cable a"),
+    oppure "" se il dispositivo non è un cavo virtuale."""
+    n = nome.lower()
+    if "cable" not in n or not (n.lstrip().startswith("cable") or "vb-audio" in n):
+        return ""
+    parole = n.replace("(", " ").replace(")", " ").split()
+    return " ".join(p for p in parole if p not in _CAPI)
+
+
+def stesso_cavo(a: str, b: str) -> bool:
+    """True se i due dispositivi ("CABLE-A Output …" in cattura e "CABLE-A Input …" in uscita) sono capi dello
+    stesso cavo virtuale VB-Audio. Serve a fermare gli errori di configurazione che fanno eco."""
+    cavo_a, cavo_b = cavo_virtuale(a), cavo_virtuale(b)
+    return bool(cavo_a) and cavo_a == cavo_b
+
+
+COME_SI_FA = ("Installa VB-Cable A+B (vb-audio.com/Cable), in Zoom/Teams imposta l'altoparlante su «CABLE-A Input» "
+              "e in ⚙ › Interprete scegli «CABLE-A Output» come audio della call.")
+
+
+def problemi_instradamento(cattura: str, cattura_presente: bool, microfono_virtuale: str, cuffie: str) -> list[str]:
+    """Cosa non va nell'instradamento della modalità interprete (lista vuota = a posto).
+    `cuffie` vuoto = uscita predefinita di sistema non ancora nota: non si giudica."""
+    problemi = []
+    if not cattura_presente:
+        problemi.append(f"Il secondo cavo virtuale non c'è (cercavo «{cattura or 'CABLE-A Output'}»): senza, la call "
+                        f"non arriva a Voice Bridge. {COME_SI_FA}")
+    elif stesso_cavo(cattura, microfono_virtuale):
+        problemi.append(f"«{cattura}» è l'altro capo del microfono virtuale: Voice Bridge riascolterebbe la tua voce "
+                        f"tradotta e te la ritradurrebbe (eco). Serve un secondo cavo. {COME_SI_FA}")
+    if cuffie:
+        if cuffie == microfono_virtuale or stesso_cavo(cuffie, microfono_virtuale):
+            problemi.append(f"Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta "
+                            "per te finirebbe nella call. Scegli le cuffie vere.")
+        elif cattura_presente and stesso_cavo(cattura, cuffie):
+            problemi.append(f"Le cuffie non possono essere il cavo da cui si cattura la call («{cuffie}»): la voce "
+                            "tradotta rientrerebbe e verrebbe ritradotta senza fine (eco). Scegli le cuffie vere.")
+        elif cavo_virtuale(cuffie):
+            problemi.append(f"«{cuffie}» è un cavo virtuale, non delle cuffie: non sentiresti niente. "
+                            "Scegli le cuffie vere.")
+    return problemi

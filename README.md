@@ -4,6 +4,7 @@ Traduzione in tempo reale delle chiamate **Zoom, Teams e Meet**, italiano ↔ in
 
 - **Loro → te:** l'audio della call viene catturato in loopback, trascritto e tradotto, e compare come sottotitolo sulla barra.
 - **Tu → loro:** tieni premuto il tasto, parli in italiano, e nella call esce la tua frase in inglese attraverso il microfono virtuale VB-Cable. Nessun bot entra nella riunione.
+- **Modalità interprete (facoltativa):** oltre a leggerlo, l'interlocutore lo **senti** in italiano in cuffia, frase per frase, con la sua voce originale sotto a volume basso. Vedi [Modalità interprete](#modalità-interprete).
 
 ## Cosa migliora rispetto a Cicada
 
@@ -40,6 +41,8 @@ Traduzione in tempo reale delle chiamate **Zoom, Teams e Meet**, italiano ↔ in
 
    **Se usi Claude desktop per lanciare comandi:** l'app Claude è un pacchetto MSIX, quindi i processi che avvia vedono un `AppData` virtualizzato (`%LOCALAPPDATA%\Packages\Claude_…\LocalCache\…`). Le voci Piper, i modelli Whisper e le impostazioni scaricati da lì non compaiono nell'`AppData` vero e un terminale normale non li vede. Scarica voci e modelli da un PowerShell normale, oppure copiali da quella cartella.
 
+   **Non avviare Voice Bridge da dentro Claude desktop.** Un processo figlio del pacchetto MSIX riceve un microfono quasi muto: picchi di 0,003 contro 0,1 dallo stesso microfono in un terminale normale. Con un segnale così la barra dice "Non ho sentito la tua voce" e il push-to-talk non parte. `python voice_bridge.py` (e `collaudo ... registra`) vanno lanciati da un PowerShell o da un Prompt dei comandi aperti a mano.
+
 6. **In Zoom o Teams:** come **microfono** scegli `CABLE Output (VB-Audio Virtual Cable)`. Gli altoparlanti restano le tue cuffie.
 
 7. **Nella barra:** apri ⚙ › Audio e controlla tre cose:
@@ -48,6 +51,64 @@ Traduzione in tempo reale delle chiamate **Zoom, Teams e Meet**, italiano ↔ in
    - il tasto per parlare è quello che vuoi. Default `Ctrl+Space`; evita Spazio da solo, perché in Zoom riattiva il microfono.
 
 La prima volta Whisper scarica il modello, circa 1,5 GB per `large-v3-turbo`.
+
+## Modalità interprete
+
+Spenta di default: finché non la accendi, Voice Bridge si comporta come sopra (sottotitoli e basta).
+
+Accesa, in cuffia senti **una voce italiana** (Piper, locale) che dice la traduzione di ciò che dice l'interlocutore, una frase alla volta appena è pronta, senza aspettare che finisca di parlare. Sotto resta la **sua voce originale al 20%** (regolabile), che scende ancora mentre la voce italiana parla. I sottotitoli continuano come prima. Il tuo lato non cambia: tasto, italiano, inglese nella call.
+
+Perché serve un secondo cavo. Se Voice Bridge suonasse l'italiano nelle stesse cuffie da cui cattura la call in loopback, riascolterebbe la propria voce e la ritradurrebbe (eco). Quindi Zoom/Teams manda il suo audio in un **secondo cavo virtuale**, Voice Bridge lo cattura da lì e in cuffia ci metti solo ciò che esce da Voice Bridge. **La call non la senti più direttamente:** se Voice Bridge è chiuso, in cuffia non arriva niente finché non rimetti le cuffie come altoparlante in Zoom/Teams.
+
+```
+interlocutore ─▶ Zoom/Teams ─altoparlante─▶ CABLE-A Input ══▶ CABLE-A Output ─▶ Voice Bridge ─▶ cuffie
+                                                                  (Whisper → traduzione → voce italiana + originale al 20%)
+tu ─microfono─▶ Voice Bridge ─▶ CABLE Input ══▶ CABLE Output ─microfono─▶ Zoom/Teams ─▶ interlocutore
+```
+
+**Una volta sola**
+
+1. Installa **VB-Cable A+B** da [vb-audio.com/Cable](https://vb-audio.com/Cable/) (pacchetto separato dal VB-Cable base, che resta installato), come amministratore, e riavvia. Compaiono `CABLE-A Input` / `CABLE-A Output` (e i `CABLE-B`, che non servono).
+2. In Windows › Suono controlla che l'**uscita predefinita siano le tue cuffie**: l'installazione dei cavi a volte la sposta su un cavo.
+3. `python scarica_voci_piper.py` deve aver scaricato anche la voce **italiana** (⚙ › Voce › "Voce Piper italiano"). Senza, in cuffia parla la voce di Windows e la barra ti avvisa.
+4. In Voice Bridge apri ⚙ › **Interprete**:
+   - spunta "Fammi sentire l'interlocutore nella mia lingua, in cuffia";
+   - "Audio della call (2° cavo)": `CABLE-A Output (VB-Audio Cable A)`;
+   - "Le mie cuffie": le tue cuffie vere (o "Predefinito di sistema");
+   - "Volume dell'originale": 20% per cominciare. A 0% senti solo la traduzione.
+   Se qualcosa è instradato male la scheda lo dice subito in giallo, e all'avvio la barra mostra lo stesso messaggio.
+
+**Zoom** (⚙ Impostazioni › Audio)
+
+| Voce | Valore |
+|---|---|
+| Altoparlante | `CABLE-A Input (VB-Audio Cable A)` |
+| Microfono | `CABLE Output (VB-Audio Virtual Cable)` |
+
+**Teams** (… › Impostazioni › Dispositivi)
+
+| Voce | Valore |
+|---|---|
+| Altoparlante | `CABLE-A Input (VB-Audio Cable A)` |
+| Microfono | `CABLE Output (VB-Audio Virtual Cable)` |
+
+In entrambi i dispositivi si possono cambiare anche a riunione iniziata. Il microfono è lo stesso di prima: cambia solo l'altoparlante.
+
+**Tre configurazioni che fanno eco, e che Voice Bridge rifiuta con un messaggio:**
+
+| Errore | Cosa succederebbe |
+|---|---|
+| "Audio della call" = `CABLE Output` (il capo del microfono virtuale) | Voice Bridge sentirebbe la tua voce inglese e te la ritradurrebbe in italiano |
+| "Le mie cuffie" = `CABLE Input` | la voce italiana finirebbe nella call |
+| "Le mie cuffie" = `CABLE-A Input` (anche come uscita predefinita di Windows) | la voce italiana rientrerebbe nella cattura e verrebbe ritradotta senza fine |
+
+**Da sapere**
+- **Ritardo:** la voce italiana parte quando l'interlocutore finisce una frase (pausa di 0,45 s) più circa 0,4-0,6 s su GPU. L'originale sotto arriva con 0,1-0,2 s di ritardo rispetto al video.
+- **Se parla più in fretta della traduzione:** oltre 12 s di voce in coda le frasi in più si saltano (restano nei sottotitoli) e la barra avvisa.
+- **Se l'interlocutore parla italiano:** niente viene ridetto; lo senti dall'originale, che però resta al volume basso che hai scelto. Alzalo dal cursore se la call è mista.
+- **Privacy:** la modalità non aggiunge traffico di rete. La voce in cuffia è sempre Piper o la voce di Windows, anche se per la call hai scelto il clone ElevenLabs: ciò che dice l'interlocutore non va mai a un servizio di sintesi esterno.
+- **Per tornare indietro:** togli la spunta e in Zoom/Teams rimetti le cuffie come altoparlante.
+- `python collaudo\collaudo_voicebridge.py controlla` dice se il secondo cavo c'è e, a modalità accesa, se l'instradamento è giusto.
 
 ## Rinforzi di sicurezza
 
@@ -82,7 +143,7 @@ La prima volta Whisper scarica il modello, circa 1,5 GB per `large-v3-turbo`.
 | File | Ruolo |
 |---|---|
 | `voice_bridge.py` | Avvio, collega interfaccia e motore |
-| `vb/pipeline_traduzione_live.py` | Le due corsie (loro / tu) con code e thread separati |
+| `vb/pipeline_traduzione_live.py` | Le due corsie (loro / tu) con code e thread separati; voce della corsia "loro" in modalità interprete |
 | `vb/segmentatore_vad.py` | Divide in frasi l'audio della call |
 | `vb/riconoscimento_whisper.py` | faster-whisper, GPU/CPU, glossario, filtro fantasmi |
 | `vb/traduzione_motori.py` | Ollama e Claude in streaming, divisione in frasi |
@@ -90,7 +151,8 @@ La prima volta Whisper scarica il modello, circa 1,5 GB per `large-v3-turbo`.
 | `vb/mascheramento_dati_sensibili.py` | Segnaposto per i dati sensibili prima del cloud |
 | `vb/verifica_cifre_date.py` | Controllo di numeri, orari, giorni e mesi |
 | `vb/glossario_termini_soc.py` + `dati/glossario_soc.txt` | Termini tecnici, varianti, termini riservati (`!`) |
-| `vb/cattura_audio_windows.py` | Loopback WASAPI, microfono, uscita su VB-Cable |
+| `vb/cattura_audio_windows.py` | Loopback WASAPI (o secondo cavo in modalità interprete), microfono, uscita su VB-Cable |
+| `vb/interprete_cuffie.py` | Modalità interprete: mixer delle cuffie (voce tradotta + originale attenuato, correzione della deriva) e controlli sull'instradamento |
 | `vb/tasto_windows_registerhotkey.py` | Tasto push-to-talk con RegisterHotKey (Windows) |
 | `vb/tasto_push_to_talk.py` | Riserva pynput, solo per sviluppo su Linux/Mac |
 | `vb/guardia_rete.py`, `vb/integrita_modelli.py`, `vb/protezione_dpapi.py` | Rinforzi di sicurezza |
@@ -103,7 +165,7 @@ La prima volta Whisper scarica il modello, circa 1,5 GB per `large-v3-turbo`.
 ## Test e demo
 
 ```powershell
-python -m unittest discover -s tests                 # 276 test
+python -m unittest discover -s tests                 # 365 test
 python anteprima\demo_grafica_tempo_reale.py         # la barra con una call simulata, senza audio né modelli
 ```
 

@@ -1151,7 +1151,7 @@ class TestRegoleImpostazioni(ProvaFinestra):
         self.assertEqual(f.consenso_clonazione.text(), "Il campione è la mia voce (o ho il consenso scritto della persona)")
         self.assertTrue(f.verifica_cifre.isChecked())
         self.assertEqual([f.tab.tabText(i) for i in range(f.tab.count())],
-                         ["Audio", "Lingue", "Motori", "Voce", "Privacy", "Aspetto"])
+                         ["Audio", "Lingue", "Motori", "Voce", "Privacy", "Aspetto", "Interprete"])
 
     def test_la_casella_si_spunta_anche_cliccando_sul_testo(self):
         f = self.apri()
@@ -1592,6 +1592,95 @@ class TestFinestraAccantoAllaBarra(ProvaInterfaccia):
         self.assertFalse(finestra.isVisible(), "chiusa la barra, le impostazioni non devono restare orfane")
 
 
+class TestSchedaInterprete(ProvaFinestra):
+    CAVO_A, CAVO_A_REC = "CABLE-A Input (VB-Audio Cable A)", "CABLE-A Output (VB-Audio Cable A)"
+    CAVO_REC = "CABLE Output (VB-Audio Virtual Cable)"
+
+    def apri_con(self, imp: Impostazioni, secondo_cavo: bool = True) -> FinestraImpostazioni:
+        ingressi = ["Microfono (Jabra)", self.CAVO_REC] + ([self.CAVO_A_REC] if secondo_cavo else [])
+        uscite = ["Cuffie (Jabra)", CAVO_VIRTUALE] + ([self.CAVO_A] if secondo_cavo else [])
+        with mock.patch("vb.finestra_impostazioni.dispositivi_audio", return_value=(ingressi, uscite)):
+            return self.apri(imp)
+
+    def test_di_default_spenta_e_senza_avvisi(self):
+        f = self.apri()
+        self.assertFalse(f.modalita_interprete.isChecked())
+        self.assertEqual(f.cattura_loro.currentData(), "CABLE-A Output (VB-Audio Cable A)")
+        self.assertEqual(f.uscita_cuffie.currentData(), "")
+        self.assertEqual(f.uscita_cuffie.currentText(), "Predefinito di sistema")
+        self.assertEqual(f.volume_originale.value(), 20)
+        self.assertTrue(f.avviso_interprete.isHidden(), "senza il secondo cavo, a modalità spenta, nessun allarme")
+        for campo in (f.cattura_loro, f.uscita_cuffie, f.volume_originale):
+            self.assertFalse(campo.isEnabled(), "a modalità spenta i campi non servono")
+        imp = f.impostazioni_correnti()
+        self.assertEqual((imp.modalita_interprete, imp.cattura_loro, imp.uscita_cuffie, imp.volume_originale),
+                         (False, "CABLE-A Output (VB-Audio Cable A)", "", 20))
+
+    def test_accendendola_i_campi_si_attivano(self):
+        f = self.apri_con(Impostazioni())
+        f.modalita_interprete.setChecked(True)
+        for campo in (f.cattura_loro, f.uscita_cuffie, f.volume_originale):
+            self.assertTrue(campo.isEnabled())
+        self.assertTrue(f.avviso_interprete.isHidden(), "col secondo cavo e le cuffie predefinite è tutto a posto")
+        f.uscita_cuffie.scegli("Cuffie (Jabra)")
+        f.volume_originale.setValue(0)
+        self.assertTrue(f.avviso_interprete.isHidden())
+        imp = f.impostazioni_correnti()
+        self.assertEqual((imp.modalita_interprete, imp.cattura_loro, imp.uscita_cuffie, imp.volume_originale),
+                         (True, self.CAVO_A_REC, "Cuffie (Jabra)", 0))
+
+    def test_secondo_cavo_assente(self):
+        f = self.apri_con(Impostazioni(modalita_interprete=True), secondo_cavo=False)
+        self.assertEqual(f.cattura_loro.currentText(), "CABLE-A Output (VB-Audio Cable A) (non trovato)")
+        self.assertFalse(f.avviso_interprete.isHidden())
+        for pezzo in ("VB-Cable A+B", "CABLE-A Input", "altoparlante"):
+            self.assertIn(pezzo, f.avviso_interprete.text())
+        f.modalita_interprete.setChecked(False)
+        self.assertTrue(f.avviso_interprete.isHidden(), "spenta la modalità l'avviso non serve più")
+        self.assertEqual(f.impostazioni_correnti().cattura_loro, "CABLE-A Output (VB-Audio Cable A)",
+                         "il dispositivo assente resta salvato")
+
+    def test_cattura_dallo_stesso_cavo_del_microfono_virtuale(self):
+        f = self.apri_con(Impostazioni(modalita_interprete=True))
+        self.assertTrue(f.avviso_interprete.isHidden())
+        f.cattura_loro.scegli(self.CAVO_REC)
+        self.assertFalse(f.avviso_interprete.isHidden())
+        self.assertIn("eco", f.avviso_interprete.text())
+        f.microfono_virtuale.scegli(self.CAVO_A)   # ora il microfono virtuale è l'altro cavo: non è più lo stesso
+        self.assertTrue(f.avviso_interprete.isHidden())
+        f.cattura_loro.scegli(self.CAVO_A_REC)
+        self.assertIn("eco", f.avviso_interprete.text())
+
+    def test_cuffie_su_un_cavo_virtuale(self):
+        f = self.apri_con(Impostazioni(modalita_interprete=True))
+        f.uscita_cuffie.scegli(CAVO_VIRTUALE)
+        self.assertFalse(f.avviso_interprete.isHidden())
+        self.assertIn("finirebbe nella call", f.avviso_interprete.text())
+        f.uscita_cuffie.scegli(self.CAVO_A)
+        self.assertIn("eco", f.avviso_interprete.text())
+        f.uscita_cuffie.scegli("Cuffie (Jabra)")
+        self.assertTrue(f.avviso_interprete.isHidden())
+
+    def test_l_avviso_non_resta_tagliato(self):
+        f = self.apri_con(Impostazioni(modalita_interprete=True, cattura_loro=self.CAVO_REC,
+                                       uscita_cuffie=self.CAVO_A))
+        f.show()
+        f.tab.setCurrentIndex(f.tab.count() - 1)
+        self.app.processEvents()
+        self.app.processEvents()
+        self.assertEqual(f.tab.tabText(f.tab.currentIndex()), "Interprete")
+        avviso = f.avviso_interprete
+        self.assertEqual(avviso.text().count("\n"), 1, "due problemi, due righe")
+        self.assertGreaterEqual(avviso.height(), avviso.heightForWidth(avviso.width()))
+
+    def test_volume_fuori_scala_sul_disco_viene_corretto(self):
+        imp_mod.salva(Impostazioni(volume_originale=250))
+        self.assertEqual(imp_mod.carica().volume_originale, 100)
+        imp_mod.percorso_file().write_text('{"volume_originale": "tanto", "modalita_interprete": true}', encoding="utf-8")
+        caricate = imp_mod.carica()
+        self.assertEqual((caricate.volume_originale, caricate.modalita_interprete), (20, True))
+
+
 class TestSalvataggio(ProvaFinestra):
     def _modifica_tutto(self, f: FinestraImpostazioni) -> Impostazioni:
         f.solo_locale.setChecked(False)
@@ -1601,6 +1690,10 @@ class TestSalvataggio(ProvaFinestra):
         f.microfono_virtuale.scegli("Altoparlanti di prova")
         f.tasto_parla.setKeySequence(QKeySequence("Ctrl+Alt+P"))
         f.modalita_tasto.scegli("alterna")
+        f.modalita_interprete.setChecked(True)
+        f.cattura_loro.scegli("Microfono di prova")
+        f.uscita_cuffie.scegli("Altoparlanti di prova")
+        f.volume_originale.setValue(35)
         f.mia_lingua.scegli("fr")
         f.lingua_interlocutore.scegli("de")
         f.rileva_lingua_auto.setChecked(False)
@@ -1625,6 +1718,8 @@ class TestSalvataggio(ProvaFinestra):
         return Impostazioni(
             microfono="Microfono di prova", uscita_chiamata="Altoparlanti di prova",
             microfono_virtuale="Altoparlanti di prova", tasto_parla="Ctrl+Alt+P", modalita_tasto="alterna",
+            modalita_interprete=True, cattura_loro="Microfono di prova", uscita_cuffie="Altoparlanti di prova",
+            volume_originale=35,
             mia_lingua="fr", lingua_interlocutore="de", rileva_lingua_auto=False,
             modello_whisper="small", whisper_su_gpu=False, motore_traduzione="claude", modello_ollama="gemma3:12b",
             indirizzo_ollama="http://192.168.1.20:11434", usa_glossario=False,

@@ -2,7 +2,7 @@
 
 Copia la cartella `collaudo` DENTRO la cartella di voicebridge (accanto a voice_bridge.py), attiva il venv e lancia:
 
-    python collaudo\\collaudo_voicebridge.py controlla           # GPU, Whisper, Ollama, Piper, VB-Cable, guardia di rete
+    python collaudo\\collaudo_voicebridge.py controlla           # GPU, Whisper, Ollama, Piper, VB-Cable (e 2° cavo), guardia
     python collaudo\\collaudo_voicebridge.py cifre               # 100% errori su cifre intercettati? (non serve audio)
     python collaudo\\collaudo_voicebridge.py registra            # registri le 20 frasi col tuo microfono (una volta)
     python collaudo\\collaudo_voicebridge.py misura              # latenza + trascrizione + traduzione con i motori veri
@@ -485,6 +485,47 @@ def comando_valuta(args) -> int:
 
 
 # --------------------------------------------------------------------------------------------- controlla
+def _predefinita(sc) -> str:
+    try:
+        return sc.default_speaker().name
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def controlli_interprete(imp, microfoni: list[str], uscite: list[str], uscita_predefinita: str = ""):
+    """Modalità interprete: c'è il secondo cavo, e l'instradamento non fa eco? Righe (nome, esito, dettaglio);
+    esito None = solo informazione (modalità spenta)."""
+    from vb.interprete_cuffie import cavo_virtuale, problemi_instradamento, stesso_cavo
+
+    def trova(nome, elenco):
+        return next((d for d in elenco if d.lower() == nome.lower()), None) or \
+            next((d for d in elenco if nome and (nome.lower() in d.lower() or d.lower() in nome.lower())), None)
+
+    virtuale = trova(imp.microfono_virtuale, uscite) or imp.microfono_virtuale
+    # un cavo virtuale in registrazione che NON sia l'altro capo del microfono virtuale
+    secondi = [m for m in microfoni if cavo_virtuale(m) and not stesso_cavo(m, virtuale)]
+    if not imp.modalita_interprete:
+        return [("Modalità interprete", None,
+                 "spenta. Secondo cavo virtuale (VB-Cable A+B) " +
+                 (f"presente: {secondi[0]}" if secondi else "non installato: serve solo per accenderla"))]
+    cattura = trova(imp.cattura_loro, microfoni)
+    cuffie = (trova(imp.uscita_cuffie, uscite) if imp.uscita_cuffie else None) or uscita_predefinita
+    righe = [("Modalità interprete: secondo cavo virtuale installato (VB-Cable A+B)", bool(secondi),
+              "; ".join(secondi) or "nessun «CABLE-A Output» tra i microfoni: vb-audio.com/Cable"),
+             ("Modalità interprete: audio della call impostato esiste", cattura is not None, imp.cattura_loro)]
+    problemi = problemi_instradamento(cattura or imp.cattura_loro, cattura is not None, virtuale, cuffie)
+    if cattura is None:
+        problemi = problemi[1:]  # il cavo che manca è già la riga sopra
+    righe.append(("Modalità interprete: instradamento senza eco", not problemi,
+                  " | ".join(problemi) or f"call da «{cattura}», cuffie «{cuffie or 'predefinite'}», "
+                                          f"originale al {imp.volume_originale}%"))
+    lingua = imp.mia_lingua
+    percorso = {"en": imp.voce_piper_en, "it": imp.voce_piper_it}.get(lingua, "")
+    righe.append((f"Modalità interprete: voce Piper {lingua} per le cuffie", bool(percorso) and Path(percorso).is_file(),
+                  percorso or "non impostata: in cuffia parlerebbe la voce di Windows"))
+    return righe
+
+
 def comando_controlla(args) -> int:
     import json
     import urllib.request
@@ -547,8 +588,14 @@ def comando_controlla(args) -> int:
         voce("VB-Cable installato (CABLE Input)", any("cable input" in u.lower() for u in uscite))
         voce("Microfono virtuale impostato esiste", any(imp.microfono_virtuale.lower() in u.lower() for u in uscite),
              imp.microfono_virtuale)
+        microfoni = [m.name for m in sc.all_microphones()]
+        for nome, ok, dettaglio in controlli_interprete(imp, microfoni, uscite, _predefinita(sc)):
+            if ok is None:  # modalità spenta: si dice com'è messo il PC, senza contarlo tra i controlli
+                print(f"  [--] {nome}: {dettaglio}")
+            else:
+                voce(nome, ok, dettaglio)
         print("  uscite audio:", "; ".join(uscite))
-        print("  microfoni:", "; ".join(m.name for m in sc.all_microphones()))
+        print("  microfoni:", "; ".join(microfoni))
     except Exception as e:  # noqa: BLE001
         voce("soundcard / WASAPI", False, f"{type(e).__name__}: {e}")
     if args.whisper:

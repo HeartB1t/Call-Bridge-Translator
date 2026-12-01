@@ -5,6 +5,10 @@ Corsia "mio":   push-to-talk -> Whisper -> [mascheramento] -> traduzione in stre
                 -> [ripristino] -> verifica cifre -> sintesi -> microfono virtuale (VB-Cable).
 
 Sintesi e riproduzione sono due thread separati: mentre suona la frase 1, la frase 2 è già in sintesi.
+
+Modalità interprete (facoltativa): la corsia "loro" ha anche una voce. Ogni frase tradotta, appena completa, va a
+una coda e a un thread di sintesi tutti suoi (voce locale nella tua lingua) e da lì al mixer delle cuffie. Niente è
+in comune con la coda del microfono virtuale: le due voci non si aspettano mai.
 """
 from __future__ import annotations
 
@@ -28,6 +32,7 @@ from .verifica_cifre_date import confronta, valori
 
 log = logging.getLogger("voicebridge.pipeline")
 _FINE = object()
+MAX_FRASI_VOCE_LORO = 8  # frasi dell'interlocutore in attesa di sintesi: oltre, si saltano (restano i sottotitoli)
 
 
 class EventiNulli:
@@ -52,9 +57,14 @@ def _ms(t0: float) -> int:
 class PipelineVoiceBridge:
     def __init__(self, imp: Impostazioni, riconoscitore, traduttore, sintesi, riproduci: Callable[[np.ndarray, int], None],
                  mascheratore: MascheratoreDati | None = None, eventi=None, sintesi_riserva=None,
-                 sottotitoli_parziali: bool = False):
+                 sottotitoli_parziali: bool = False, sintesi_loro=None,
+                 riproduci_loro: Callable[[np.ndarray, int], object] | None = None, sintesi_loro_riserva=None):
         if imp.solo_locale and (getattr(traduttore, "cloud", False) or getattr(sintesi, "cloud", False)):
             raise ValueError("Modalità solo locale: un motore cloud non può essere usato")
+        if getattr(sintesi_loro, "cloud", False) or getattr(sintesi_loro_riserva, "cloud", False):
+            # Vale sempre, non solo in solo locale: ciò che dice l'interlocutore non va a un servizio esterno,
+            # e in cuffia non deve mai parlare la tua voce clonata.
+            raise ValueError("Modalità interprete: la voce in cuffia deve essere un motore locale")
         self.imp = imp
         self.stt, self.traduttore, self.sintesi, self.sintesi_riserva = riconoscitore, traduttore, sintesi, sintesi_riserva
         self.riproduci = riproduci
@@ -74,12 +84,22 @@ class PipelineVoiceBridge:
         self.metriche: list[dict] = []
         self._lavoro_loro = self._lavoro_mio = self._sintetizzo = self._riproduco = False
         self._ultimo_avviso_saturo = -1e9
+        # Voce della corsia "loro": solo con la modalità accesa E con voce e uscita a disposizione.
+        self.sintesi_loro, self.sintesi_loro_riserva = sintesi_loro, sintesi_loro_riserva
+        self.riproduci_loro = riproduci_loro
+        self.voce_loro_attiva = bool(imp.modalita_interprete and sintesi_loro is not None
+                                     and riproduci_loro is not None)
+        self._q_voce_loro: queue.Queue = queue.Queue(maxsize=MAX_FRASI_VOCE_LORO)
+        self._ultimo_avviso_ritardo = -1e9
+        self.metriche_loro: list[dict] = []
         self.trascrizioni = RegistroTrascrizioni() if imp.salva_trascrizioni else None
         self.vad = SegmentatoreVAD(
             lambda a: self._q_loro.put(("finale", a)),
             on_parziale=(lambda a: self._q_loro.put(("parziale", a))) if sottotitoli_parziali else None)
         self._thread = [threading.Thread(target=f, daemon=True, name=f.__name__)
                         for f in (self._lavora_loro, self._lavora_mio, self._lavora_sintesi, self._lavora_riproduzione)]
+        if self.voce_loro_attiva:
+            self._thread.append(threading.Thread(target=self._lavora_voce_loro, daemon=True, name="_lavora_voce_loro"))
         for t in self._thread:
             t.start()
         self.eventi.stato("pronto")
@@ -145,10 +165,15 @@ class PipelineVoiceBridge:
     def chiudi(self) -> None:
         for q in (self._q_loro, self._q_mio, self._q_sintesi):
             q.put(_FINE)
-        try:
-            self._q_audio.put_nowait(_FINE)
-        except queue.Full:
-            pass
+        for q in (self._q_audio, self._q_voce_loro):
+            try:
+                q.put_nowait(_FINE)
+            except queue.Full:  # coda piena: si fa posto, la chiusura deve arrivare
+                try:
+                    q.get_nowait()
+                    q.put_nowait(_FINE)
+                except (queue.Empty, queue.Full):
+                    pass
 
     # ---- traduzione con mascheramento ----
     def _proteggi(self, testo: str) -> tuple[str, dict[str, str]]:
@@ -184,6 +209,7 @@ class PipelineVoiceBridge:
             if not definitivo and not self._q_loro.empty():
                 continue  # c'è già audio più nuovo: inutile trascrivere il parziale vecchio
             self._lavoro_loro = True
+            t0 = time.monotonic()
             try:
                 self._stato_loro("riconoscimento" if definitivo else "ascolto_loro")
                 lingua = None if self.imp.rileva_lingua_auto else self.imp.lingua_interlocutore
@@ -195,8 +221,11 @@ class PipelineVoiceBridge:
                     continue
                 self._stato_loro("traduzione")
                 ultimo = ""
-                for ultimo in self._traduzione_progressiva(tr.testo, tr.lingua, self.imp.mia_lingua):
-                    self.eventi.sottotitolo_loro(ultimo, tr.testo, False)
+                if definitivo and self.voce_loro_attiva:
+                    ultimo = self._traduci_e_di_loro(tr.testo, tr.lingua, t0)
+                else:  # i parziali cambiano a ogni giro: si leggono, non si dicono
+                    for ultimo in self._traduzione_progressiva(tr.testo, tr.lingua, self.imp.mia_lingua):
+                        self.eventi.sottotitolo_loro(ultimo, tr.testo, False)
                 self.eventi.sottotitolo_loro(ultimo, tr.testo, definitivo)
                 if definitivo and self.trascrizioni:
                     self.trascrizioni.scrivi("loro", tr.testo, ultimo)
@@ -205,6 +234,57 @@ class PipelineVoiceBridge:
             finally:
                 self._lavoro_loro = False
                 self._forse_pronto()
+
+    def _traduci_e_di_loro(self, testo: str, da: str, t0: float) -> str:
+        """Modalità interprete: una sola traduzione in streaming alimenta insieme i sottotitoli (a ogni pezzo) e la
+        voce in cuffia (a ogni frase completa, senza aspettare la fine). Restituisce la traduzione intera."""
+        protetto, mappa = self._proteggi(testo)
+        finora = [""]
+
+        def pezzi() -> Iterator[str]:
+            grezzo = ""
+            for pezzo in self.traduttore.traduci_stream(protetto, da, self.imp.mia_lingua):
+                grezzo += pezzo
+                finora[0] = MascheratoreDati.ripristina(grezzo, mappa)[0].strip()
+                self.eventi.sottotitolo_loro(finora[0], testo, False)
+                yield pezzo
+
+        for frase in frasi_in_streaming(pezzi()):
+            frase = MascheratoreDati.ripristina(frase, mappa)[0]
+            try:
+                self._q_voce_loro.put_nowait((frase, t0))
+            except queue.Full:
+                self._avvisa_ritardo_voce()
+        return finora[0]
+
+    def _avvisa_ritardo_voce(self) -> None:
+        if time.monotonic() - self._ultimo_avviso_ritardo > 30:
+            self._ultimo_avviso_ritardo = time.monotonic()
+            self.eventi.avviso("La voce in cuffia è rimasta indietro: salto qualche frase, "
+                               "i sottotitoli restano completi")
+
+    def _lavora_voce_loro(self) -> None:
+        """Sintesi e consegna alle cuffie per la corsia "loro": coda e thread separati da quelli del microfono virtuale."""
+        while (voce := self._q_voce_loro.get()) is not _FINE:
+            frase, t0 = voce
+            try:
+                try:
+                    audio, sr = self.sintesi_loro.sintetizza(frase, self.imp.mia_lingua)
+                except Exception as e:  # noqa: BLE001
+                    if not self.sintesi_loro_riserva:
+                        raise
+                    log.warning("voce interprete non disponibile (%s): uso la riserva", type(e).__name__)
+                    audio, sr = self.sintesi_loro_riserva.sintetizza(frase, self.imp.mia_lingua)
+                if not len(audio):
+                    continue
+                # dalla frase dell'interlocutore finita (uscita dal VAD) alla voce pronta per le cuffie
+                self.metriche_loro.append({"voce": _ms(t0)})
+                del self.metriche_loro[:-200]
+                if self.riproduci_loro(audio, sr) is False:  # il mixer ha già troppi secondi di voce in coda
+                    self._avvisa_ritardo_voce()
+            except Exception as e:  # noqa: BLE001 - la voce in cuffia non deve fermare sottotitoli né la tua corsia
+                log.exception("errore nella voce della modalità interprete")
+                self.eventi.avviso(f"Voce in cuffia non riuscita ({type(e).__name__}): restano i sottotitoli")
 
     # ---- corsia mio ----
     def _lavora_mio(self) -> None:

@@ -26,6 +26,7 @@ from . import impostazioni as imp_mod
 from . import protezione_dpapi
 from .chiavi_api_sicure import SERVIZI, imposta_chiave, leggi_chiave, oscura
 from .impostazioni import Impostazioni
+from .interprete_cuffie import problemi_instradamento
 from .traduzione_motori import ModelloOllama, modelli_ollama, stesso_modello
 from .tema import (
     ACCENTO, AMBRA, CAMPO, DISATTIVO, FOGLIO_STILE, GRIGIO, ROSSO, STILE_RIQUADRO_TENDINA, TESTO, VERDE,
@@ -509,7 +510,8 @@ class FinestraImpostazioni(QDialog):
 
         self.tab = QTabWidget()
         for titolo, crea in (("Audio", self._tab_audio), ("Lingue", self._tab_lingue), ("Motori", self._tab_motori),
-                             ("Voce", self._tab_voce), ("Privacy", self._tab_privacy), ("Aspetto", self._tab_aspetto)):
+                             ("Voce", self._tab_voce), ("Privacy", self._tab_privacy), ("Aspetto", self._tab_aspetto),
+                             ("Interprete", self._tab_interprete)):
             self.tab.addTab(_Scorrevole(crea()), titolo)
 
         self.errore_salvataggio = QLabel("")
@@ -543,6 +545,9 @@ class FinestraImpostazioni(QDialog):
         if not os.environ.get("VB_SENZA_DISPOSITIVI"):  # nei test niente rete: la ricerca si prova a parte
             QTimer.singleShot(0, self.cerca_modelli)
         self.microfono_virtuale.currentIndexChanged.connect(self._aggiorna_avvisi)
+        self.modalita_interprete.toggled.connect(self._aggiorna_avvisi)
+        self.cattura_loro.currentIndexChanged.connect(self._aggiorna_avvisi)
+        self.uscita_cuffie.currentIndexChanged.connect(self._aggiorna_avvisi)
         self.uscita_chiamata.currentIndexChanged.connect(self._aggiorna_avvisi)
         self.mia_lingua.currentIndexChanged.connect(self._aggiorna_avvisi)
         self.lingua_interlocutore.currentIndexChanged.connect(self._aggiorna_avvisi)
@@ -561,7 +566,6 @@ class FinestraImpostazioni(QDialog):
         self.tasto_parla = QKeySequenceEdit(QKeySequence(self._imp.tasto_parla))
         self.tasto_parla.setMaximumSequenceLength(1)
         self.modalita_tasto = Tendina(imp_mod.MODALITA_TASTO, self._imp.modalita_tasto)
-
         pagina = _Pagina()
         pagina.campo("Il mio microfono", self.microfono)
         pagina.campo("Audio della chiamata", self.uscita_chiamata)
@@ -575,6 +579,34 @@ class FinestraImpostazioni(QDialog):
             "anche insieme a Ctrl, Alt, Maiusc o Win.", "avviso")
         pagina.campo("Modalità tasto", self.modalita_tasto)
         pagina.nota("Il tasto è registrato con l'API ufficiale di Windows: Voice Bridge non vede mai gli altri tasti.")
+        return pagina.chiudi()
+
+    def _tab_interprete(self) -> QWidget:
+        ingressi, uscite = dispositivi_audio()
+        self._ingressi_presenti = set(ingressi)
+        assente = "(non collegato)"
+        self.modalita_interprete = Casella("Fammi sentire l'interlocutore nella mia lingua, in cuffia",
+                                           self._imp.modalita_interprete)
+        self.cattura_loro = Tendina(ingressi, self._imp.cattura_loro, "(non trovato)")
+        self.uscita_cuffie = Tendina({"": PREDEFINITO, **{n: n for n in uscite}}, self._imp.uscita_cuffie, assente)
+        self.volume_originale = QSlider(Qt.Orientation.Horizontal)
+        self.volume_originale.setRange(0, 100)
+        self.volume_originale.setValue(self._imp.volume_originale)
+
+
+        pagina = _Pagina()
+        pagina.intera(self.modalita_interprete)
+        pagina.nota("Una voce nella tua lingua (Piper, sempre locale) ti dice la traduzione frase per frase, con "
+                    "l'originale sotto a volume basso. Serve un secondo cavo virtuale (VB-Cable A+B): in Zoom o Teams "
+                    "l'altoparlante diventa «CABLE-A Input», così la call la senti solo attraverso Voice Bridge. "
+                    "«Audio della chiamata» (scheda Audio) non si usa più.", sotto="casella")
+        pagina.campo("Audio della call (2° cavo)", self.cattura_loro)
+        pagina.nota("Il capo di registrazione del secondo cavo: «CABLE-A Output».")
+        pagina.campo("Le mie cuffie", self.uscita_cuffie)
+        pagina.nota("Dove senti la voce tradotta e l'originale. Mai un cavo virtuale.")
+        pagina.campo("Volume dell'originale", self._con_valore(self.volume_originale, "{} %"))
+        pagina.nota("Quanto resta della voce originale sotto la traduzione; mentre la voce tradotta parla scende ancora.")
+        self.avviso_interprete = pagina.nota("", "avviso", "tutto")
         return pagina.chiudi()
 
     def _tab_lingue(self) -> QWidget:
@@ -886,6 +918,15 @@ class FinestraImpostazioni(QDialog):
             testo_cavo = ""
         self.avviso_cavo.setText(testo_cavo)
         self.avviso_cavo.setVisible(bool(testo_cavo))
+        interprete = self.modalita_interprete.isChecked()
+        for campo in (self.cattura_loro, self.uscita_cuffie, self.volume_originale):
+            campo.setEnabled(interprete)
+        cattura = self.cattura_loro.currentData() or ""
+        testo_interprete = "\n".join(problemi_instradamento(
+            cattura, cattura in self._ingressi_presenti, virtuale or "", self.uscita_cuffie.currentData() or "",
+        )) if interprete else ""
+        self.avviso_interprete.setText(testo_interprete)
+        self.avviso_interprete.setVisible(bool(testo_interprete))
         self.avviso_lingue.setVisible(self.mia_lingua.currentData() == self.lingua_interlocutore.currentData())
         self.avviso_tasto.setVisible(not combinazione_registrabile(self._tasti_scelti()))
         for i in range(self.tab.count()):
@@ -1054,6 +1095,10 @@ class FinestraImpostazioni(QDialog):
             microfono_virtuale=self.microfono_virtuale.currentData() or predefinite.microfono_virtuale,
             tasto_parla=self._tasti_scelti(),
             modalita_tasto=self.modalita_tasto.currentData(),
+            modalita_interprete=self.modalita_interprete.isChecked(),
+            cattura_loro=self.cattura_loro.currentData() or predefinite.cattura_loro,
+            uscita_cuffie=self.uscita_cuffie.currentData(),
+            volume_originale=self.volume_originale.value(),
             mia_lingua=self.mia_lingua.currentData(),
             lingua_interlocutore=self.lingua_interlocutore.currentData(),
             rileva_lingua_auto=self.rileva_lingua_auto.isChecked(),

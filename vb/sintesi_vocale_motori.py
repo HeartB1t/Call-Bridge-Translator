@@ -5,6 +5,7 @@ import io
 import json
 import os
 import tempfile
+import threading
 import urllib.request
 import wave
 
@@ -41,8 +42,15 @@ class SintesiPiper:
 class SintesiSistema:
     """Voce di Windows (SAPI) tramite pyttsx3: sempre disponibile, qualità base. Riserva se Piper manca."""
     cloud = False
+    # pyttsx3 tiene un solo motore SAPI per processo: se le due corsie (microfono virtuale e cuffie) ripiegano
+    # entrambe sulla voce di Windows, si mettono in fila invece di usarlo insieme.
+    _lock = threading.Lock()
 
     def sintetizza(self, testo: str, lingua: str) -> tuple[np.ndarray, int]:
+        with self._lock:
+            return self._sintetizza(testo, lingua)
+
+    def _sintetizza(self, testo: str, lingua: str) -> tuple[np.ndarray, int]:
         import pyttsx3
         motore = pyttsx3.init()
         for v in motore.getProperty("voices"):
