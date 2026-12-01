@@ -7,7 +7,10 @@
 from __future__ import annotations
 
 import logging
+import queue
 import threading
+import time
+import warnings
 from collections.abc import Callable
 
 import numpy as np
@@ -17,7 +20,56 @@ from .sintesi_vocale_motori import ricampiona
 
 log = logging.getLogger("voicebridge.audio")
 FREQ_DISPOSITIVO = 48000
-BLOCCO = FREQ_DISPOSITIVO // 20  # 50 ms
+BLOCCO = FREQ_DISPOSITIVO // 20  # 50 ms: quanto si legge alla volta
+# Buffer di WASAPI (in soundcard "blocksize" = durata del buffer). Prima era uguale al blocco letto, 50 ms:
+# zero margine, e ogni ritardo del thread (GIL occupato da Whisper/Ollama, VM lenta) faceva perdere audio
+# ("data discontinuity in recording"). Mezzo secondo di buffer non aggiunge latenza: si legge comunque ogni 50 ms.
+BUFFER_WASAPI = FREQ_DISPOSITIVO // 2
+MESSAGGIO_BUCO = "data discontinuity in recording"
+
+
+class ContatoreBuchi:
+    """Conta i buchi nella cattura invece di inondare la console: un riepilogo nel log ogni 30 s al massimo."""
+
+    def __init__(self, ogni: float = 30.0):
+        self.totale = 0
+        self._dall_ultimo = 0
+        self._ultimo = 0.0
+        self._ogni = ogni
+        self._lock = threading.Lock()
+
+    def segnala(self) -> None:
+        with self._lock:
+            self.totale += 1
+            self._dall_ultimo += 1
+            adesso = time.monotonic()
+            if adesso - self._ultimo < self._ogni:
+                return
+            n, self._dall_ultimo, self._ultimo = self._dall_ultimo, 0, adesso
+        log.warning("cattura audio: %d buchi (discontinuità) dall'ultimo avviso, %d in tutto. "
+                    "Se sono tanti: CPU sovraccarica o driver audio della VM.", n, self.totale)
+
+
+BUCHI = ContatoreBuchi()
+_avvisi_agganciati = False
+
+
+def aggancia_avvisi_soundcard() -> None:
+    """Gli avvisi "data discontinuity" di soundcard finiscono nel contatore; tutti gli altri restano come sono."""
+    global _avvisi_agganciati
+    if _avvisi_agganciati:
+        return
+    _avvisi_agganciati = True
+    originale = warnings.showwarning
+    warnings.filterwarnings("always", message=MESSAGGIO_BUCO)  # ogni buco va contato, non solo il primo
+
+    def mostra(messaggio, categoria, file, riga, flusso=None, testo=None):
+        if MESSAGGIO_BUCO in str(messaggio):
+            BUCHI.segnala()
+            return
+        originale(messaggio, categoria, file, riga, flusso, testo)
+
+    warnings.showwarning = mostra
 
 
 def _sc():
@@ -44,25 +96,44 @@ def elenca_dispositivi() -> dict[str, list[str]]:
 
 
 class _Registratore(threading.Thread):
+    """Un thread legge e basta (così WASAPI non resta mai senza lettore); un secondo thread converte e passa
+    l'audio al resto dell'app. Se l'elaborazione rallenta, si accumula nella coda invece di perdere audio."""
+
     def __init__(self, sorgente, on_blocco: Callable[[np.ndarray], None], nome: str):
         super().__init__(daemon=True, name=nome)
         self.sorgente, self.on_blocco = sorgente, on_blocco
         self._ferma = threading.Event()
+        self._coda: queue.Queue = queue.Queue(maxsize=200)  # 10 s di audio
+        self._elabora = threading.Thread(target=self._consegna, daemon=True, name=f"{nome}-elabora")
 
     def run(self) -> None:
+        aggancia_avvisi_soundcard()
         try:
             import pythoncom  # COM per thread su Windows (WASAPI)
             pythoncom.CoInitialize()
         except ImportError:
             pass
+        self._elabora.start()
         try:
-            with self.sorgente.recorder(samplerate=FREQ_DISPOSITIVO, blocksize=BLOCCO) as rec:
+            with self.sorgente.recorder(samplerate=FREQ_DISPOSITIVO, blocksize=BUFFER_WASAPI) as rec:
                 while not self._ferma.is_set():
                     dati = rec.record(numframes=BLOCCO)
-                    mono = dati.mean(axis=1) if dati.ndim > 1 else dati
-                    self.on_blocco(ricampiona(mono.astype(np.float32), FREQ_DISPOSITIVO, FREQ))
+                    try:
+                        self._coda.put_nowait(dati)
+                    except queue.Full:  # elaborazione bloccata da 10 s: meglio buttare il vecchio che fermarsi
+                        BUCHI.segnala()
         except Exception:  # noqa: BLE001
             log.exception("cattura %s interrotta", self.name)
+        finally:
+            self._coda.put(None)
+
+    def _consegna(self) -> None:
+        while (dati := self._coda.get()) is not None:
+            try:
+                mono = dati.mean(axis=1) if dati.ndim > 1 else dati
+                self.on_blocco(ricampiona(mono.astype(np.float32), FREQ_DISPOSITIVO, FREQ))
+            except Exception:  # noqa: BLE001
+                log.exception("elaborazione audio %s", self.name)
 
     def ferma(self) -> None:
         self._ferma.set()

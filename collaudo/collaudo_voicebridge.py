@@ -155,7 +155,7 @@ class _STTFisso:
     def __init__(self):
         self.testo = ""
 
-    def trascrivi(self, audio, lingua=None):
+    def trascrivi(self, audio, lingua=None, **_):
         return Trascrizione(self.testo, lingua or "it")
 
 
@@ -306,8 +306,8 @@ class _Cronometrato:
     def __getattr__(self, nome):
         return getattr(self._m, nome)
 
-    def trascrivi(self, audio, lingua=None):
-        tr = self._m.trascrivi(audio, lingua)
+    def trascrivi(self, audio, lingua=None, **opzioni):
+        tr = self._m.trascrivi(audio, lingua, **opzioni)
         self.ultimo = tr.testo
         return tr
 

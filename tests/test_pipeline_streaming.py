@@ -23,8 +23,10 @@ CAMPIONE_CICADA = "/home/claude/cicada-lab/work/sample16k.wav"
 class STTFinto:
     def __init__(self, testo, lingua="it"):
         self.testo, self.lingua = testo, lingua
+        self.opzioni = []
 
-    def trascrivi(self, audio, lingua=None):
+    def trascrivi(self, audio, lingua=None, **opzioni):
+        self.opzioni.append(opzioni)
         return Trascrizione(self.testo, lingua or self.lingua)
 
 
@@ -232,6 +234,16 @@ class TestPipeline(unittest.TestCase):
         self.assertGreater(len(sub), 2, "il sottotitolo deve crescere mentre arriva la traduzione")
         self.assertEqual(sub[-1], ("Possiamo spostare la riunione a mercoledì?", "Can we move the meeting to Wednesday?", True))
 
+    def test_vad_neurale_su_loro_non_su_di_me(self):
+        stt = STTFinto("Can we start?", "en")
+        p = self.costruisci(stt, TraduttoreFinto("Possiamo iniziare?"))
+        p._q_loro.put(("finale", np.zeros(FREQ, np.float32)))
+        self.assertTrue(attendi(lambda: stt.opzioni))
+        self.assertEqual(stt.opzioni[0], {"filtra_silenzio": True})
+        parla(p)
+        self.assertTrue(attendi(lambda: len(stt.opzioni) == 2))
+        self.assertEqual(stt.opzioni[1], {}, "col push-to-talk niente VAD: parli di sicuro")
+
     def test_corsia_loro_stessa_lingua_non_traduce(self):
         trad = TraduttoreFinto("no")
         p = self.costruisci(STTFinto("Ciao a tutti", "it"), trad)
@@ -295,6 +307,52 @@ class TestSegmentatoreEWhisper(unittest.TestCase):
             self.assertEqual(r.pulisci(fantasma, "it").testo, "", fantasma)
         t = r.pulisci("apri la console epo", "it")
         self.assertEqual((t.testo, t.correzioni_glossario), ("apri la console ePO", 1))
+
+    def test_fantasmi_visti_dal_vivo(self):
+        r = RiconoscitoreWhisper()
+        for fantasma in ("Tutti i diritti riservati.", "All rights reserved.", "Copyright 2024 BBC", "© RAI",
+                         "[Musica]", "(applausi)", "♪♪", "Sottotitoli e revisione a cura di QTSS"):
+            self.assertEqual(r.pulisci(fantasma, "it").testo, "", fantasma)
+        for vera in ("I diritti di accesso a quel server vanno riservati al SOC.", "Mettiamo un po' di musica?",
+                     "The copyright notice is in the header."):
+            self.assertEqual(r.pulisci(vera, "it").testo, vera, "frase vera scartata")
+
+    def test_segmenti_senza_voce_scartati(self):
+        from types import SimpleNamespace as S
+        from vb.riconoscimento_whisper import scartare_segmento
+        self.assertTrue(scartare_segmento(S(no_speech_prob=0.8, avg_logprob=-1.2, compression_ratio=1.2)))
+        self.assertTrue(scartare_segmento(S(no_speech_prob=0.1, avg_logprob=-0.3, compression_ratio=3.1)))
+        self.assertTrue(scartare_segmento(S(no_speech_prob=0.2, avg_logprob=-1.8, compression_ratio=1.1)))
+        self.assertFalse(scartare_segmento(S(no_speech_prob=0.2, avg_logprob=-0.4, compression_ratio=1.4)))
+
+    def test_vad_neurale_solo_per_l_audio_della_chiamata(self):
+        r = RiconoscitoreWhisper()
+        chiamate = []
+
+        class Modello:
+            def transcribe(self, audio, **k):
+                chiamate.append(k)
+                return iter([]), type("Info", (), {"language": "en", "language_probability": 0.9})()
+
+        r._modello = Modello()
+        r.trascrivi(np.zeros(FREQ, np.float32), "en", filtra_silenzio=True)
+        r.trascrivi(np.zeros(FREQ, np.float32), "it")
+        self.assertTrue(chiamate[0]["vad_filter"])
+        self.assertFalse(chiamate[1]["vad_filter"])
+
+    def test_vad_neurale_toglie_rumore_e_clic(self):
+        try:
+            from faster_whisper.vad import VadOptions, get_speech_timestamps
+        except ImportError:
+            self.skipTest("faster-whisper non installato")
+        opzioni = VadOptions(min_silence_duration_ms=300, speech_pad_ms=200)
+        caso = np.random.default_rng(0)
+        rumore = (caso.standard_normal(FREQ * 3) * 0.01).astype(np.float32)
+        rumore[FREQ:FREQ + 1600] = 0  # un buco come quelli della cattura
+        clic = np.zeros(FREQ * 3, np.float32)
+        clic[::4000] = 0.8
+        for nome, audio in (("rumore con buchi", rumore), ("clic", clic)):
+            self.assertEqual(get_speech_timestamps(audio, opzioni), [], nome)
 
     def test_ricampiona(self):
         x = np.sin(np.linspace(0, 100, 48000)).astype(np.float32)

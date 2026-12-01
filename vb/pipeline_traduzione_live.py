@@ -185,7 +185,7 @@ class PipelineVoiceBridge:
             try:
                 self._stato_loro("riconoscimento" if definitivo else "ascolto_loro")
                 lingua = None if self.imp.rileva_lingua_auto else self.imp.lingua_interlocutore
-                tr = self.stt.trascrivi(audio, lingua)
+                tr = self.stt.trascrivi(audio, lingua, filtra_silenzio=True)
                 if not tr.testo:
                     continue
                 if tr.lingua == self.imp.mia_lingua:
