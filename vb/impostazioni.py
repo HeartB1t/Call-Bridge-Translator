@@ -69,6 +69,9 @@ class Impostazioni:
     solo_locale: bool = True
     maschera_dati_sensibili: bool = True
     verifica_cifre: bool = True
+    # Whisper può sentire male un numero (sulla voce di Utente "2.000" -> "200"): il controllo sulla traduzione non
+    # lo vede, perché l'errore è già nell'originale. Con questa opzione le frasi con cifre aspettano un tuo Invia.
+    conferma_cifre_capite: bool = True
     salva_trascrizioni: bool = False
     nascondi_in_condivisione: bool = True
     # Aspetto
@@ -93,12 +96,33 @@ def percorso_file() -> Path:
     return cartella_dati() / "impostazioni.json"
 
 
+# Voci aggiunte al glossario predefinito dopo la prima installazione. Il glossario dell'utente è suo e non si
+# riscrive: ogni blocco gli viene aggiunto in coda una volta sola (lo riconosce dall'intestazione), così una
+# voce che poi cancella non ritorna.
+AGGIUNTE_GLOSSARIO = {
+    "1.4": "# aggiunte 1.4: errori di Whisper visti sulla voce di Utente\n"
+           "hash = ascita\nIP\nquell'IP = quelli P, quelli pi, quell'i p\n"
+           "indirizzo IP = indirizzo i p, indirizzo ipi\n",
+}
+
+
+def aggiorna_glossario(p: Path) -> None:
+    try:
+        testo = p.read_text(encoding="utf-8")
+    except OSError:
+        return
+    nuovi = [blocco for blocco in AGGIUNTE_GLOSSARIO.values() if blocco.splitlines()[0] not in testo]
+    if nuovi:
+        p.write_text(testo.rstrip("\n") + "\n\n" + "\n".join(nuovi), encoding="utf-8")
+
+
 def percorso_glossario() -> Path:
     p = cartella_dati() / "glossario.txt"
     if not p.exists():
         predefinito = Path(__file__).resolve().parent.parent / "dati" / "glossario_soc.txt"
         if predefinito.exists():
             p.write_text(predefinito.read_text(encoding="utf-8"), encoding="utf-8")
+    aggiorna_glossario(p)
     return p
 
 

@@ -206,7 +206,7 @@ def comando_cifre(args) -> int:
         controlli.append((r["italiano"], r["inglese_riferimento"], "controllo: traduzione giusta"))
 
     stt, trad, eventi = _STTFisso(), _TraduttoreFisso(), Eventi()
-    p = PipelineVoiceBridge(Impostazioni(verifica_cifre=True, solo_locale=True), stt, trad, _SintesiMuta(),
+    p = PipelineVoiceBridge(Impostazioni(verifica_cifre=True, conferma_cifre_capite=False, solo_locale=True), stt, trad, _SintesiMuta(),
                             lambda a, sr: None, eventi=eventi)
     eventi.pipeline = p
 
@@ -339,6 +339,8 @@ def comando_misura(args) -> int:
 
     imp = imp_mod.carica()
     imp.salva_trascrizioni = False  # il collaudo non scrive trascrizioni su disco
+    # La conferma manuale delle cifre fermerebbe metà delle frasi: qui si misura la catena automatica.
+    imp.conferma_cifre_capite = False
     GUARDIA.installa()
     GUARDIA.configura(True, imp.indirizzo_ollama)
     motori = costruisci(imp)

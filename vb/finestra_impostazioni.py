@@ -688,6 +688,8 @@ class FinestraImpostazioni(QDialog):
         self.maschera_dati_sensibili = Casella(
             "Maschera IP, hostname, utenti, email e hash prima di inviarli al cloud", self._imp.maschera_dati_sensibili)
         self.verifica_cifre = Casella("Blocca le frasi in cui numeri, date o orari non coincidono", self._imp.verifica_cifre)
+        self.conferma_cifre_capite = Casella("Fammi confermare le cifre capite prima di dirle",
+                                             self._imp.conferma_cifre_capite)
         self.salva_trascrizioni = Casella("Salva le trascrizioni delle chiamate", self._imp.salva_trascrizioni)
         self.nascondi_in_condivisione = Casella("Nascondi la barra nelle condivisioni e registrazioni dello schermo",
                                                 self._imp.nascondi_in_condivisione)
@@ -703,6 +705,10 @@ class FinestraImpostazioni(QDialog):
         pagina.stacco()
         pagina.intera(self.verifica_cifre)
         pagina.nota("La frase resta ferma sulla barra finché non scegli Invia o Scarta.", sotto="casella")
+        pagina.stacco()
+        pagina.intera(self.conferma_cifre_capite)
+        pagina.nota("Se Whisper sente male un numero, la traduzione lo ripete giusto e nessun controllo se ne accorge. "
+                    "Con questa opzione ogni frase con cifre ti mostra cosa ha capito e aspetta Invia.", sotto="casella")
         pagina.stacco()
         pagina.intera(self.salva_trascrizioni)
         pagina.nota("Spento di default. Se lo attivi, le trovi in %APPDATA%\\VoiceBridge\\trascrizioni; "
@@ -1067,6 +1073,7 @@ class FinestraImpostazioni(QDialog):
             solo_locale=self.solo_locale.isChecked(),
             maschera_dati_sensibili=self.maschera_dati_sensibili.isChecked(),
             verifica_cifre=self.verifica_cifre.isChecked(),
+            conferma_cifre_capite=self.conferma_cifre_capite.isChecked(),
             salva_trascrizioni=self.salva_trascrizioni.isChecked(),
             nascondi_in_condivisione=self.nascondi_in_condivisione.isChecked(),
             opacita=self.opacita.value(),

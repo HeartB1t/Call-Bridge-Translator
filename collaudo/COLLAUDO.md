@@ -5,7 +5,7 @@ Il kit gira sul tuo PC: io da Linux non ho audio, GPU, VB-Cable, Ollama né Wind
 
 ## Versione da collaudare: voicebridge-v1.3
 
-La 1.1 corregge i punti deboli trovati sulla v1; la 1.2 corregge quanto emerso dal primo collaudo su Windows (VM); la 1.3 quanto emerso sul PC con GPU (vedi `MODIFICHE.md` nella cartella di voicebridge). Usa `voicebridge-v1.3.1.zip`: il kit è già dentro, nella cartella `collaudo`.
+La 1.1 corregge i punti deboli trovati sulla v1; la 1.2 corregge quanto emerso dal primo collaudo su Windows (VM); la 1.3 quanto emerso sul PC con GPU (vedi `MODIFICHE.md` nella cartella di voicebridge). Usa `voicebridge-v1.4.zip`: il kit è già dentro, nella cartella `collaudo`.
 
 **Già misurato sulla v1.2, Windows nativo con RTX 3090:** 250 test ok (2 saltati), `controlla --whisper` 14/14, cifre 37/37 con 0/30 falsi allarmi, latenza con voce Piper (3 ripetizioni) mediana 359 ms, p90 422 ms. Obiettivo di latenza < 2,5 s superato con ampio margine.
 
@@ -68,12 +68,12 @@ nessun confronto lo può vedere. Per questo nel passo 6 guarda la colonna `trasc
 
 ## Passi del collaudo (sul tuo PC)
 
-**Prima:** in `voicebridge-v1.3.1.zip` il kit è già al suo posto. (Se usi `voicebridge-collaudo.zip` da solo, estrailo dentro la cartella di voicebridge.) La struttura è:
+**Prima:** in `voicebridge-v1.4.zip` il kit è già al suo posto. (Se usi `voicebridge-collaudo.zip` da solo, estrailo dentro la cartella di voicebridge.) La struttura è:
 `voicebridge\voice_bridge.py`, `voicebridge\collaudo\collaudo_voicebridge.py`.
 Tutti i comandi si lanciano da `voicebridge\` con il venv attivo (`.venv\Scripts\activate`).
 
-1. **Installa la v1.3.1** seguendo il suo README (Python 3.12, VB-Cable, Ollama + `ollama pull qwen3:8b`, `pip install --require-hashes -r requirements.lock`, con GPU anche `pip install --require-hashes -r requirements-cuda.lock`, `python scarica_voci_piper.py` da un PowerShell normale, non da Claude desktop: vedi la nota MSIX nel README). Annota se `--require-hashes` fallisce: vorrebbe dire che il lock non torna per la tua macchina.
-2. **Test unitari sul tuo PC:** `python -m unittest discover -s tests`. Atteso su Windows: 260 eseguiti, 2 saltati (campione Cicada e un test DPAPI che vale solo fuori da Windows). Se vedi 3 test in più saltati con "Qt non trova caratteri", i caratteri di `C:\Windows\Fonts` non sono stati trovati: mandami l'output.
+1. **Installa la v1.4** seguendo il suo README (Python 3.12, VB-Cable, Ollama + `ollama pull qwen3:8b`, `pip install --require-hashes -r requirements.lock`, con GPU anche `pip install --require-hashes -r requirements-cuda.lock`, `python scarica_voci_piper.py` da un PowerShell normale, non da Claude desktop: vedi la nota MSIX nel README). Annota se `--require-hashes` fallisce: vorrebbe dire che il lock non torna per la tua macchina.
+2. **Test unitari sul tuo PC:** `python -m unittest discover -s tests`. Atteso su Windows: 276 eseguiti, 2 saltati (campione Cicada e un test DPAPI che vale solo fuori da Windows). Se vedi 3 test in più saltati con "Qt non trova caratteri", i caratteri di `C:\Windows\Fonts` non sono stati trovati: mandami l'output.
 3. **Controllo ambiente:** `python collaudo\collaudo_voicebridge.py controlla --whisper`.
    Devono essere tutti `[OK]`. In particolare: GPU CUDA vista, Whisper su `cuda`, Ollama con il modello, VB-Cable, proxy spenti e guardia che blocca `example.com`. La prima volta Whisper scarica circa 1,5 GB.
 4. **Cifre:** `python collaudo\collaudo_voicebridge.py cifre`. Atteso dalla v1.3: 38/38 e 0 falsi allarmi su 31.

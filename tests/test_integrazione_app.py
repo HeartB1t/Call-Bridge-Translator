@@ -118,6 +118,7 @@ class TestIntegrazione(unittest.TestCase):
         self.assertIn("Can you isolate the host?", testi())
 
     def test_push_to_talk_frase_trattenuta_e_invia_dalla_barra(self):
+        self.ctrl.pipeline.imp.conferma_cifre_capite = False
         self.ctrl.tasto.on_cambio(True)
         for _ in range(10):
             Audio.istanze[-1].on_mio(np.full(1600, 0.05, np.float32))
@@ -130,6 +131,35 @@ class TestIntegrazione(unittest.TestCase):
         self.ponte.conferma_frase.emit(id_frase, True)
         self.assertTrue(attendi(lambda: len(audio.suonate) == 2))
         self.assertTrue(attendi(lambda: self.barra.fase == "pronto"))
+
+    def test_conferma_cifre_capite_tutto_aspetta_invia(self):
+        self.assertTrue(self.ctrl.pipeline.imp.conferma_cifre_capite, "attiva di default")
+        self.ctrl.tasto.on_cambio(True)
+        for _ in range(10):
+            Audio.istanze[-1].on_mio(np.full(1600, 0.05, np.float32))
+        self.ctrl.tasto.on_cambio(False)
+        pannello = self.barra.pannello_trattenute
+        self.assertTrue(attendi(lambda: pannello.in_attesa()))
+        audio = Audio.istanze[-1]
+        time.sleep(0.2)
+        APP.processEvents()
+        self.assertEqual(audio.suonate, [], "con cifre nell'originale niente parte prima di Invia")
+        self.assertEqual(len(pannello.in_attesa()), 1, "una sola conferma per tutta la frase detta")
+        self.ponte.conferma_frase.emit(pannello.in_attesa()[0], True)
+        self.assertTrue(attendi(lambda: len(audio.suonate) == 1))
+
+    def test_tasto_premuto_senza_parlare(self):
+        stt = self.ctrl.pipeline.stt
+        chiamate = []
+        originale = stt.trascrivi
+        stt.trascrivi = lambda *a, **k: (chiamate.append(1), originale(*a, **k))[1]
+        self.ctrl.tasto.on_cambio(True)
+        for _ in range(10):
+            Audio.istanze[-1].on_mio(np.full(1600, 0.001, np.float32))
+        self.ctrl.tasto.on_cambio(False)
+        self.assertTrue(attendi(lambda: "Non ho sentito la tua voce" in self.barra.riga_avviso.testo.text()))
+        self.assertEqual(chiamate, [], "senza voce Whisper non parte")
+        self.assertEqual(Audio.istanze[-1].suonate, [])
 
 
 if __name__ == "__main__":
