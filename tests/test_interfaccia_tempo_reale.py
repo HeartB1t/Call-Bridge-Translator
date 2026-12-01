@@ -19,13 +19,15 @@ from unittest import mock
 
 RADICE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RADICE))
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+from vb import qt_senza_schermo  # noqa: E402
+
+qt_senza_schermo.prepara()
 
 import keyring  # noqa: E402
 import keyring.errors  # noqa: E402
 from keyring.backend import KeyringBackend  # noqa: E402
 from PySide6.QtCore import QObject, QPoint, QPointF, Qt, QThread, QUrl  # noqa: E402
-from PySide6.QtGui import QImage, QKeySequence, QMouseEvent  # noqa: E402
+from PySide6.QtGui import QFontDatabase, QImage, QKeySequence, QMouseEvent  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
 from PySide6.QtWidgets import QApplication, QLabel, QLineEdit  # noqa: E402
 
@@ -907,11 +909,19 @@ class TestBarraPulsanteParla(ProvaBarra):
         self.assertEqual(self.verso_il_motore, [True, False, True, False])
 
 
+def richiedi_caratteri(test: unittest.TestCase) -> None:
+    """Le misure del testo hanno senso solo con caratteri veri (vedi vb/qt_senza_schermo.py)."""
+    QApplication.instance() or QApplication([])
+    if not qt_senza_schermo.caratteri_veri(QFontDatabase.families()):
+        test.skipTest("Qt non trova caratteri: le misure del testo non sono affidabili in questo ambiente")
+
+
 class TestBarraAltezza(ProvaBarra):
     LUNGO = ("Abbiamo isolato l'host compromesso, raccolto la memoria e avviato la scansione completa con l'EDR: "
              "i risultati arrivano entro stasera e domani mattina li rivediamo insieme al resto del team.")
 
     def test_l_altezza_segue_il_contenuto(self):
+        richiedi_caratteri(self)
         self.assesta()
         a_riposo = self.barra.height()
         self.assertEqual(a_riposo, self.barra.sizeHint().height())
@@ -1239,7 +1249,7 @@ class TestRegoleImpostazioni(ProvaFinestra):
             f.tab.setCurrentIndex(indice)
             self.app.processEvents()
             self.app.processEvents()
-            pagina = f.tab.widget(indice)
+            pagina = f.pagina(indice)
             for etichetta in pagina.findChildren(QLabel):
                 if etichetta.isVisible() and etichetta.wordWrap():
                     self.assertGreaterEqual(etichetta.height(), etichetta.heightForWidth(etichetta.width()),
@@ -1304,7 +1314,7 @@ class TestAudioETasto(ProvaFinestra):
         self.assertEqual([tendina.itemData(i) for i in range(tendina.count())], list(imp_mod.MODALITA_TASTO))
         self.assertEqual([tendina.itemText(i) for i in range(tendina.count())], list(imp_mod.MODALITA_TASTO.values()))
         self.assertEqual(tendina.currentData(), "tieni")
-        pagina = f.tab.widget(0)
+        pagina = f.pagina(0)
         griglia = pagina.layout()
         etichette = {e.text(): e for e in pagina.findChildren(QLabel)}
         riga_tasto = griglia.getItemPosition(griglia.indexOf(f.tasto_parla))[0]
@@ -1381,6 +1391,28 @@ class TestFinestraAccantoAllaBarra(ProvaInterfaccia):
         self.assertFalse(finestra.frameGeometry().intersects(barra.frameGeometry()), "la finestra copre la barra")
         self.assertGreater(finestra.frameGeometry().top(), barra.frameGeometry().bottom())
         self.assertTrue(schermo.contains(finestra.frameGeometry()))
+
+    def test_schermo_piccolo_la_finestra_si_accorcia_e_non_copre_la_barra(self):
+        # Barra a metà schermo: né sopra né sotto c'è posto per la finestra intera (come su un 1366x768).
+        schermo = QApplication.primaryScreen().availableGeometry()
+        barra, finestra = self._apri_dalla_barra(schermo.top() + schermo.height() // 2 - 60)
+        self.assertFalse(finestra.frameGeometry().intersects(barra.frameGeometry()), "la finestra copre la barra")
+        self.assertTrue(schermo.contains(finestra.frameGeometry()), "Salva/Annulla fuori dallo schermo")
+        self.assertLess(finestra.height(), finestra.sizeHint().height(), "doveva accorciarsi")
+        indice = max(range(finestra.tab.count()), key=lambda i: finestra.pagina(i).sizeHint().height())
+        finestra.tab.setCurrentIndex(indice)
+        self.app.processEvents()
+        self.assertGreater(finestra.tab.widget(indice).verticalScrollBar().maximum(), 0, "la scheda deve scorrere")
+
+    def test_schermo_grande_nessuna_scheda_scorre(self):
+        richiedi_caratteri(self)  # senza caratteri veri le schede sono più alte di quanto saranno davvero
+        barra, finestra = self._apri_dalla_barra(QApplication.primaryScreen().availableGeometry().bottom() - 160)
+        for i in range(finestra.tab.count()):
+            finestra.tab.setCurrentIndex(i)
+            self.app.processEvents()
+            self.assertEqual(finestra.tab.widget(i).verticalScrollBar().maximum(), 0, finestra.tab.tabText(i))
+            self.assertEqual(finestra.pagina(i).width(), finestra.tab.widget(i).viewport().width(),
+                             "campi tagliati a destra")
 
     def test_chiudere_la_barra_chiude_anche_le_impostazioni_aperte(self):
         barra, finestra = self._apri_dalla_barra(40)
@@ -1782,6 +1814,7 @@ class TestDemoSchermate(unittest.TestCase):
               "17_impostazioni_privacy_cloud"]
 
     def test_la_demo_salva_le_schermate_ed_esce_con_zero(self):
+        richiedi_caratteri(self)
         with tempfile.TemporaryDirectory() as cartella:
             ambiente = {k: v for k, v in os.environ.items() if k not in ("QT_QPA_PLATFORM", "VB_SENZA_DISPOSITIVI")}
             esito = subprocess.run(

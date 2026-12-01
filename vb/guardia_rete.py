@@ -81,7 +81,7 @@ class GuardiaRete:
         self._download = 0
         self._lock = threading.Lock()
         self._originali = None
-        self._ambiente_proxy: dict[str, str | None] = {}
+        self._ambiente_proxy: dict[str, str] = {}
         self.modalita = "solo_locale"
 
     # ---- politica ----
@@ -208,11 +208,15 @@ class GuardiaRete:
     def _spegni_proxy(self) -> None:
         """Nessun proxy per questo processo: né variabili d'ambiente né proxy di sistema di Windows.
         Con NO_PROXY=* urllib, requests e httpx non leggono neppure il registro."""
-        for nome in (*VARIABILI_PROXY, "no_proxy"):
-            for variante in (nome, nome.upper()):
-                self._ambiente_proxy[variante] = os.environ.pop(variante, None)
-        os.environ["NO_PROXY"] = os.environ["no_proxy"] = "*"
-        trovati = [k for k, v in self._ambiente_proxy.items() if v and k.lower() != "no_proxy"]
+        nomi = {*VARIABILI_PROXY, "no_proxy"}
+        # Si salvano le chiavi come le restituisce os.environ: su Windows "https_proxy" e "HTTPS_PROXY"
+        # sono la stessa variabile e vanno salvate (e rimesse) una volta sola.
+        self._ambiente_proxy = {k: v for k, v in os.environ.items() if k.lower() in nomi}
+        for nome in self._ambiente_proxy:
+            os.environ.pop(nome, None)
+        os.environ["NO_PROXY"] = "*"
+        os.environ["no_proxy"] = "*"  # su Windows è la stessa variabile, su Linux/Mac serve anche minuscola
+        trovati = [k for k in self._ambiente_proxy if k.lower() != "no_proxy"]
         if trovati:
             log.warning("proxy disattivati per Voice Bridge: %s", ", ".join(sorted(trovati)))
 
@@ -221,11 +225,9 @@ class GuardiaRete:
             (socket.getaddrinfo, socket.socket.connect, socket.socket.connect_ex,
              socket.socket.send, socket.socket.sendall) = self._originali
             self._originali = None
-            for nome, valore in self._ambiente_proxy.items():
-                if valore is None:
-                    os.environ.pop(nome, None)
-                else:
-                    os.environ[nome] = valore
+            os.environ.pop("NO_PROXY", None)
+            os.environ.pop("no_proxy", None)
+            os.environ.update(self._ambiente_proxy)
             self._ambiente_proxy = {}
 
     def riepilogo(self) -> dict[str, int]:
