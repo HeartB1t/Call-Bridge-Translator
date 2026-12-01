@@ -1,7 +1,7 @@
 """Audio di Windows con la libreria soundcard (WASAPI).
 
 - Loopback: registra ciò che esce dalle tue cuffie/casse (la voce degli altri in Zoom/Teams), senza driver.
-- Modalità interprete: la call si cattura invece dal secondo cavo virtuale ("CABLE-A Output") come microfono, e in
+- Modalità interprete: la call si cattura invece dal secondo cavo virtuale ("Hi-Fi Cable Output") come microfono, e in
   cuffia va il mixer di interprete_cuffie.py (voce italiana + originale a volume basso).
 - Microfono: sempre aperto mentre l'app è attiva, così il push-to-talk ha subito il pre-roll.
 - Microfono virtuale: suona la voce tradotta su "CABLE Input"; in Zoom/Teams scegli "CABLE Output" come microfono.

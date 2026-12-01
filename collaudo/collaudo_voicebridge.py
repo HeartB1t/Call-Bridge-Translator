@@ -506,12 +506,13 @@ def controlli_interprete(imp, microfoni: list[str], uscite: list[str], uscita_pr
     secondi = [m for m in microfoni if cavo_virtuale(m) and not stesso_cavo(m, virtuale)]
     if not imp.modalita_interprete:
         return [("Modalità interprete", None,
-                 "spenta. Secondo cavo virtuale (VB-Cable A+B) " +
+                 "spenta. Secondo cavo virtuale (Hi-Fi Cable o VB-Cable A+B) " +
                  (f"presente: {secondi[0]}" if secondi else "non installato: serve solo per accenderla"))]
     cattura = trova(imp.cattura_loro, microfoni)
     cuffie = (trova(imp.uscita_cuffie, uscite) if imp.uscita_cuffie else None) or uscita_predefinita
-    righe = [("Modalità interprete: secondo cavo virtuale installato (VB-Cable A+B)", bool(secondi),
-              "; ".join(secondi) or "nessun «CABLE-A Output» tra i microfoni: vb-audio.com/Cable"),
+    righe = [("Modalità interprete: secondo cavo virtuale installato (Hi-Fi Cable, A+B o Voicemeeter)", bool(secondi),
+              "; ".join(secondi) or "nessun secondo cavo tra i microfoni (es. «Hi-Fi Cable Output»): "
+                                    "VB-Audio Hi-Fi Cable è gratuito, vb-audio.com/Cable"),
              ("Modalità interprete: audio della call impostato esiste", cattura is not None, imp.cattura_loro)]
     problemi = problemi_instradamento(cattura or imp.cattura_loro, cattura is not None, virtuale, cuffie)
     if cattura is None:

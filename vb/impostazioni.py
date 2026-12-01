@@ -37,7 +37,8 @@ MODALITA_TASTO = {
 }
 
 MODELLO_CLAUDE = "claude-haiku-5-5"
-CATTURA_LORO_PREDEFINITA = "CABLE-A Output (VB-Audio Cable A)"
+# VB-Audio Hi-Fi Cable è gratuito; VB-Cable A+B ("CABLE-A Output (VB-Audio Cable A)") e Voicemeeter vanno bene uguale.
+CATTURA_LORO_PREDEFINITA = "Hi-Fi Cable Output (VB-Audio Hi-Fi Cable)"
 
 
 @dataclass
