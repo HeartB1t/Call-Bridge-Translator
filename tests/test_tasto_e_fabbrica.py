@@ -110,11 +110,11 @@ class TestFabbrica(unittest.TestCase):
 
     def test_glossario_nel_mascheratore(self):
         m = fabbrica_motori.costruisci(Impostazioni())
-        esito = m.mascheratore.maschera("Azienda su 10.0.0.1 e ProgettoRiservato")
-        self.assertIn("Azienda", esito.testo)
+        esito = m.mascheratore.maschera("CrowdStrike su 10.0.0.1 e ProgettoRiservato")
+        self.assertIn("CrowdStrike", esito.testo)
         self.assertNotIn("10.0.0.1", esito.testo)
         self.assertNotIn("ProgettoRiservato", esito.testo)
-        self.assertIn("console", m.riconoscitore.glossario.prompt_whisper())
+        self.assertIn("EDR", m.riconoscitore.glossario.prompt_whisper())
 
 
 if __name__ == "__main__":

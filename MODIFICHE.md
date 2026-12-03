@@ -1,14 +1,40 @@
 # Modifiche
 
+## 1.7 — 3 dicembre 2026 (setup.exe pulito, compilato nel cloud)
+
+Richiesta di Utente: un setup installabile senza chiavi, password, trascrizioni private né riferimenti a Azienda.
+
+**Cosa è stato trovato e tolto o reso generico** (controllo su tutto il sorgente):
+- prompt di traduzione: esempi con Azienda/console/EDR → "SOC, EDR, IT support, tickets"; esempio "Hi Interlocutrice, this is
+  Utente" → "Hi Anna, this is Mark";
+- `dati/glossario_soc.txt`: tolti Azienda, console, EDR; intestazione e commenti senza il nome di Utente né il PC del collaudo;
+- nota nella scheda impostazioni: "console" → "EDR, SIEM o XDR";
+- `collaudo/frasi_*.csv`: frasi con Azienda/console riscritte su "console EDR" e "supporto del produttore";
+- commenti con il modello delle cuffie e il PC del collaudo resi generici.
+
+**Cosa NON entra nel setup** (elenco chiuso di 43 file in `installatore/crea_pacchetto.py`): test, collaudo,
+MODIFICHE, anteprima, impostazioni, trascrizioni, log, CSV dei risultati, campioni di voce, modelli scaricati.
+Prima di compilare un controllo cerca chiavi (sk_, sk-ant-, token), percorsi personali, email e nomi
+(Utente, Interlocutrice, Azienda, Fornitore, console, EDR, Admin) e **ferma la compilazione** se ne trova uno.
+Il setup parte in «solo locale», senza chiavi: ElevenLabs e Claude restano spenti finché l'utente non li attiva e
+mette la sua chiave (salvata nel Credential Manager di Windows). Vedi `LEGGIMI-PRIVACY.txt`.
+
+**Dalla prova con "Interlocutrice" sulla 1.7 beta:**
+- **parole non dette**: se la traduzione contiene nomi con la maiuscola che non c'erano nell'originale
+  ("Hi Interlocutrice, this is Utente" da "Ciao, sì") la frase viene trattenuta in giallo (Invia o Scarta);
+- "Fammi/Fatemi sapere" → "Let me know"; sigle con numero lette lettera per lettera ("SHA256" → "S H A 256");
+- chiusura: niente più "Signal source has been deleted";
+- ElevenLabs: connessione tenuta aperta e scaldata all'avvio, la prima frase non paga più l'apertura.
+
 ## 1.7 (beta) — 3 dicembre 2026 (setup.exe con configurazione guidata)
 
 Richiesta di Utente: un setup.exe che configuri passo per passo tutto, anche per altri utenti, con o senza scheda video.
 
-- **`installatore/`**: `VoiceBridge.iss` (Inno Setup 6, per utente, niente amministratore),
+- **`installatore/`**: `VoiceBridge.nsi` (NSIS 3, per utente, niente amministratore; si compila anche su Linux),
   `installa_dipendenze.ps1` (Python privato, librerie con impronte, CUDA solo con NVIDIA, Ollama),
   `installa_driver.ps1` (VB-Cable o Hi-Fi Cable dal sito ufficiale), `comune.ps1` (scaricamento solo HTTPS e
   verifica della firma Authenticode: file con firma non valida o di un altro firmatario cancellato e non lanciato),
-  `prepara_setup.ps1` (compila il setup e ne scrive l'impronta SHA-256).
+  `crea_pacchetto.py` (pacchetto pulito, vedi sotto) e `compila_setup.sh` (pacchetto, makensis, impronta SHA-256).
 - **Perché la firma e non l'impronta fissa** per Python, Ollama e driver: quei file cambiano allo stesso indirizzo,
   un'impronta fissata oggi romperebbe il setup domani. Le librerie Python invece restano con le impronte del lock.
 - **Driver VB-Audio non inclusi** nel setup: la licenza (donationware) non lo permette. Si scaricano durante la

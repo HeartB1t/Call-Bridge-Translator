@@ -239,16 +239,51 @@ if __name__ == "__main__":
 
 
 class TestFileDelSetup(unittest.TestCase):
-    """Il setup non si compila qui (serve Windows): si controlla almeno che stia in piedi e che non salti le verifiche."""
+    """Lo script NSIS e il pacchetto: file citati presenti, verifiche non saltate, niente di personale dentro."""
     CARTELLA = RADICE / "installatore"
 
     def test_i_file_citati_esistono(self):
-        iss = (self.CARTELLA / "VoiceBridge.iss").read_text(encoding="utf-8")
+        nsi = (self.CARTELLA / "VoiceBridge.nsi").read_text(encoding="utf-8")
         for citato in ("installatore\\installa_dipendenze.ps1", "configura_voicebridge.py", "voice_bridge.py",
                        "regole_firewall_voicebridge.ps1", "collaudo\\collaudo_voicebridge.py"):
-            self.assertIn(citato, iss)
+            self.assertIn(citato, nsi)
             self.assertTrue((RADICE / citato.replace("\\", "/")).is_file(), citato)
-        self.assertIn("PrivilegesRequired=lowest", iss)
+        self.assertIn("RequestExecutionLevel user", nsi)
+        self.assertIn('${FileExists} "$INSTDIR\\voice_bridge.py"', nsi, "la disinstallazione cancella solo la sua cartella")
+
+    def test_pacchetto_pulito_e_completo(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("crea_pacchetto", self.CARTELLA / "crea_pacchetto.py")
+        cp = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cp)
+        with tempfile.TemporaryDirectory() as t:
+            righe = cp.crea(Path(t) / "p")
+            nomi = {r[0] for r in righe}
+            for necessario in ("voice_bridge.py", "configura_voicebridge.py", "vb/pipeline_traduzione_live.py",
+                               "installatore/installa_dipendenze.ps1", "requirements.lock", "LEGGIMI-PRIVACY.txt"):
+                self.assertIn(necessario, nomi)
+            for mai in ("MODIFICHE.md", "collaudo/COLLAUDO.md"):
+                self.assertNotIn(mai, nomi)
+            self.assertFalse(any(n.startswith(("tests/", "anteprima/", "installatore/VoiceBridge")) for n in nomi))
+            self.assertTrue((Path(t) / "p" / "installatore" / "comune.ps1").read_bytes().startswith(b"\xef\xbb\xbf"))
+
+    def test_il_controllo_trova_cio_che_non_deve_esserci(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("crea_pacchetto", self.CARTELLA / "crea_pacchetto.py")
+        cp = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cp)
+        piantati = {"chiave.py": 'K = "sk-ant-api03-abcdefghijklmnop"',
+                    "eleven.py": 'K = "sk_0123456789abcdef0123456789"',
+                    "percorso.txt": r"C:\Users\Mario\Desktop\log.txt",
+                    "mail.txt": "scrivi a mario.rossi@azienda.it",
+                    "fornitore.csv": "Aggiorna la policy di Azienda",
+                    "impostazioni.json": "{}", "campione.wav": "RIFF", "trascrizioni_2026.txt": "ciao"}
+        with tempfile.TemporaryDirectory() as t:
+            for nome, testo in piantati.items():
+                (Path(t) / nome).write_text(testo, encoding="utf-8")
+            problemi = " ".join(cp.controlla_cartella(Path(t)))
+        for nome in piantati:
+            self.assertIn(nome, problemi)
 
     def test_ogni_eseguibile_scaricato_e_verificato_prima_di_partire(self):
         for nome in ("installa_dipendenze.ps1", "installa_driver.ps1"):

@@ -24,7 +24,7 @@ _FANTASMI = re.compile(
     re.I,
 )
 
-# Frasi vere ma che Whisper "inventa" anche quando premi il tasto senza parlare (visto sulla voce di Utente,
+# Frasi vere ma che Whisper "inventa" anche quando premi il tasto senza parlare (visto nel collaudo sulla voce vera,
 # large-v3-turbo su audio a rms ~0,001: "Grazie a tutti." 6 volte su 6). Non si scartano a priori, perché un
 # "grazie" detto davvero deve passare: si scartano solo se nell'audio il VAD non trova voce.
 _FANTASMI_DUBBI = re.compile(
@@ -34,7 +34,7 @@ _FANTASMI_DUBBI = re.compile(
 )
 
 # Sotto questa energia (rms della finestra di 200 ms più forte) nel push-to-talk non c'è voce: Whisper non parte.
-# Silenzio misurato col Jabra: ~0,001. Voce normale: 0,02-0,3.
+# Silenzio misurato con cuffie USB: ~0,001. Voce normale: 0,02-0,3.
 SOGLIA_VOCE_RMS = 0.005
 
 

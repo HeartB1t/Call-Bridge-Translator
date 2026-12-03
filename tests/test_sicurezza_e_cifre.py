@@ -95,7 +95,7 @@ class TestGlossario(unittest.TestCase):
     def test_file_predefinito(self):
         base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         g = Glossario.da_file(os.path.join(base, "dati", "glossario_soc.txt"))
-        self.assertIn("Azienda", g.termini)
+        self.assertIn("EDR", g.termini)
         self.assertGreater(len(g.varianti), 5)
 
 

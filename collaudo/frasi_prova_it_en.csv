@@ -12,7 +12,7 @@ id;italiano;inglese_riferimento;termini_attesi
 11;Blocca la porta 443 solo per quell'IP.;Block port 443 only for that IP.;
 12;Il ransomware ha cifrato circa il 15% dei file condivisi.;The ransomware encrypted about 15% of the shared files.;ransomware|15%
 13;Mappiamo le TTP su MITRE ATT&CK prima del report.;Let's map the TTPs to MITRE ATT&CK before the report.;TTP|MITRE ATT&CK
-14;Aggiorna la policy di Azienda console su tutti i server.;Update the Azienda console policy on all servers.;Azienda|console
+14;Aggiorna la policy della console EDR su tutti i server.;Update the EDR console policy on all servers.;EDR
 15;Il phishing è arrivato a 12 utenti dell'amministrazione.;The phishing email reached 12 users in the administration.;phishing
 16;Serve una GPO per disattivare le macro.;We need a GPO to disable macros.;GPO
 17;Il tentativo di privilege escalation è fallito.;The privilege escalation attempt failed.;privilege escalation

@@ -756,7 +756,7 @@ class FinestraImpostazioni(QDialog):
         pagina.nota("Le chiavi stanno nel Gestore credenziali di Windows, mai nel file delle impostazioni.")
         pagina.stacco()
         pagina.campo("Glossario", _affianca(self.usa_glossario, QLabel(""), self.pulsante_glossario))
-        pagina.nota("Termini come console, EDR o SIEM restano scritti giusti. Quelli segnati con ! sono riservati: "
+        pagina.nota("Termini come EDR, SIEM o XDR restano scritti giusti. Quelli segnati con ! sono riservati: "
                     "con il mascheramento attivo non arrivano mai al cloud.")
         return pagina.chiudi()
 

@@ -418,8 +418,8 @@ class PipelineVoiceBridge:
                         continue
                     aggiunti = nomi_aggiunti(tr.testo, frase, self._termini_ammessi())
                     if aggiunti:
-                        # La traduzione mette in bocca alla tua voce nomi che non hai detto ("Hi Interlocutrice, this is
-                        # John"): come per una cifra sbagliata, la frase aspetta il tuo Invia o Scarta.
+                        # La traduzione mette in bocca alla tua voce nomi che non hai detto ("Hi Anna, this is
+                        # Mark"): come per una cifra sbagliata, la frase aspetta il tuo Invia o Scarta.
                         self._trattieni(frase, metrica, None, "parole che non hai detto: " + ", ".join(aggiunti))
                         if not rilasciate:
                             rilasciate = True

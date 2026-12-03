@@ -2,7 +2,7 @@
 
 soundcard (0.4.x) chiede a WASAPI il mix format del dispositivo e pretende che sia un WAVEFORMATEXTENSIBLE float32
 (wFormatTag 0xFFFE, cbSize 22): altrimenti fallisce con un AssertionError senza messaggio. Alcuni driver, per
-esempio il Jabra Link 370 visto sul PC di collaudo, dichiarano invece un WAVEFORMATEX con wFormatTag 0x0003
+esempio il Jabra Link 370, dichiarano invece un WAVEFORMATEX con wFormatTag 0x0003
 (IEEE float) e cbSize 0. È un formato valido, ma soundcard non lo accetta; e anche togliendo l'assert scriverebbe
 i campi "estesi" oltre i 18 byte allocati da Windows (memoria non sua).
 

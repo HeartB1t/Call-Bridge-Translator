@@ -108,7 +108,7 @@ def percorso_file() -> Path:
 # riscrive: ogni blocco gli viene aggiunto in coda una volta sola (lo riconosce dall'intestazione), così una
 # voce che poi cancella non ritorna.
 AGGIUNTE_GLOSSARIO = {
-    "1.4": "# aggiunte 1.4: errori di Whisper visti sulla voce di Utente\n"
+    "1.4": "# aggiunte 1.4: errori di Whisper visti nel collaudo\n"
            "hash = ascita\nIP\nquell'IP = quelli P, quelli pi, quell'i p\n"
            "indirizzo IP = indirizzo i p, indirizzo ipi\n",
 }
@@ -119,7 +119,8 @@ def aggiorna_glossario(p: Path) -> None:
         testo = p.read_text(encoding="utf-8")
     except OSError:
         return
-    nuovi = [blocco for blocco in AGGIUNTE_GLOSSARIO.values() if blocco.splitlines()[0] not in testo]
+    # Si riconosce dall'inizio dell'intestazione ("# aggiunte 1.4"): il resto della riga può cambiare tra versioni.
+    nuovi = [blocco for blocco in AGGIUNTE_GLOSSARIO.values() if blocco.split(":")[0] not in testo]
     if nuovi:
         p.write_text(testo.rstrip("\n") + "\n\n" + "\n".join(nuovi), encoding="utf-8")
 
