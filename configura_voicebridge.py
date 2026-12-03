@@ -1,0 +1,575 @@
+"""Configurazione guidata di Voice Bridge: l'ultimo passo del setup.exe, e si può rilanciare quando si vuole.
+
+    python configura_voicebridge.py
+
+Sette passi, ognuno con un consiglio già scelto (basta premere Avanti):
+ 1. Il tuo PC          scheda video e memoria -> Whisper e modello di traduzione adatti
+ 2. Cavi virtuali      VB-Cable (la tua voce verso la call) e Hi-Fi Cable (la call verso di te, per l'interprete)
+ 3. Microfono e cuffie scelti da soli, con la prova: parli 3 secondi e ti riascolti in cuffia
+ 4. Traduzione         Ollama acceso e modello scaricato
+ 5. Voci e riconoscimento   voci Piper e modello Whisper scaricati e verificati (SHA-256)
+ 6. Zoom, Teams, Meet  cosa scegliere nell'app, con i nomi dei dispositivi di questo PC
+ 7. Fatto              salva e avvia
+
+La rete serve solo qui (scaricamenti). Voice Bridge resta in «solo locale»: la configurazione non lo cambia.
+"""
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+import threading
+from dataclasses import replace
+from pathlib import Path
+
+from PySide6.QtCore import QObject, Qt, QTimer, Signal
+from PySide6.QtWidgets import (
+    QApplication, QCheckBox, QComboBox, QHBoxLayout, QLabel, QProgressBar, QPushButton, QTabWidget, QVBoxLayout,
+    QWidget, QWizard, QWizardPage,
+)
+
+from vb import impostazioni as imp_mod
+from vb.configurazione_iniziale import (
+    avvia_ollama, impostazioni_proposte, istruzioni_videochiamata, proponi_dispositivi, rileva_pc, scarica_modello_ollama,
+    scegli_motori, stato_ollama,
+)
+from vb.finestra_impostazioni import dispositivi_audio
+from vb.tema import AMBRA, FOGLIO_STILE, GRIGIO, VERDE
+
+CARTELLA = Path(__file__).resolve().parent
+INSTALLA_DRIVER = CARTELLA / "installatore" / "installa_driver.ps1"
+PAGINA_DRIVER_VB = "https://vb-audio.com/Cable/"
+PAGINA_OLLAMA = "https://ollama.com/download/windows"
+
+
+def _nota(testo: str = "", colore: str = GRIGIO) -> QLabel:
+    etichetta = QLabel(testo)
+    etichetta.setWordWrap(True)
+    etichetta.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+    etichetta.setStyleSheet(f"color: {colore};")
+    return etichetta
+
+
+class _Segnali(QObject):
+    avanzamento = Signal(str, float)  # testo, frazione (-1 = indeterminato)
+    fine = Signal(bool, str)
+
+
+class Lavoro:
+    """Esegue `funzione(avanzamento)` in un thread e riporta testo, barra ed esito nella pagina."""
+
+    def __init__(self, etichetta: QLabel, barra: QProgressBar, al_termine=None):
+        self.segnali = _Segnali()
+        self.etichetta, self.barra, self.al_termine = etichetta, barra, al_termine
+        self.segnali.avanzamento.connect(self._avanza)
+        self.segnali.fine.connect(self._fine)
+        self.in_corso = False
+
+    def avvia(self, funzione) -> None:
+        if self.in_corso:
+            return
+        self.in_corso = True
+        self.barra.show()
+        self.barra.setRange(0, 0)
+
+        def corpo():
+            try:
+                esito = funzione(lambda t, f=None: self.segnali.avanzamento.emit(t, -1.0 if f is None else f))
+                self.segnali.fine.emit(True, esito or "")
+            except Exception as e:  # noqa: BLE001 - il messaggio va all'utente
+                self.segnali.fine.emit(False, f"{type(e).__name__}: {e}"[:400])
+
+        threading.Thread(target=corpo, daemon=True).start()
+
+    def _avanza(self, testo: str, frazione: float) -> None:
+        self.etichetta.setText(testo)
+        if frazione < 0:
+            self.barra.setRange(0, 0)
+        else:
+            self.barra.setRange(0, 1000)
+            self.barra.setValue(int(frazione * 1000))
+
+    def _fine(self, ok: bool, messaggio: str) -> None:
+        self.in_corso = False
+        self.barra.hide()
+        if self.al_termine:
+            self.al_termine(ok, messaggio)
+
+
+class Pagina(QWizardPage):
+    def __init__(self, titolo: str, sottotitolo: str):
+        super().__init__()
+        self.setTitle(titolo)
+        self.setSubTitle(sottotitolo)
+        self.corpo = QVBoxLayout(self)
+        self.corpo.setSpacing(10)
+
+    @property
+    def guida(self) -> "ConfigurazioneGuidata":
+        return self.wizard()
+
+
+# ---------------------------------------------------------------------------------------------- 1. PC
+
+class PaginaPC(Pagina):
+    def __init__(self):
+        super().__init__("1. Il tuo PC", "Guardo scheda video e memoria per scegliere i modelli giusti.")
+        self.descrizione = _nota()
+        self.scelta = _nota()
+        self.avviso = _nota("", AMBRA)
+        for w in (self.descrizione, self.scelta, self.avviso):
+            self.corpo.addWidget(w)
+        self.corpo.addStretch(1)
+
+    def initializePage(self):
+        g = self.guida
+        pc = g.pc
+        self.descrizione.setText(
+            (f"Scheda video: {pc.gpu} ({pc.vram_gb:g} GB)" if pc.gpu else "Scheda video NVIDIA: non trovata")
+            + f"\nMemoria del PC: {pc.ram_gb:g} GB")
+        m = g.motori
+        self.scelta.setText(f"{m.spiegazione}\n\nRiconoscimento vocale: Whisper {m.modello_whisper} "
+                            f"({'scheda video' if m.whisper_su_gpu else 'processore'})\n"
+                            f"Traduzione: Ollama con {m.modello_ollama}")
+        self.avviso.setText(m.avviso)
+        self.avviso.setVisible(bool(m.avviso))
+
+
+# ---------------------------------------------------------------------------------------------- 2. cavi
+
+class PaginaCavi(Pagina):
+    def __init__(self):
+        super().__init__("2. Cavi audio virtuali",
+                         "Servono due «cavi» gratuiti di VB-Audio: uno porta la tua voce tradotta nella call, "
+                         "l'altro porta la call a Voice Bridge (per sentirla in italiano).")
+        self.primo = _nota()
+        self.pulsante_primo = QPushButton("Installa VB-Cable")
+        self.pulsante_primo.clicked.connect(lambda: self._installa("vbcable"))
+        self.secondo = _nota()
+        self.pulsante_secondo = QPushButton("Installa Hi-Fi Cable")
+        self.pulsante_secondo.clicked.connect(lambda: self._installa("hificable"))
+        self.ricontrolla = QPushButton("Ricontrolla")
+        self.ricontrolla.clicked.connect(self.aggiorna)
+        self.esito = _nota()
+        for etichetta, pulsante in ((self.primo, self.pulsante_primo), (self.secondo, self.pulsante_secondo)):
+            riga = QHBoxLayout()
+            riga.addWidget(etichetta, 1)
+            riga.addWidget(pulsante)
+            self.corpo.addLayout(riga)
+        self.corpo.addWidget(_nota(
+            "I driver si scaricano dal sito ufficiale di VB-Audio e si installano solo se la firma digitale è di "
+            "VB-Audio. Windows chiede il permesso di amministratore; nella finestra del driver premi «Install "
+            "Driver». Se dopo l'installazione il cavo non compare, riavvia il PC e rilancia questa configurazione. "
+            "VB-Cable e Hi-Fi Cable sono donationware: se li usi spesso, valuta una donazione all'autore."))
+        self.corpo.addWidget(self.ricontrolla, 0, Qt.AlignmentFlag.AlignLeft)
+        self.corpo.addWidget(self.esito)
+        self.corpo.addStretch(1)
+
+    def initializePage(self):
+        self.aggiorna()
+
+    def aggiorna(self):
+        g = self.guida
+        g.rileva_dispositivi()
+        p = g.proposta
+        if p.manca_primo_cavo:
+            self.primo.setText("✗ Primo cavo (VB-Cable): non installato. Senza, la call non sente la tua voce tradotta.")
+            self.primo.setStyleSheet(f"color: {AMBRA};")
+        else:
+            self.primo.setText(f"✓ Primo cavo: «{p.microfono_virtuale}»")
+            self.primo.setStyleSheet(f"color: {VERDE};")
+        if p.manca_secondo_cavo:
+            self.secondo.setText("✗ Secondo cavo (Hi-Fi Cable): non installato. Serve solo per la modalità interprete.")
+            self.secondo.setStyleSheet(f"color: {AMBRA};")
+        else:
+            self.secondo.setText(f"✓ Secondo cavo: «{p.cattura_loro}»")
+            self.secondo.setStyleSheet(f"color: {VERDE};")
+        self.pulsante_primo.setVisible(p.manca_primo_cavo)
+        self.pulsante_secondo.setVisible(p.manca_secondo_cavo)
+
+    def _installa(self, componente: str):
+        if sys.platform != "win32" or not INSTALLA_DRIVER.is_file():
+            self.esito.setText(f"Scarica il driver da {PAGINA_DRIVER_VB} e installalo, poi premi Ricontrolla.")
+            return
+        comando = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command",
+                   f"Start-Process powershell -Verb RunAs -Wait -ArgumentList "
+                   f"'-NoProfile','-ExecutionPolicy','Bypass','-File','\"{INSTALLA_DRIVER}\"','-Componente','{componente}'"]
+        self.esito.setText("Si apre la richiesta di amministratore e poi l'installazione del driver…")
+        QApplication.processEvents()
+        try:
+            subprocess.run(comando, timeout=900, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        except (OSError, subprocess.SubprocessError) as e:
+            self.esito.setText(f"Installazione non partita ({e}). Scarica il driver da {PAGINA_DRIVER_VB}.")
+            return
+        self.esito.setText("Fatto. Se il cavo non compare qui sopra, riavvia il PC e rilancia la configurazione.")
+        QTimer.singleShot(1500, self.aggiorna)
+
+
+# ---------------------------------------------------------------------------------------------- 3. microfono e cuffie
+
+class PaginaAudio(Pagina):
+    def __init__(self):
+        super().__init__("3. Microfono e cuffie", "Ho scelto quelli che sembrano le tue cuffie. Fai la prova: parla "
+                                                   "3 secondi e ti riascolti in cuffia.")
+        self.microfono = QComboBox()
+        self.cuffie = QComboBox()
+        for etichetta, tendina in (("Microfono", self.microfono), ("Cuffie", self.cuffie)):
+            riga = QHBoxLayout()
+            nome = QLabel(etichetta)
+            nome.setMinimumWidth(90)
+            riga.addWidget(nome)
+            riga.addWidget(tendina, 1)
+            self.corpo.addLayout(riga)
+        self.avvisi = _nota("", AMBRA)
+        self.prova = QPushButton("Prova: parla 3 secondi")
+        self.prova.clicked.connect(self._prova)
+        self.stato = _nota()
+        self.barra = QProgressBar()
+        self.barra.hide()
+        self.lavoro = Lavoro(self.stato, self.barra, self._fine_prova)
+        self.corpo.addWidget(self.avvisi)
+        self.corpo.addWidget(self.prova, 0, Qt.AlignmentFlag.AlignLeft)
+        self.corpo.addWidget(self.barra)
+        self.corpo.addWidget(self.stato)
+        self.corpo.addStretch(1)
+
+    def initializePage(self):
+        g = self.guida
+        ingressi, uscite = g.ingressi, g.uscite
+        from vb.interprete_cuffie import cavo_virtuale
+        for tendina, nomi, scelto in ((self.microfono, ingressi, g.proposta.microfono),
+                                      (self.cuffie, uscite, g.proposta.cuffie)):
+            tendina.clear()
+            for n in nomi:
+                if not cavo_virtuale(n):
+                    tendina.addItem(n)
+            tendina.setCurrentText(scelto)
+        self.avvisi.setText("\n".join(g.proposta.avvisi))
+        self.avvisi.setVisible(bool(g.proposta.avvisi))
+
+    def validatePage(self):
+        g = self.guida
+        g.proposta.microfono = self.microfono.currentText()
+        g.proposta.cuffie = self.cuffie.currentText()
+        return True
+
+    def _prova(self):
+        microfono, cuffie = self.microfono.currentText(), self.cuffie.currentText()
+
+        def prova(avanzamento):
+            import numpy as np
+            from vb.cattura_audio_windows import _sc, _trova
+            sc = _sc()
+            mic = _trova(sc.all_microphones(), microfono)
+            out = _trova(sc.all_speakers(), cuffie)
+            if mic is None or out is None:
+                raise RuntimeError("dispositivo non trovato: ricollega le cuffie e riapri la configurazione")
+            avanzamento("Parla adesso…", None)
+            audio = mic.record(samplerate=48000, numframes=48000 * 3, channels=1)[:, 0]
+            livello = float(np.sqrt(np.mean(audio ** 2)))
+            picco = float(np.max(np.abs(audio))) if len(audio) else 0.0
+            avanzamento("Ti faccio riascoltare…", None)
+            out.play(np.clip(audio * (0.25 / max(picco, 1e-3)), -1, 1), samplerate=48000)
+            if livello < 0.003:
+                return "basso"
+            if picco > 0.98:
+                return "saturo"
+            return "ok"
+
+        self.prova.setEnabled(False)
+        self.lavoro.avvia(prova)
+
+    def _fine_prova(self, ok: bool, esito: str):
+        self.prova.setEnabled(True)
+        if not ok:
+            self.stato.setText(f"Prova non riuscita: {esito}")
+            self.stato.setStyleSheet(f"color: {AMBRA};")
+        elif esito == "basso":
+            self.stato.setText("Ti sento appena: controlla che sia il microfono giusto e non sia in muto "
+                               "(tasto sul cavo o sulla cuffia).")
+            self.stato.setStyleSheet(f"color: {AMBRA};")
+        elif esito == "saturo":
+            self.stato.setText("Il microfono satura: abbassane il volume in Impostazioni audio di Windows "
+                               "(proprietà del microfono, livelli ~70%).")
+            self.stato.setStyleSheet(f"color: {AMBRA};")
+        else:
+            self.stato.setText("Microfono a posto. Ti sei sentito in cuffia? Se no, scegli altre cuffie e riprova.")
+            self.stato.setStyleSheet(f"color: {VERDE};")
+
+
+# ---------------------------------------------------------------------------------------------- 4. Ollama
+
+class PaginaOllama(Pagina):
+    def __init__(self):
+        super().__init__("4. Traduzione", "La traduzione la fa Ollama, sul tuo PC: deve essere acceso e avere il modello.")
+        self.stato = _nota()
+        self.azione = QPushButton()
+        self.azione.clicked.connect(self._azione)
+        self.barra = QProgressBar()
+        self.barra.hide()
+        self.dettaglio = _nota()
+        self.lavoro = Lavoro(self.dettaglio, self.barra, self._fine)
+        self.corpo.addWidget(self.stato)
+        self.corpo.addWidget(self.azione, 0, Qt.AlignmentFlag.AlignLeft)
+        self.corpo.addWidget(self.barra)
+        self.corpo.addWidget(self.dettaglio)
+        self.corpo.addWidget(_nota("Ollama parte da solo all'accensione del PC (icona vicino all'orologio). "
+                                   "Se lo chiudi, Voice Bridge non può tradurre."))
+        self.corpo.addStretch(1)
+        self._stato = ""
+
+    def initializePage(self):
+        self.aggiorna()
+
+    def aggiorna(self):
+        g = self.guida
+        self._stato, _ = stato_ollama(g.imp.indirizzo_ollama, g.motori.modello_ollama)
+        testi = {
+            "assente": ("✗ Ollama non è installato.", "Apri la pagina di Ollama"),
+            "spento": ("✗ Ollama è installato ma spento.", "Avvia Ollama"),
+            "senza_modello": (f"✗ Ollama è acceso ma manca il modello {g.motori.modello_ollama}.",
+                              f"Scarica {g.motori.modello_ollama}"),
+            "pronto": (f"✓ Ollama è acceso e ha {g.motori.modello_ollama}.", ""),
+        }
+        testo, azione = testi[self._stato]
+        self.stato.setText(testo)
+        self.stato.setStyleSheet(f"color: {VERDE if self._stato == 'pronto' else AMBRA};")
+        self.azione.setText(azione)
+        self.azione.setVisible(bool(azione))
+        self.completeChanged.emit()
+
+    def _azione(self):
+        g = self.guida
+        if self._stato == "assente":
+            from PySide6.QtCore import QUrl
+            from PySide6.QtGui import QDesktopServices
+            QDesktopServices.openUrl(QUrl(PAGINA_OLLAMA))
+            self.dettaglio.setText("Installa Ollama, poi torna qui: controllo da solo ogni 5 secondi.")
+            QTimer.singleShot(5000, self._ricontrolla_fino_a_installato)
+        elif self._stato == "spento":
+            avvia_ollama()
+            self.dettaglio.setText("Avvio Ollama…")
+            QTimer.singleShot(4000, self.aggiorna)
+        elif self._stato == "senza_modello":
+            self.azione.setEnabled(False)
+            modello = g.motori.modello_ollama
+            self.lavoro.avvia(lambda av: scarica_modello_ollama(g.imp.indirizzo_ollama, modello, av, timeout=60))
+
+    def _ricontrolla_fino_a_installato(self):
+        if not self.isVisible():
+            return
+        self.aggiorna()
+        if self._stato == "assente":
+            QTimer.singleShot(5000, self._ricontrolla_fino_a_installato)
+
+    def _fine(self, ok: bool, messaggio: str):
+        self.azione.setEnabled(True)
+        self.dettaglio.setText("Modello scaricato." if ok else f"Scaricamento non riuscito: {messaggio}")
+        self.aggiorna()
+
+
+# ---------------------------------------------------------------------------------------------- 5. voci e Whisper
+
+class PaginaModelli(Pagina):
+    def __init__(self):
+        super().__init__("5. Voci e riconoscimento", "Scarico le voci Piper (inglese e italiano) e il modello Whisper. "
+                                                      "Ogni file viene registrato con la sua impronta SHA-256.")
+        self.stato = _nota()
+        self.barra = QProgressBar()
+        self.barra.hide()
+        self.esito = _nota()
+        self.scarica = QPushButton("Scarica")
+        self.scarica.clicked.connect(self._scarica)
+        self.lavoro = Lavoro(self.stato, self.barra, self._fine)
+        self.corpo.addWidget(self.scarica, 0, Qt.AlignmentFlag.AlignLeft)
+        self.corpo.addWidget(self.barra)
+        self.corpo.addWidget(self.stato)
+        self.corpo.addWidget(self.esito)
+        self.corpo.addStretch(1)
+        self.fatto = False
+
+    def initializePage(self):
+        g = self.guida
+        voci_ok = all(p and Path(p).is_file() for p in (g.imp.voce_piper_en, g.imp.voce_piper_it))
+        from vb.integrita_modelli import cartella_modelli
+        whisper_ok = (cartella_modelli() / f"whisper-{g.motori.modello_whisper}" / "model.bin").exists()
+        self.fatto = voci_ok and whisper_ok
+        self.esito.setText("✓ Voci e Whisper già presenti." if self.fatto else
+                           f"Da scaricare: {'voci Piper, ' if not voci_ok else ''}"
+                           f"{'Whisper ' + g.motori.modello_whisper if not whisper_ok else ''}".rstrip(", "))
+        self.scarica.setVisible(not self.fatto)
+        self.completeChanged.emit()
+        if not self.fatto:
+            QTimer.singleShot(300, self._scarica)  # parte da solo: è il passo più lungo
+
+    def isComplete(self):
+        return self.fatto or not self.lavoro.in_corso
+
+    def _scarica(self):
+        g = self.guida
+        nome_whisper = g.motori.modello_whisper
+
+        def lavoro(avanzamento):
+            from piper.download_voices import download_voice
+            from scarica_voci_piper import VOCI_PREDEFINITE
+            from vb.integrita_modelli import MANIFEST, assicura_whisper, verifica_file_singoli
+            cartella = imp_mod.cartella_dati() / "voci"
+            cartella.mkdir(parents=True, exist_ok=True)
+            percorsi = {}
+            for lingua, voce in VOCI_PREDEFINITE.items():
+                avanzamento(f"Voce Piper {voce}…")
+                download_voice(voce, cartella)
+                onnx = cartella / f"{voce}.onnx"
+                problemi = verifica_file_singoli([onnx, onnx.with_name(onnx.name + ".json")], cartella)
+                if problemi:
+                    raise RuntimeError(f"{voce} non corrisponde alle impronte registrate ({cartella / MANIFEST})")
+                percorsi[lingua] = str(onnx)
+            g.imp = replace(g.imp, voce_piper_en=percorsi["en"], voce_piper_it=percorsi["it"])
+            avanzamento(f"Whisper {nome_whisper} (qualche centinaio di MB)…")
+            assicura_whisper(nome_whisper)
+            return ""
+
+        self.scarica.setEnabled(False)
+        self.lavoro.avvia(lavoro)
+        self.completeChanged.emit()
+
+    def _fine(self, ok: bool, messaggio: str):
+        self.scarica.setEnabled(True)
+        self.fatto = ok
+        self.stato.setText("")
+        self.esito.setText("✓ Voci e Whisper pronti." if ok else
+                           f"Non riuscito: {messaggio}. Controlla la connessione e premi Scarica.")
+        self.esito.setStyleSheet(f"color: {VERDE if ok else AMBRA};")
+        self.scarica.setVisible(not ok)
+        self.completeChanged.emit()
+
+
+# ---------------------------------------------------------------------------------------------- 6. videochiamata
+
+class PaginaVideochiamata(Pagina):
+    def __init__(self):
+        super().__init__("6. Zoom, Teams, Meet", "Nell'app della videochiamata scegli questi dispositivi. "
+                                                  "Si fa una volta sola.")
+        self.interprete = QCheckBox("Voglio sentire l'interlocutore in italiano in cuffia (modalità interprete)")
+        self.interprete.toggled.connect(self._mostra)
+        self.schede = QTabWidget()
+        self.corpo.addWidget(self.interprete)
+        self.corpo.addWidget(self.schede, 1)
+        self.avviso = _nota("", AMBRA)
+        self.corpo.addWidget(self.avviso)
+
+    def initializePage(self):
+        g = self.guida
+        self.interprete.setEnabled(not g.proposta.manca_secondo_cavo)
+        self.interprete.setChecked(g.imp.modalita_interprete or not g.proposta.manca_secondo_cavo)
+        self._mostra()
+
+    def _mostra(self):
+        g = self.guida
+        self.schede.clear()
+        for app, righe in istruzioni_videochiamata(g.proposta, self.interprete.isChecked()).items():
+            pagina = QWidget()
+            disposizione = QVBoxLayout(pagina)
+            for riga in righe:
+                disposizione.addWidget(_nota("• " + riga, "#e6e6e6"))
+            disposizione.addStretch(1)
+            self.schede.addTab(pagina, app)
+        self.avviso.setText("Il secondo cavo non c'è: la modalità interprete resta spenta (vedi passo 2)."
+                            if g.proposta.manca_secondo_cavo else "")
+        self.avviso.setVisible(g.proposta.manca_secondo_cavo)
+
+    def validatePage(self):
+        self.guida.interprete = self.interprete.isChecked() and not self.guida.proposta.manca_secondo_cavo
+        return True
+
+
+# ---------------------------------------------------------------------------------------------- 7. fine
+
+class PaginaFine(Pagina):
+    def __init__(self):
+        super().__init__("7. Fatto", "Salvo le impostazioni. Voice Bridge resta in «solo locale»: niente esce dal PC.")
+        self.riepilogo = _nota("", "#e6e6e6")
+        self.avvia = QCheckBox("Avvia Voice Bridge adesso")
+        self.avvia.setChecked(True)
+        self.corpo.addWidget(self.riepilogo)
+        self.corpo.addWidget(self.avvia)
+        self.corpo.addWidget(_nota("Puoi rilanciare questa configurazione quando vuoi dal menu Start: "
+                                   "«Configura Voice Bridge». Tasto per parlare: Ctrl+Spazio."))
+        self.corpo.addStretch(1)
+
+    def initializePage(self):
+        g = self.guida
+        nuove = g.impostazioni_finali()
+        righe = [f"Microfono: {nuove.microfono or 'predefinito'}",
+                 f"Cuffie: {nuove.uscita_cuffie or 'predefinite'}",
+                 f"Microfono virtuale (verso la call): {nuove.microfono_virtuale}",
+                 f"Modalità interprete: {'sì, la call arriva da ' + nuove.cattura_loro if nuove.modalita_interprete else 'no'}",
+                 f"Whisper: {nuove.modello_whisper} su {'scheda video' if nuove.whisper_su_gpu else 'processore'}",
+                 f"Traduzione: Ollama {nuove.modello_ollama}",
+                 f"Solo locale: {'sì' if nuove.solo_locale else 'no'}"]
+        self.riepilogo.setText("\n".join(righe))
+
+
+class ConfigurazioneGuidata(QWizard):
+    salvate = Signal(object)
+
+    def __init__(self, pc=None, dispositivi=None):
+        super().__init__()
+        self.setWindowTitle("Configura Voice Bridge")
+        self.setStyleSheet(FOGLIO_STILE)
+        self.setWizardStyle(QWizard.WizardStyle.ModernStyle)
+        self.setMinimumSize(720, 520)
+        self.setButtonText(QWizard.WizardButton.NextButton, "Avanti >")
+        self.setButtonText(QWizard.WizardButton.BackButton, "< Indietro")
+        self.setButtonText(QWizard.WizardButton.FinishButton, "Salva")
+        self.setButtonText(QWizard.WizardButton.CancelButton, "Annulla")
+        self.imp = imp_mod.carica()
+        self.pc = pc or rileva_pc()
+        self.motori = scegli_motori(self.pc)
+        self._dispositivi = dispositivi or dispositivi_audio
+        self.ingressi: list[str] = []
+        self.uscite: list[str] = []
+        self.proposta = None
+        self.interprete = self.imp.modalita_interprete
+        self.rileva_dispositivi()
+        self.pagine = [PaginaPC(), PaginaCavi(), PaginaAudio(), PaginaOllama(), PaginaModelli(),
+                       PaginaVideochiamata(), PaginaFine()]
+        for p in self.pagine:
+            self.addPage(p)
+
+    def rileva_dispositivi(self) -> None:
+        self.ingressi, self.uscite = self._dispositivi()
+        precedente = self.proposta
+        self.proposta = proponi_dispositivi(self.ingressi, self.uscite, self.imp if self.imp.microfono else None)
+        if precedente is not None:  # le scelte fatte a mano al passo 3 restano
+            for campo in ("microfono", "cuffie"):
+                valore = getattr(precedente, campo)
+                if valore and valore in (self.ingressi if campo == "microfono" else self.uscite):
+                    setattr(self.proposta, campo, valore)
+
+    def impostazioni_finali(self):
+        nuove = impostazioni_proposte(self.imp, self.proposta, self.motori)
+        return replace(nuove, modalita_interprete=self.interprete)
+
+    def accept(self):
+        nuove = self.impostazioni_finali()
+        imp_mod.salva(nuove)
+        self.salvate.emit(nuove)
+        if self.pagine[-1].avvia.isChecked() and not os.environ.get("VB_SENZA_DISPOSITIVI"):
+            principale = CARTELLA / "voice_bridge.py"
+            pythonw = Path(sys.executable).with_name("pythonw.exe")
+            eseguibile = str(pythonw if pythonw.is_file() else sys.executable)
+            subprocess.Popen([eseguibile, str(principale)], cwd=str(CARTELLA),
+                             creationflags=getattr(subprocess, "DETACHED_PROCESS", 0))
+        super().accept()
+
+
+def main() -> int:
+    app = QApplication.instance() or QApplication(sys.argv)
+    guida = ConfigurazioneGuidata()
+    guida.show()
+    return app.exec()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

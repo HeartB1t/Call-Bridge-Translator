@@ -16,7 +16,42 @@ Traduzione in tempo reale delle chiamate **Zoom, Teams e Meet**, italiano ↔ in
 | Voce | Piper (neurale, locale) al posto di espeak. Voce di Windows come riserva automatica. Clone cloud ElevenLabs solo con il consenso spuntato. |
 | Cifre e date | Numeri, orari, giorni e mesi vengono confrontati tra originale e traduzione. Una frase che non torna viene **trattenuta**: la vedi in giallo e scegli Invia o Scarta. Vale anche per una cifra che la traduzione **perde**: se l'originale ha cifre, la voce parte appena la traduzione le contiene tutte. Legge anche ordinali ("March 3rd", "il primo dicembre") e orari a parole ("9 e mezza", "le 3 del pomeriggio"); "un/una" non contano come 1. |
 
-## Installazione (Windows 10/11)
+## Installazione con il setup (consigliata, dalla 1.7)
+
+Lancia `VoiceBridge-Setup-1.7.exe` (non serve l'amministratore) e premi Avanti. Il setup:
+
+1. copia Voice Bridge in `%LOCALAPPDATA%\Programs\VoiceBridge`;
+2. installa un **Python 3.12 privato** (pacchetto ufficiale python.org, accettato solo con la firma della Python
+   Software Foundation), le librerie con le impronte SHA-256 di `requirements.lock`, le librerie CUDA **solo se c'è
+   una scheda NVIDIA**, e **Ollama** se manca (firma verificata);
+3. apre la **configurazione guidata** in 7 passi, ognuno con la scelta già fatta:
+
+| Passo | Cosa fa |
+|---|---|
+| 1. Il tuo PC | legge scheda video e memoria e sceglie i modelli (tabella sotto) |
+| 2. Cavi virtuali | controlla VB-Cable e Hi-Fi Cable; se mancano li scarica dal sito VB-Audio, li accetta solo con la firma VB-Audio e apre il loro installatore (chiede l'amministratore) |
+| 3. Microfono e cuffie | sceglie le cuffie vere (scarta cavi, HDMI, «Missaggio stereo», sconsiglia il vivavoce Bluetooth) e fa la prova: parli 3 s e ti riascolti |
+| 4. Traduzione | Ollama installato? acceso? col modello? Avvia e scarica quello che manca |
+| 5. Voci e riconoscimento | scarica voci Piper e Whisper, con impronte SHA-256 |
+| 6. Zoom, Teams, Meet | cosa scegliere nell'app, con i nomi veri dei dispositivi del PC |
+| 7. Fatto | salva e avvia; resta in «solo locale» |
+
+Si rilancia quando vuoi dal menu Start: «Configura Voice Bridge».
+
+**Senza scheda video si può usare**, più lento. Scelte automatiche:
+
+| PC | Whisper | Traduzione | Ritardo atteso a frase |
+|---|---|---|---|
+| NVIDIA con 10 GB o più (es. RTX 3080/3090/4070 Ti) | large-v3-turbo su GPU | qwen3:8b | ~1 s |
+| NVIDIA 6-8 GB (es. RTX 3060/4060) | large-v3-turbo su GPU | qwen3:4b | ~1-1,5 s |
+| NVIDIA 4 GB | small su GPU | qwen3:4b | ~1,5-2 s |
+| Solo processore, 16 GB o più | small su CPU | qwen3:4b | ~2-4 s |
+| Solo processore, meno di 16 GB | small su CPU | qwen3:1.7b | 3 s e oltre, traduzioni meno precise |
+
+I tempi senza GPU sono stime da misurare. Se il PC non ce la fa, c'è Claude (cloud) nelle impostazioni, solo
+togliendo «solo locale».
+
+## Installazione a mano (Windows 10/11)
 
 1. **Python 3.11 o 3.12** da python.org. Durante l'installazione spunta "Add to PATH".
 2. **VB-Cable** da [vb-audio.com/Cable](https://vb-audio.com/Cable/): installa come amministratore e riavvia.
@@ -175,7 +210,7 @@ In entrambi i dispositivi si possono cambiare anche a riunione iniziata. Il micr
 ## Test e demo
 
 ```powershell
-python -m unittest discover -s tests                 # 403 test
+python -m unittest discover -s tests                 # 422 test
 python anteprima\demo_grafica_tempo_reale.py         # la barra con una call simulata, senza audio né modelli
 ```
 
