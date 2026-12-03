@@ -73,7 +73,7 @@ nessun confronto lo può vedere. Per questo nel passo 6 guarda la colonna `trasc
 Tutti i comandi si lanciano da `voicebridge\` con il venv attivo (`.venv\Scripts\activate`).
 
 1. **Installa la v1.6** seguendo il suo README (Python 3.12, VB-Cable, Ollama + `ollama pull qwen3:8b`, `pip install --require-hashes -r requirements.lock`, con GPU anche `pip install --require-hashes -r requirements-cuda.lock`, `python scarica_voci_piper.py` da un PowerShell normale, non da Claude desktop: vedi la nota MSIX nel README). Annota se `--require-hashes` fallisce: vorrebbe dire che il lock non torna per la tua macchina.
-2. **Test unitari sul tuo PC:** `python -m unittest discover -s tests`. Atteso su Windows: 403 eseguiti, 2 saltati (campione Cicada e un test DPAPI che vale solo fuori da Windows). Se vedi 3 test in più saltati con "Qt non trova caratteri", i caratteri di `C:\Windows\Fonts` non sono stati trovati: mandami l'output.
+2. **Test unitari sul tuo PC:** `python -m unittest discover -s tests`. Atteso su Windows: 422 eseguiti, 2 saltati (campione Cicada e un test DPAPI che vale solo fuori da Windows). Se vedi 3 test in più saltati con "Qt non trova caratteri", i caratteri di `C:\Windows\Fonts` non sono stati trovati: mandami l'output.
 3. **Controllo ambiente:** `python collaudo\collaudo_voicebridge.py controlla --whisper`.
    Devono essere tutti `[OK]`. In particolare: GPU CUDA vista, Whisper su `cuda`, Ollama con il modello, VB-Cable, proxy spenti e guardia che blocca `example.com`. La prima volta Whisper scarica circa 1,5 GB.
    La riga `[--] Modalità interprete` è solo un'informazione finché la modalità è spenta (dice se il secondo cavo c'è) e non entra nel conteggio. A modalità accesa diventano 4 controlli in più.
@@ -119,6 +119,17 @@ Tutti i comandi si lanciano da `voicebridge\` con il venv attivo (`.venv\Scripts
     "Voce ElevenLabs": nessuna richiesta, solo la spiegazione. Togli la spunta, salva e riapri; salva la chiave: la
     tendina si riempie con le tue voci in cima. Scegline una, salva, riapri: deve comparire il nome. Nel log deve
     esserci solo `api.elevenlabs.io` e mai la chiave. Prova anche una chiave sbagliata: messaggio "rifiutato la chiave".
+
+15. **Setup (nuovo nella 1.7, beta).** Meglio in **Windows Sandbox** (Windows Pro: «Attiva/disattiva funzionalità
+    Windows» › Sandbox), che è un Windows pulito come quello di un utente nuovo; la Sandbox non ha GPU né
+    microfono, quindi lì si prova il percorso «solo processore» fino al passo 5.
+    1. Sul PC: `.\installatore\prepara_setup.ps1 -Versione 1.7` → `..\setup\VoiceBridge-Setup-1.7.exe`.
+    2. Copia il setup nella Sandbox e lancialo: annota ogni passo che non è chiaro, quanto dura il passo 4,
+       e il contenuto di `%LOCALAPPDATA%\VoiceBridge\installazione.log`.
+    3. Al passo 2 della configurazione premi «Installa VB-Cable»: deve scaricare, dire «firma valida» e aprire
+       l'installatore VB-Audio. Se l'indirizzo del pacchetto è cambiato deve aprire il sito invece di fermarsi.
+    4. Poi sul PC vero (sopra l'installazione esistente): deve riconoscere Jabra Link 370, VB-Cable, Hi-Fi Cable,
+       RTX 3090 → large-v3-turbo + qwen3:8b, e il passo 3 deve farti riascoltare in cuffia.
 
 ## Obiettivi
 

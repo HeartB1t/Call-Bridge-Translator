@@ -1,0 +1,350 @@
+"""Configurazione automatica: dal PC e dai dispositivi audio presenti alle impostazioni giuste.
+
+Logica pura e senza Qt, così si prova ovunque: la usano la configurazione guidata del setup
+(`configura_voicebridge.py`) e il comando `controlla` del collaudo.
+
+- `rileva_pc`: scheda NVIDIA e memoria video (da nvidia-smi), memoria del PC.
+- `scegli_motori`: Whisper e modello Ollama adatti a quel PC.
+- `proponi_dispositivi`: microfono e cuffie vere, primo cavo (microfono virtuale per la call), secondo cavo
+  (audio della call per l'interprete), e cosa manca.
+- `istruzioni_videochiamata`: cosa impostare in Zoom, Teams e Meet, con i nomi veri dei dispositivi.
+"""
+from __future__ import annotations
+
+import ctypes
+import os
+import re
+import shutil
+import subprocess
+import sys
+from dataclasses import dataclass, field
+
+from .interprete_cuffie import cavo_virtuale
+
+# ---------------------------------------------------------------------------------------------- PC
+
+
+@dataclass(frozen=True)
+class ProfiloPC:
+    gpu: str = ""          # nome della scheda NVIDIA, "" se non c'è
+    vram_gb: float = 0.0   # memoria video
+    ram_gb: float = 0.0    # memoria del PC
+
+
+def _nvidia_smi() -> str:
+    eseguibile = shutil.which("nvidia-smi")
+    if not eseguibile and sys.platform == "win32":
+        candidato = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "nvidia-smi.exe")
+        eseguibile = candidato if os.path.isfile(candidato) else None
+    if not eseguibile:
+        return ""
+    try:
+        uscita = subprocess.run([eseguibile, "--query-gpu=name,memory.total", "--format=csv,noheader,nounits"],
+                                capture_output=True, text=True, timeout=10,
+                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return uscita.stdout if uscita.returncode == 0 else ""
+
+
+def leggi_nvidia_smi(testo: str) -> tuple[str, float]:
+    """"NVIDIA GeForce RTX 3090, 24576" -> ("NVIDIA GeForce RTX 3090", 24.0). Con più schede, quella con più memoria."""
+    migliore = ("", 0.0)
+    for riga in testo.splitlines():
+        nome, _, memoria = riga.rpartition(",")
+        try:
+            gb = float(memoria.strip()) / 1024
+        except ValueError:
+            continue
+        if nome.strip() and gb > migliore[1]:
+            migliore = (nome.strip(), round(gb, 1))
+    return migliore
+
+
+def _ram_gb() -> float:
+    if sys.platform == "win32":
+        class _Stato(ctypes.Structure):
+            _fields_ = [("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong),
+                        ("ullTotalPhys", ctypes.c_ulonglong), ("ullAvailPhys", ctypes.c_ulonglong),
+                        ("ullTotalPageFile", ctypes.c_ulonglong), ("ullAvailPageFile", ctypes.c_ulonglong),
+                        ("ullTotalVirtual", ctypes.c_ulonglong), ("ullAvailVirtual", ctypes.c_ulonglong),
+                        ("ullAvailExtendedVirtual", ctypes.c_ulonglong)]
+        stato = _Stato()
+        stato.dwLength = ctypes.sizeof(_Stato)
+        if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(stato)):
+            return round(stato.ullTotalPhys / 1024 ** 3, 1)
+        return 0.0
+    try:
+        return round(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1024 ** 3, 1)
+    except (ValueError, OSError, AttributeError):
+        return 0.0
+
+
+def rileva_pc() -> ProfiloPC:
+    gpu, vram = leggi_nvidia_smi(_nvidia_smi())
+    return ProfiloPC(gpu, vram, _ram_gb())
+
+
+@dataclass(frozen=True)
+class SceltaMotori:
+    modello_whisper: str
+    whisper_su_gpu: bool
+    modello_ollama: str
+    spiegazione: str
+    avviso: str = ""
+
+
+def scegli_motori(pc: ProfiloPC) -> SceltaMotori:
+    """Whisper e Ollama condividono la scheda video: large-v3-turbo occupa ~2 GB, qwen3:8b ~6 GB, qwen3:4b ~3,5 GB.
+    Sotto 4 GB di memoria video la GPU non basta per tutti e due e si resta su CPU."""
+    if pc.gpu and pc.vram_gb >= 10:
+        return SceltaMotori("large-v3-turbo", True, "qwen3:8b",
+                            f"{pc.gpu} con {pc.vram_gb:g} GB: riconoscimento preciso e traduzione col modello 8B, "
+                            "tutto sulla scheda video.")
+    if pc.gpu and pc.vram_gb >= 6:
+        return SceltaMotori("large-v3-turbo", True, "qwen3:4b",
+                            f"{pc.gpu} con {pc.vram_gb:g} GB: riconoscimento preciso sulla scheda video e modello di "
+                            "traduzione 4B, che ci sta accanto.")
+    if pc.gpu and pc.vram_gb >= 4:
+        return SceltaMotori("small", True, "qwen3:4b",
+                            f"{pc.gpu} con {pc.vram_gb:g} GB: Whisper small e modello 4B per stare nella memoria video.")
+    if pc.ram_gb >= 16:
+        return SceltaMotori("small", False, "qwen3:4b",
+                            "Nessuna scheda NVIDIA: Whisper small e modello 4B sul processore.",
+                            "Senza scheda NVIDIA la traduzione arriva più lenta (2-4 s a frase).")
+    return SceltaMotori("small", False, "qwen3:1.7b",
+                        f"Nessuna scheda NVIDIA e {pc.ram_gb:g} GB di memoria: modello piccolo 1.7B sul processore.",
+                        "Con questo PC la traduzione locale è lenta e meno precisa: per chiamate personali puoi "
+                        "valutare Claude (cloud) nelle impostazioni.")
+
+
+# ---------------------------------------------------------------------------------------------- dispositivi
+
+_CUFFIE = re.compile(r"jabra|headset|headphone|cuffi|auricolar|earbud|airpods|buds|plantronics|poly\b|sennheiser|epos|"
+                     r"logitech|corsair|hyperx|steelseries|razer|evolve|link \d|bose|sony wh|wh-1000|bluetooth",
+                     re.IGNORECASE)
+_SCARTA = re.compile(r"stereo mix|missaggio stereo|what u hear|wave out|loopback", re.IGNORECASE)
+_SCHERMO = re.compile(r"hdmi|displayport|nvidia high definition|amd high definition|intel\(r\) display|"
+                      r"\bmonitor\b|\btv\b|lg |samsung|dell [a-z]?\d", re.IGNORECASE)
+_HANDS_FREE = re.compile(r"hands-free|vivavoce|ag audio", re.IGNORECASE)
+_ALTOPARLANTI_PC = re.compile(r"speaker|altoparlant|realtek|high definition audio", re.IGNORECASE)
+
+
+_PROFILO = re.compile(r"\b(hands-free|stereo|ag audio|vivavoce)\b", re.IGNORECASE)
+
+
+def _dispositivo(nome: str) -> str:
+    """Il dispositivo fisico, cioè il nome tra parentesi: "Microfono (Jabra Link 370)" -> "jabra link 370",
+    "Altoparlanti (Realtek(R) Audio)" -> "realtek(r) audio". Il profilo Bluetooth (Hands-Free, Stereo) non conta."""
+    nome = nome.strip()
+    inizio = nome.find("(")
+    interno = nome[inizio + 1:-1] if inizio >= 0 and nome.endswith(")") else nome
+    return " ".join(_PROFILO.sub(" ", interno).lower().split())
+
+
+def _punteggio(nome: str) -> int:
+    punti = 0
+    if _CUFFIE.search(nome):
+        punti += 10
+    if _HANDS_FREE.search(nome):
+        punti -= 6  # profilo Bluetooth "vivavoce": audio da telefono a 8-16 kHz, Whisper capisce peggio
+    if _SCHERMO.search(nome):
+        punti -= 8
+    return punti
+
+
+def _reali(nomi: list[str]) -> list[str]:
+    return [n for n in nomi if n and not cavo_virtuale(n) and not _SCARTA.search(n)]
+
+
+@dataclass
+class PropostaDispositivi:
+    microfono: str = ""           # microfono vero
+    cuffie: str = ""              # cuffie vere (dove senti la traduzione nell'interprete)
+    microfono_virtuale: str = ""  # primo cavo, capo di uscita: VoiceBridge ci parla dentro, la call lo usa come microfono
+    microfono_call: str = ""      # primo cavo, capo di registrazione: da scegliere in Zoom/Teams come microfono
+    cattura_loro: str = ""        # secondo cavo, capo di registrazione: da qui arriva la call (interprete)
+    altoparlante_call: str = ""   # secondo cavo, capo di uscita: da scegliere in Zoom/Teams come altoparlante
+    manca_primo_cavo: bool = True
+    manca_secondo_cavo: bool = True
+    avvisi: list[str] = field(default_factory=list)
+
+
+def _capo(nomi: list[str], cavo: str) -> str:
+    return next((n for n in nomi if cavo_virtuale(n) == cavo), "")
+
+
+def _trova_cavo(ingressi: list[str], uscite: list[str], preferenze: tuple[str, ...], escluso: str = "") -> tuple[str, str]:
+    """(capo di uscita, capo di registrazione) del primo cavo che corrisponde a una preferenza e ha entrambi i capi."""
+    cavi = []
+    for u in uscite:
+        cavo = cavo_virtuale(u)
+        if cavo and cavo != escluso and cavo not in cavi:
+            cavi.append(cavo)
+    for preferenza in preferenze:
+        for cavo in cavi:
+            if re.search(preferenza, cavo):
+                registrazione = _capo(ingressi, cavo)
+                if registrazione:
+                    return _capo(uscite, cavo), registrazione
+    return "", ""
+
+
+def proponi_dispositivi(ingressi: list[str], uscite: list[str], attuali=None) -> PropostaDispositivi:
+    """Sceglie i dispositivi da proporre. `attuali` (Impostazioni) vince se il dispositivo salvato esiste ancora."""
+    p = PropostaDispositivi()
+    microfoni, altoparlanti = _reali(ingressi), _reali(uscite)
+
+    # Primo cavo: VB-Cable classico ("CABLE Input" / "CABLE Output"), altrimenti CABLE-A, poi Voicemeeter.
+    p.microfono_virtuale, p.microfono_call = _trova_cavo(
+        ingressi, uscite, (r"^cable vb-audio virtual cable$", r"^cable vb-audio", r"^cable-a ", r"voicemeeter vaio$",
+                           r"voicemeeter"))
+    p.manca_primo_cavo = not p.microfono_virtuale
+    primo = cavo_virtuale(p.microfono_virtuale)
+    # Secondo cavo (interprete): Hi-Fi Cable gratuito, poi CABLE-B/CABLE-A, poi l'AUX di Voicemeeter.
+    p.altoparlante_call, p.cattura_loro = _trova_cavo(
+        ingressi, uscite, (r"hi-fi cable", r"^cable-b ", r"^cable-a ", r"voicemeeter aux", r"voicemeeter"), escluso=primo)
+    p.manca_secondo_cavo = not p.cattura_loro
+
+    # Microfono e cuffie: meglio due capi dello stesso dispositivo (le cuffie col loro microfono).
+    def migliore(nomi: list[str], compagno: list[str]) -> str:
+        if not nomi:
+            return ""
+        fisici_compagni = {_dispositivo(n) for n in compagno}
+        return max(nomi, key=lambda n: (_punteggio(n) + (3 if _dispositivo(n) in fisici_compagni else 0),
+                                        -nomi.index(n)))
+
+    p.microfono = migliore(microfoni, altoparlanti)
+    stesso = [u for u in altoparlanti if _dispositivo(u) == _dispositivo(p.microfono)] if p.microfono else []
+    p.cuffie = migliore(stesso, []) if stesso and _punteggio(stesso[0]) > 0 else migliore(altoparlanti, microfoni)
+
+    if attuali is not None:
+        if attuali.microfono in ingressi:
+            p.microfono = attuali.microfono
+        if attuali.uscita_cuffie in uscite:
+            p.cuffie = attuali.uscita_cuffie
+
+    cuffie_trovate = sorted({_dispositivo(n) for n in microfoni + altoparlanti if _CUFFIE.search(n)})
+    if len(cuffie_trovate) > 1:
+        p.avvisi.append("Windows vede più cuffie (" + ", ".join(cuffie_trovate) + "): tienine collegata una sola, "
+                        "o controlla che microfono e cuffie scelti qui siano dello stesso dispositivo.")
+    if p.microfono and not _CUFFIE.search(p.microfono):
+        p.avvisi.append("Non ho trovato un microfono da cuffia: con il microfono del PC e gli altoparlanti la call "
+                        "rientra nel microfono. Con delle cuffie va molto meglio.")
+    if p.cuffie and _ALTOPARLANTI_PC.search(p.cuffie) and not _CUFFIE.search(p.cuffie):
+        p.avvisi.append(f"«{p.cuffie}» sembrano altoparlanti: nella modalità interprete usa delle cuffie, "
+                        "altrimenti il microfono riprende la voce italiana.")
+    if p.microfono and _HANDS_FREE.search(p.microfono):
+        p.avvisi.append("Il microfono è il profilo «vivavoce» Bluetooth: l'audio è da telefono e il riconoscimento "
+                        "sbaglia di più. Meglio cuffie USB o col loro dongle.")
+    return p
+
+
+def impostazioni_proposte(imp, proposta: PropostaDispositivi, motori: SceltaMotori | None = None):
+    """Le impostazioni con i valori proposti; i campi senza proposta restano come sono."""
+    from dataclasses import replace
+
+    nuovi = {}
+    if proposta.microfono:
+        nuovi["microfono"] = proposta.microfono
+    if proposta.microfono_virtuale:
+        nuovi["microfono_virtuale"] = proposta.microfono_virtuale
+    if proposta.cuffie:
+        nuovi["uscita_cuffie"] = proposta.cuffie
+        nuovi["uscita_chiamata"] = proposta.cuffie
+    if proposta.cattura_loro:
+        nuovi["cattura_loro"] = proposta.cattura_loro
+    if motori:
+        nuovi.update(modello_whisper=motori.modello_whisper, whisper_su_gpu=motori.whisper_su_gpu,
+                     modello_ollama=motori.modello_ollama)
+    return replace(imp, **nuovi)
+
+
+def istruzioni_videochiamata(p: PropostaDispositivi, interprete: bool) -> dict[str, list[str]]:
+    """Cosa impostare nelle app di videochiamata, con i nomi dei dispositivi di questo PC."""
+    microfono = p.microfono_call or "CABLE Output (VB-Audio Virtual Cable)"
+    altoparlante = (p.altoparlante_call or "Hi-Fi Cable Input (VB-Audio Hi-Fi Cable)") if interprete else (
+        p.cuffie or "le tue cuffie")
+    comune = [f"Microfono: «{microfono}» (è la tua voce tradotta da Voice Bridge).",
+              f"Altoparlante: «{altoparlante}»" + (" (così la call arriva a Voice Bridge, che te la fa sentire in "
+                                                   "italiano in cuffia)." if interprete else ".")]
+    filtri = "Disattiva la soppressione del rumore dell'app (o mettila su Bassa): taglia la voce sintetica."
+    return {
+        "Zoom": ["Impostazioni › Audio.", *comune, filtri,
+                 "Togli «Regola automaticamente il volume del microfono»."],
+        "Teams": ["Impostazioni › Dispositivi.", *comune, "Soppressione del rumore: Disattivata o Bassa."],
+        "Google Meet": ["Durante la call: ⋮ › Impostazioni › Audio.", *comune],
+    }
+
+
+# ---------------------------------------------------------------------------------------------- Ollama
+
+def trova_ollama() -> str:
+    """Percorso di ollama.exe ("" se non è installato)."""
+    trovato = shutil.which("ollama")
+    if trovato:
+        return trovato
+    locale = os.environ.get("LOCALAPPDATA", "")
+    candidato = os.path.join(locale, "Programs", "Ollama", "ollama.exe") if locale else ""
+    return candidato if candidato and os.path.isfile(candidato) else ""
+
+
+def stato_ollama(indirizzo: str, modello: str, timeout: float = 3.0) -> tuple[str, list[str]]:
+    """("assente" | "spento" | "senza_modello" | "pronto", modelli installati)."""
+    from .traduzione_motori import elenca_modelli_ollama, stesso_modello
+
+    try:
+        modelli = elenca_modelli_ollama(indirizzo, timeout)
+    except (OSError, ValueError):
+        return ("spento" if trova_ollama() else "assente"), []
+    if any(stesso_modello(modello, m) for m in modelli):
+        return "pronto", modelli
+    return "senza_modello", modelli
+
+
+def avvia_ollama() -> bool:
+    """Avvia Ollama in background (l'app con l'icona vicino all'orologio, se c'è, altrimenti «ollama serve»)."""
+    eseguibile = trova_ollama()
+    if not eseguibile:
+        return False
+    app = os.path.join(os.path.dirname(eseguibile), "ollama app.exe")
+    comando = [app] if os.path.isfile(app) else [eseguibile, "serve"]
+    flag = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    try:
+        subprocess.Popen(comando, creationflags=flag, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, close_fds=True)
+    except OSError:
+        return False
+    return True
+
+
+def scarica_modello_ollama(indirizzo: str, modello: str, avanzamento=None, timeout: float = 30.0) -> None:
+    """Scarica il modello con POST /api/pull (Ollama lo prende dal suo registro e ne verifica i digest).
+    `avanzamento(testo, frazione 0-1 o None)` riceve lo stato. Solleva RuntimeError se Ollama segnala un errore."""
+    import json
+    import urllib.request
+
+    from .traduzione_motori import _SenzaRinvii
+
+    indirizzo = indirizzo.strip().rstrip("/")
+    if "//" not in indirizzo:
+        indirizzo = "http://" + indirizzo
+    apri = urllib.request.build_opener(urllib.request.ProxyHandler({}), _SenzaRinvii).open
+    richiesta = urllib.request.Request(f"{indirizzo}/api/pull", data=json.dumps({"model": modello}).encode(),
+                                       headers={"Content-Type": "application/json"})
+    ultimo = {}
+    with apri(richiesta, timeout=timeout) as r:
+        for riga in r:
+            if not riga.strip():
+                continue
+            ultimo = json.loads(riga)
+            if not isinstance(ultimo, dict):
+                continue
+            if ultimo.get("error"):
+                raise RuntimeError(str(ultimo["error"])[:300])
+            totale, fatto = ultimo.get("total"), ultimo.get("completed")
+            frazione = fatto / totale if isinstance(totale, int) and isinstance(fatto, int) and totale > 0 else None
+            if avanzamento:
+                avanzamento(str(ultimo.get("status", ""))[:120], frazione)
+    if ultimo.get("status") != "success":
+        raise RuntimeError("Ollama ha chiuso lo scaricamento senza confermarlo")

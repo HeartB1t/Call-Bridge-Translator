@@ -1,5 +1,29 @@
 # Modifiche
 
+## 1.7 (beta) — 3 dicembre 2026 (setup.exe con configurazione guidata)
+
+Richiesta di Utente: un setup.exe che configuri passo per passo tutto, anche per altri utenti, con o senza scheda video.
+
+- **`installatore/`**: `VoiceBridge.iss` (Inno Setup 6, per utente, niente amministratore),
+  `installa_dipendenze.ps1` (Python privato, librerie con impronte, CUDA solo con NVIDIA, Ollama),
+  `installa_driver.ps1` (VB-Cable o Hi-Fi Cable dal sito ufficiale), `comune.ps1` (scaricamento solo HTTPS e
+  verifica della firma Authenticode: file con firma non valida o di un altro firmatario cancellato e non lanciato),
+  `prepara_setup.ps1` (compila il setup e ne scrive l'impronta SHA-256).
+- **Perché la firma e non l'impronta fissa** per Python, Ollama e driver: quei file cambiano allo stesso indirizzo,
+  un'impronta fissata oggi romperebbe il setup domani. Le librerie Python invece restano con le impronte del lock.
+- **Driver VB-Audio non inclusi** nel setup: la licenza (donationware) non lo permette. Si scaricano durante la
+  configurazione e serve premere «Install Driver» nel loro installatore.
+- **`configura_voicebridge.py`**: configurazione guidata in 7 passi (vedi README), aperta dal setup e rilanciabile.
+- **`vb/configurazione_iniziale.py`**: logica senza interfaccia, provata con i nomi veri del PC di Utente:
+  - profilo del PC (nvidia-smi, memoria) e scelta di Whisper e del modello Ollama;
+  - microfono e cuffie dello stesso dispositivo; scarta cavi virtuali, HDMI/monitor e «Missaggio stereo»;
+    avvisa con più cuffie collegate, senza cuffie o col vivavoce Bluetooth;
+  - primo cavo (VB-Cable, CABLE-A o Voicemeeter) e secondo cavo (Hi-Fi Cable, CABLE-B, Voicemeeter AUX);
+  - istruzioni per Zoom, Teams e Meet con i nomi dei dispositivi;
+  - stato di Ollama, avvio, scaricamento del modello con avanzamento (`/api/pull`).
+- La configurazione non tocca «solo locale», il motore di traduzione né la voce: cambia solo dispositivi e modelli.
+- Test: 422 (19 nuovi). **Il setup non è ancora stato compilato né provato su Windows.**
+
 ## 1.6.1 — 3 dicembre 2026 (dalla misura della 1.6 sulla RTX 3090)
 
 Misura di Utente (`traduzioni --ripeti 3`, 72 traduzioni): 1.5 OK 31 / KO 9; 1.6 OK 38 / KO 3, mediana 125 ms.

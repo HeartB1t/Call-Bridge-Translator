@@ -1,0 +1,269 @@
+"""Configurazione automatica (setup.exe): profilo del PC, scelta dei dispositivi, Ollama, procedura guidata."""
+import json
+import re
+import os
+import sys
+import tempfile
+import threading
+import unittest
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+from unittest import mock
+
+RADICE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RADICE))
+
+from vb.configurazione_iniziale import (  # noqa: E402
+    ProfiloPC, impostazioni_proposte, istruzioni_videochiamata, leggi_nvidia_smi, proponi_dispositivi,
+    scarica_modello_ollama, scegli_motori, stato_ollama,
+)
+from vb.impostazioni import Impostazioni  # noqa: E402
+
+INGRESSI_UTENTE = ["Microfono (Jabra Link 370)", "Microfono (Realtek(R) Audio)", "CABLE Output (VB-Audio Virtual Cable)",
+                  "Hi-Fi Cable Output (VB-Audio Hi-Fi Cable)", "Cuffie con microfono (Jabra Evolve 75e Hands-Free)",
+                  "Missaggio stereo (Realtek(R) Audio)"]
+USCITE_UTENTE = ["Altoparlanti (Realtek(R) Audio)", "Altoparlanti (Jabra Link 370)", "CABLE Input (VB-Audio Virtual Cable)",
+                "Hi-Fi Cable Input (VB-Audio Hi-Fi Cable)", "LG ULTRAGEAR (NVIDIA High Definition Audio)",
+                "Cuffie (Jabra Evolve 75e Stereo)"]
+
+
+class TestProfiloPC(unittest.TestCase):
+    def test_nvidia_smi(self):
+        self.assertEqual(leggi_nvidia_smi("NVIDIA GeForce RTX 3090, 24576\n"), ("NVIDIA GeForce RTX 3090", 24.0))
+        self.assertEqual(leggi_nvidia_smi("A, 4096\nB, 8192\n"), ("B", 8.0))
+        self.assertEqual(leggi_nvidia_smi(""), ("", 0.0))
+        self.assertEqual(leggi_nvidia_smi("errore strano"), ("", 0.0))
+
+    def test_profili(self):
+        casi = [(ProfiloPC("RTX 3090", 24, 32), ("large-v3-turbo", True, "qwen3:8b")),
+                (ProfiloPC("RTX 3060", 8, 16), ("large-v3-turbo", True, "qwen3:4b")),
+                (ProfiloPC("GTX 1650", 4, 16), ("small", True, "qwen3:4b")),
+                (ProfiloPC("", 0, 16), ("small", False, "qwen3:4b")),
+                (ProfiloPC("", 0, 8), ("small", False, "qwen3:1.7b")),
+                (ProfiloPC("GT 710", 2, 8), ("small", False, "qwen3:1.7b"))]
+        for pc, atteso in casi:
+            m = scegli_motori(pc)
+            self.assertEqual((m.modello_whisper, m.whisper_su_gpu, m.modello_ollama), atteso, pc)
+        self.assertIn("più lenta", scegli_motori(ProfiloPC("", 0, 16)).avviso)
+        self.assertEqual(scegli_motori(ProfiloPC("RTX 3090", 24, 32)).avviso, "")
+
+
+class TestDispositivi(unittest.TestCase):
+    def test_pc_di_utente(self):
+        p = proponi_dispositivi(INGRESSI_UTENTE, USCITE_UTENTE)
+        self.assertEqual(p.microfono, "Microfono (Jabra Link 370)")
+        self.assertEqual(p.cuffie, "Altoparlanti (Jabra Link 370)")
+        self.assertEqual(p.microfono_virtuale, "CABLE Input (VB-Audio Virtual Cable)")
+        self.assertEqual(p.microfono_call, "CABLE Output (VB-Audio Virtual Cable)")
+        self.assertEqual(p.cattura_loro, "Hi-Fi Cable Output (VB-Audio Hi-Fi Cable)")
+        self.assertEqual(p.altoparlante_call, "Hi-Fi Cable Input (VB-Audio Hi-Fi Cable)")
+        self.assertFalse(p.manca_primo_cavo or p.manca_secondo_cavo)
+        self.assertTrue(any("più cuffie" in a for a in p.avvisi))
+
+    def test_portatile_senza_cavi_ne_cuffie(self):
+        p = proponi_dispositivi(["Microfono (Realtek(R) Audio)"], ["Altoparlanti (Realtek(R) Audio)"])
+        self.assertEqual(p.microfono, "Microfono (Realtek(R) Audio)")
+        self.assertTrue(p.manca_primo_cavo and p.manca_secondo_cavo)
+        self.assertEqual(p.cattura_loro, "")
+        self.assertTrue(any("microfono da cuffia" in a for a in p.avvisi))
+
+    def test_schermo_hdmi_non_e_una_cuffia(self):
+        p = proponi_dispositivi(["Microfono (USB Headset)"],
+                                ["DELL U2720Q (NVIDIA High Definition Audio)", "Cuffie (USB Headset)"])
+        self.assertEqual(p.cuffie, "Cuffie (USB Headset)")
+
+    def test_cable_a_b_e_voicemeeter(self):
+        p = proponi_dispositivi(["CABLE-A Output (VB-Audio Cable A)", "CABLE-B Output (VB-Audio Cable B)", "Mic (Headset)"],
+                                ["CABLE-A Input (VB-Audio Cable A)", "CABLE-B Input (VB-Audio Cable B)", "Cuffie (Headset)"])
+        self.assertEqual(p.microfono_virtuale, "CABLE-A Input (VB-Audio Cable A)")
+        self.assertEqual(p.cattura_loro, "CABLE-B Output (VB-Audio Cable B)")
+        v = proponi_dispositivi(["Voicemeeter Out B1 (VB-Audio Voicemeeter VAIO)",
+                                 "Voicemeeter Out B2 (VB-Audio Voicemeeter AUX VAIO)"],
+                                ["Voicemeeter Input (VB-Audio Voicemeeter VAIO)",
+                                 "Voicemeeter AUX Input (VB-Audio Voicemeeter AUX VAIO)"])
+        self.assertEqual(v.microfono_virtuale, "Voicemeeter Input (VB-Audio Voicemeeter VAIO)")
+        self.assertEqual(v.cattura_loro, "Voicemeeter Out B2 (VB-Audio Voicemeeter AUX VAIO)")
+
+    def test_mai_un_cavo_come_cuffie_o_microfono(self):
+        p = proponi_dispositivi(INGRESSI_UTENTE, USCITE_UTENTE)
+        for nome in (p.microfono, p.cuffie):
+            self.assertNotIn("cable", nome.lower())
+
+    def test_vivavoce_bluetooth_sconsigliato(self):
+        p = proponi_dispositivi(["Auricolare (WH-1000XM4 Hands-Free AG Audio)"], ["Cuffie (WH-1000XM4 Stereo)"])
+        self.assertTrue(any("vivavoce" in a for a in p.avvisi))
+
+    def test_scelte_salvate_vincono_se_esistono(self):
+        imp = Impostazioni(microfono="Microfono (Realtek(R) Audio)", uscita_cuffie="Sparito (USB)")
+        p = proponi_dispositivi(INGRESSI_UTENTE, USCITE_UTENTE, imp)
+        self.assertEqual(p.microfono, "Microfono (Realtek(R) Audio)")
+        self.assertEqual(p.cuffie, "Altoparlanti (Jabra Link 370)")
+
+    def test_impostazioni_proposte_non_toccano_la_privacy(self):
+        p = proponi_dispositivi(INGRESSI_UTENTE, USCITE_UTENTE)
+        nuove = impostazioni_proposte(Impostazioni(), p, scegli_motori(ProfiloPC("", 0, 16)))
+        self.assertEqual(nuove.microfono, "Microfono (Jabra Link 370)")
+        self.assertEqual(nuove.uscita_cuffie, "Altoparlanti (Jabra Link 370)")
+        self.assertEqual(nuove.cattura_loro, "Hi-Fi Cable Output (VB-Audio Hi-Fi Cable)")
+        self.assertEqual((nuove.modello_whisper, nuove.whisper_su_gpu, nuove.modello_ollama), ("small", False, "qwen3:4b"))
+        self.assertTrue(nuove.solo_locale)
+        self.assertEqual(nuove.motore_traduzione, "ollama")
+
+    def test_istruzioni_zoom_teams(self):
+        p = proponi_dispositivi(INGRESSI_UTENTE, USCITE_UTENTE)
+        con = istruzioni_videochiamata(p, interprete=True)
+        self.assertEqual(set(con), {"Zoom", "Teams", "Google Meet"})
+        testo = " ".join(con["Zoom"])
+        self.assertIn("CABLE Output (VB-Audio Virtual Cable)", testo)
+        self.assertIn("Hi-Fi Cable Input (VB-Audio Hi-Fi Cable)", testo)
+        senza = " ".join(istruzioni_videochiamata(p, interprete=False)["Teams"])
+        self.assertIn("Altoparlanti (Jabra Link 370)", senza)
+        self.assertNotIn("Hi-Fi", senza)
+
+
+class _Ollama(BaseHTTPRequestHandler):
+    modelli = ["qwen3:8b"]
+    righe_pull = [{"status": "pulling manifest"}, {"status": "downloading", "total": 100, "completed": 50},
+                  {"status": "success"}]
+
+    def do_GET(self):
+        self._json({"models": [{"name": m} for m in self.modelli]})
+
+    def do_POST(self):
+        corpo = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        type(self).richiesto = corpo
+        self.send_response(200)
+        self.end_headers()
+        for r in self.righe_pull:
+            self.wfile.write(json.dumps(r).encode() + b"\n")
+
+    def _json(self, dati):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(json.dumps(dati).encode())
+
+    def log_message(self, *a):
+        pass
+
+
+class TestOllama(unittest.TestCase):
+    def servi(self, **attributi):
+        gestore = type("G", (_Ollama,), attributi)
+        s = HTTPServer(("127.0.0.1", 0), gestore)
+        threading.Thread(target=s.serve_forever, daemon=True).start()
+        self.addCleanup(s.server_close)
+        self.addCleanup(s.shutdown)
+        return f"http://127.0.0.1:{s.server_port}", gestore
+
+    def test_stati(self):
+        indirizzo, _ = self.servi()
+        self.assertEqual(stato_ollama(indirizzo, "qwen3:8b")[0], "pronto")
+        self.assertEqual(stato_ollama(indirizzo, "qwen3:4b")[0], "senza_modello")
+        with mock.patch("vb.configurazione_iniziale.trova_ollama", return_value=""):
+            self.assertEqual(stato_ollama("http://127.0.0.1:9", "qwen3:8b", timeout=0.5)[0], "assente")
+        with mock.patch("vb.configurazione_iniziale.trova_ollama", return_value="C:/ollama.exe"):
+            self.assertEqual(stato_ollama("http://127.0.0.1:9", "qwen3:8b", timeout=0.5)[0], "spento")
+
+    def test_scaricamento_con_avanzamento(self):
+        indirizzo, gestore = self.servi()
+        visti = []
+        scarica_modello_ollama(indirizzo, "qwen3:4b", lambda t, f: visti.append((t, f)))
+        self.assertEqual(gestore.richiesto, {"model": "qwen3:4b"})
+        self.assertIn(("downloading", 0.5), visti)
+
+    def test_errore_o_fine_mancata(self):
+        indirizzo, _ = self.servi(righe_pull=[{"error": "pull model manifest: file does not exist"}])
+        with self.assertRaises(RuntimeError):
+            scarica_modello_ollama(indirizzo, "inesistente")
+        indirizzo, _ = self.servi(righe_pull=[{"status": "downloading"}])
+        with self.assertRaises(RuntimeError):
+            scarica_modello_ollama(indirizzo, "qwen3:4b")
+
+
+class TestProceduraGuidata(unittest.TestCase):
+    def setUp(self):
+        from vb import qt_senza_schermo
+        qt_senza_schermo.prepara()
+        from PySide6.QtWidgets import QApplication
+        self.app = QApplication.instance() or QApplication([])
+        cartella = tempfile.TemporaryDirectory()
+        self.addCleanup(cartella.cleanup)
+        ambiente = mock.patch.dict(os.environ, {"APPDATA": cartella.name, "VB_SENZA_DISPOSITIVI": "1"})
+        ambiente.start()
+        self.addCleanup(ambiente.stop)
+
+    def test_percorso_completo_salva_le_scelte(self):
+        import configura_voicebridge as cv
+        from vb import impostazioni as imp_mod
+
+        with mock.patch.object(cv, "stato_ollama", return_value=("pronto", ["qwen3:8b"])), \
+                mock.patch.object(cv.PaginaModelli, "_scarica"):
+            g = cv.ConfigurazioneGuidata(pc=ProfiloPC("RTX 3090", 24, 32),
+                                         dispositivi=lambda: (INGRESSI_UTENTE, USCITE_UTENTE))
+            self.addCleanup(g.deleteLater)
+            g.show()
+            for _ in range(len(g.pagine) - 1):
+                pagina = g.currentPage()
+                if isinstance(pagina, cv.PaginaModelli):
+                    pagina.fatto = True
+                g.next()
+                self.app.processEvents()
+            self.assertIsInstance(g.currentPage(), cv.PaginaFine)
+            self.assertIn("Jabra Link 370", g.currentPage().riepilogo.text())
+            g.pagine[-1].avvia.setChecked(False)
+            g.accept()
+        salvate = imp_mod.carica()
+        self.assertEqual(salvate.microfono, "Microfono (Jabra Link 370)")
+        self.assertEqual(salvate.uscita_cuffie, "Altoparlanti (Jabra Link 370)")
+        self.assertEqual(salvate.cattura_loro, "Hi-Fi Cable Output (VB-Audio Hi-Fi Cable)")
+        self.assertTrue(salvate.modalita_interprete)
+        self.assertTrue(salvate.solo_locale)
+        self.assertEqual(salvate.modello_ollama, "qwen3:8b")
+
+    def test_senza_secondo_cavo_niente_interprete(self):
+        import configura_voicebridge as cv
+
+        g = cv.ConfigurazioneGuidata(pc=ProfiloPC("", 0, 16),
+                                     dispositivi=lambda: (["Microfono (Realtek(R) Audio)"],
+                                                          ["Altoparlanti (Realtek(R) Audio)"]))
+        self.addCleanup(g.deleteLater)
+        video = g.pagine[5]
+        video.initializePage()
+        self.assertFalse(video.interprete.isEnabled())
+        video.validatePage()
+        self.assertFalse(g.impostazioni_finali().modalita_interprete)
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+class TestFileDelSetup(unittest.TestCase):
+    """Il setup non si compila qui (serve Windows): si controlla almeno che stia in piedi e che non salti le verifiche."""
+    CARTELLA = RADICE / "installatore"
+
+    def test_i_file_citati_esistono(self):
+        iss = (self.CARTELLA / "VoiceBridge.iss").read_text(encoding="utf-8")
+        for citato in ("installatore\\installa_dipendenze.ps1", "configura_voicebridge.py", "voice_bridge.py",
+                       "regole_firewall_voicebridge.ps1", "collaudo\\collaudo_voicebridge.py"):
+            self.assertIn(citato, iss)
+            self.assertTrue((RADICE / citato.replace("\\", "/")).is_file(), citato)
+        self.assertIn("PrivilegesRequired=lowest", iss)
+
+    def test_ogni_eseguibile_scaricato_e_verificato_prima_di_partire(self):
+        for nome in ("installa_dipendenze.ps1", "installa_driver.ps1"):
+            testo = (self.CARTELLA / nome).read_text(encoding="utf-8")
+            self.assertIn('. (Join-Path $PSScriptRoot "comune.ps1")', testo)
+            for avvio in re.finditer(r"Start-Process -FilePath", testo):
+                self.assertIn("Verifica-Firma", testo[:avvio.start()], nome)
+        comune = (self.CARTELLA / "comune.ps1").read_text(encoding="utf-8")
+        self.assertIn('Status -ne "Valid"', comune)
+        self.assertIn('StartsWith("https://")', comune)
+
+    def test_librerie_solo_con_impronte(self):
+        testo = (self.CARTELLA / "installa_dipendenze.ps1").read_text(encoding="utf-8")
+        installazioni = [r for r in testo.splitlines() if "-m pip install" in r]
+        self.assertEqual(len(installazioni), 2)
+        for riga in installazioni:
+            self.assertIn("--require-hashes", riga)
+        self.assertIn("Python Software Foundation", testo)
