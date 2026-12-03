@@ -34,7 +34,11 @@ def istruzioni_interprete(da: str, a: str, termini: str = "") -> str:
     if a == "it":
         parti.append("In Italian, English IT nouns are invariable: host, server, endpoint, ticket, log, alert, file, "
                      "patch, policy, tenant, agent, firewall, cluster stay the same in the plural (10 host, i log); "
-                     "never add an Italian ending. Use the correct article (il problema, lo script, l'host).")
+                     "never add an Italian ending. Use the correct article (il problema, lo script, l'host). "
+                     "Hash is masculine (lo stesso hash, un hash). Translate English idioms by meaning, never literally "
+                     "(\"Sounds good\" = \"Va bene\" or \"Perfetto\"). Use real Italian verbs, never Italianized "
+                     "English verbs: segnalare/comunicare (not reportare), controllare (not checkare), correggere "
+                     "(not fixare). False positive = falso positivo.")
     if termini:
         parti.append(f"Never translate these technical terms, keep them as written: {termini}.")
     return " ".join(parti)
@@ -56,6 +60,7 @@ ESEMPI: dict[tuple[str, str], list[tuple[str, str, str]]] = {
         ("", "Please attach the logs to the ticket.", "Allega i log al ticket, per favore."),
         ("Did you update the policy?", "Yes, I did it this morning.", "Sì, l'ho fatto stamattina."),
         ("", "Great, talk to you tomorrow.", "Perfetto, ci sentiamo domani."),
+        ("Can we move the call to Friday?", "That works for me.", "Per me va bene."),
     ],
     ("it", "en"): [
         ("", "Ci guardo io adesso.", "I'll look into it now."),
@@ -101,6 +106,46 @@ _ELISIONE_SBAGLIATA = re.compile(r"\b([Ll])['’]\s*(?=([^\W\d_]+))(?![aeiouhà�
 _LO_DAVANTI = re.compile(r"(?:s[^aeiouàèéìòù]|z|gn|ps|pn|x|y)", re.I)
 
 
+# Anglicismi e calchi visti nella misura del 3/12 (v1.6, qwen3:8b): sostituzioni a parola intera, sicure.
+_CALCHI = [
+    (re.compile(r"\breport(are|ando|ato|ata|ati|ate|a|ano|o)\b", re.I),
+     {"are": "segnalare", "ando": "segnalando", "ato": "segnalato", "ata": "segnalata", "ati": "segnalati",
+      "ate": "segnalate", "a": "segnala", "ano": "segnalano", "o": "segnalo"}),
+    (re.compile(r"\bcheck(are|ando|ato|ata|ati|ate|a|ano|o)\b", re.I),
+     {"are": "controllare", "ando": "controllando", "ato": "controllato", "ata": "controllata", "ati": "controllati",
+      "ate": "controllate", "a": "controlla", "ano": "controllano", "o": "controllo"}),
+    (re.compile(r"\bfix(are|ando|ato|ata|ati|ate|a|ano|o)\b", re.I),
+     {"are": "correggere", "ando": "correggendo", "ato": "corretto", "ata": "corretta", "ati": "corretti",
+      "ate": "corrette", "a": "corregge", "ano": "correggono", "o": "correggo"}),
+]
+_FALSI = re.compile(r"\bfals[eio] (positiv|negativ)(?:e|es|i|o)?\b", re.I)
+_HASH_FEMMINILE = [(re.compile(r"\b(l|L)a stessa hash\b"), r"\1o stesso hash"),
+                   (re.compile(r"\b(u|U)n'?a hash\b"), r"\1n hash"),
+                   (re.compile(r"\b(l|L)a hash\b"), r"\1'hash"),
+                   (re.compile(r"\b(q|Q)uesta hash\b"), r"\1uesto hash")]
+_SUONA_BENE = re.compile(r"^\s*suona (bene|benissimo|ottimo|alla grande)\s*([.!]?)\s*$", re.I)
+
+
+def _calchi(testo: str) -> str:
+    for regola, forme in _CALCHI:
+        def sostituisci(m, forme=forme):
+            nuovo = forme[m.group(1).lower()]
+            return nuovo.capitalize() if m.group(0)[0].isupper() else nuovo
+        testo = regola.sub(sostituisci, testo)
+
+    def falso(m):
+        plurale = m.group(0).lower().endswith(("es", "i"))
+        tipo = m.group(1).lower()
+        parola = ("falsi " if plurale else "falso ") + tipo + ("i" if plurale else "o")
+        return parola.capitalize() if m.group(0)[0].isupper() else parola
+
+    testo = _FALSI.sub(falso, testo)
+    for regola, sostituto in _HASH_FEMMINILE:
+        testo = regola.sub(sostituto, testo)
+    testo = _SUONA_BENE.sub(lambda m: "Va bene" + m.group(2), testo)
+    return testo
+
+
 def rifinisci_italiano(testo: str) -> str:
     """Corregge due errori ricorrenti dei modelli piccoli (prova del 3/12 con qwen3:8b):
     - plurale italiano su un prestito inglese ("10 hosti", "i ticketi", "gli alerts") -> invariabile;
@@ -111,6 +156,7 @@ def rifinisci_italiano(testo: str) -> str:
         base = "lo" if lo else "il"
         return (base.capitalize() if m.group(1) == "L" else base) + " "
 
+    testo = _calchi(testo)
     testo = _PLURALE_SBAGLIATO.sub(lambda m: m.group(1), testo)
     testo = _PLURALE_IN_IES.sub(lambda m: m.group(1) + "y", testo)
     return _ELISIONE_SBAGLIATA.sub(articolo, testo)
@@ -224,7 +270,8 @@ class TraduttoreOllama:
             "stream": True,
             "think": False,
             "keep_alive": KEEP_ALIVE_OLLAMA,
-            "options": {"temperature": 0.2},
+            # Temperatura 0 e seme fisso: la stessa frase dà sempre la stessa traduzione (ripetibile, niente fantasia).
+            "options": {"temperature": 0, "seed": 42},
         }
         req = urllib.request.Request(f"{self.indirizzo}/api/chat", data=json.dumps(corpo).encode(),
                                      headers={"Content-Type": "application/json"})

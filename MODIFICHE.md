@@ -1,5 +1,22 @@
 # Modifiche
 
+## 1.6.1 — 3 dicembre 2026 (dalla misura della 1.6 sulla RTX 3090)
+
+Misura di Utente (`traduzioni --ripeti 3`, 72 traduzioni): 1.5 OK 31 / KO 9; 1.6 OK 38 / KO 3, mediana 125 ms.
+Restavano: "Sounds good" -> "Suona bene" (3/3), e con gli esempi "la stessa hash", "sta reportando",
+"false positive" non tradotto.
+
+- **Traduzione ripetibile:** Ollama ora gira a temperatura 0 con seme fisso (prima 0,2): la stessa frase dà sempre
+  la stessa traduzione, e il collaudo misura il prompt e non il caso.
+- **Istruzioni:** modi di dire tradotti per senso ("Sounds good" = "Va bene"/"Perfetto"), verbi italiani veri e non
+  anglicismi (segnalare, controllare, correggere), "hash" maschile, "false positive" = "falso positivo".
+  Un esempio in più ("That works for me." -> "Per me va bene."), diverso dalle frasi di collaudo.
+- **Rifinitura dell'italiano** (senza modello): "Suona bene." -> "Va bene."; reportare/checkare/fixare in tutte le
+  forme -> segnalare/controllare/correggere; "false positive(s)" -> "falso positivo"/"falsi positivi";
+  "la stessa hash"/"la hash"/"una hash" -> maschile. "Il report" (nome) resta com'è.
+- Collaudo: e04, e11, e15 hanno le nuove forme vietate o attese.
+- Test: 403 (con `python -m unittest`).
+
 ## 1.6 — 3 dicembre 2026 (traduzioni migliori + elenco voci ElevenLabs)
 
 Contiene tutto il 1.5.1 qui sotto (traduzioni) e in più:
