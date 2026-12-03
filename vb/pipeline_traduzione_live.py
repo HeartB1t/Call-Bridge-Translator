@@ -18,14 +18,14 @@ import queue
 import threading
 import time
 from collections import deque
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 
 import numpy as np
 
 from .impostazioni import Impostazioni
 from .mascheramento_dati_sensibili import MascheratoreDati
 from .segmentatore_vad import FREQ, SegmentatoreVAD
-from .traduzione_motori import frasi_in_streaming
+from .traduzione_motori import frasi_in_streaming, rifinisci
 from .registro_trascrizioni import RegistroTrascrizioni
 from .riconoscimento_whisper import SOGLIA_VOCE_RMS, energia_voce, saturazione
 from .verifica_cifre_date import confronta, valori
@@ -84,6 +84,10 @@ class PipelineVoiceBridge:
         self.metriche: list[dict] = []
         self._lavoro_loro = self._lavoro_mio = self._sintetizzo = self._riproduco = False
         self._ultimo_avviso_saturo = -1e9
+        # Le ultime frasi della call (originali, tutte e due le corsie): al traduttore come contesto, così una frase
+        # corta ("Not yet, I'll do it now") si traduce sapendo di cosa si parla. Mai col mascheramento attivo:
+        # il contesto non passa dal mascheratore e andrebbe al cloud in chiaro.
+        self._contesto: deque[str] = deque(maxlen=3)
         # Voce della corsia "loro": solo con la modalità accesa E con voce e uscita a disposizione.
         self.sintesi_loro, self.sintesi_loro_riserva = sintesi_loro, sintesi_loro_riserva
         self.riproduci_loro = riproduci_loro
@@ -182,21 +186,30 @@ class PipelineVoiceBridge:
         esito = self.mascheratore.maschera(testo)
         return esito.testo, esito.mappa
 
+    def _flusso(self, protetto: str, da: str, a: str) -> Iterable[str]:
+        """La traduzione in streaming, col contesto delle ultime frasi se il motore lo accetta."""
+        if getattr(self.traduttore, "usa_contesto", False) and not self.maschera_attiva and self._contesto:
+            return self.traduttore.traduci_stream(protetto, da, a, contesto=list(self._contesto))
+        return self.traduttore.traduci_stream(protetto, da, a)
+
+    def _ricorda(self, originale: str) -> None:
+        self._contesto.append(originale.strip())
+
     def _traduzione_progressiva(self, testo: str, da: str, a: str) -> Iterator[str]:
         """Per i sottotitoli: il testo tradotto finora, già con i dati originali rimessi."""
         protetto, mappa = self._proteggi(testo)
         finora = ""
-        for pezzo in self.traduttore.traduci_stream(protetto, da, a):
+        for pezzo in self._flusso(protetto, da, a):
             finora += pezzo
-            yield MascheratoreDati.ripristina(finora, mappa)[0].strip()
+            yield rifinisci(MascheratoreDati.ripristina(finora, mappa)[0].strip(), a)
 
     def _frasi_tradotte(self, testo: str, da: str, a: str) -> Iterator[tuple[str, list[str]]]:
         """Per la voce: una frase alla volta appena completa. L'ultima voce porta i dati persi."""
         protetto, mappa = self._proteggi(testo)
         visti: set[str] = set()
-        for frase in frasi_in_streaming(self.traduttore.traduci_stream(protetto, da, a)):
+        for frase in frasi_in_streaming(self._flusso(protetto, da, a)):
             visti |= MascheratoreDati.trova_segnaposto(frase)
-            yield MascheratoreDati.ripristina(frase, mappa)[0], []
+            yield rifinisci(MascheratoreDati.ripristina(frase, mappa)[0], a), []
         persi = [mappa[k] for k in mappa if k not in visti]
         if persi:
             yield "", persi
@@ -227,6 +240,8 @@ class PipelineVoiceBridge:
                     for ultimo in self._traduzione_progressiva(tr.testo, tr.lingua, self.imp.mia_lingua):
                         self.eventi.sottotitolo_loro(ultimo, tr.testo, False)
                 self.eventi.sottotitolo_loro(ultimo, tr.testo, definitivo)
+                if definitivo:
+                    self._ricorda(tr.testo)
                 if definitivo and self.trascrizioni:
                     self.trascrizioni.scrivi("loro", tr.testo, ultimo)
             except Exception as e:  # noqa: BLE001
@@ -243,14 +258,14 @@ class PipelineVoiceBridge:
 
         def pezzi() -> Iterator[str]:
             grezzo = ""
-            for pezzo in self.traduttore.traduci_stream(protetto, da, self.imp.mia_lingua):
+            for pezzo in self._flusso(protetto, da, self.imp.mia_lingua):
                 grezzo += pezzo
-                finora[0] = MascheratoreDati.ripristina(grezzo, mappa)[0].strip()
+                finora[0] = rifinisci(MascheratoreDati.ripristina(grezzo, mappa)[0].strip(), self.imp.mia_lingua)
                 self.eventi.sottotitolo_loro(finora[0], testo, False)
                 yield pezzo
 
         for frase in frasi_in_streaming(pezzi()):
-            frase = MascheratoreDati.ripristina(frase, mappa)[0]
+            frase = rifinisci(MascheratoreDati.ripristina(frase, mappa)[0], self.imp.mia_lingua)
             try:
                 self._q_voce_loro.put_nowait((frase, t0))
             except queue.Full:
@@ -359,6 +374,7 @@ class PipelineVoiceBridge:
                     self._trattieni(" ".join(in_sospeso), metrica, originali,
                                     f"manca nella traduzione: {', '.join(mancanti)}")
                 self.metriche.append(metrica)
+                self._ricorda(tr.testo)
                 if self.trascrizioni and tradotte:
                     self.trascrizioni.scrivi("tu", tr.testo, " ".join(tradotte))
             except Exception as e:  # noqa: BLE001

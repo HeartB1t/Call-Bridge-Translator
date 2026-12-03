@@ -46,6 +46,7 @@ except ImportError as e:  # noqa: F841
 
 FRASI = QUI / "frasi_prova_it_en.csv"
 CASI_CIFRE = QUI / "casi_cifre.csv"
+FRASI_TRADUZIONI = QUI / "frasi_traduzioni.csv"
 REGISTRAZIONI = QUI / "registrazioni"
 OBIETTIVO_LATENZA_MS = 2500
 OBIETTIVO_CORRETTE = 0.90
@@ -312,9 +313,9 @@ class _Cronometrato:
         self.ultimo = tr.testo
         return tr
 
-    def traduci_stream(self, testo, da, a):
+    def traduci_stream(self, testo, da, a, **opzioni):
         self.ultimo = ""
-        for pezzo in self._m.traduci_stream(testo, da, a):
+        for pezzo in self._m.traduci_stream(testo, da, a, **opzioni):
             self.ultimo += pezzo
             yield pezzo
 
@@ -614,6 +615,82 @@ def comando_controlla(args) -> int:
     return 0 if all(esiti) else 1
 
 
+# --------------------------------------------------------------------------------------------- traduzioni
+def _normalizza(testo: str) -> str:
+    t = testo.lower().replace("’", "'")
+    t = re.sub(r"[^\w'\s:]", " ", t)
+    return " ".join(t.split())
+
+
+def giudica_traduzione(uscita: str, attese: list[str], vietate: list[str]) -> str:
+    """OK = uguale a una delle traduzioni attese (a meno di maiuscole e punteggiatura); KO = contiene un errore
+    noto; GUARDA = diversa dalle attese ma senza errori noti (spesso va bene: decidi tu)."""
+    n = _normalizza(uscita)
+    if any(v and _normalizza(v) in n.split() or (v and " " in v.strip() and _normalizza(v) in n) for v in vietate):
+        return "KO"
+    if any(n == _normalizza(a) for a in attese if a):
+        return "OK"
+    return "GUARDA"
+
+
+def comando_traduzioni(args) -> int:
+    """Le frasi di frasi_traduzioni.csv nel traduttore vero (quello delle impostazioni), con la stessa rifinitura
+    dell'app. Serve a confrontare prompt e modelli: --senza-esempi misura quanto aiutano gli esempi."""
+    from vb.fabbrica_motori import costruisci, provider_cloud
+    from vb.guardia_rete import GUARDIA
+    from vb.traduzione_motori import rifinisci
+
+    imp = imp_mod.carica()
+    if args.modello:
+        imp.modello_ollama = args.modello
+    GUARDIA.installa()
+    GUARDIA.configura(True, imp.indirizzo_ollama)
+    motori = costruisci(imp)
+    GUARDIA.configura(imp.solo_locale, imp.indirizzo_ollama, provider_cloud(motori))
+    trad = motori.traduttore
+    trad.esempi = not args.senza_esempi
+    nome = getattr(trad, "modello", type(trad).__name__)
+    print(f"Traduttore: {type(trad).__name__} {nome}  esempi={'no' if args.senza_esempi else 'sì'}")
+    if getattr(trad, "precarica", None):
+        trad.precarica()
+    righe = [r for r in leggi_csv(FRASI_TRADUZIONI) if not args.solo or r["id"] in args.solo]
+    esiti, primi, totali = [], [], []
+    for _ in range(args.ripeti):
+        for r in righe:
+            contesto = [r["contesto"]] if r.get("contesto") else None
+            t0 = time.monotonic()
+            primo, uscita = None, ""
+            flusso = (trad.traduci_stream(r["testo"], r["da"], r["a"], contesto=contesto)
+                      if getattr(trad, "usa_contesto", False) else trad.traduci_stream(r["testo"], r["da"], r["a"]))
+            for pezzo in flusso:
+                if primo is None and pezzo.strip():
+                    primo = time.monotonic() - t0
+                uscita += pezzo
+            totale = time.monotonic() - t0
+            uscita = rifinisci(uscita.strip(), r["a"])
+            esito = giudica_traduzione(uscita, r["attese"].split("|"), (r.get("vietate") or "").split("|"))
+            esiti.append({"id": r["id"], "da_a": f"{r['da']}>{r['a']}", "testo": r["testo"], "traduzione": uscita,
+                          "esito": esito, "primo_ms": int((primo or totale) * 1000), "totale_ms": int(totale * 1000),
+                          "attese": r["attese"]})
+            primi.append((primo or totale) * 1000)
+            totali.append(totale * 1000)
+            segno = {"OK": "ok ", "KO": "KO ", "GUARDA": "?? "}[esito]
+            print(f"[{r['id']}] {segno} {int(totale * 1000):5d} ms  «{r['testo']}» -> «{uscita}»")
+    n = len(esiti)
+    conta = {e: sum(1 for x in esiti if x["esito"] == e) for e in ("OK", "GUARDA", "KO")}
+    print(f"\nOK {conta['OK']}/{n}   da guardare {conta['GUARDA']}   KO {conta['KO']}")
+    if n:
+        print(f"Primo pezzo: mediana {statistics.median(primi):.0f} ms   Totale: mediana {statistics.median(totali):.0f} ms, "
+              f"p90 {sorted(totali)[max(0, int(0.9 * n) - 1)]:.0f} ms")
+    uscita_csv = QUI / f"traduzioni_{dt.datetime.now():%Y%m%d_%H%M}{'_senza_esempi' if args.senza_esempi else ''}.csv"
+    with open(uscita_csv, "w", newline="", encoding="utf-8-sig") as f:
+        w = csv.DictWriter(f, fieldnames=list(esiti[0]) if esiti else ["id"], delimiter=";")
+        w.writeheader()
+        w.writerows(esiti)
+    print(f"Dettaglio: {uscita_csv}  (le righe '??' sono diverse dalle attese: spesso vanno bene, giudica tu)")
+    return 0 if conta["KO"] == 0 else 1
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Collaudo di Voice Bridge")
     sub = ap.add_subparsers(dest="comando", required=True)
@@ -627,11 +704,17 @@ def main() -> int:
     m.add_argument("--ripeti", type=int, default=1, help="giri sul set (per statistiche più stabili)")
     m.add_argument("--solo", nargs="*", help="solo questi id")
     m.add_argument("--suona", action="store_true", help="manda davvero la voce su VB-Cable")
+    t = sub.add_parser("traduzioni", help="frasi di prova nel traduttore vero: errori noti, frasi giuste, tempi")
+    t.add_argument("--senza-esempi", action="store_true", help="senza gli esempi nel prompt, per confronto")
+    t.add_argument("--modello", help="un altro modello Ollama solo per questa prova, es. qwen3:14b")
+    t.add_argument("--ripeti", type=int, default=1)
+    t.add_argument("--solo", nargs="*", help="solo questi id, es. e01 e04")
     v = sub.add_parser("valuta", help="calcola gli obiettivi da un CSV con i tuoi giudizi")
     v.add_argument("file")
     args = ap.parse_args()
     return {"controlla": comando_controlla, "cifre": comando_cifre, "registra": comando_registra,
-            "misura": comando_misura, "valuta": comando_valuta}[args.comando](args)
+            "misura": comando_misura, "valuta": comando_valuta,
+            "traduzioni": comando_traduzioni}[args.comando](args)
 
 
 if __name__ == "__main__":
