@@ -1,14 +1,14 @@
 id;da;a;contesto;testo;attese;vietate
-e01;en;it;;Let me check that.;Lo controllo.|Controllo.|Lo verifico.|Controllo subito.|Fammi controllare.;Fatelo|Fatemi|Lasciate
+e01;en;it;;Let me check that.;Lo controllo.|Controllo.|Lo verifico.|Controllo subito.|Fammi controllare.|Faccio un controllo.;Fatelo|Fatemi|Lasciate
 e02;en;it;;You're welcome.;Prego.|Di niente.|Figurati.;Piacere|Benvenuto
 e03;en;it;How are you?;Fine, thanks.;Bene, grazie.|Tutto bene, grazie.;Prego
 e04;en;it;;We found 10 hosts with the same hash.;Abbiamo trovato 10 host con lo stesso hash.;hosti|hosts|la stessa hash
 e05;en;it;;The problem is on the endpoint.;Il problema è sull'endpoint.;l' problema|L' problema
-e06;en;it;;It happened within the last week.;È successo nell'ultima settimana.|È successo entro l'ultima settimana.|È successo durante l'ultima settimana.;settimane
-e07;en;it;;Hold on a second.;Un attimo.|Un secondo.|Aspetta un attimo.|Aspetta un secondo.;Tieni
+e06;en;it;;It happened within the last week.;È successo nell'ultima settimana.|È successo entro l'ultima settimana.|È successo durante l'ultima settimana.|È successo nella settimana scorsa.;settimane
+e07;en;it;;Hold on a second.;Un attimo.|Un secondo.|Aspetta un attimo.|Aspetta un secondo.|Un momento.;Tieni
 e08;en;it;;Sounds good.;Perfetto.|Va bene.|Mi sembra buono.|Ottimo.;Suona bene
 e09;en;it;;Can you share your screen?;Puoi condividere lo schermo?|Puoi condividere il tuo schermo?;
-e10;en;it;;I'll send you the logs by 3 PM.;Ti mando i log entro le 15.|Ti invio i log entro le 15.|Ti mando i log entro le 3 del pomeriggio.;logs
+e10;en;it;;I'll send you the logs by 3 PM.;Ti mando i log entro le 15.|Ti invio i log entro le 15.|Ti mando i log entro le 3 del pomeriggio.|Ti manderò i log entro le 15.;logs
 e11;en;it;;The agent is not reporting to ePO.;L'agent non comunica con ePO.|L'agent non sta comunicando con ePO.|L'agente non comunica con ePO.|L'agent non sta segnalando a ePO.|L'agent non segnala a ePO.;reportando|reporta
 e12;en;it;;Did you open a ticket with Trellix support?;Hai aperto un ticket con il supporto Trellix?|Hai aperto un ticket con il supporto di Trellix?;tickets|ticketi
 e13;en;it;Did you restart the service?;Not yet, I'll do it now.;Non ancora, lo faccio adesso.|Non ancora, lo faccio ora.|Non ancora, lo faccio subito.;
@@ -19,7 +19,7 @@ e17;en;it;;Could you repeat that, please?;Puoi ripetere, per favore?|Potresti ri
 e18;en;it;;No worries, take your time.;Nessun problema, fai con calma.|Tranquillo, fai con calma.|Non preoccuparti, fai con calma.;
 i01;it;en;;Lo controllo subito.;I'll check it right away.|I'll check it now.|Let me check it right away.|I'll check that right away.;
 i02;it;en;;Abbiamo isolato 3 host stamattina.;We isolated 3 hosts this morning.;
-i03;it;en;;Prego, figurati.;You're welcome.|You're welcome, no problem.|No problem.;
+i03;it;en;;Prego, figurati.;You're welcome.|You're welcome, no problem.|No problem.|You're welcome, no worries.;
 i04;it;en;;Ti mando i log entro le 15.;I'll send you the logs by 3 PM.|I'll send you the logs by 15:00.;
 i05;it;en;;Il problema è sull'endpoint, non sul server.;The problem is on the endpoint, not on the server.|The issue is on the endpoint, not on the server.;
 i06;it;en;;Puoi aprire un ticket con il supporto?;Can you open a ticket with support?|Could you open a ticket with support?;

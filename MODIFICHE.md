@@ -22,7 +22,39 @@ Richiesta di Fabio: un setup.exe che configuri passo per passo tutto, anche per 
   - istruzioni per Zoom, Teams e Meet con i nomi dei dispositivi;
   - stato di Ollama, avvio, scaricamento del modello con avanzamento (`/api/pull`).
 - La configurazione non tocca «solo locale», il motore di traduzione né la voce: cambia solo dispositivi e modelli.
-- Test: 422 (19 nuovi). **Il setup non è ancora stato compilato né provato su Windows.**
+
+**Ascolto dell'interlocutore** (dalla seconda conversazione simulata del 3/12 con la 1.6):
+- **Frasi spezzate a metà** ("Tell me about" | "the problem you're having", "or sp-" | "Specific issues"): se la
+  trascrizione finisce senza punteggiatura, con una parola troncata ("sp-"), con puntini o virgola, o con una parola
+  che non chiude mai una frase (the, about, to, and, your…; il, di, per, che… in italiano), il pezzo **aspetta**:
+  se l'interlocutore riprende entro 0,9 s, Whisper riascolta i due pezzi insieme e si traduce la frase intera.
+  Se non riprende, il pezzo va da solo (0,9 s dopo). Mentre aspetta si vede l'originale sulla barra.
+  Le frasi complete non aspettano niente. La pausa del VAD resta 0,45 s: la taratura era su una voce Piper, e una
+  voce vera fa pause diverse, quindi si è preferito unire invece di allungare la pausa per tutti.
+- **Parola già detta sentita male** ("uninstalling" → "on installing"): le ultime 2 frasi dell'interlocutore entrano
+  nel prompt iniziale di Whisper insieme al glossario, come fa Whisper stesso nei file lunghi.
+- **Frase inventata da un rumore** ("Requiem, indirizzo IP."): nella corsia della call una frase di 4 parole o meno
+  vale solo con almeno 0,4 s di parlato vero secondo il VAD neurale Silero.
+- "durante l'uninstall" → "durante la disinstallazione" (istruzione e rifinitura).
+- Collaudo traduzioni: aggiunte le varianti giuste viste nella misura della 1.6.1 (e01, e06, e07, e10, i03).
+
+**Voci ElevenLabs** (dalla prova di Fabio con la 1.6.1):
+- Con «Solo locale» acceso la scheda Voce **spiega subito** perché l'elenco è vuoto e cosa comporta spegnerlo,
+  senza dover premere Aggiorna; se lo togli, dice di salvare e riaprire. Con «Solo locale» spento e la chiave
+  salvata, l'elenco si legge da solo all'apertura delle impostazioni.
+- **Errori di ElevenLabs letti e spiegati** (corpo dell'errore, massimo 8 KB, mai la chiave nel log):
+  - ID della chiave incollato al posto della chiave (`api_key_id_used_as_api_key`, HTTP 400): messaggio dedicato;
+  - chiave non valida anche con HTTP 400 (`authentication_error`/`invalid_api_key`);
+  - permesso mancante, col nome (es. `voices_read`): come abilitarlo;
+  - limite o crediti finiti.
+  Ogni errore va anche nel log (codice HTTP e tipo).
+- **Controllo all'inserimento**: se la chiave non inizia con `sk_` compare subito un avviso (la chiave si salva
+  comunque, nel caso ElevenLabs cambi formato).
+- Configurazione guidata: al passo 7 spiega come si attivano voce ElevenLabs e Claude e perché in «Solo locale»
+  l'elenco è vuoto.
+
+- Test: 439 con `python -m unittest` (nuovi: setup, configurazione, unione delle frasi, errori ElevenLabs).
+  **Il setup non è ancora stato compilato né provato su Windows.**
 
 ## 1.6.1 — 3 dicembre 2026 (dalla misura della 1.6 sulla RTX 3090)
 

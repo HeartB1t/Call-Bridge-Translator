@@ -157,13 +157,21 @@ class RiconoscitoreWhisper:
         self._modello = WhisperModel(self.risolvi_modello(nome), device="cpu", compute_type="int8")
         self.dispositivo = "cpu"
 
-    def trascrivi(self, audio: np.ndarray, lingua: str | None = None, filtra_silenzio: bool = False) -> Trascrizione:
+    def trascrivi(self, audio: np.ndarray, lingua: str | None = None, filtra_silenzio: bool = False,
+                  contesto: str = "") -> Trascrizione:
         """audio: float32 mono 16 kHz. lingua None = rilevamento automatico.
 
         filtra_silenzio (audio della chiamata): prima di Whisper passa il VAD neurale Silero incluso in
         faster-whisper, che toglie rumore, clic e silenzio. È il filtro generale contro le frasi inventate:
-        Whisper "sente" qualcosa anche dove non c'è voce. Col push-to-talk non serve: lì parli di sicuro."""
+        Whisper "sente" qualcosa anche dove non c'è voce. Col push-to-talk non serve: lì parli di sicuro.
+        Una frase breve (fino a 4 parole) della call vale solo con almeno 0,4 s di parlato vero: sotto è quasi sempre
+        un rumore o la coda di una frase che Whisper riempie di parole del glossario ("Requiem, indirizzo IP").
+
+        contesto: le ultime frasi già sentite da quella persona. Entra nel prompt iniziale di Whisper, come fa Whisper
+        stesso tra un pezzo e l'altro di un file lungo: aiuta a sentire di nuovo bene una parola già detta
+        ("uninstalling" e non "on installing")."""
         self.carica()
+        prompt = " ".join(p for p in (self.glossario.prompt_whisper(), contesto.strip()[-200:]) if p)
         with self._lock:
             segmenti, info = self._modello.transcribe(
                 audio.astype(np.float32),
@@ -173,7 +181,7 @@ class RiconoscitoreWhisper:
                 vad_parameters={"min_silence_duration_ms": 300, "speech_pad_ms": 200} if filtra_silenzio else None,
                 condition_on_previous_text=False,
                 without_timestamps=True,
-                initial_prompt=self.glossario.prompt_whisper() or None,
+                initial_prompt=prompt or None,
                 hotwords=self.glossario.hotwords() or None,
             )
             segmenti = list(segmenti)
@@ -181,6 +189,8 @@ class RiconoscitoreWhisper:
         testo = " ".join(s.text.strip() for s in buoni).strip()
         if not filtra_silenzio and _FANTASMI_DUBBI.match(testo) and not c_e_voce(audio):
             # col VAD a monte (filtra_silenzio) il controllo è già fatto
+            return Trascrizione("", info.language, info.language_probability, scartata=testo)
+        if filtra_silenzio and testo and len(testo.split()) <= 4 and not c_e_voce(audio, 0.4):
             return Trascrizione("", info.language, info.language_probability, scartata=testo)
         return self.pulisci(testo, info.language, info.language_probability)
 

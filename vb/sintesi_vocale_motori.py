@@ -3,10 +3,12 @@ from __future__ import annotations
 
 import io
 import json
+import logging
 import os
 import re
 import tempfile
 import threading
+import urllib.error
 import urllib.request
 import wave
 from typing import NamedTuple
@@ -105,6 +107,48 @@ CATEGORIE_VOCI = {"cloned": "clonata", "professional": "clone professionale", "g
                   "premade": "predefinita"}
 
 
+log = logging.getLogger("voicebridge.voce")
+_PERMESSO = re.compile(r"\b([a-z]+(?:_[a-z]+)*_(?:read|write))\b")
+
+
+class ErroreElevenLabs(Exception):
+    """Errore spiegato da ElevenLabs. tipo: "id_chiave" (incollato l'ID della chiave, non la chiave), "chiave"
+    (chiave non valida), "permesso" (alla chiave manca un permesso, es. voices_read), "limite" (troppe richieste
+    o crediti finiti), "altro"."""
+
+    def __init__(self, tipo: str, codice: int, permesso: str = "", dettaglio: str = ""):
+        super().__init__(f"ElevenLabs {codice}: {tipo} {permesso}".strip())
+        self.tipo, self.codice, self.permesso, self.dettaglio = tipo, codice, permesso, dettaglio
+
+
+def spiega_errore_elevenlabs(codice: int, corpo: bytes) -> ErroreElevenLabs:
+    """Legge il corpo dell'errore di ElevenLabs ({"detail": {"type", "code", "status", "message"}})."""
+    try:
+        dati = json.loads(corpo[:8192] or b"{}")
+    except ValueError:
+        dati = {}
+    dettaglio = dati.get("detail") if isinstance(dati, dict) else None
+    if isinstance(dettaglio, str):
+        dettaglio = {"message": dettaglio}
+    if not isinstance(dettaglio, dict):
+        dettaglio = {}
+    campi = {k: str(dettaglio.get(k, ""))[:300].lower() for k in ("type", "code", "status", "message")}
+    tutto = " ".join(campi.values())
+    if "api_key_id_used_as_api_key" in tutto:
+        tipo = "id_chiave"
+    elif "missing_permission" in tutto or "permission" in campi["message"]:
+        tipo = "permesso"
+    elif (campi["type"] == "authentication_error" or "invalid_api_key" in tutto or codice == 401
+          or (codice == 403 and not tutto.strip())):
+        tipo = "chiave"
+    elif codice == 429 or "quota" in tutto or "limit" in campi["status"]:
+        tipo = "limite"
+    else:
+        tipo = "altro"
+    trovato = _PERMESSO.search(campi["message"]) if tipo == "permesso" else None
+    return ErroreElevenLabs(tipo, codice, trovato.group(1) if trovato else "", campi["status"] or campi["code"])
+
+
 class _SenzaRinvii(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *a, **k):  # la chiave non deve poter finire su un altro host
         return None
@@ -121,8 +165,17 @@ def voci_elevenlabs(chiave: str, timeout: float = 8.0, url: str = URL_VOCI_ELEVE
         raise ValueError("chiave ElevenLabs mancante")
     apri = urllib.request.build_opener(urllib.request.ProxyHandler({}), _SenzaRinvii).open
     richiesta = urllib.request.Request(url, headers={"xi-api-key": chiave, "Accept": "application/json"})
-    with apri(richiesta, timeout=timeout) as r:
-        grezzo = r.read(_MAX_RISPOSTA_VOCI + 1)
+    try:
+        with apri(richiesta, timeout=timeout) as r:
+            grezzo = r.read(_MAX_RISPOSTA_VOCI + 1)
+    except urllib.error.HTTPError as e:
+        try:
+            corpo = e.read(8192)
+        except OSError:
+            corpo = b""
+        errore = spiega_errore_elevenlabs(e.code, corpo)
+        log.warning("elenco voci ElevenLabs: HTTP %s, %s %s", e.code, errore.tipo, errore.dettaglio)
+        raise errore from None
     if len(grezzo) > _MAX_RISPOSTA_VOCI:
         raise ValueError("risposta troppo grande per essere l'elenco delle voci")
     dati = json.loads(grezzo)  # JSONDecodeError e UnicodeDecodeError sono ValueError
