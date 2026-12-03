@@ -5,7 +5,7 @@ Il kit gira sul tuo PC: io da Linux non ho audio, GPU, VB-Cable, Ollama né Wind
 
 ## Versione da collaudare: voicebridge-v1.5
 
-La 1.1 corregge i punti deboli trovati sulla v1; la 1.2 corregge quanto emerso dal primo collaudo su Windows (VM); la 1.3 quanto emerso sul PC con GPU; la 1.4 viene dalla misura sulla voce vera; la 1.5 aggiunge la modalità interprete, spenta di default (vedi `MODIFICHE.md` nella cartella di voicebridge). Usa `voicebridge-v1.5.zip`: il kit è già dentro, nella cartella `collaudo`.
+La 1.1 corregge i punti deboli trovati sulla v1; la 1.2 corregge quanto emerso dal primo collaudo su Windows (VM); la 1.3 quanto emerso sul PC con GPU; la 1.4 viene dalla misura sulla voce vera; la 1.5 aggiunge la modalità interprete, spenta di default (vedi `MODIFICHE.md` nella cartella di voicebridge). Usa `voicebridge-v1.5.1.zip`: il kit è già dentro, nella cartella `collaudo`.
 
 **Già misurato sulla v1.2, Windows nativo con RTX 3090:** 250 test ok (2 saltati), `controlla --whisper` 14/14, cifre 37/37 con 0/30 falsi allarmi, latenza con voce Piper (3 ripetizioni) mediana 359 ms, p90 422 ms. Obiettivo di latenza < 2,5 s superato con ampio margine.
 
@@ -68,12 +68,12 @@ nessun confronto lo può vedere. Per questo nel passo 6 guarda la colonna `trasc
 
 ## Passi del collaudo (sul tuo PC)
 
-**Prima:** in `voicebridge-v1.5.zip` il kit è già al suo posto. (Se usi `voicebridge-collaudo.zip` da solo, estrailo dentro la cartella di voicebridge.) La struttura è:
+**Prima:** in `voicebridge-v1.5.1.zip` il kit è già al suo posto. (Se usi `voicebridge-collaudo.zip` da solo, estrailo dentro la cartella di voicebridge.) La struttura è:
 `voicebridge\voice_bridge.py`, `voicebridge\collaudo\collaudo_voicebridge.py`.
 Tutti i comandi si lanciano da `voicebridge\` con il venv attivo (`.venv\Scripts\activate`).
 
-1. **Installa la v1.5** seguendo il suo README (Python 3.12, VB-Cable, Ollama + `ollama pull qwen3:8b`, `pip install --require-hashes -r requirements.lock`, con GPU anche `pip install --require-hashes -r requirements-cuda.lock`, `python scarica_voci_piper.py` da un PowerShell normale, non da Claude desktop: vedi la nota MSIX nel README). Annota se `--require-hashes` fallisce: vorrebbe dire che il lock non torna per la tua macchina.
-2. **Test unitari sul tuo PC:** `python -m unittest discover -s tests`. Atteso su Windows: 367 eseguiti, 2 saltati (campione Cicada e un test DPAPI che vale solo fuori da Windows). Se vedi 3 test in più saltati con "Qt non trova caratteri", i caratteri di `C:\Windows\Fonts` non sono stati trovati: mandami l'output.
+1. **Installa la v1.5.1** seguendo il suo README (Python 3.12, VB-Cable, Ollama + `ollama pull qwen3:8b`, `pip install --require-hashes -r requirements.lock`, con GPU anche `pip install --require-hashes -r requirements-cuda.lock`, `python scarica_voci_piper.py` da un PowerShell normale, non da Claude desktop: vedi la nota MSIX nel README). Annota se `--require-hashes` fallisce: vorrebbe dire che il lock non torna per la tua macchina.
+2. **Test unitari sul tuo PC:** `python -m unittest discover -s tests`. Atteso su Windows: 384 eseguiti, 2 saltati (campione Cicada e un test DPAPI che vale solo fuori da Windows). Se vedi 3 test in più saltati con "Qt non trova caratteri", i caratteri di `C:\Windows\Fonts` non sono stati trovati: mandami l'output.
 3. **Controllo ambiente:** `python collaudo\collaudo_voicebridge.py controlla --whisper`.
    Devono essere tutti `[OK]`. In particolare: GPU CUDA vista, Whisper su `cuda`, Ollama con il modello, VB-Cable, proxy spenti e guardia che blocca `example.com`. La prima volta Whisper scarica circa 1,5 GB.
    La riga `[--] Modalità interprete` è solo un'informazione finché la modalità è spenta (dice se il secondo cavo c'è) e non entra nel conteggio. A modalità accesa diventano 4 controlli in più.
@@ -105,6 +105,16 @@ Tutti i comandi si lanciano da `voicebridge\` con il venv attivo (`.venv\Scripts
     5. Lascia la call aperta 15 minuti con qualcuno che parla (anche un video dal telefono) e poi guarda `%APPDATA%\VoiceBridge\voicebridge.log`: cerca "buchi" e "interrotta". L'originale dopo 15 minuti deve suonare come all'inizio (è la prova della deriva tra cavo e cuffie).
     6. Prova i tre errori del README (cattura = `CABLE Output`; cuffie = `CABLE Input`; cuffie = `Hi-Fi Cable Input`): la scheda deve avvisare in giallo e, salvando, la barra deve mostrare il messaggio invece di partire.
     7. Togli la spunta, rimetti le cuffie come altoparlante in Zoom: tutto deve tornare come al passo 8.
+13. **Traduzioni (nuovo nella 1.5.1).** Con Ollama acceso:
+    ```
+    python collaudo\collaudo_voicebridge.py traduzioni
+    python collaudo\collaudo_voicebridge.py traduzioni --senza-esempi
+    ```
+    Il primo usa il prompt nuovo, il secondo lo stesso senza esempi: la differenza tra i due "OK" dice quanto aiutano.
+    Ogni riga è `ok`, `KO` (errore noto, come "Fatelo controllare" o "10 hosti") oppure `??` (diversa dalle attese ma
+    senza errori noti: guardala, spesso va bene). In fondo c'è anche il tempo: confronta la mediana dei due giri.
+    Se la 3090 ha spazio, prova anche un modello più grande, senza cambiare le impostazioni:
+    `traduzioni --modello qwen3:14b` (prima `ollama pull qwen3:14b`). Mandami le tre uscite.
 
 ## Obiettivi
 

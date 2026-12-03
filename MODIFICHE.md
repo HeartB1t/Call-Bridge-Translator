@@ -1,7 +1,30 @@
 # Modifiche
 
-## 1.5.1 — in preparazione (in attesa della prova dal vivo della modalità interprete)
+## 1.5.1 — 3 dicembre 2026 (dalla prova dal vivo della 1.5: traduzioni migliori)
 
+Prova dal vivo di Fabio il 3/12 (RTX 3090, qwen3:8b, solo locale): funziona nei due versi, ~1 s di ritardo, zero
+connessioni esterne. Italiano -> inglese tutto corretto. Gli errori erano nell'inglese -> italiano che si sente in cuffia:
+"Let me check that" -> "Fatelo controllare", "You're welcome" -> "Piacere", "Fine, thanks." -> "Prego, grazie.",
+"10 hosts" -> "10 hosti", "l' problema", "within the last week" -> "nelle ultime settimane".
+
+- **Esempi nel prompt** (`ESEMPI` in `vb/traduzione_motori.py`). Ci sono 9 coppie inglese -> italiano e 5 italiano -> inglese,
+  date al modello come turni di conversazione già fatti: formule di cortesia, prima persona ("Let me…" = "Do
+  un'occhiata…"), prestiti invariabili ("25 endpoint"), singolare e plurale dei tempi. Gli esempi sono **diversi** dalle
+  frasi di collaudo, così il collaudo misura se il modello ha capito e non se ricorda. Sono fissi e stanno prima della
+  frase: Ollama tiene in cache quella parte, quindi dopo la prima frase non dovrebbero costare latenza. È una stima da
+  misurare col comando `traduzioni`.
+- **Istruzioni più precise**: tradurre il senso come lo direbbe un madrelingua; tenere persona e numero di chi
+  parla; per l'italiano, i termini IT inglesi sono invariabili e l'articolo va concordato.
+- **Contesto**: le ultime 3 frasi della call, di tutte e due le corsie, vanno al traduttore come "Context", da
+  usare solo per capire. È ciò che mancava a "Let me check that": tradotta da sola è ambigua. Il contesto non viene
+  mai passato col mascheramento attivo (cloud), perché non passa dal mascheratore.
+- **Rifinitura dell'italiano** (`rifinisci_italiano`), senza modello e senza latenza, su sottotitoli e voce:
+  - "hosti/hosts/ticketi/alerts/logs/policies" diventano invariabili;
+  - "l' problema" diventa "il problema", "l' script" diventa "lo script".
+  Non tocca "agenti" né "incidenti", che sono parole italiane.
+- **Nuovo comando `collaudo traduzioni`**: 24 frasi (18 inglese -> italiano, comprese le 6 sbagliate dal vivo, e 6 italiano -> inglese)
+  nel traduttore vero. Per ogni frase dà ok, KO (errore noto) o ?? (da guardare), più i tempi.
+  `--senza-esempi` serve per il confronto, `--modello` per provare un altro modello Ollama.
 - **VB-Audio Hi-Fi Cable come secondo cavo consigliato** (gratuito; VB-Cable A+B costa ~15 €). È il nuovo valore
   predefinito di "Audio della call (2° cavo)". Aggiornati i testi che citavano solo A+B: messaggi d'errore
   (`COME_SI_FA`), note della scheda Interprete, righe di `controlla`, schema in `vb/interprete_cuffie.py`, README
@@ -11,7 +34,7 @@
   nome del driver tra parentesi ("VB-Audio Voicemeeter VAIO", "… AUX VAIO"). Ora controllo e antieco li vedono.
   È un'approssimazione: dentro Voicemeeter l'ingresso VAIO può andare a più bus. Il README dice di usare
   solo B1 e di spegnere A1, altrimenti l'inglese arriva in cuffia anche direttamente.
-- Test: 367 (2 nuovi: Voicemeeter, Hi-Fi Cable predefinito).
+- Test: 384 (19 nuovi: Voicemeeter, Hi-Fi Cable predefinito, prompt, contesto, rifinitura, comando traduzioni).
 
 ## 1.5 — 1 dicembre 2026 (modalità interprete: l'interlocutore lo senti in italiano)
 

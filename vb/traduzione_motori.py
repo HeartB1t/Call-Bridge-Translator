@@ -20,14 +20,104 @@ def istruzioni_interprete(da: str, a: str, termini: str = "") -> str:
     parti = [
         f"You are a professional simultaneous interpreter. Translate the speaker's words from "
         f"{_NOMI_EN.get(da, da)} to {_NOMI_EN.get(a, a)}.",
-        "This is live speech in a work call of a cybersecurity team: keep it natural and spoken, same register.",
-        "Output ONLY the translation, no quotes, no notes, no explanations.",
+        "This is live speech in a work call of a cybersecurity team (SOC, EDR, Trellix support, tickets): "
+        "translate the meaning the way a native speaker would say it, natural and spoken, same register; "
+        "never word by word.",
+        "Courtesy formulas and short replies have fixed equivalents: use them (see the examples).",
+        "Keep the grammatical person and number of the speaker: \"Let me check\" is first person singular. "
+        "Keep singular and plural exactly as said (\"the last week\" is one week).",
+        "Output ONLY the translation of the text after \"Translate:\", no quotes, no notes, no explanations. "
+        "Lines under \"Context\" are earlier words in the call: use them only to understand, never translate them.",
         "Keep every placeholder in square brackets such as [IP1] or [HOST2] exactly as written.",
         "Keep numbers, dates, times and amounts exactly equivalent; do not convert time formats.",
     ]
+    if a == "it":
+        parti.append("In Italian, English IT nouns are invariable: host, server, endpoint, ticket, log, alert, file, "
+                     "patch, policy, tenant, agent, firewall, cluster stay the same in the plural (10 host, i log); "
+                     "never add an Italian ending. Use the correct article (il problema, lo script, l'host).")
     if termini:
         parti.append(f"Never translate these technical terms, keep them as written: {termini}.")
     return " ".join(parti)
+
+
+# Esempi fissi (few-shot), costruiti sugli errori della prova dal vivo del 3/12 ma volutamente DIVERSI dalle frasi
+# di collaudo/frasi_traduzioni.csv: così il collaudo misura se il modello ha capito, non se ricorda l'esempio.
+# Sono sempre uguali e stanno prima del testo da tradurre: Ollama riusa il prefisso già calcolato (cache), quindi
+# dopo la prima frase non costano latenza.
+ESEMPI: dict[tuple[str, str], list[tuple[str, str, str]]] = {
+    ("en", "it"): [
+        ("", "Let me take a look at the console.", "Do un'occhiata alla console."),
+        ("", "Let me ask my colleague.", "Chiedo al mio collega."),
+        ("", "You're welcome, anytime.", "Prego, quando vuoi."),
+        ("How's it going?", "Good, thank you. And you?", "Bene, grazie. E tu?"),
+        ("", "We quarantined 25 endpoints over the last month.",
+         "Abbiamo messo in quarantena 25 endpoint nell'ultimo mese."),
+        ("", "The issue is on the server, not on the client.", "Il problema è sul server, non sul client."),
+        ("", "Please attach the logs to the ticket.", "Allega i log al ticket, per favore."),
+        ("Did you update the policy?", "Yes, I did it this morning.", "Sì, l'ho fatto stamattina."),
+        ("", "Great, talk to you tomorrow.", "Perfetto, ci sentiamo domani."),
+    ],
+    ("it", "en"): [
+        ("", "Ci guardo io adesso.", "I'll look into it now."),
+        ("", "Figurati, nessun problema.", "No worries, no problem at all."),
+        ("", "Abbiamo bloccato 12 host la settimana scorsa.", "We blocked 12 hosts last week."),
+        ("", "Allego i log al ticket.", "I'm attaching the logs to the ticket."),
+        ("Hai aggiornato la policy?", "Sì, l'ho fatto stamattina.", "Yes, I did it this morning."),
+    ],
+}
+
+
+def richiesta_utente(testo: str, contesto: list[str] | None = None) -> str:
+    righe = []
+    if contesto:
+        righe.append("Context:")
+        righe += [f"- {c}" for c in contesto]
+    righe.append("Translate:")
+    righe.append(testo)
+    return "\n".join(righe)
+
+
+def messaggi_interprete(testo: str, da: str, a: str, contesto: list[str] | None = None,
+                        esempi: bool = True) -> list[dict]:
+    """La conversazione da mandare al modello: esempi fissi come turni già fatti, poi la frase vera."""
+    messaggi: list[dict] = []
+    if esempi:
+        for ctx, originale, traduzione in ESEMPI.get((da, a), []):
+            messaggi.append({"role": "user", "content": richiesta_utente(originale, [ctx] if ctx else None)})
+            messaggi.append({"role": "assistant", "content": traduzione})
+    messaggi.append({"role": "user", "content": richiesta_utente(testo, contesto)})
+    return messaggi
+
+
+# ---- rifinitura dell'italiano: correzioni sicure, senza modello e senza latenza ----
+# Niente "agent" e "incident": "agenti" e "incidenti" sono parole italiane vere.
+_PRESTITI_IT = ("host", "server", "endpoint", "ticket", "log", "alert", "file", "patch", "tenant", "firewall", "cluster", "router", "token", "account", "backup", "container", "database",
+                "dashboard", "report", "script", "update", "workstation", "laptop", "device", "hash", "exploit",
+                "malware", "payload", "sandbox", "switch", "ransomware", "rule")
+_PLURALE_SBAGLIATO = re.compile(
+    r"\b(" + "|".join(sorted(_PRESTITI_IT, key=len, reverse=True)) + r")(?:s|i|es|ies)\b", re.I)
+_PLURALE_IN_IES = re.compile(r"\b(polic|prox)ies\b", re.I)
+_ELISIONE_SBAGLIATA = re.compile(r"\b([Ll])['’]\s*(?=([^\W\d_]+))(?![aeiouhàèéìòùAEIOUHÀÈÉÌÒÙ])")
+_LO_DAVANTI = re.compile(r"(?:s[^aeiouàèéìòù]|z|gn|ps|pn|x|y)", re.I)
+
+
+def rifinisci_italiano(testo: str) -> str:
+    """Corregge due errori ricorrenti dei modelli piccoli (prova del 3/12 con qwen3:8b):
+    - plurale italiano su un prestito inglese ("10 hosti", "i ticketi", "gli alerts") -> invariabile;
+    - articolo eliso davanti a consonante ("l' problema") -> "il problema" / "lo script"."""
+    def articolo(m: re.Match) -> str:
+        parola = m.group(2)
+        lo = bool(_LO_DAVANTI.match(parola))
+        base = "lo" if lo else "il"
+        return (base.capitalize() if m.group(1) == "L" else base) + " "
+
+    testo = _PLURALE_SBAGLIATO.sub(lambda m: m.group(1), testo)
+    testo = _PLURALE_IN_IES.sub(lambda m: m.group(1) + "y", testo)
+    return _ELISIONE_SBAGLIATA.sub(articolo, testo)
+
+
+def rifinisci(testo: str, lingua: str) -> str:
+    return rifinisci_italiano(testo) if lingua == "it" else testo
 
 
 class ModelloOllama(NamedTuple):
@@ -121,12 +211,15 @@ class TraduttoreOllama:
                         type(e).__name__)
             return False
 
-    def traduci_stream(self, testo: str, da: str, a: str) -> Iterator[str]:
+    usa_contesto = True
+    esempi = True  # False solo per il confronto nel collaudo (comando traduzioni --senza-esempi)
+
+    def traduci_stream(self, testo: str, da: str, a: str, contesto: list[str] | None = None) -> Iterator[str]:
         corpo = {
             "model": self.modello,
             "messages": [
                 {"role": "system", "content": _senza_ragionamento(self.modello, istruzioni_interprete(da, a, self.termini))},
-                {"role": "user", "content": testo},
+                *messaggi_interprete(testo, da, a, contesto, self.esempi),
             ],
             "stream": True,
             "think": False,
@@ -148,12 +241,15 @@ class TraduttoreClaude:
         self.client = anthropic.Anthropic(api_key=chiave, timeout=30.0, max_retries=1)
         self.modello, self.termini = modello, termini
 
-    def traduci_stream(self, testo: str, da: str, a: str) -> Iterator[str]:
+    usa_contesto = True
+    esempi = True
+
+    def traduci_stream(self, testo: str, da: str, a: str, contesto: list[str] | None = None) -> Iterator[str]:
         with self.client.messages.stream(
             model=self.modello,
             max_tokens=600,
             system=istruzioni_interprete(da, a, self.termini),
-            messages=[{"role": "user", "content": testo}],
+            messages=messaggi_interprete(testo, da, a, contesto, self.esempi),
         ) as stream:
             yield from stream.text_stream
 
