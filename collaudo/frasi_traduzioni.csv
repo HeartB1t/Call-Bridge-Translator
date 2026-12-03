@@ -2,18 +2,18 @@ id;da;a;contesto;testo;attese;vietate
 e01;en;it;;Let me check that.;Lo controllo.|Controllo.|Lo verifico.|Controllo subito.|Fammi controllare.;Fatelo|Fatemi|Lasciate
 e02;en;it;;You're welcome.;Prego.|Di niente.|Figurati.;Piacere|Benvenuto
 e03;en;it;How are you?;Fine, thanks.;Bene, grazie.|Tutto bene, grazie.;Prego
-e04;en;it;;We found 10 hosts with the same hash.;Abbiamo trovato 10 host con lo stesso hash.;hosti|hosts
+e04;en;it;;We found 10 hosts with the same hash.;Abbiamo trovato 10 host con lo stesso hash.;hosti|hosts|la stessa hash
 e05;en;it;;The problem is on the endpoint.;Il problema è sull'endpoint.;l' problema|L' problema
 e06;en;it;;It happened within the last week.;È successo nell'ultima settimana.|È successo entro l'ultima settimana.|È successo durante l'ultima settimana.;settimane
 e07;en;it;;Hold on a second.;Un attimo.|Un secondo.|Aspetta un attimo.|Aspetta un secondo.;Tieni
 e08;en;it;;Sounds good.;Perfetto.|Va bene.|Mi sembra buono.|Ottimo.;Suona bene
 e09;en;it;;Can you share your screen?;Puoi condividere lo schermo?|Puoi condividere il tuo schermo?;
 e10;en;it;;I'll send you the logs by 3 PM.;Ti mando i log entro le 15.|Ti invio i log entro le 15.|Ti mando i log entro le 3 del pomeriggio.;logs
-e11;en;it;;The agent is not reporting to ePO.;L'agent non comunica con ePO.|L'agent non sta comunicando con ePO.|L'agente non comunica con ePO.;
+e11;en;it;;The agent is not reporting to ePO.;L'agent non comunica con ePO.|L'agent non sta comunicando con ePO.|L'agente non comunica con ePO.|L'agent non sta segnalando a ePO.|L'agent non segnala a ePO.;reportando|reporta
 e12;en;it;;Did you open a ticket with Trellix support?;Hai aperto un ticket con il supporto Trellix?|Hai aperto un ticket con il supporto di Trellix?;tickets|ticketi
 e13;en;it;Did you restart the service?;Not yet, I'll do it now.;Non ancora, lo faccio adesso.|Non ancora, lo faccio ora.|Non ancora, lo faccio subito.;
 e14;en;it;;Thanks for your help, bye.;Grazie per l'aiuto, ciao.|Grazie dell'aiuto, ciao.|Grazie per il tuo aiuto, ciao.;
-e15;en;it;;Is it a false positive?;È un falso positivo?;
+e15;en;it;;Is it a false positive?;È un falso positivo?;false positive
 e16;en;it;;We need to isolate the machine right away.;Dobbiamo isolare la macchina subito.|Dobbiamo isolare subito la macchina.;
 e17;en;it;;Could you repeat that, please?;Puoi ripetere, per favore?|Potresti ripetere, per favore?;
 e18;en;it;;No worries, take your time.;Nessun problema, fai con calma.|Tranquillo, fai con calma.|Non preoccuparti, fai con calma.;

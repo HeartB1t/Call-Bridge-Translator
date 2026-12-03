@@ -41,6 +41,22 @@ class TestRifinitura(unittest.TestCase):
                        "un'ora", "quell'IP", "dell'endpoint", "l'8 dicembre"):
             self.assertEqual(rifinisci_italiano(giusto), giusto)
 
+    def test_errori_della_misura_v1_6(self):
+        self.assertEqual(rifinisci_italiano("Suona bene."), "Va bene.")
+        self.assertEqual(rifinisci_italiano("L'agent non sta reportando a ePO."), "L'agent non sta segnalando a ePO.")
+        self.assertEqual(rifinisci_italiano("È un false positive?"), "È un falso positivo?")
+        self.assertEqual(rifinisci_italiano("Sono false positives."), "Sono falsi positivi.")
+        self.assertEqual(rifinisci_italiano("10 host con la stessa hash."), "10 host con lo stesso hash.")
+        self.assertEqual(rifinisci_italiano("Ho fixato la regola, checkato tutto."),
+                         "Ho corretto la regola, controllato tutto.")
+        for giusto in ("Il report è pronto.", "Ci suona bene domani?", "Un falso positivo.", "Mandami il report."):
+            self.assertEqual(rifinisci_italiano(giusto), giusto)
+
+    def test_ollama_deterministico(self):
+        from vb.traduzione_motori import TraduttoreOllama
+        import inspect
+        self.assertIn('"temperature": 0, "seed": 42', inspect.getsource(TraduttoreOllama.traduci_stream))
+
     def test_solo_verso_l_italiano(self):
         self.assertEqual(rifinisci("We found 10 hosts.", "en"), "We found 10 hosts.")
         self.assertEqual(rifinisci("Abbiamo 10 hosts.", "it"), "Abbiamo 10 host.")
