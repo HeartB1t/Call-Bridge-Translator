@@ -3,6 +3,8 @@
 - Solo locale: solo loopback (e il server Ollama, se è su un IP privato).
 - Cloud: in più solo gli host dei provider che hai scelto (api.anthropic.com, api.elevenlabs.io).
 - Download dei modelli: Hugging Face è permesso solo dentro `consenti_download()`, poi si richiude.
+- Elenchi letti dalle impostazioni (voci ElevenLabs): l'host del provider solo dentro `consenti_provider()`,
+  e mai in solo locale.
 
 Blocca anche la risoluzione DNS degli host non permessi (niente esfiltrazione via DNS).
 
@@ -79,6 +81,7 @@ class GuardiaRete:
         self._host: set[str] = set()
         self._ip_risolti: set[str] = set()
         self._download = 0
+        self._provisori: dict[str, int] = {}
         self._lock = threading.Lock()
         self._originali = None
         self._ambiente_proxy: dict[str, str] = {}
@@ -106,6 +109,8 @@ class GuardiaRete:
             return True, "host permesso"
         if self._download and any(_corrisponde(host, d) for d in HOST_DOWNLOAD):
             return True, "download modelli"
+        if any(_corrisponde(host, h) for h in self._provisori):
+            return True, "richiesta dalle impostazioni"
         return False, f"non permesso in modalità {self.modalita}"
 
     def permesso_ip(self, ip: str) -> tuple[bool, str]:
@@ -125,6 +130,24 @@ class GuardiaRete:
         finally:
             with self._lock:
                 self._download -= 1
+
+    @contextmanager
+    def consenti_provider(self, provider: str):
+        """Apre per la durata del blocco il solo host di quel provider: serve alle impostazioni per leggere
+        un elenco (es. le voci ElevenLabs) prima che quel servizio sia in uso. Mai in modalità solo locale."""
+        host = HOST_PROVIDER[provider]
+        if self._originali and self.modalita == "solo_locale":
+            self._annota(host, None, False, "elenco dalle impostazioni: modalità solo_locale")
+            raise ConnessioneBloccata(f"Voice Bridge: {host} bloccato (modalità solo_locale)")
+        with self._lock:
+            self._provisori[host] = self._provisori.get(host, 0) + 1
+        try:
+            yield
+        finally:
+            with self._lock:
+                self._provisori[host] -= 1
+                if not self._provisori[host]:
+                    del self._provisori[host]
 
     def _annota(self, host: str, porta, permessa: bool, motivo: str) -> None:
         voce = VoceRegistro(time.time(), host, porta, permessa, motivo)

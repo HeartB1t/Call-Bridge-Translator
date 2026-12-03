@@ -1,5 +1,25 @@
 # Modifiche
 
+## 1.6 — 3 dicembre 2026 (traduzioni migliori + elenco voci ElevenLabs)
+
+Contiene tutto il 1.5.1 qui sotto (traduzioni) e in più:
+
+- **Voce ElevenLabs a tendina** (scheda Voce). Dopo aver salvato la chiave, Voice Bridge legge le voci del tuo account
+  (`GET /v1/voices`) e le mostra per nome: le tue (clonate, generate) in cima, poi quelle predefinite. Si salva l'ID
+  della voce, come prima; si può ancora incollare un ID a mano. Pulsante **Aggiorna** per rileggere.
+- **Quando parte la richiesta:** solo se «Solo locale» è tolto **e** la chiave c'è; subito dopo aver salvato la chiave,
+  premendo Aggiorna, oppure aprendo le impostazioni (o scegliendo "Clone cloud") quando la voce in uscita è già
+  ElevenLabs. Con «Solo locale» spuntato nessuna connessione: la scheda spiega cosa fare.
+- **Guardia di rete:** nuovo `consenti_provider("elevenlabs")`, che apre solo `api.elevenlabs.io` per la durata
+  della lettura, come `consenti_download()` per i modelli. Se le impostazioni in uso sono ancora in solo locale la
+  guardia rifiuta anche questo: la scheda dice di salvare e riaprire.
+- **Difese della lettura:** niente proxy e niente rinvii (la chiave non può essere mandata su un altro host),
+  risposta massimo 4 MB, ID voce accettati solo alfanumerici 8-64 (finiscono nell'indirizzo della sintesi), nomi
+  ripuliti. La chiave sta solo nell'intestazione `xi-api-key`: mai nel log né sullo schermo.
+- **Messaggi chiari:** chiave rifiutata (o senza il permesso «Voices: read»), ElevenLabs non risponde, risposta
+  strana, account senza voci, voce salvata che non è più nell'account.
+- Test: 400 (16 nuovi in `tests/test_voci_elevenlabs.py`, con un server HTTP locale: mai ElevenLabs vero).
+
 ## 1.5.1 — 3 dicembre 2026 (dalla prova dal vivo della 1.5: traduzioni migliori)
 
 Prova dal vivo di Fabio il 3/12 (RTX 3090, qwen3:8b, solo locale): funziona nei due versi, ~1 s di ritardo, zero

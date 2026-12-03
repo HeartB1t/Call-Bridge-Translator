@@ -4,10 +4,12 @@ from __future__ import annotations
 import io
 import json
 import os
+import re
 import tempfile
 import threading
 import urllib.request
 import wave
+from typing import NamedTuple
 
 import numpy as np
 
@@ -88,6 +90,57 @@ class SintesiElevenLabs:
         with urllib.request.urlopen(req, timeout=20) as r:
             pcm = r.read()
         return np.frombuffer(pcm, dtype="<i2").astype(np.float32) / 32768.0, 16000
+
+
+class VoceElevenLabs(NamedTuple):
+    id: str
+    nome: str
+    categoria: str = ""  # "cloned", "premade", "generated", "professional"…
+
+
+URL_VOCI_ELEVENLABS = "https://api.elevenlabs.io/v1/voices"
+_MAX_RISPOSTA_VOCI = 4 * 1024 * 1024  # l'elenco porta anche descrizioni e link alle anteprime: qualche centinaio di KB
+_ID_VOCE = re.compile(r"[A-Za-z0-9]{8,64}")
+CATEGORIE_VOCI = {"cloned": "clonata", "professional": "clone professionale", "generated": "generata",
+                  "premade": "predefinita"}
+
+
+class _SenzaRinvii(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):  # la chiave non deve poter finire su un altro host
+        return None
+
+
+def voci_elevenlabs(chiave: str, timeout: float = 8.0, url: str = URL_VOCI_ELEVENLABS) -> list[VoceElevenLabs]:
+    """Le voci del tuo account ElevenLabs (GET /v1/voices): prima le tue (clonate), poi le altre, per nome.
+
+    Solleva urllib.error.HTTPError (401 = chiave rifiutata o senza il permesso «Voices: read»), OSError se il
+    servizio non risponde e ValueError se la risposta non è l'elenco atteso. Niente proxy e niente rinvii.
+    La chiave viaggia solo nell'intestazione xi-api-key e non viene mai scritta nel log.
+    """
+    if not chiave:
+        raise ValueError("chiave ElevenLabs mancante")
+    apri = urllib.request.build_opener(urllib.request.ProxyHandler({}), _SenzaRinvii).open
+    richiesta = urllib.request.Request(url, headers={"xi-api-key": chiave, "Accept": "application/json"})
+    with apri(richiesta, timeout=timeout) as r:
+        grezzo = r.read(_MAX_RISPOSTA_VOCI + 1)
+    if len(grezzo) > _MAX_RISPOSTA_VOCI:
+        raise ValueError("risposta troppo grande per essere l'elenco delle voci")
+    dati = json.loads(grezzo)  # JSONDecodeError e UnicodeDecodeError sono ValueError
+    elenco = dati.get("voices") if isinstance(dati, dict) else None
+    if not isinstance(elenco, list):
+        raise ValueError("la risposta non è l'elenco delle voci di ElevenLabs")
+    trovate: dict[str, VoceElevenLabs] = {}
+    for voce in elenco:
+        if not isinstance(voce, dict):
+            continue
+        ident, nome, categoria = voce.get("voice_id"), voce.get("name"), voce.get("category")
+        if not isinstance(ident, str) or not _ID_VOCE.fullmatch(ident):
+            continue  # un ID strano finirebbe nell'indirizzo della sintesi: si scarta
+        nome = " ".join(nome.split())[:80] if isinstance(nome, str) and nome.strip() else ident
+        categoria = categoria.strip().lower()[:30] if isinstance(categoria, str) else ""
+        trovate.setdefault(ident, VoceElevenLabs(ident, nome, categoria))
+    mie = ("cloned", "professional", "generated")
+    return sorted(trovate.values(), key=lambda v: (v.categoria not in mie, v.nome.lower(), v.id))
 
 
 class SintesiCloneLocale:
