@@ -26,7 +26,9 @@ from . import impostazioni as imp_mod
 from . import protezione_dpapi
 from .chiavi_api_sicure import SERVIZI, imposta_chiave, leggi_chiave, oscura
 from .impostazioni import Impostazioni
+from .guardia_rete import GUARDIA
 from .interprete_cuffie import problemi_instradamento
+from .sintesi_vocale_motori import CATEGORIE_VOCI, VoceElevenLabs, voci_elevenlabs
 from .traduzione_motori import ModelloOllama, modelli_ollama, stesso_modello
 from .tema import (
     ACCENTO, AMBRA, CAMPO, DISATTIVO, FOGLIO_STILE, GRIGIO, ROSSO, STILE_RIQUADRO_TENDINA, TESTO, VERDE,
@@ -336,6 +338,79 @@ class TendinaModelli(Tendina):
         super().keyPressEvent(e)
 
 
+class TendinaVoci(QComboBox):
+    """Voce ElevenLabs: si sceglie per nome tra quelle del tuo account, oppure si incolla l'ID a mano.
+    Il valore (text/setText) è sempre l'ID della voce, che è quello che serve alla sintesi."""
+
+    def __init__(self, attuale: str, parent: QWidget | None = None):
+        super().__init__(parent)
+        self.setItemDelegate(QStyledItemDelegate(self))
+        self.setEditable(True)
+        self.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
+        self.lineEdit().setPlaceholderText("Scegli dall'elenco o incolla l'ID della voce")
+        suggerimenti = QCompleter(self.model(), self)
+        suggerimenti.setCompletionMode(QCompleter.CompletionMode.PopupCompletion)
+        suggerimenti.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
+        suggerimenti.setFilterMode(Qt.MatchFlag.MatchContains)
+        suggerimenti.popup().setStyleSheet(STILE_SUGGERIMENTI_TENDINA)
+        self.setCompleter(suggerimenti)
+        self.setText(attuale)
+
+    @staticmethod
+    def etichetta(voce: VoceElevenLabs) -> str:
+        categoria = CATEGORIE_VOCI.get(voce.categoria, voce.categoria)
+        return f"{voce.nome} ({categoria})" if categoria else voce.nome
+
+    def text(self) -> str:
+        scritto = self.currentText().strip()
+        indice = self.findText(scritto, Qt.MatchFlag.MatchFixedString)
+        return self.itemData(indice) if indice >= 0 else scritto
+
+    def setText(self, ident: str) -> None:
+        indice = self.findData(ident)
+        if indice >= 0:
+            self.setCurrentIndex(indice)
+        else:
+            self.setCurrentIndex(-1)
+            self.setEditText(ident)
+
+    def ids(self) -> list[str]:
+        return [self.itemData(i) for i in range(self.count())]
+
+    def imposta_elenco(self, voci: list[VoceElevenLabs]) -> None:
+        """Riempie l'elenco tenendo la voce scelta: se il suo ID è in elenco, nel campo compare il nome."""
+        scelta = self.text()
+        self.blockSignals(True)
+        try:
+            self.clear()
+            for voce in voci:
+                self.addItem(self.etichetta(voce), voce.id)
+                self.setItemData(self.count() - 1, f"ID {voce.id}", Qt.ItemDataRole.ToolTipRole)
+            self.setText(scelta)
+        finally:
+            self.blockSignals(False)
+
+    def keyPressEvent(self, e):
+        # Invio conferma la scelta: non deve arrivare al pulsante Salva.
+        if e.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and not e.modifiers() & ~Qt.KeyboardModifier.KeypadModifier:
+            e.accept()
+            return
+        super().keyPressEvent(e)
+
+
+def _tipo_errore_voci(errore: Exception) -> str:
+    """Perché l'elenco delle voci non è arrivato: "bloccato" (guardia di rete), "chiave" (rifiutata),
+    "risposta" (non è l'elenco atteso) oppure "rete" (nessuna risposta)."""
+    causa = getattr(errore, "reason", None)
+    if any(type(e).__name__ == "ConnessioneBloccata" for e in (errore, causa)):
+        return "bloccato"
+    if isinstance(errore, urllib.error.HTTPError):
+        return "chiave" if errore.code in (401, 403) else "risposta"
+    if isinstance(errore, (ValueError, AttributeError, TypeError)):
+        return "risposta"
+    return "rete"
+
+
 class _EsitoModelli(QObject):
     # Emesso dal thread che interroga Ollama: Qt lo consegna nel thread dell'interfaccia.
     pronto = Signal(int, object, str)
@@ -544,6 +619,9 @@ class FinestraImpostazioni(QDialog):
         self.modello_ollama.lineEdit().editingFinished.connect(self._verifica_modello)
         if not os.environ.get("VB_SENZA_DISPOSITIVI"):  # nei test niente rete: la ricerca si prova a parte
             QTimer.singleShot(0, self.cerca_modelli)
+            if self.motore_voce.currentData() == "clone_cloud" and not self.solo_locale.isChecked():
+                QTimer.singleShot(0, lambda: self.cerca_voci(automatica=True))
+        self.motore_voce.currentIndexChanged.connect(self._motore_voce_cambiato)
         self.microfono_virtuale.currentIndexChanged.connect(self._aggiorna_avvisi)
         self.modalita_interprete.toggled.connect(self._aggiorna_avvisi)
         self.cattura_loro.currentIndexChanged.connect(self._aggiorna_avvisi)
@@ -690,8 +768,15 @@ class FinestraImpostazioni(QDialog):
         self.pulsante_elimina_campione.clicked.connect(self._elimina_campione)
         self.consenso_clonazione = Casella("Il campione è la mia voce (o ho il consenso scritto della persona)",
                                            self._imp.consenso_clonazione)
-        self.voce_elevenlabs = QLineEdit(self._imp.voce_elevenlabs)
-        self.voce_elevenlabs.setPlaceholderText("ID della voce creata su ElevenLabs")
+        self.voce_elevenlabs = TendinaVoci(self._imp.voce_elevenlabs)
+        self.pulsante_aggiorna_voci = QPushButton(self.TESTO_CERCA)
+        self.pulsante_aggiorna_voci.setMinimumWidth(self.pulsante_aggiorna_voci.sizeHint().width())
+        self.pulsante_aggiorna_voci.setText(self.TESTO_AGGIORNA)
+        self.pulsante_aggiorna_voci.setToolTip("Legge da ElevenLabs le voci del tuo account")
+        self.pulsante_aggiorna_voci.clicked.connect(self.cerca_voci)
+        self._esito_voci = _EsitoModelli(self)
+        self._esito_voci.pronto.connect(self._voci_trovate)
+        self._ricerca_voci = 0
         self.pulsante_chiave_elevenlabs = QPushButton("Chiave ElevenLabs…")
         self.stato_chiave_elevenlabs = self._riga_chiave("elevenlabs", self.pulsante_chiave_elevenlabs)
 
@@ -710,8 +795,16 @@ class FinestraImpostazioni(QDialog):
         pagina.intera(self.consenso_clonazione)
         pagina.nota("La voce è un dato biometrico: il campione resta su questo PC. "
                     "Senza consenso la clonazione resta spenta.", sotto="casella")
-        pagina.campo("Voce ElevenLabs", self.voce_elevenlabs)
         pagina.campo("Chiave ElevenLabs", _affianca(self.stato_chiave_elevenlabs, self.pulsante_chiave_elevenlabs))
+        riga_voce = QWidget()
+        disposizione_voce = QHBoxLayout(riga_voce)
+        disposizione_voce.setContentsMargins(0, 0, 0, 0)
+        disposizione_voce.setSpacing(10)
+        disposizione_voce.addWidget(self.voce_elevenlabs, 1)
+        disposizione_voce.addWidget(self.pulsante_aggiorna_voci)
+        pagina.campo("Voce ElevenLabs", riga_voce)
+        self.stato_voci = pagina.nota("")  # compare solo quando c'è qualcosa da dire
+        self.stato_voci.hide()
         self._aggiorna_stato_campione()
         return pagina.chiudi()
 
@@ -815,7 +908,10 @@ class FinestraImpostazioni(QDialog):
         richiesta.setOkButtonText("Salva")
         richiesta.setCancelButtonText("Annulla")
         if richiesta.exec() == QDialog.DialogCode.Accepted:
-            self._aggiorna_stato_chiave(servizio, fallita=not imposta_chiave(servizio, richiesta.textValue()))
+            salvata = imposta_chiave(servizio, richiesta.textValue())
+            self._aggiorna_stato_chiave(servizio, fallita=not salvata)
+            if servizio == "elevenlabs" and salvata:
+                self.cerca_voci()  # chiave nuova (o tolta): l'elenco delle voci va riletto
         richiesta.deleteLater()
 
     def _aggiorna_stato_chiave(self, servizio: str, fallita: bool = False) -> None:
@@ -1060,6 +1156,93 @@ class FinestraImpostazioni(QDialog):
         self.stato_modelli.style().unpolish(self.stato_modelli)
         self.stato_modelli.style().polish(self.stato_modelli)
         self.pagina(2).updateGeometry()
+        self._cresci_se_serve()
+
+    # ---- voci ElevenLabs: l'elenco si legge solo fuori da «solo locale» e solo con la chiave salvata
+
+    def _motore_voce_cambiato(self, _indice: int) -> None:
+        if (self.motore_voce.currentData() == "clone_cloud" and not self.voce_elevenlabs.count()
+                and not os.environ.get("VB_SENZA_DISPOSITIVI")):
+            self.cerca_voci(automatica=True)
+
+    def cerca_voci(self, automatica: bool = False) -> None:
+        """Chiede a ElevenLabs le voci del tuo account, senza bloccare la finestra.
+
+        Nessuna richiesta se «solo locale» è spuntato o se manca la chiave: lì si spiega cosa fare.
+        La connessione va solo a api.elevenlabs.io, aperta dalla guardia di rete per questa sola lettura.
+        """
+        self._ricerca_voci += 1  # una risposta ancora in viaggio da qui in poi è vecchia
+        if self.solo_locale.isChecked():
+            self._fine_ricerca_voci()
+            if not automatica:
+                self._stato_voci("«Solo locale» è attivo, quindi Voice Bridge non contatta ElevenLabs. Per vedere "
+                                 "le tue voci togli la spunta nella scheda Privacy e premi Aggiorna.", False)
+            return
+        chiave = leggi_chiave("elevenlabs")
+        if not chiave:
+            self._fine_ricerca_voci()
+            self.voce_elevenlabs.imposta_elenco([])
+            self._stato_voci("Inserisci la chiave ElevenLabs: appena salvata, qui compare l'elenco delle tue voci.",
+                             False)
+            return
+        self.pulsante_aggiorna_voci.setEnabled(False)
+        self.pulsante_aggiorna_voci.setText(self.TESTO_CERCA)
+        numero, esito = self._ricerca_voci, self._esito_voci
+
+        def lavoro():
+            try:
+                with GUARDIA.consenti_provider("elevenlabs"):
+                    voci, errore = voci_elevenlabs(chiave), ""
+            except Exception as e:  # noqa: BLE001 - chiave rifiutata, rete assente, risposta strana
+                voci, errore = None, _tipo_errore_voci(e)
+            try:
+                esito.pronto.emit(numero, voci, errore)
+            except RuntimeError:  # finestra già chiusa
+                pass
+
+        threading.Thread(target=lavoro, daemon=True, name="voci-elevenlabs").start()
+
+    def _fine_ricerca_voci(self) -> None:
+        self.pulsante_aggiorna_voci.setText(self.TESTO_AGGIORNA)
+        self.pulsante_aggiorna_voci.setEnabled(True)
+
+    def _voci_trovate(self, numero: int, voci, errore: str) -> None:
+        if numero != self._ricerca_voci:
+            return  # risposta di una ricerca vecchia
+        self._fine_ricerca_voci()
+        a_mano = "Intanto puoi incollare l'ID della voce a mano."
+        if voci is None and errore == "bloccato":
+            self._stato_voci("Nelle impostazioni in uso «solo locale» è ancora attivo, e la protezione di rete "
+                             f"non lascia passare ElevenLabs: salva, poi riapri questa finestra. {a_mano}", True)
+        elif voci is None and errore == "chiave":
+            self._stato_voci("ElevenLabs ha rifiutato la chiave: controlla che sia giusta e che abbia il permesso "
+                             f"«Voices: read», poi salvala di nuovo. {a_mano}", True)
+        elif voci is None and errore == "risposta":
+            self._stato_voci(f"ElevenLabs ha risposto con qualcosa che non è l'elenco delle voci: riprova con "
+                             f"Aggiorna. {a_mano}", True)
+        elif voci is None:
+            self._stato_voci(f"ElevenLabs non risponde: controlla la connessione e premi Aggiorna. {a_mano}", True)
+        elif not voci:
+            self.voce_elevenlabs.imposta_elenco([])
+            self._stato_voci("Il tuo account ElevenLabs non ha voci: crea il clone sul loro sito "
+                             "(Instant Voice Clone), poi Aggiorna.", True)
+        else:
+            self.voce_elevenlabs.imposta_elenco(voci)
+            scelta = self.voce_elevenlabs.text()
+            if scelta and scelta not in self.voce_elevenlabs.ids():
+                self._stato_voci(f"La voce salvata ({scelta}) non è tra quelle del tuo account: "
+                                 "scegline una dall'elenco.", True)
+            else:
+                quante = "1 voce" if len(voci) == 1 else f"{len(voci)} voci"
+                self._stato_voci(f"{quante} nel tuo account ElevenLabs: le tue (clonate) sono in cima.", False)
+
+    def _stato_voci(self, testo: str, avviso: bool) -> None:
+        self.stato_voci.setText(testo)
+        self.stato_voci.setVisible(bool(testo))
+        self.stato_voci.setObjectName("avviso" if avviso else "aiuto")
+        self.stato_voci.style().unpolish(self.stato_voci)
+        self.stato_voci.style().polish(self.stato_voci)
+        self.pagina(3).updateGeometry()
         self._cresci_se_serve()
 
     def pagina(self, indice: int) -> QWidget:
