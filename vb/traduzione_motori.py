@@ -20,7 +20,7 @@ def istruzioni_interprete(da: str, a: str, termini: str = "") -> str:
     parti = [
         f"You are a professional simultaneous interpreter. Translate the speaker's words from "
         f"{_NOMI_EN.get(da, da)} to {_NOMI_EN.get(a, a)}.",
-        "This is live speech in a work call of a cybersecurity team (SOC, EDR, Trellix support, tickets): "
+        "This is live speech in a work call of a cybersecurity team (SOC, EDR, IT support, tickets): "
         "translate the meaning the way a native speaker would say it, natural and spoken, same register; "
         "never word by word.",
         "Courtesy formulas and short replies have fixed equivalents: use them (see the examples).",
@@ -30,7 +30,7 @@ def istruzioni_interprete(da: str, a: str, termini: str = "") -> str:
         "Lines under \"Context\" are earlier words in the call: use them only to understand, never translate them.",
         "Translate only what was said: never add greetings, names, introductions or sentences that are not in the "
         "text, never complete or continue it, never take names from the Context. A short text gets a short "
-        "translation (\"Ciao, sì\" is \"Hi, yes\", not \"Hi Sarah, this is John\").",
+        "translation (\"Ciao, sì\" is \"Hi, yes\", not \"Hi Anna, this is Mark\").",
         "Keep every placeholder in square brackets such as [IP1] or [HOST2] exactly as written.",
         "Keep numbers, dates, times and amounts exactly equivalent; do not convert time formats.",
     ]
@@ -182,7 +182,7 @@ _SEMPRE_MAIUSCOLE = {
 
 
 def nomi_aggiunti(originale: str, traduzione: str, ammessi: Iterable[str] = ()) -> list[str]:
-    """Nomi propri nella traduzione che nell'originale non ci sono ("Hi Sarah, this is John" da "Ciao, sì").
+    """Nomi propri nella traduzione che nell'originale non ci sono ("Hi Anna, this is Mark" da "Ciao, sì").
     Si guardano le parole con l'iniziale maiuscola che non aprono una frase; le sigle tutte maiuscole, i giorni,
     i mesi e i termini del glossario (`ammessi`) non contano. Serve a non far dire alla tua voce cose non dette."""
     fonte = originale.lower()

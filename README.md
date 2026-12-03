@@ -38,6 +38,11 @@ Lancia `VoiceBridge-Setup-1.7.exe` (non serve l'amministratore) e premi Avanti. 
 
 Si rilancia quando vuoi dal menu Start: «Configura Voice Bridge».
 
+Il setup **non contiene chiavi, password, trascrizioni né dati di nessuno**: parte in «solo locale», e le funzioni
+cloud (voce ElevenLabs, traduzione Claude) restano spente finché non le attivi tu con la tua chiave. Cosa contiene,
+cosa scarica e dove salva i dati: `LEGGIMI-PRIVACY.txt`. Per ricompilarlo: `installatore/compila_setup.sh 1.7 <cartella>`
+(serve `makensis`, NSIS 3; funziona anche su Linux).
+
 **Senza scheda video si può usare**, più lento. Scelte automatiche:
 
 | PC | Whisper | Traduzione | Ritardo atteso a frase |
