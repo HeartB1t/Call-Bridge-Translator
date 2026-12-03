@@ -62,6 +62,9 @@ class Controllore(QObject):
             precarica = getattr(motori.traduttore, "precarica", None)
             if precarica:  # Ollama carica il modello mentre noi carichiamo Whisper: i due tempi si sovrappongono
                 threading.Thread(target=precarica, daemon=True, name="precarica-ollama").start()
+            connetti_voce = getattr(motori.sintesi, "precarica", None)
+            if connetti_voce:  # voce cloud: connessione aperta ora (la guardia è già configurata), non alla 1a frase
+                threading.Thread(target=connetti_voce, daemon=True, name="precarica-voce").start()
             self.ponte.avviso(f"Carico Whisper {imp.modello_whisper} (la prima volta lo scarica)…")
             motori.riconoscitore.carica()
             log.info("Whisper pronto su %s", motori.riconoscitore.dispositivo)

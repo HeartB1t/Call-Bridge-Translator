@@ -72,26 +72,84 @@ class SintesiSistema:
             os.unlink(percorso)
 
 
+_SIGLA_CON_NUMERO = re.compile(r"\b([A-Z]{2,5})[- ]?(\d{1,4})\b")
+
+
+def pronuncia_sigle(testo: str) -> str:
+    """Sigle con un numero lette lettera per lettera: "SHA256" -> "S H A 256", "MD5" -> "M D 5".
+    Il clone ElevenLabs le legge come parole ("shout 56") e dall'altra parte non si capiscono."""
+    return _SIGLA_CON_NUMERO.sub(lambda m: " ".join(m.group(1)) + " " + m.group(2), testo)
+
+
 class SintesiElevenLabs:
     """La tua voce clonata su ElevenLabs. Il clone si crea sul loro sito (Instant Voice Clone) col tuo consenso;
-    qui serve solo l'ID della voce. Il testo da pronunciare va al loro cloud."""
+    qui serve solo l'ID della voce. Il testo da pronunciare va al loro cloud.
+
+    Una sola connessione HTTPS tenuta aperta tra una frase e l'altra (prima ogni frase rifaceva DNS, TCP e TLS):
+    `precarica()` la apre in anticipo, così anche la prima frase non paga i 3-4 s della connessione a freddo."""
     cloud = True
-    URL = "https://api.elevenlabs.io/v1/text-to-speech/{voce}/stream?output_format=pcm_16000"
+    HOST = "api.elevenlabs.io"
+    PERCORSO = "/v1/text-to-speech/{voce}/stream?output_format=pcm_16000"
+    URL = "https://" + HOST + PERCORSO
 
     def __init__(self, chiave: str, id_voce: str, modello: str = "eleven_flash_v2_5"):
         if not id_voce:
             raise RuntimeError("Imposta l'ID della tua voce ElevenLabs nelle impostazioni (scheda Voce)")
         self.chiave, self.id_voce, self.modello = chiave, id_voce, modello
+        self._connessione = None
+        self._lock = threading.Lock()
+
+    def _connetti(self):
+        import http.client
+        if self._connessione is None:
+            self._connessione = http.client.HTTPSConnection(self.HOST, timeout=20)
+        return self._connessione
+
+    def _chiudi(self) -> None:
+        if self._connessione is not None:
+            try:
+                self._connessione.close()
+            except OSError:
+                pass
+        self._connessione = None
+
+    def precarica(self) -> None:
+        """Apre la connessione (DNS, TCP, TLS) prima della prima frase. Se non riesce, ci si riprova parlando."""
+        with self._lock:
+            try:
+                self._connetti().connect()
+            except OSError as e:
+                log.info("connessione anticipata a ElevenLabs non riuscita (%s): si riprova alla prima frase",
+                         type(e).__name__)
+                self._chiudi()
 
     def sintetizza(self, testo: str, lingua: str) -> tuple[np.ndarray, int]:
-        req = urllib.request.Request(
-            self.URL.format(voce=self.id_voce),
-            data=json.dumps({"text": testo, "model_id": self.modello, "language_code": lingua}).encode(),
-            headers={"xi-api-key": self.chiave, "Content-Type": "application/json"},
-        )
-        with urllib.request.urlopen(req, timeout=20) as r:
-            pcm = r.read()
-        return np.frombuffer(pcm, dtype="<i2").astype(np.float32) / 32768.0, 16000
+        import http.client
+        corpo = json.dumps({"text": pronuncia_sigle(testo), "model_id": self.modello, "language_code": lingua}).encode()
+        intestazioni = {"xi-api-key": self.chiave, "Content-Type": "application/json"}
+        percorso = self.PERCORSO.format(voce=urllib.request.quote(self.id_voce, safe=""))
+        with self._lock:
+            for tentativo in (1, 2):
+                try:
+                    c = self._connetti()
+                    c.request("POST", percorso, body=corpo, headers=intestazioni)
+                    risposta = c.getresponse()
+                    dati = risposta.read()
+                    break
+                except (http.client.RemoteDisconnected, http.client.BadStatusLine, ConnectionError,
+                        http.client.CannotSendRequest, http.client.ResponseNotReady, BrokenPipeError):
+                    # la connessione tenuta aperta è stata chiusa dal server: se ne apre una nuova, una volta
+                    self._chiudi()
+                    if tentativo == 2:
+                        raise
+                except Exception:
+                    self._chiudi()
+                    raise
+        if risposta.status != 200:
+            errore = spiega_errore_elevenlabs(risposta.status, dati[:8192])
+            log.warning("sintesi ElevenLabs: HTTP %s, %s %s", risposta.status, errore.tipo, errore.dettaglio)
+            raise errore
+        return np.frombuffer(dati[:len(dati) // 2 * 2], dtype="<i2").astype(np.float32) / 32768.0, 16000
 
 
 class VoceElevenLabs(NamedTuple):
@@ -108,7 +166,7 @@ CATEGORIE_VOCI = {"cloned": "clonata", "professional": "clone professionale", "g
 
 
 log = logging.getLogger("voicebridge.voce")
-_PERMESSO = re.compile(r"\b([a-z]+(?:_[a-z]+)*_(?:read|write))\b")
+_PERMESSO = re.compile(r"permissions?\s+['\"]?([a-z][a-z_]*[a-z])")
 
 
 class ErroreElevenLabs(Exception):

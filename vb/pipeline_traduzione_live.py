@@ -25,7 +25,7 @@ import numpy as np
 from .impostazioni import Impostazioni
 from .mascheramento_dati_sensibili import MascheratoreDati
 from .segmentatore_vad import FREQ, SegmentatoreVAD
-from .traduzione_motori import frasi_in_streaming, rifinisci
+from .traduzione_motori import frasi_in_streaming, nomi_aggiunti, rifinisci
 from .registro_trascrizioni import RegistroTrascrizioni
 from .riconoscimento_whisper import SOGLIA_VOCE_RMS, energia_voce, saturazione
 from .verifica_cifre_date import confronta, valori
@@ -416,6 +416,16 @@ class PipelineVoiceBridge:
                     if conferma:
                         tradotte.append(frase)
                         continue
+                    aggiunti = nomi_aggiunti(tr.testo, frase, self._termini_ammessi())
+                    if aggiunti:
+                        # La traduzione mette in bocca alla tua voce nomi che non hai detto ("Hi Interlocutrice, this is
+                        # John"): come per una cifra sbagliata, la frase aspetta il tuo Invia o Scarta.
+                        self._trattieni(frase, metrica, None, "parole che non hai detto: " + ", ".join(aggiunti))
+                        if not rilasciate:
+                            rilasciate = True
+                            self._rilascia(in_sospeso, tr.testo, metrica)
+                            in_sospeso = []
+                        continue
                     if self.imp.verifica_cifre:
                         esito = confronta(tr.testo, da, frase, a, solo_aggiunti=True)
                         if not esito.ok:
@@ -455,10 +465,16 @@ class PipelineVoiceBridge:
                 self._lavoro_mio = False
                 self._forse_pronto()
 
-    def _trattieni(self, frase: str, metrica: dict, originali: list[str], dettaglio: str) -> None:
+    def _trattieni(self, frase: str, metrica: dict, originali: list[str] | None, dettaglio: str) -> None:
         i = next(self._id)
         self._in_attesa[i] = (frase, metrica)
-        self.eventi.avviso_cifre(i, frase, f"nell'originale: {', '.join(originali) or 'nessuna cifra'} — {dettaglio}")
+        if originali is not None:
+            dettaglio = f"nell'originale: {', '.join(originali) or 'nessuna cifra'} — {dettaglio}"
+        self.eventi.avviso_cifre(i, frase, dettaglio)
+
+    def _termini_ammessi(self) -> list[str]:
+        termini = getattr(self.traduttore, "termini", "") or ""
+        return [t for t in termini.split(",")] if isinstance(termini, str) else list(termini)
 
     def _rilascia(self, frasi: list[str], originale: str, metrica: dict) -> None:
         for frase in frasi:

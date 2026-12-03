@@ -152,6 +152,8 @@ class _Registratore(threading.Thread):
 
     def _consegna(self) -> None:
         while (dati := self._coda.get()) is not None:
+            if self._ferma.is_set():
+                continue  # in chiusura: il resto dell'app (ponte Qt compreso) può essere già distrutto
             try:
                 self.on_blocco(ricampiona(_mono(dati), FREQ_DISPOSITIVO, FREQ))
             except Exception:  # noqa: BLE001
