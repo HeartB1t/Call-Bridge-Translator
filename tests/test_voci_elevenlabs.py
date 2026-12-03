@@ -24,7 +24,7 @@ from vb.chiavi_api_sicure import imposta_chiave  # noqa: E402
 from vb.finestra_impostazioni import TendinaVoci, _tipo_errore_voci  # noqa: E402
 from vb.guardia_rete import ConnessioneBloccata, GuardiaRete  # noqa: E402
 from vb.impostazioni import Impostazioni  # noqa: E402
-from vb.sintesi_vocale_motori import VoceElevenLabs, voci_elevenlabs  # noqa: E402
+from vb.sintesi_vocale_motori import ErroreElevenLabs, VoceElevenLabs, voci_elevenlabs  # noqa: E402
 
 RISPOSTA = {"voices": [
     {"voice_id": "21m00Tcm4TlvDq8ikWAM", "name": "Rachel", "category": "premade"},
@@ -90,13 +90,43 @@ class TestLetturaVoci(unittest.TestCase):
 
     def test_chiave_rifiutata_diventa_errore_chiave(self):
         s = self.servi({"detail": "invalid"}, codice=401)
-        with self.assertRaises(urllib.error.HTTPError) as e:
+        with self.assertRaises(ErroreElevenLabs) as e:
             voci_elevenlabs("sbagliata", url=s.url)
         self.assertEqual(_tipo_errore_voci(e.exception), "chiave")
 
+    def test_id_della_chiave_al_posto_della_chiave(self):
+        # Risposta vera vista il 3/12 sul PC di Utente.
+        s = self.servi({"detail": {"type": "authentication_error", "code": "invalid_api_key",
+                                   "status": "api_key_id_used_as_api_key",
+                                   "message": "You used an API key ID. Valid keys start with sk_."}}, codice=400)
+        with self.assertRaises(ErroreElevenLabs) as e:
+            voci_elevenlabs("e4f1c0ffee", url=s.url)
+        self.assertEqual(_tipo_errore_voci(e.exception), "id_chiave")
+
+    def test_400_di_autenticazione_e_errore_chiave(self):
+        s = self.servi({"detail": {"type": "authentication_error", "code": "invalid_api_key"}}, codice=400)
+        with self.assertRaises(ErroreElevenLabs) as e:
+            voci_elevenlabs("sk_sbagliata", url=s.url)
+        self.assertEqual(e.exception.tipo, "chiave")
+
+    def test_permesso_mancante(self):
+        s = self.servi({"detail": {"status": "missing_permissions",
+                                   "message": "The API key you used is missing the permission voices_read to "
+                                              "execute this operation."}}, codice=401)
+        with self.assertRaises(ErroreElevenLabs) as e:
+            voci_elevenlabs("sk_limitata", url=s.url)
+        self.assertEqual((e.exception.tipo, e.exception.permesso), ("permesso", "voices_read"))
+
+    def test_l_errore_nel_log_senza_la_chiave(self):
+        s = self.servi({"detail": {"status": "api_key_id_used_as_api_key"}}, codice=400)
+        with self.assertLogs("voicebridge.voce", "WARNING") as registro, self.assertRaises(ErroreElevenLabs):
+            voci_elevenlabs("sk_SEGRETA_123", url=s.url)
+        self.assertIn("400", registro.output[0])
+        self.assertNotIn("SEGRETA", " ".join(registro.output))
+
     def test_niente_rinvii_verso_altri_host(self):
         s = self.servi(b"", codice=302, intestazioni={"Location": "http://127.0.0.2:9/ruba"})
-        with self.assertRaises(urllib.error.HTTPError):
+        with self.assertRaises(ErroreElevenLabs):
             voci_elevenlabs("chiave", url=s.url)
         self.assertEqual(len(s.gestore.ricevute), 1)
 
@@ -181,6 +211,18 @@ class TestFinestraVoci(ProvaFinestra):
         lettura.assert_not_called()
         self.assertIn("Solo locale", f.stato_voci.text())
 
+    def test_in_solo_locale_la_spiegazione_c_e_gia_all_apertura(self):
+        self.usa_portachiavi_in_memoria()
+        imposta_chiave("elevenlabs", CHIAVE_ELEVENLABS)
+        f = self.apri()
+        self.assertFalse(f.stato_voci.isHidden())
+        self.assertIn("vuoto perché «Solo locale» è attivo", f.stato_voci.text())
+        self.assertIn("va a ElevenLabs in chiaro", f.stato_voci.text())
+        f.solo_locale.setChecked(False)
+        self.assertIn("premi Salva e riapri", f.stato_voci.text())
+        f.solo_locale.setChecked(True)
+        self.assertIn("vuoto perché", f.stato_voci.text())
+
     def test_senza_chiave_nessuna_richiesta(self):
         self.usa_portachiavi_in_memoria()
         f = self.finestra_cloud()
@@ -229,6 +271,34 @@ class TestFinestraVoci(ProvaFinestra):
                 self.aspetta(lambda: f.pulsante_aggiorna_voci.isEnabled())
             self.assertIn(atteso, f.stato_voci.text())
             self.assertIn("ID della voce a mano", f.stato_voci.text())
+
+    def test_messaggi_per_gli_errori_della_chiave(self):
+        self.usa_portachiavi_in_memoria()
+        imposta_chiave("elevenlabs", CHIAVE_ELEVENLABS)
+        f = self.finestra_cloud()
+        casi = [(ErroreElevenLabs("id_chiave", 400), "l'ID della chiave, non la chiave"),
+                (ErroreElevenLabs("permesso", 401, "voices_read"), "manca il permesso «voices_read»"),
+                (ErroreElevenLabs("limite", 429), "limite"),
+                (ErroreElevenLabs("chiave", 401), "rifiutato la chiave")]
+        for errore, atteso in casi:
+            with mock.patch("vb.finestra_impostazioni.voci_elevenlabs", side_effect=errore):
+                f.pulsante_aggiorna_voci.click()
+                self.aspetta(lambda: f.pulsante_aggiorna_voci.isEnabled())
+            self.assertIn(atteso, f.stato_voci.text())
+
+    def test_chiave_senza_sk_avvisa_ma_si_salva(self):
+        from vb.chiavi_api_sicure import leggi_chiave
+        from vb.finestra_impostazioni import FinestraImpostazioni
+        self.usa_portachiavi_in_memoria()
+        f = self.apri()  # solo locale: nessuna richiesta, ma l'avviso sul formato arriva subito
+        with mock.patch("vb.finestra_impostazioni.voci_elevenlabs") as lettura, \
+                mock.patch("vb.finestra_impostazioni.QInputDialog") as classe:
+            classe.return_value.exec.return_value = FinestraImpostazioni.DialogCode.Accepted
+            classe.return_value.textValue.return_value = "e4f1c0ffee12"
+            f.pulsante_chiave_elevenlabs.click()
+        lettura.assert_not_called()
+        self.assertEqual(leggi_chiave("elevenlabs"), "e4f1c0ffee12")
+        self.assertIn("iniziano con «sk_»", f.stato_voci.text())
 
     def test_voce_salvata_non_presente_nell_account(self):
         self.usa_portachiavi_in_memoria()

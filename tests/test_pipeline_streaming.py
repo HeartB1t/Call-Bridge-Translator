@@ -290,7 +290,7 @@ class TestPipeline(unittest.TestCase):
         p = self.costruisci(stt, TraduttoreFinto("Possiamo iniziare?"))
         p._q_loro.put(("finale", np.zeros(FREQ, np.float32)))
         self.assertTrue(attendi(lambda: stt.opzioni))
-        self.assertEqual(stt.opzioni[0], {"filtra_silenzio": True})
+        self.assertEqual(stt.opzioni[0], {"filtra_silenzio": True, "contesto": ""})
         parla(p)
         self.assertTrue(attendi(lambda: len(stt.opzioni) == 2))
         self.assertEqual(stt.opzioni[1], {}, "col push-to-talk niente VAD: parli di sicuro")

@@ -7,6 +7,7 @@ né le une né il percorso dell'altro finiscono mai in `Impostazioni`.
 """
 from __future__ import annotations
 
+import logging
 import os
 import threading
 import urllib.error
@@ -28,12 +29,14 @@ from .chiavi_api_sicure import SERVIZI, imposta_chiave, leggi_chiave, oscura
 from .impostazioni import Impostazioni
 from .guardia_rete import GUARDIA
 from .interprete_cuffie import problemi_instradamento
-from .sintesi_vocale_motori import CATEGORIE_VOCI, VoceElevenLabs, voci_elevenlabs
+from .sintesi_vocale_motori import CATEGORIE_VOCI, ErroreElevenLabs, VoceElevenLabs, voci_elevenlabs
 from .traduzione_motori import ModelloOllama, modelli_ollama, stesso_modello
 from .tema import (
     ACCENTO, AMBRA, CAMPO, DISATTIVO, FOGLIO_STILE, GRIGIO, ROSSO, STILE_RIQUADRO_TENDINA, TESTO, VERDE,
     STILE_SUGGERIMENTI_TENDINA, barra_titolo_scura, colore,
 )
+
+log = logging.getLogger("voicebridge.impostazioni")
 
 MOTORI_CLOUD = {"claude"}
 VOCI_CLOUD = {"clone_cloud"}
@@ -404,6 +407,8 @@ def _tipo_errore_voci(errore: Exception) -> str:
     causa = getattr(errore, "reason", None)
     if any(type(e).__name__ == "ConnessioneBloccata" for e in (errore, causa)):
         return "bloccato"
+    if isinstance(errore, ErroreElevenLabs):
+        return {"altro": "risposta"}.get(errore.tipo, errore.tipo)
     if isinstance(errore, urllib.error.HTTPError):
         return "chiave" if errore.code in (401, 403) else "risposta"
     if isinstance(errore, (ValueError, AttributeError, TypeError)):
@@ -619,9 +624,11 @@ class FinestraImpostazioni(QDialog):
         self.modello_ollama.lineEdit().editingFinished.connect(self._verifica_modello)
         if not os.environ.get("VB_SENZA_DISPOSITIVI"):  # nei test niente rete: la ricerca si prova a parte
             QTimer.singleShot(0, self.cerca_modelli)
-            if self.motore_voce.currentData() == "clone_cloud" and not self.solo_locale.isChecked():
+            if not self.solo_locale.isChecked() and leggi_chiave("elevenlabs"):
                 QTimer.singleShot(0, lambda: self.cerca_voci(automatica=True))
         self.motore_voce.currentIndexChanged.connect(self._motore_voce_cambiato)
+        self.solo_locale.toggled.connect(self._spiega_voci)
+        self._spiega_voci()
         self.microfono_virtuale.currentIndexChanged.connect(self._aggiorna_avvisi)
         self.modalita_interprete.toggled.connect(self._aggiorna_avvisi)
         self.cattura_loro.currentIndexChanged.connect(self._aggiorna_avvisi)
@@ -785,16 +792,14 @@ class FinestraImpostazioni(QDialog):
         self.avviso_cloud_voce = self._nota_cloud(pagina)
         pagina.campo("Voce Piper inglese", self.voce_piper_en)
         pagina.campo("Voce Piper italiana", self.voce_piper_it)
-        pagina.nota("Le voci si scaricano con «python scarica_voci_piper.py», che compila da solo questi due campi.")
+        pagina.nota("Le scarica la configurazione guidata (o «python scarica_voci_piper.py»).")
         pagina.sezione("La mia voce")
         pagina.campo("Campione voce", _affianca(self.stato_campione, self.pulsante_campione,
                                                 self.pulsante_elimina_campione))
         self.avviso_campione = pagina.nota("", "avviso")
-        pagina.nota("Il file WAV viene cifrato con DPAPI di Windows, legato al tuo account, e conservato solo così: "
-                    "l'originale poi puoi cancellarlo.")
         pagina.intera(self.consenso_clonazione)
-        pagina.nota("La voce è un dato biometrico: il campione resta su questo PC. "
-                    "Senza consenso la clonazione resta spenta.", sotto="casella")
+        pagina.nota("La voce è un dato biometrico: il WAV resta su questo PC, cifrato con DPAPI e legato al tuo "
+                    "account (l'originale puoi cancellarlo). Senza consenso la clonazione resta spenta.", sotto="casella")
         pagina.campo("Chiave ElevenLabs", _affianca(self.stato_chiave_elevenlabs, self.pulsante_chiave_elevenlabs))
         riga_voce = QWidget()
         disposizione_voce = QHBoxLayout(riga_voce)
@@ -908,10 +913,15 @@ class FinestraImpostazioni(QDialog):
         richiesta.setOkButtonText("Salva")
         richiesta.setCancelButtonText("Annulla")
         if richiesta.exec() == QDialog.DialogCode.Accepted:
-            salvata = imposta_chiave(servizio, richiesta.textValue())
+            scritta = richiesta.textValue().strip()
+            salvata = imposta_chiave(servizio, scritta)
             self._aggiorna_stato_chiave(servizio, fallita=not salvata)
             if servizio == "elevenlabs" and salvata:
                 self.cerca_voci()  # chiave nuova (o tolta): l'elenco delle voci va riletto
+                if scritta and not scritta.startswith("sk_"):
+                    # Solo un avviso: se ElevenLabs cambiasse formato, la chiave resta salvata e si prova lo stesso.
+                    self._stato_voci("Attenzione: le chiavi ElevenLabs iniziano con «sk_». Questa no: forse è l'ID "
+                                     "della chiave. Su elevenlabs.io › API Keys copia la chiave vera.", True)
         richiesta.deleteLater()
 
     def _aggiorna_stato_chiave(self, servizio: str, fallita: bool = False) -> None:
@@ -1174,9 +1184,7 @@ class FinestraImpostazioni(QDialog):
         self._ricerca_voci += 1  # una risposta ancora in viaggio da qui in poi è vecchia
         if self.solo_locale.isChecked():
             self._fine_ricerca_voci()
-            if not automatica:
-                self._stato_voci("«Solo locale» è attivo, quindi Voice Bridge non contatta ElevenLabs. Per vedere "
-                                 "le tue voci togli la spunta nella scheda Privacy e premi Aggiorna.", False)
+            self._spiega_voci()
             return
         chiave = leggi_chiave("elevenlabs")
         if not chiave:
@@ -1195,12 +1203,33 @@ class FinestraImpostazioni(QDialog):
                     voci, errore = voci_elevenlabs(chiave), ""
             except Exception as e:  # noqa: BLE001 - chiave rifiutata, rete assente, risposta strana
                 voci, errore = None, _tipo_errore_voci(e)
+                permesso = getattr(e, "permesso", "")
+                if permesso:
+                    errore += ":" + permesso
+                log.warning("elenco voci ElevenLabs non letto: %s (%s)", errore, type(e).__name__)
             try:
                 esito.pronto.emit(numero, voci, errore)
             except RuntimeError:  # finestra già chiusa
                 pass
 
         threading.Thread(target=lavoro, daemon=True, name="voci-elevenlabs").start()
+
+    SPIEGAZIONE_SOLO_LOCALE = (
+        "Elenco vuoto perché «Solo locale» è attivo: Voice Bridge non contatta ElevenLabs. Per le tue voci togli "
+        "la spunta in Privacy, Salva e riapri; con la voce ElevenLabs ciò che dici va a ElevenLabs in chiaro.")
+
+    def _spiega_voci(self, *_a) -> None:
+        """Dice sempre perché la tendina delle voci è vuota: in solo locale, senza chiave o finché non si salva."""
+        if self.solo_locale.isChecked():
+            self._stato_voci(self.SPIEGAZIONE_SOLO_LOCALE, True)
+        elif self._imp.solo_locale:
+            self._stato_voci("Hai tolto «Solo locale»: premi Salva e riapri le impostazioni, e l'elenco delle tue "
+                             "voci ElevenLabs arriva da solo (serve la chiave).", False)
+        elif not leggi_chiave("elevenlabs"):
+            self._stato_voci("Inserisci la chiave ElevenLabs: appena salvata, qui compare l'elenco delle tue voci.",
+                             False)
+        elif not self.voce_elevenlabs.count():
+            self._stato_voci("", False)
 
     def _fine_ricerca_voci(self) -> None:
         self.pulsante_aggiorna_voci.setText(self.TESTO_AGGIORNA)
@@ -1214,9 +1243,21 @@ class FinestraImpostazioni(QDialog):
         if voci is None and errore == "bloccato":
             self._stato_voci("Nelle impostazioni in uso «solo locale» è ancora attivo, e la protezione di rete "
                              f"non lascia passare ElevenLabs: salva, poi riapri questa finestra. {a_mano}", True)
+        elif voci is None and errore == "id_chiave":
+            self._stato_voci("Hai incollato l'ID della chiave, non la chiave: su elevenlabs.io › API Keys copia la "
+                             "chiave vera (inizia con «sk_», si vede solo quando la crei; se non l'hai più, creane "
+                             "una nuova) e salvala con «Chiave ElevenLabs…».", True)
         elif voci is None and errore == "chiave":
-            self._stato_voci("ElevenLabs ha rifiutato la chiave: controlla che sia giusta e che abbia il permesso "
-                             f"«Voices: read», poi salvala di nuovo. {a_mano}", True)
+            self._stato_voci("ElevenLabs ha rifiutato la chiave (non valida o revocata): ricopiala da elevenlabs.io "
+                             f"› API Keys (inizia con «sk_») e salvala di nuovo. {a_mano}", True)
+        elif voci is None and errore.startswith("permesso"):
+            permesso = errore.partition(":")[2] or "voices_read"
+            self._stato_voci(f"Alla chiave manca il permesso «{permesso}»: su elevenlabs.io › API Keys modificala e "
+                             "abilita «Voices: Read» (per l'elenco) e «Text to Speech» (per parlare). "
+                             f"{a_mano}", True)
+        elif voci is None and errore == "limite":
+            self._stato_voci(f"ElevenLabs dice che hai superato il limite o i crediti del piano: riprova più tardi. "
+                             f"{a_mano}", True)
         elif voci is None and errore == "risposta":
             self._stato_voci(f"ElevenLabs ha risposto con qualcosa che non è l'elenco delle voci: riprova con "
                              f"Aggiorna. {a_mano}", True)

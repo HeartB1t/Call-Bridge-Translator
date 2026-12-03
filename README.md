@@ -210,7 +210,7 @@ In entrambi i dispositivi si possono cambiare anche a riunione iniziata. Il micr
 ## Test e demo
 
 ```powershell
-python -m unittest discover -s tests                 # 422 test
+python -m unittest discover -s tests                 # 439 test
 python anteprima\demo_grafica_tempo_reale.py         # la barra con una call simulata, senza audio né modelli
 ```
 

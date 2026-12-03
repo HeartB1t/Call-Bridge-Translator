@@ -38,7 +38,7 @@ def istruzioni_interprete(da: str, a: str, termini: str = "") -> str:
                      "Hash is masculine (lo stesso hash, un hash). Translate English idioms by meaning, never literally "
                      "(\"Sounds good\" = \"Va bene\" or \"Perfetto\"). Use real Italian verbs, never Italianized "
                      "English verbs: segnalare/comunicare (not reportare), controllare (not checkare), correggere "
-                     "(not fixare). False positive = falso positivo.")
+                     "(not fixare). False positive = falso positivo; the uninstall = la disinstallazione.")
     if termini:
         parti.append(f"Never translate these technical terms, keep them as written: {termini}.")
     return " ".join(parti)
@@ -123,6 +123,8 @@ _HASH_FEMMINILE = [(re.compile(r"\b(l|L)a stessa hash\b"), r"\1o stesso hash"),
                    (re.compile(r"\b(u|U)n'?a hash\b"), r"\1n hash"),
                    (re.compile(r"\b(l|L)a hash\b"), r"\1'hash"),
                    (re.compile(r"\b(q|Q)uesta hash\b"), r"\1uesto hash")]
+_NOMI_DA_VERBO = [(re.compile(r"\b([Ll])['’]uninstall\b"), lambda m: ("La" if m.group(1) == "L" else "la") + " disinstallazione"),
+                  (re.compile(r"\b([Ll])['’]install\b"), lambda m: m.group(1) + "'installazione")]
 _SUONA_BENE = re.compile(r"^\s*suona (bene|benissimo|ottimo|alla grande)\s*([.!]?)\s*$", re.I)
 
 
@@ -140,6 +142,8 @@ def _calchi(testo: str) -> str:
         return parola.capitalize() if m.group(0)[0].isupper() else parola
 
     testo = _FALSI.sub(falso, testo)
+    for regola, sostituto in _NOMI_DA_VERBO:
+        testo = regola.sub(sostituto, testo)
     for regola, sostituto in _HASH_FEMMINILE:
         testo = regola.sub(sostituto, testo)
     testo = _SUONA_BENE.sub(lambda m: "Va bene" + m.group(2), testo)

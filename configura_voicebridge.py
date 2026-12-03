@@ -493,6 +493,10 @@ class PaginaFine(Pagina):
         self.avvia.setChecked(True)
         self.corpo.addWidget(self.riepilogo)
         self.corpo.addWidget(self.avvia)
+        self.corpo.addWidget(_nota(
+            "Voce clonata ElevenLabs o traduzione con Claude: si attivano dopo, in ⚙ Impostazioni, togliendo "
+            "«Solo locale» nella scheda Privacy (poi Salva e riapri). Con «Solo locale» acceso l'elenco delle voci "
+            "ElevenLabs resta vuoto apposta: Voice Bridge non contatta nessun servizio esterno."))
         self.corpo.addWidget(_nota("Puoi rilanciare questa configurazione quando vuoi dal menu Start: "
                                    "«Configura Voice Bridge». Tasto per parlare: Ctrl+Spazio."))
         self.corpo.addStretch(1)

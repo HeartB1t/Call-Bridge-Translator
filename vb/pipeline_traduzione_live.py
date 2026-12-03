@@ -33,6 +33,35 @@ from .verifica_cifre_date import confronta, valori
 log = logging.getLogger("voicebridge.pipeline")
 _FINE = object()
 MAX_FRASI_VOCE_LORO = 8  # frasi dell'interlocutore in attesa di sintesi: oltre, si saltano (restano i sottotitoli)
+ATTESA_UNIONE = 0.9      # s: un pezzo di frase rimasto a metà aspetta tanto che l'interlocutore riprenda a parlare
+ATTESA_UNIONE_MAX = 8.0  # s: anche se continua a parlare, oltre questo il pezzo va da solo
+UNIONE_MAX_S = 12.0      # s di audio: oltre, due pezzi uniti non si tengono più in sospeso
+
+# Parole con cui una frase non finisce: se Whisper chiude lì, la pausa era a metà frase ("Tell me about" | "the problem").
+_PAROLE_SOSPESE = {
+    "en": {"a", "an", "the", "to", "of", "for", "with", "about", "on", "in", "at", "from", "by", "into", "and", "or",
+           "but", "your", "my", "our", "their", "his", "her", "its", "this", "these", "those", "that", "which", "if",
+           "because", "so", "than", "as", "is", "are", "was", "were", "be", "been", "have", "has", "had", "do",
+           "does", "did", "will", "would", "can", "could", "should", "any", "some", "when", "where", "while"},
+    "it": {"il", "lo", "la", "i", "gli", "le", "un", "uno", "una", "di", "a", "da", "in", "con", "su", "per", "tra",
+           "fra", "e", "o", "ma", "che", "del", "dello", "della", "dei", "degli", "delle", "nel", "nella", "al",
+           "alla", "ai", "agli", "alle", "sul", "sulla", "perché", "se", "come", "quando", "mio", "tuo", "suo",
+           "nostro", "vostro", "questo", "questa", "quel", "quella", "è", "sono", "ho", "hai", "ha", "abbiamo"},
+}
+
+
+def frase_incompleta(testo: str, lingua: str) -> bool:
+    """True se la trascrizione sembra tagliata a metà: parola troncata ("sp-"), puntini, nessuna punteggiatura
+    finale, oppure ultima parola che non chiude mai una frase (articolo, preposizione, congiunzione…)."""
+    testo = testo.strip()
+    if not testo:
+        return False
+    if testo.endswith(("-", "...", "…", ",", ";", ":")):
+        return True
+    if testo[-1] not in ".?!\"'»)":
+        return True
+    ultima = testo.rstrip(".?!\"'») ").rsplit(maxsplit=1)[-1].lower().strip("\"'«(")
+    return ultima in _PAROLE_SOSPESE.get(lingua, set())
 
 
 class EventiNulli:
@@ -88,6 +117,8 @@ class PipelineVoiceBridge:
         # corta ("Not yet, I'll do it now") si traduce sapendo di cosa si parla. Mai col mascheramento attivo:
         # il contesto non passa dal mascheratore e andrebbe al cloud in chiaro.
         self._contesto: deque[str] = deque(maxlen=3)
+        self._detto_loro: deque[str] = deque(maxlen=2)  # ultime frasi dell'interlocutore: contesto per Whisper
+        self._sospeso: tuple | None = None  # (audio, trascrizione, t0) di una frase rimasta a metà
         # Voce della corsia "loro": solo con la modalità accesa E con voce e uscita a disposizione.
         self.sintesi_loro, self.sintesi_loro_riserva = sintesi_loro, sintesi_loro_riserva
         self.riproduci_loro = riproduci_loro
@@ -215,40 +246,81 @@ class PipelineVoiceBridge:
             yield "", persi
 
     # ---- corsia loro ----
+    def _prossimo_loro(self):
+        """Il prossimo audio della corsia "loro". Con un pezzo di frase in sospeso aspetta che l'interlocutore
+        riprenda: se entro ATTESA_UNIONE non riprende a parlare, il pezzo si traduce da solo."""
+        if self._sospeso is None:
+            return self._q_loro.get()
+        inizio = time.monotonic()
+        while True:
+            try:
+                return self._q_loro.get(timeout=0.1)
+            except queue.Empty:
+                pass
+            atteso = time.monotonic() - inizio
+            if atteso >= ATTESA_UNIONE_MAX or (atteso >= ATTESA_UNIONE and not self.vad.attivo):
+                return ("da_solo", None)
+
     def _lavora_loro(self) -> None:
-        while (voce := self._q_loro.get()) is not _FINE:
+        while (voce := self._prossimo_loro()) is not _FINE:
             tipo, audio = voce
+            if tipo == "da_solo":
+                _, tr, t0 = self._sospeso
+                self._sospeso = None
+                self._lavoro_loro = True
+                try:
+                    self._elabora_loro(tr, True, t0)
+                except Exception as e:  # noqa: BLE001
+                    self._errore("ascolto", e)
+                finally:
+                    self._lavoro_loro = False
+                    self._forse_pronto()
+                continue
             definitivo = tipo == "finale"
             if not definitivo and not self._q_loro.empty():
                 continue  # c'è già audio più nuovo: inutile trascrivere il parziale vecchio
+            if self._sospeso is not None:
+                # La pausa era a metà frase: Whisper riascolta le due parti insieme e capisce la frase intera.
+                audio = np.concatenate([self._sospeso[0], np.zeros(int(0.15 * FREQ), np.float32), audio])
+                if definitivo:
+                    self._sospeso = None
             self._lavoro_loro = True
             t0 = time.monotonic()
             try:
                 self._stato_loro("riconoscimento" if definitivo else "ascolto_loro")
                 lingua = None if self.imp.rileva_lingua_auto else self.imp.lingua_interlocutore
-                tr = self.stt.trascrivi(audio, lingua, filtra_silenzio=True)
+                tr = self.stt.trascrivi(audio, lingua, filtra_silenzio=True, contesto=" ".join(self._detto_loro))
                 if not tr.testo:
                     continue
-                if tr.lingua == self.imp.mia_lingua:
-                    self.eventi.sottotitolo_loro(tr.testo, "", definitivo)
+                if (definitivo and tr.lingua != self.imp.mia_lingua and len(audio) < UNIONE_MAX_S * FREQ
+                        and frase_incompleta(tr.testo, tr.lingua)):
+                    self._sospeso = (audio, tr, t0)
+                    self.eventi.sottotitolo_loro("", tr.testo, False)  # si vede l'originale mentre si aspetta il resto
                     continue
-                self._stato_loro("traduzione")
-                ultimo = ""
-                if definitivo and self.voce_loro_attiva:
-                    ultimo = self._traduci_e_di_loro(tr.testo, tr.lingua, t0)
-                else:  # i parziali cambiano a ogni giro: si leggono, non si dicono
-                    for ultimo in self._traduzione_progressiva(tr.testo, tr.lingua, self.imp.mia_lingua):
-                        self.eventi.sottotitolo_loro(ultimo, tr.testo, False)
-                self.eventi.sottotitolo_loro(ultimo, tr.testo, definitivo)
-                if definitivo:
-                    self._ricorda(tr.testo)
-                if definitivo and self.trascrizioni:
-                    self.trascrizioni.scrivi("loro", tr.testo, ultimo)
+                self._elabora_loro(tr, definitivo, t0)
             except Exception as e:  # noqa: BLE001
                 self._errore("ascolto", e)
             finally:
                 self._lavoro_loro = False
                 self._forse_pronto()
+
+    def _elabora_loro(self, tr, definitivo: bool, t0: float) -> None:
+        if tr.lingua == self.imp.mia_lingua:
+            self.eventi.sottotitolo_loro(tr.testo, "", definitivo)
+            return
+        self._stato_loro("traduzione")
+        ultimo = ""
+        if definitivo and self.voce_loro_attiva:
+            ultimo = self._traduci_e_di_loro(tr.testo, tr.lingua, t0)
+        else:  # i parziali cambiano a ogni giro: si leggono, non si dicono
+            for ultimo in self._traduzione_progressiva(tr.testo, tr.lingua, self.imp.mia_lingua):
+                self.eventi.sottotitolo_loro(ultimo, tr.testo, False)
+        self.eventi.sottotitolo_loro(ultimo, tr.testo, definitivo)
+        if definitivo:
+            self._ricorda(tr.testo)
+            self._detto_loro.append(tr.testo.strip())
+        if definitivo and self.trascrizioni:
+            self.trascrizioni.scrivi("loro", tr.testo, ultimo)
 
     def _traduci_e_di_loro(self, testo: str, da: str, t0: float) -> str:
         """Modalità interprete: una sola traduzione in streaming alimenta insieme i sottotitoli (a ogni pezzo) e la
