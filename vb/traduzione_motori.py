@@ -28,6 +28,9 @@ def istruzioni_interprete(da: str, a: str, termini: str = "") -> str:
         "Keep singular and plural exactly as said (\"the last week\" is one week).",
         "Output ONLY the translation of the text after \"Translate:\", no quotes, no notes, no explanations. "
         "Lines under \"Context\" are earlier words in the call: use them only to understand, never translate them.",
+        "Translate only what was said: never add greetings, names, introductions or sentences that are not in the "
+        "text, never complete or continue it, never take names from the Context. A short text gets a short "
+        "translation (\"Ciao, sì\" is \"Hi, yes\", not \"Hi Sarah, this is John\").",
         "Keep every placeholder in square brackets such as [IP1] or [HOST2] exactly as written.",
         "Keep numbers, dates, times and amounts exactly equivalent; do not convert time formats.",
     ]
@@ -38,7 +41,8 @@ def istruzioni_interprete(da: str, a: str, termini: str = "") -> str:
                      "Hash is masculine (lo stesso hash, un hash). Translate English idioms by meaning, never literally "
                      "(\"Sounds good\" = \"Va bene\" or \"Perfetto\"). Use real Italian verbs, never Italianized "
                      "English verbs: segnalare/comunicare (not reportare), controllare (not checkare), correggere "
-                     "(not fixare). False positive = falso positivo; the uninstall = la disinstallazione.")
+                     "(not fixare). False positive = falso positivo; the uninstall = la disinstallazione. "
+                     "Speak to one person (tu): \"Let me know\" = \"Fammi sapere\", never \"Fatemi sapere\".")
     if termini:
         parti.append(f"Never translate these technical terms, keep them as written: {termini}.")
     return " ".join(parti)
@@ -68,6 +72,7 @@ ESEMPI: dict[tuple[str, str], list[tuple[str, str, str]]] = {
         ("", "Abbiamo bloccato 12 host la settimana scorsa.", "We blocked 12 hosts last week."),
         ("", "Allego i log al ticket.", "I'm attaching the logs to the ticket."),
         ("Hai aggiornato la policy?", "Sì, l'ho fatto stamattina.", "Yes, I did it this morning."),
+        ("Can you hear me?", "Sì, ti sento.", "Yes, I can hear you."),
     ],
 }
 
@@ -125,6 +130,7 @@ _HASH_FEMMINILE = [(re.compile(r"\b(l|L)a stessa hash\b"), r"\1o stesso hash"),
                    (re.compile(r"\b(q|Q)uesta hash\b"), r"\1uesto hash")]
 _NOMI_DA_VERBO = [(re.compile(r"\b([Ll])['’]uninstall\b"), lambda m: ("La" if m.group(1) == "L" else "la") + " disinstallazione"),
                   (re.compile(r"\b([Ll])['’]install\b"), lambda m: m.group(1) + "'installazione")]
+_FATEMI = re.compile(r"\b([Ff])atemi (sapere|dire)\b")
 _SUONA_BENE = re.compile(r"^\s*suona (bene|benissimo|ottimo|alla grande)\s*([.!]?)\s*$", re.I)
 
 
@@ -146,6 +152,7 @@ def _calchi(testo: str) -> str:
         testo = regola.sub(sostituto, testo)
     for regola, sostituto in _HASH_FEMMINILE:
         testo = regola.sub(sostituto, testo)
+    testo = _FATEMI.sub(lambda m: m.group(1) + "ammi " + m.group(2), testo)
     testo = _SUONA_BENE.sub(lambda m: "Va bene" + m.group(2), testo)
     return testo
 
@@ -164,6 +171,35 @@ def rifinisci_italiano(testo: str) -> str:
     testo = _PLURALE_SBAGLIATO.sub(lambda m: m.group(1), testo)
     testo = _PLURALE_IN_IES.sub(lambda m: m.group(1) + "y", testo)
     return _ELISIONE_SBAGLIATA.sub(articolo, testo)
+
+
+_PAROLA_MAIUSCOLA = re.compile(r"(?<![\w\[])([A-ZÀ-Ý][\w'’-]*)")
+_SEMPRE_MAIUSCOLE = {
+    "i", "i'm", "i'll", "i've", "i'd", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
+    "january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+    "november", "december", "english", "italian", "inglese", "italiano", "ok", "okay",
+}
+
+
+def nomi_aggiunti(originale: str, traduzione: str, ammessi: Iterable[str] = ()) -> list[str]:
+    """Nomi propri nella traduzione che nell'originale non ci sono ("Hi Sarah, this is John" da "Ciao, sì").
+    Si guardano le parole con l'iniziale maiuscola che non aprono una frase; le sigle tutte maiuscole, i giorni,
+    i mesi e i termini del glossario (`ammessi`) non contano. Serve a non far dire alla tua voce cose non dette."""
+    fonte = originale.lower()
+    ammessi_bassi = {a.strip().lower() for a in ammessi if a.strip()}
+    trovati = []
+    for m in _PAROLA_MAIUSCOLA.finditer(traduzione):
+        parola = m.group(1).rstrip("'’-")
+        prima = traduzione[:m.start()].rstrip()
+        if not prima or prima[-1] in ".?!:\"«(":
+            continue  # inizio di frase: la maiuscola è d'obbligo
+        bassa = parola.lower()
+        if (len(parola) < 2 or parola.isupper() or bassa in _SEMPRE_MAIUSCOLE or bassa in ammessi_bassi
+                or bassa in fonte or bassa.split("'")[0] in fonte):
+            continue
+        if parola not in trovati:
+            trovati.append(parola)
+    return trovati
 
 
 def rifinisci(testo: str, lingua: str) -> str:
