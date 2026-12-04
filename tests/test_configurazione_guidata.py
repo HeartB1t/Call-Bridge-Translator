@@ -469,6 +469,7 @@ class TestFileDelSetup(unittest.TestCase):
             self.assertIn(atteso, nsi)
         collegamenti = [r for r in nsi.splitlines() if "CreateShortcut" in r and "voice_bridge.py" in r]
         self.assertTrue(collegamenti and all("voicebridge.ico" in r for r in collegamenti))
+        self.assertFalse([r for r in nsi.splitlines() if "ExecWait" in r and "voicebridge.ico" in r])
         self.assertIn("applica_icona(app)", (RADICE / "configura_voicebridge.py").read_text(encoding="utf-8"))
 
     def test_mai_start_process_wait(self):
