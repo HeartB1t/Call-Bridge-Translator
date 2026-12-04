@@ -295,6 +295,26 @@ class TestFileDelSetup(unittest.TestCase):
         self.assertIn('Status -ne "Valid"', comune)
         self.assertIn('StartsWith("https://")', comune)
 
+    def test_niente_moduli_che_su_alcuni_windows_non_si_caricano(self):
+        """Prima prova in Windows Sandbox: Expand-Archive (modulo Microsoft.PowerShell.Archive) non si caricava."""
+        for nome in ("comune.ps1", "installa_dipendenze.ps1", "installa_driver.ps1"):
+            codice = "\n".join(r for r in (self.CARTELLA / nome).read_text(encoding="utf-8").splitlines()
+                               if not r.lstrip().startswith("#"))
+            for comando in ("Expand-Archive", "Get-FileHash", "Compress-Archive"):
+                self.assertNotIn(comando, codice, nome)
+        for nome in ("installa_dipendenze.ps1", "installa_driver.ps1"):
+            self.assertIn("Controlla-Prerequisiti", (self.CARTELLA / nome).read_text(encoding="utf-8"))
+
+    def test_nessuna_finestra_di_comandi_durante_il_setup(self):
+        nsi = (self.CARTELLA / "VoiceBridge.nsi").read_text(encoding="utf-8")
+        self.assertIn("nsExec::ExecToLog", nsi)
+        self.assertIn("ShowInstDetails show", nsi)
+        visibili = [r for r in nsi.splitlines() if "ExecWait" in r and "powershell" in r.lower()]
+        self.assertTrue(all("-Finestra" in r for r in visibili), "PowerShell visibile solo con /FINESTRA")
+        testo = (self.CARTELLA / "installa_dipendenze.ps1").read_text(encoding="utf-8")
+        self.assertIn('if ($Finestra) { Read-Host', testo, "nascosto non deve mai aspettare Invio")
+        self.assertNotIn("Start-Process powershell -Verb RunAs", nsi)
+
     def test_librerie_solo_con_impronte(self):
         testo = (self.CARTELLA / "installa_dipendenze.ps1").read_text(encoding="utf-8")
         installazioni = [r for r in testo.splitlines() if "-m pip install" in r]

@@ -16,6 +16,9 @@ Unicode true
 !ifndef VERSIONE
   !define VERSIONE "1.7"
 !endif
+!ifndef VERSIONE_FILE
+  !define VERSIONE_FILE "1.7.0.0"
+!endif
 !ifndef SORGENTE
   !define SORGENTE "pacchetto"
 !endif
@@ -31,8 +34,9 @@ RequestExecutionLevel user
 InstallDir "$LOCALAPPDATA\Programs\VoiceBridge"
 InstallDirRegKey HKCU "Software\VoiceBridge" "Cartella"
 SetCompressor /SOLID lzma
+ShowInstDetails show
 ManifestDPIAware true
-VIProductVersion "${VERSIONE}.0.0"
+VIProductVersion "${VERSIONE_FILE}"
 VIAddVersionKey /LANG=1040 "ProductName" "${NOME}"
 VIAddVersionKey /LANG=1040 "FileDescription" "Installazione di ${NOME}"
 VIAddVersionKey /LANG=1040 "FileVersion" "${VERSIONE}"
@@ -42,6 +46,7 @@ VIAddVersionKey /LANG=1040 "LegalCopyright" "${NOME}"
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
 !include "x64.nsh"
+!include "FileFunc.nsh"
 
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "Installazione di ${NOME}"
@@ -86,13 +91,22 @@ Section /o "Regola del firewall: Voice Bridge parla solo con questo PC (chiede l
 SectionEnd
 
 Section "-Componenti e configurazione"
-  ; 1. Python, librerie, CUDA, Ollama: finestra di PowerShell visibile, con l'avanzamento e il registro.
+  ; 1. Python, librerie, CUDA, Ollama. PowerShell gira nascosto e ogni riga che scrive compare qui, nel riquadro
+  ;    «Dettagli» del setup. Solo per il collaudo: VoiceBridge-Setup.exe /FINESTRA lo mostra in una sua finestra.
   StrCpy $0 ""
   ${IfNot} ${SectionIsSelected} ${SecOllama}
     StrCpy $0 "-SenzaOllama"
   ${EndIf}
-  DetailPrint "Installo Python, librerie e Ollama (qualche minuto)…"
-  ExecWait 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$INSTDIR\installatore\installa_dipendenze.ps1" -Cartella "$INSTDIR" $0' $1
+  ${GetParameters} $2
+  ClearErrors
+  ${GetOptions} $2 "/FINESTRA" $3
+  DetailPrint "Installo Python, librerie e Ollama (qualche minuto, l'avanzamento è qui sotto)…"
+  ${If} ${Errors}
+    nsExec::ExecToLog 'powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File "$INSTDIR\installatore\installa_dipendenze.ps1" -Cartella "$INSTDIR" $0'
+    Pop $1
+  ${Else}
+    ExecWait 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$INSTDIR\installatore\installa_dipendenze.ps1" -Cartella "$INSTDIR" $0 -Finestra' $1
+  ${EndIf}
   ${If} $1 != 0
     MessageBox MB_ICONEXCLAMATION "L'installazione dei componenti non è finita (codice $1).$\r$\nRegistro: %LOCALAPPDATA%\VoiceBridge\installazione.log$\r$\nPuoi rilanciare il setup: riprende da dove si è fermato."
     Abort
@@ -111,7 +125,8 @@ Section "-Componenti e configurazione"
   ; 3. Firewall (facoltativo, amministratore)
   ${If} ${SectionIsSelected} ${SecFirewall}
     DetailPrint "Regola del firewall…"
-    ExecWait `powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "Start-Process powershell -Verb RunAs -Wait -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','\"$INSTDIR\regole_firewall_voicebridge.ps1\"','-Modalita','Locale','-Python','\"$INSTDIR\python\python.exe\"'"`
+    ; L'unico passo da amministratore, e solo se scelto: Windows chiede il permesso, nessuna finestra di comandi.
+    ExecShellWait "runas" "powershell.exe" '-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File "$INSTDIR\regole_firewall_voicebridge.ps1" -Modalita Locale -Python "$INSTDIR\python\python.exe"' SW_HIDE
   ${EndIf}
 
   ; 4. Configurazione guidata: fa parte del setup, si apre qui e il setup aspetta che finisca.

@@ -13,8 +13,22 @@ $ProgressPreference = "SilentlyContinue"   # la barra di Invoke-WebRequest ralle
 $Registro = Join-Path $env:LOCALAPPDATA "VoiceBridge\installazione.log"
 New-Item -ItemType Directory -Force -Path (Split-Path $Registro) | Out-Null
 
+# Il setup legge l'uscita di questo script e la mostra nel suo riquadro «Dettagli»: lì le lettere accentate
+# arriverebbero storpiate, quindi a schermo vanno senza accenti; il registro resta in UTF-8 con gli accenti.
+function Senza-Accenti([string]$Testo) {
+    $Testo = $Testo.Replace([string][char]0x2026, "...").Replace([string][char]0xAB, '"').Replace([string][char]0xBB, '"')
+    $Scomposto = $Testo.Normalize([Text.NormalizationForm]::FormD)
+    $Uscita = New-Object Text.StringBuilder
+    foreach ($Carattere in $Scomposto.ToCharArray()) {
+        $Categoria = [Globalization.CharUnicodeInfo]::GetUnicodeCategory($Carattere)
+        if ($Categoria -eq [Globalization.UnicodeCategory]::NonSpacingMark) { continue }
+        if ([int]$Carattere -lt 128) { [void]$Uscita.Append($Carattere) } else { [void]$Uscita.Append("?") }
+    }
+    $Uscita.ToString()
+}
+
 function Scrivi([string]$Testo, [string]$Colore = "Gray") {
-    Write-Host $Testo -ForegroundColor $Colore
+    Write-Host (Senza-Accenti $Testo) -ForegroundColor $Colore
     Add-Content -Path $Registro -Value ("{0:yyyy-MM-dd HH:mm:ss}  {1}" -f (Get-Date), $Testo) -Encoding UTF8
 }
 
@@ -39,6 +53,45 @@ function Verifica-Firma([string]$File, [string]$Firmatario) {
         Remove-Item -Force $File -ErrorAction SilentlyContinue
         throw "Firma NON valida per $(Split-Path -Leaf $File): stato $($Firma.Status), firmatario $Soggetto. File cancellato."
     }
-    $Impronta = (Get-FileHash -Algorithm SHA256 $File).Hash
+    $Impronta = Impronta-SHA256 $File
     Scrivi "  firma valida: $Soggetto  (SHA-256 $Impronta)" "Green"
+}
+
+# Solo classi .NET, niente moduli PowerShell caricati al volo: Expand-Archive e Get-FileHash vivono in moduli
+# script (Microsoft.PowerShell.Archive, parte di Utility) che su alcuni Windows non si caricano
+# (visto nella prima prova del setup in Windows Sandbox).
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+function Estrai-Zip([string]$Zip, [string]$Destinazione) {
+    if (Test-Path $Destinazione) { Remove-Item -Recurse -Force $Destinazione }
+    # ExtractToDirectory (.NET 4.6.2+) rifiuta le voci con ".." che uscirebbero dalla cartella (zip slip).
+    [IO.Compression.ZipFile]::ExtractToDirectory($Zip, $Destinazione)
+}
+
+function Impronta-SHA256([string]$File) {
+    $Algoritmo = [Security.Cryptography.SHA256]::Create()
+    $Flusso = [IO.File]::OpenRead($File)
+    try { ([BitConverter]::ToString($Algoritmo.ComputeHash($Flusso))).Replace("-", "") }
+    finally { $Flusso.Dispose(); $Algoritmo.Dispose() }
+}
+
+# Controllo iniziale: la verifica della firma è il cuore della sicurezza del setup. Se il comando non c'è,
+# meglio fermarsi subito con un messaggio chiaro che scaricare qualcosa senza poterlo verificare.
+function Controlla-Prerequisiti {
+    try {
+        Import-Module Microsoft.PowerShell.Security -ErrorAction Stop
+        $Prova = Get-AuthenticodeSignature -FilePath (Join-Path $PSHOME "powershell.exe")
+        if ($Prova.Status -ne "Valid") { throw "stato $($Prova.Status) sulla firma di powershell.exe" }
+    } catch {
+        throw "Windows non riesce a verificare le firme digitali ($($_.Exception.Message)): installazione fermata."
+    }
+}
+
+# Programmi esterni (python, pip, nvidia-smi): in Windows PowerShell 5.1, con $ErrorActionPreference = "Stop",
+# una qualsiasi riga scritta su stderr (anche un semplice avviso di pip) diventa un errore che ferma tutto.
+# Qui dentro si guarda solo il codice di uscita ($LASTEXITCODE).
+function Esegui-Esterno([scriptblock]$Blocco) {
+    $Prima = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try { & $Blocco } finally { $ErrorActionPreference = $Prima }
 }

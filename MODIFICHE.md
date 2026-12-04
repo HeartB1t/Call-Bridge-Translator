@@ -1,5 +1,19 @@
 # Modifiche
 
+## 1.7.1 — 4 dicembre 2026 (correzioni dalla prima prova del setup in Windows Sandbox)
+
+- **Il setup si fermava al passo 1/4** con "Expand-Archive … the module could not be loaded": lo zip di Python e
+  quello dei driver ora si estraggono con le classi .NET (`System.IO.Compression.ZipFile`), e l'impronta SHA-256 si
+  calcola con .NET invece di `Get-FileHash`. Nessuno script del setup dipende più da moduli PowerShell caricati al volo.
+- **Controllo iniziale**: prima di scaricare qualsiasi cosa il setup prova a verificare la firma di powershell.exe;
+  se Windows non ci riesce si ferma con un messaggio chiaro invece di scaricare file che non può verificare.
+- **Niente più finestra di comandi**: dopo Avanti tutto avviene dentro la finestra del setup, con l'avanzamento
+  riga per riga nel riquadro «Dettagli» e gli errori in un messaggio. Per il collaudo,
+  `VoiceBridge-Setup-1.7.1.exe /FINESTRA` mostra ancora la finestra di PowerShell e aspetta Invio sugli errori.
+- **Firewall** (opzione non spuntata): ora è Windows a chiedere il permesso di amministratore, senza finestra di comandi.
+- **pip e avvisi**: in Windows PowerShell 5.1 una riga di avviso di pip su stderr fermava l'installazione; ora conta
+  solo il codice di uscita.
+
 ## 1.7 — 3 dicembre 2026 (setup.exe pulito, compilato nel cloud)
 
 Richiesta di Fabio: un setup installabile senza chiavi, password, trascrizioni private né riferimenti a Trellix.
