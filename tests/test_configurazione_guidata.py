@@ -370,6 +370,36 @@ class TestProceduraGuidata(unittest.TestCase):
         self.assertIn("non si è acceso", ollama.dettaglio.text())
         self.assertTrue(ollama.azione.isEnabled())
 
+    def test_le_pagine_si_aggiornano_da_sole(self):
+        """Prova della 1.7.8: «dovrebbe essere un refresh in real time, non fare avanti e indietro»."""
+        import configura_voicebridge as cv
+
+        dispositivi = {"in": [], "out": ["Altoparlanti (Realtek(R) Audio)"]}
+        g = cv.ConfigurazioneGuidata(pc=ProfiloPC("", 0, 16), dispositivi=lambda: (dispositivi["in"], dispositivi["out"]))
+        self.addCleanup(g.deleteLater)
+        self.assertTrue(g._orologio.isActive())
+        audio = g.pagine[2]
+        audio.initializePage()
+        self.assertIn("Nessun microfono", audio.avvisi.text())
+        dispositivi["in"] = ["Microfono (Jabra Link 370)"]
+        audio.aggiorna_da_solo()
+        self.assertEqual(audio.microfono.currentText(), "Microfono (Jabra Link 370)")
+        self.assertNotIn("Nessun microfono", audio.avvisi.text())
+        cavi = g.pagine[1]
+        cavi.initializePage()
+        self.assertIn("✗", cavi.primo.text())
+        dispositivi["in"] = dispositivi["in"] + ["CABLE Output (VB-Audio Virtual Cable)"]
+        dispositivi["out"] = dispositivi["out"] + ["CABLE Input (VB-Audio Virtual Cable)"]
+        cavi.aggiorna_da_solo()
+        self.assertIn("✓", cavi.primo.text())
+        ollama = g.pagine[3]
+        with mock.patch.object(cv, "stato_ollama", return_value=("spento", [])):
+            ollama.initializePage()
+        self.assertIn("spento", ollama.stato.text())
+        with mock.patch.object(cv, "stato_ollama", return_value=("pronto", [])):
+            ollama.aggiorna_da_solo()
+        self.assertIn("✓", ollama.stato.text())
+
     def test_interprete_spento_spiegato(self):
         """1.7.2 in Sandbox: «una checkbox che non si clicca» senza sapere cosa fare."""
         import configura_voicebridge as cv

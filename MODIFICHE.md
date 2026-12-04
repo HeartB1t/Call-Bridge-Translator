@@ -9,6 +9,9 @@
 - **Avvia Ollama non resta più su «spento»** (prova della 1.7.8 sul PC): ricontrolla ogni secondo fino a 90 s e
   mette la spunta verde appena Ollama risponde; se non si accende lo dice e si può ripremere. Prima ricontrollava
   una volta sola dopo 4 s.
+- **Pagine che si aggiornano da sole**: cavi, microfono e cuffie, Ollama si ricontrollano ogni 3 secondi mentre
+  sono aperte (un dispositivo collegato, un cavo comparso, Ollama acceso): niente più Indietro e Avanti per vedere
+  la spunta verde. Le scelte fatte a mano nelle tendine restano.
 
 ## 1.7.8 — 4 dicembre 2026 (prova della 1.7.6 nella Sandbox con microfono)
 
