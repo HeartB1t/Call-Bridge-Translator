@@ -24,7 +24,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
-    QApplication, QCheckBox, QComboBox, QHBoxLayout, QLabel, QProgressBar, QPushButton, QTabWidget, QVBoxLayout,
+    QApplication, QComboBox, QHBoxLayout, QLabel, QProgressBar, QPushButton, QTabWidget, QVBoxLayout,
     QWidget, QWizard, QWizardPage,
 )
 
@@ -34,7 +34,7 @@ from vb.configurazione_iniziale import (
     scegli_motori, stato_ollama,
 )
 from vb.certificati import spiega_errore, usa_certificati_di_sistema
-from vb.finestra_impostazioni import dispositivi_audio
+from vb.finestra_impostazioni import Casella, dispositivi_audio
 from vb.tema import AMBRA, CARTA, DISATTIVO, FOGLIO_STILE, GRIGIO, SFONDO, TESTO, VERDE
 
 CARTELLA = Path(__file__).resolve().parent
@@ -107,6 +107,7 @@ class Pagina(QWizardPage):
         self.corpo = QVBoxLayout(self)
         self.corpo.setSpacing(10)
         intestazione = QLabel(titolo)
+        self.titolo_passo = intestazione
         intestazione.setObjectName("titoloPasso")
         intestazione.setStyleSheet(f"color: {TESTO}; font-size: 20px; font-weight: 600;")
         self.corpo.addWidget(intestazione)
@@ -604,10 +605,17 @@ class PaginaVideochiamata(Pagina):
     def __init__(self):
         super().__init__("6. Zoom, Teams, Meet", "Nell'app della videochiamata scegli questi dispositivi. "
                                                   "Si fa una volta sola.")
-        self.interprete = QCheckBox("Voglio sentire l'interlocutore in italiano in cuffia (modalità interprete)")
+        self.interprete = Casella("Voglio sentire l'interlocutore in italiano in cuffia (modalità interprete)")
         self.interprete.toggled.connect(self._mostra)
+        self.perche_spenta = _nota("", AMBRA)
+        self.vai_ai_cavi = QPushButton("< Torna ai cavi (passo 2)")
+        self.vai_ai_cavi.clicked.connect(self._torna_ai_cavi)
         self.schede = QTabWidget()
         self.corpo.addWidget(self.interprete)
+        riga = QHBoxLayout()
+        riga.addWidget(self.perche_spenta, 1)
+        riga.addWidget(self.vai_ai_cavi)
+        self.corpo.addLayout(riga)
         self.corpo.addWidget(self.schede, 1)
         self.avviso = _nota("", AMBRA)
         self.corpo.addWidget(self.avviso)
@@ -628,9 +636,23 @@ class PaginaVideochiamata(Pagina):
                 disposizione.addWidget(_nota("• " + riga, "#e6e6e6"))
             disposizione.addStretch(1)
             self.schede.addTab(pagina, app)
-        self.avviso.setText("Il secondo cavo non c'è: la modalità interprete resta spenta (vedi passo 2)."
-                            if g.proposta.manca_secondo_cavo else "")
-        self.avviso.setVisible(g.proposta.manca_secondo_cavo)
+        # Una casella spenta senza spiegazione sembra rotta: si dice perché e come accenderla.
+        manca = g.proposta.manca_secondo_cavo
+        self.perche_spenta.setText("La casella è spenta perché manca il secondo cavo (Hi-Fi Cable). Per accenderla: "
+                                   "torna al passo 2, premi «Installa Hi-Fi Cable» (e riavvia se lo chiede), poi "
+                                   "torna qui. Senza, Voice Bridge funziona lo stesso: traduce solo la tua voce."
+                                   if manca else "")
+        self.perche_spenta.setVisible(manca)
+        self.vai_ai_cavi.setVisible(manca)
+        self.avviso.setText("Il primo cavo (VB-Cable) non si vede ancora: i nomi qui sotto compariranno nell'app "
+                            "dopo averlo installato al passo 2 (e dopo il riavvio, se richiesto)."
+                            if g.proposta.manca_primo_cavo else "")
+        self.avviso.setVisible(g.proposta.manca_primo_cavo)
+
+    def _torna_ai_cavi(self):
+        w = self.guida
+        while w.currentId() > 1:
+            w.back()
 
     def validatePage(self):
         self.guida.interprete = self.interprete.isChecked() and not self.guida.proposta.manca_secondo_cavo
@@ -641,10 +663,11 @@ class PaginaVideochiamata(Pagina):
 
 class PaginaFine(Pagina):
     def __init__(self):
-        super().__init__("7. Fatto", "Salvo le impostazioni. Voice Bridge resta in «solo locale»: niente esce dal PC.")
-        self.riepilogo = _nota("", "#e6e6e6")
-        self.avvia = QCheckBox("Avvia Voice Bridge adesso")
-        self.avvia.setChecked(True)
+        super().__init__("7. Riepilogo", "Salvo le impostazioni. Voice Bridge resta in «solo locale»: niente esce dal PC.")
+        self.mancanze = _nota("", AMBRA)
+        self.corpo.addWidget(self.mancanze)
+        self.riepilogo = _nota("", TESTO)
+        self.avvia = Casella("Avvia Voice Bridge adesso", True)
         self.corpo.addWidget(self.riepilogo)
         self.corpo.addWidget(self.avvia)
         self.corpo.addWidget(_nota(
@@ -658,7 +681,9 @@ class PaginaFine(Pagina):
     def initializePage(self):
         g = self.guida
         nuove = g.impostazioni_finali()
-        righe = [f"Microfono: {nuove.microfono or 'predefinito'}",
+        audio = g.pagine[2]
+        nessun_microfono = audio.microfono.count() == 0
+        righe = [f"Microfono: {'nessuno trovato' if nessun_microfono else (nuove.microfono or 'predefinito')}",
                  f"Cuffie: {nuove.uscita_cuffie or 'predefinite'}",
                  f"Microfono virtuale (verso la call): {nuove.microfono_virtuale}",
                  f"Modalità interprete: {'sì, la call arriva da ' + nuove.cattura_loro if nuove.modalita_interprete else 'no'}",
@@ -666,6 +691,24 @@ class PaginaFine(Pagina):
                  f"Traduzione: Ollama {nuove.modello_ollama}",
                  f"Solo locale: {'sì' if nuove.solo_locale else 'no'}"]
         self.riepilogo.setText("\n".join(righe))
+        # Prima di dire «Fatto» si dice cosa manca, e dove sistemarlo.
+        manca = []
+        if g.proposta.manca_primo_cavo:
+            manca.append("il primo cavo (VB-Cable): passo 2, o riavvia il PC se l'hai appena installato")
+        if nessun_microfono:
+            manca.append("un microfono: collega le cuffie con microfono, poi passo 3")
+        if g.pagine[3].lavoro.in_corso or g.pagine[3]._stato not in ("pronto", ""):
+            manca.append("il modello di traduzione di Ollama: passo 4")
+        if not g.pagine[4].fatto:
+            manca.append("le voci e Whisper (riconoscimento vocale): passo 5, premi Scarica")
+        if manca:
+            self.titolo_passo.setText("7. Quasi fatto: manca qualcosa")
+            self.mancanze.setText("Prima di usare Voice Bridge manca:\n• " + "\n• ".join(manca) +
+                                  "\nPuoi salvare adesso e finire dopo: rilancia «Configura Voice Bridge» dal menu Start.")
+        else:
+            self.titolo_passo.setText("7. Fatto: tutto pronto")
+            self.mancanze.setText("")
+        self.mancanze.setVisible(bool(manca))
 
 
 class ConfigurazioneGuidata(QWizard):
@@ -683,6 +726,10 @@ class ConfigurazioneGuidata(QWizard):
             QProgressBar {{ color: {TESTO}; background: {CARTA}; border: 1px solid {DISATTIVO}; border-radius: 5px;
                             text-align: center; min-height: 18px; font-weight: 600; }}
             QProgressBar::chunk {{ background: #2F6FED; border-radius: 4px; }}
+            QTabBar::tab {{ background: {SFONDO}; color: {GRIGIO}; }}
+            QTabBar::tab:selected {{ background: {SFONDO}; color: {TESTO}; font-weight: 600; }}
+            QCheckBox {{ color: {TESTO}; }}
+            QCheckBox:disabled {{ color: {GRIGIO}; }}
         """)
         self.setMinimumSize(720, 520)
         self.setButtonText(QWizard.WizardButton.NextButton, "Avanti >")

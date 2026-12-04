@@ -28,7 +28,7 @@ ETICHETTE_FASE = {
     "sintesi": "Sintetizzo…",
     "riproduzione": "Parlo…",
     "errore": "Errore",
-    "spento": "Spento",
+    "spento": "Avvio…",
 }
 _TINTE_FASE = {"pronto": VERDE, "errore": ROSSO, "spento": GRIGIO}
 
@@ -857,7 +857,10 @@ class BarraSottotitoli(QWidget):
 
     def _testi_a_riposo(self) -> tuple[str, str]:
         if self._fase == "spento":
-            return "Traduzione non attiva.", "I sottotitoli compaiono qui appena il motore è pronto."
+            # "spento" c'è solo all'avvio e dopo un cambio di impostazioni: si dice cosa sta succedendo, non
+            # «non attiva» senza motivo (prova del setup 1.7.2). Se l'avvio fallisce arriva la fase "errore".
+            return ("Preparo la traduzione…",
+                    "Carico riconoscimento vocale e traduzione. La prima volta Whisper si scarica: qualche minuto.")
         if self._fase == "errore":
             return ("Traduzione ferma per un errore.",
                     "Il motivo è nella riga rossa. Le impostazioni si aprono dall'ingranaggio.")

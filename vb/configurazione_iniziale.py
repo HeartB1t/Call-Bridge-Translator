@@ -265,7 +265,9 @@ def istruzioni_videochiamata(p: PropostaDispositivi, interprete: bool) -> dict[s
     microfono = p.microfono_call or "CABLE Output (VB-Audio Virtual Cable)"
     altoparlante = (p.altoparlante_call or "Hi-Fi Cable Input (VB-Audio Hi-Fi Cable)") if interprete else (
         p.cuffie or "le tue cuffie")
-    comune = [f"Microfono: «{microfono}» (è la tua voce tradotta da Voice Bridge).",
+    nota_microfono = (" Compare nell'app solo dopo aver installato VB-Cable al passo 2." if not p.microfono_call
+                      else "")
+    comune = [f"Microfono: «{microfono}» (è la tua voce tradotta da Voice Bridge).{nota_microfono}",
               f"Altoparlante: «{altoparlante}»" + (" (così la call arriva a Voice Bridge, che te la fa sentire in "
                                                    "italiano in cuffia)." if interprete else ".")]
     filtri = "Disattiva la soppressione del rumore dell'app (o mettila su Bassa): taglia la voce sintetica."

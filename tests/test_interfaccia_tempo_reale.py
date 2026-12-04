@@ -305,16 +305,16 @@ class TestBarraFinestra(ProvaBarra):
     def test_prima_che_il_motore_parli_la_barra_non_si_dichiara_pronta(self):
         barra = self.chiudi_alla_fine(BarraSottotitoli(self.IMPOSTAZIONI, PonteEventi()))
         self.assertEqual(barra.fase, "spento")
-        self.assertEqual(barra.etichetta_fase.text(), "Spento")
+        self.assertEqual(barra.etichetta_fase.text(), "Avvio…")
         self.assertEqual(barra.punto_fase.tinta(), GRIGIO)
-        self.assertEqual(barra.riga_loro.text(), "Traduzione non attiva.")
+        self.assertEqual(barra.riga_loro.text(), "Preparo la traduzione…")
         self.assertNotIn("Ctrl+Space", barra.riga_originale.text())
         self.assertEqual(barra.height(), barra.sizeHint().height())
 
     def test_il_testo_a_riposo_segue_la_fase(self):
         self.assertIn("quando qualcuno parla", self.barra.riga_loro.text())
         self.ponte.stato("spento")
-        self.assertEqual(self.barra.riga_loro.text(), "Traduzione non attiva.")
+        self.assertEqual(self.barra.riga_loro.text(), "Preparo la traduzione…")
         self.ponte.stato("errore")
         self.assertEqual(self.barra.riga_loro.text(), "Traduzione ferma per un errore.")
         self.ponte.stato("pronto")
