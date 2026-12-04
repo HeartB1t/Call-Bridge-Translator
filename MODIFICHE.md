@@ -8,6 +8,20 @@
   «installato» e «non installato».
 - **Grafica**: titolo e descrizione di ogni passo sono testo chiaro sul fondo scuro (prima grigio chiaro su
   bianco, con il titolo sopra la freccia Indietro dello stile Aero); pulsanti disattivati leggibili.
+- **Hi-Fi Cable chiede il riavvio**: la configurazione lo dice chiaramente, offre «Riavvia ora e riprendi» (con
+  conferma, riavvio tra 10 s) e si riapre da sola dopo il riavvio dal passo dei cavi (RunOnce dell'utente).
+- **Finestra di Ollama**: dopo l'installazione l'app di Ollama viene chiusa e il motore si avvia nascosto
+  (`ollama serve`), così l'utente non vede una finestra vuota dietro la configurazione.
+- **Passo 3 senza microfono**: «Nessun microfono trovato. Collega… e premi Ricontrolla», pulsante Ricontrolla,
+  e la prova resta spenta finché non ci sono microfono e cuffie.
+- **Passo 4**: avanzamento in italiano ("Scarico il modello: 0,7 di 1,4 GB", "Verifico l'impronta SHA-256…")
+  invece di "pulling 3d0b790534fe"; percentuale leggibile sulla barra.
+- **Passo 5 bloccato da CERTIFICATE_VERIFY_FAILED** su un Windows appena installato: l'archivio dei certificati
+  radice è quasi vuoto e Windows scarica quello che manca solo quando verifica lui; Python con OpenSSL non lo fa.
+  Ora all'avvio (app, configurazione, collaudo) `truststore` fa verificare i certificati a Windows
+  (`vb/certificati.py`). La verifica non viene mai spenta. truststore era già nel lock con l'impronta.
+- **Errori in parole semplici**: niente più tracce tecniche nella configurazione (certificato, rete assente,
+  guardia di rete spiegati).
 
 ## 1.7.2 — 4 dicembre 2026 (correzioni dalla seconda e terza prova del setup in Windows Sandbox)
 

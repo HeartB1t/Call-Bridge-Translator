@@ -33,6 +33,7 @@ from vb.configurazione_iniziale import (
     avvia_ollama, impostazioni_proposte, istruzioni_videochiamata, proponi_dispositivi, rileva_pc, scarica_modello_ollama,
     scegli_motori, stato_ollama,
 )
+from vb.certificati import spiega_errore, usa_certificati_di_sistema
 from vb.finestra_impostazioni import dispositivi_audio
 from vb.tema import AMBRA, CARTA, DISATTIVO, FOGLIO_STILE, GRIGIO, SFONDO, TESTO, VERDE
 
@@ -76,8 +77,8 @@ class Lavoro:
             try:
                 esito = funzione(lambda t, f=None: self.segnali.avanzamento.emit(t, -1.0 if f is None else f))
                 self.segnali.fine.emit(True, esito or "")
-            except Exception as e:  # noqa: BLE001 - il messaggio va all'utente
-                self.segnali.fine.emit(False, f"{type(e).__name__}: {e}"[:400])
+            except Exception as e:  # noqa: BLE001 - il messaggio va all'utente, in parole semplici
+                self.segnali.fine.emit(False, spiega_errore(e))
 
         threading.Thread(target=corpo, daemon=True).start()
 
@@ -173,6 +174,10 @@ class PaginaCavi(Pagina):
             "Se il cavo non compare, riavvia il PC e rilancia questa configurazione.\n"
             "VB-Cable e Hi-Fi Cable sono software di VB-Audio (www.vb-cable.com), donationware: tutte le "
             "partecipazioni sono benvenute. Per l'uso in azienda VB-Audio chiede di acquistare la licenza."))
+        self.pulsante_riavvia = QPushButton("Riavvia ora e riprendi")
+        self.pulsante_riavvia.setObjectName("primario")
+        self.pulsante_riavvia.clicked.connect(self._riavvia)
+        self.pulsante_riavvia.hide()
         self.pulsante_sito = QPushButton("Apri il sito di VB-Audio")
         self.pulsante_sito.clicked.connect(self._apri_sito)
         self.pulsante_sito.hide()
@@ -184,6 +189,7 @@ class PaginaCavi(Pagina):
         self._tentativi = 0
         riga = QHBoxLayout()
         riga.addWidget(self.ricontrolla)
+        riga.addWidget(self.pulsante_riavvia)
         riga.addWidget(self.pulsante_sito)
         riga.addStretch(1)
         self.corpo.addLayout(riga)
@@ -260,19 +266,32 @@ class PaginaCavi(Pagina):
         if not self._manca(componente):
             self.esito.setText(f"✓ {nome} installato e pronto.")
             self.esito.setStyleSheet(f"color: {VERDE};")
-        elif self._tentativi < 12:
+        elif self._tentativi < 12 and not (componente == "hificable" and self._tentativi >= 4):
             self._tentativi += 1
             QTimer.singleShot(1000, self._verifica_cavo)
             return
         else:
             self._da_riavviare.add(componente)
             self.aggiorna()
-            self.esito.setText(f"{nome}: driver installato, ma Windows lo mostrerà solo dopo un riavvio. Puoi "
-                               "andare avanti; dopo il riavvio rilancia «Configura Voice Bridge» dal menu Start "
-                               "per finire i passi audio.")
+            riprendi_dopo_riavvio()
+            self.esito.setText(f"{nome}: driver installato. Per usarlo serve riavviare il PC: premi «Riavvia ora e "
+                               "riprendi» (salva prima il lavoro aperto). Dopo il riavvio questa configurazione si "
+                               "riapre da sola e riprende da qui.")
             self.esito.setStyleSheet(f"color: {AMBRA};")
+            self.pulsante_riavvia.show()
         self.pulsante_primo.setEnabled(True)
         self.pulsante_secondo.setEnabled(True)
+
+    def _riavvia(self):
+        from PySide6.QtWidgets import QMessageBox
+        risposta = QMessageBox.question(self, "Riavvia il PC", "Riavvio il PC tra 10 secondi? Salva prima il lavoro "
+                                        "aperto. Dopo il riavvio la configurazione riparte da sola.")
+        if risposta != QMessageBox.StandardButton.Yes:
+            return
+        riprendi_dopo_riavvio()
+        subprocess.Popen(["shutdown", "/r", "/t", "10", "/c", "Voice Bridge: riavvio per i cavi audio"],
+                         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        self.guida.reject()
 
     def _apri_sito(self):
         from PySide6.QtCore import QUrl
@@ -320,8 +339,8 @@ def installa_driver_vb(componente: str, avanza) -> str:
 
 class PaginaAudio(Pagina):
     def __init__(self):
-        super().__init__("3. Microfono e cuffie", "Ho scelto quelli che sembrano le tue cuffie. Fai la prova: parla "
-                                                   "3 secondi e ti riascolti in cuffia.")
+        super().__init__("3. Microfono e cuffie", "Scegli il microfono e le cuffie che usi in call, poi fai la prova: "
+                                                   "parli 3 secondi e ti riascolti in cuffia.")
         self.microfono = QComboBox()
         self.cuffie = QComboBox()
         for etichetta, tendina in (("Microfono", self.microfono), ("Cuffie", self.cuffie)):
@@ -334,15 +353,25 @@ class PaginaAudio(Pagina):
         self.avvisi = _nota("", AMBRA)
         self.prova = QPushButton("Prova: parla 3 secondi")
         self.prova.clicked.connect(self._prova)
+        self.ricontrolla = QPushButton("Ricontrolla")
+        self.ricontrolla.clicked.connect(self._ricontrolla)
         self.stato = _nota()
         self.barra = QProgressBar()
         self.barra.hide()
         self.lavoro = Lavoro(self.stato, self.barra, self._fine_prova)
         self.corpo.addWidget(self.avvisi)
-        self.corpo.addWidget(self.prova, 0, Qt.AlignmentFlag.AlignLeft)
+        riga = QHBoxLayout()
+        riga.addWidget(self.prova)
+        riga.addWidget(self.ricontrolla)
+        riga.addStretch(1)
+        self.corpo.addLayout(riga)
         self.corpo.addWidget(self.barra)
         self.corpo.addWidget(self.stato)
         self.corpo.addStretch(1)
+
+    def _ricontrolla(self):
+        self.guida.rileva_dispositivi()
+        self.initializePage()
 
     def initializePage(self):
         g = self.guida
@@ -355,8 +384,22 @@ class PaginaAudio(Pagina):
                 if not cavo_virtuale(n):
                     tendina.addItem(n)
             tendina.setCurrentText(scelto)
-        self.avvisi.setText("\n".join(g.proposta.avvisi))
-        self.avvisi.setVisible(bool(g.proposta.avvisi))
+        avvisi = list(g.proposta.avvisi)
+        manca_mic, mancano_cuffie = self.microfono.count() == 0, self.cuffie.count() == 0
+        if manca_mic:
+            avvisi.insert(0, "Nessun microfono trovato. Collega le cuffie con microfono (o un microfono) e premi "
+                             "Ricontrolla. Puoi anche andare avanti e sceglierlo dopo nelle impostazioni.")
+        if mancano_cuffie:
+            avvisi.insert(0, "Nessuna cuffia o altoparlante trovato. Collegali e premi Ricontrolla.")
+        self.avvisi.setText("\n".join(avvisi))
+        self.avvisi.setVisible(bool(avvisi))
+        self.prova.setEnabled(not (manca_mic or mancano_cuffie))
+        self.prova.setToolTip("Serve un microfono e delle cuffie" if not self.prova.isEnabled() else "")
+        if not (manca_mic or mancano_cuffie):
+            self.stato.setText("Ho scelto quelli che sembrano le tue cuffie: se non sono giusti cambiali qui sopra.")
+            self.stato.setStyleSheet(f"color: {GRIGIO};")
+        else:
+            self.stato.setText("")
 
     def validatePage(self):
         g = self.guida
@@ -391,7 +434,7 @@ class PaginaAudio(Pagina):
         self.lavoro.avvia(prova)
 
     def _fine_prova(self, ok: bool, esito: str):
-        self.prova.setEnabled(True)
+        self.prova.setEnabled(self.microfono.count() > 0 and self.cuffie.count() > 0)
         if not ok:
             self.stato.setText(f"Prova non riuscita: {esito}")
             self.stato.setStyleSheet(f"color: {AMBRA};")
@@ -549,7 +592,7 @@ class PaginaModelli(Pagina):
         self.fatto = ok
         self.stato.setText("")
         self.esito.setText("✓ Voci e Whisper pronti." if ok else
-                           f"Non riuscito: {messaggio}. Controlla la connessione e premi Scarica.")
+                           f"Scaricamento non riuscito. {messaggio} Poi premi Scarica.")
         self.esito.setStyleSheet(f"color: {VERDE if ok else AMBRA};")
         self.scarica.setVisible(not ok)
         self.completeChanged.emit()
@@ -637,6 +680,9 @@ class ConfigurazioneGuidata(QWizard):
         self.setStyleSheet(FOGLIO_STILE + f"""
             QWizard, QWizardPage {{ background: {SFONDO}; color: {TESTO}; }}
             QPushButton:disabled {{ color: {GRIGIO}; background: {CARTA}; border-color: {DISATTIVO}; }}
+            QProgressBar {{ color: {TESTO}; background: {CARTA}; border: 1px solid {DISATTIVO}; border-radius: 5px;
+                            text-align: center; min-height: 18px; font-weight: 600; }}
+            QProgressBar::chunk {{ background: #2F6FED; border-radius: 4px; }}
         """)
         self.setMinimumSize(720, 520)
         self.setButtonText(QWizard.WizardButton.NextButton, "Avanti >")
@@ -684,9 +730,32 @@ class ConfigurazioneGuidata(QWizard):
         super().accept()
 
 
+CHIAVE_RUNONCE = r"Software\Microsoft\Windows\CurrentVersion\RunOnce"
+NOME_RUNONCE = "VoiceBridgeConfigura"
+
+
+def riprendi_dopo_riavvio() -> bool:
+    """Chiede a Windows di riaprire la configurazione al prossimo accesso (RunOnce dell'utente, niente
+    amministratore; Windows cancella la voce da solo dopo averla usata)."""
+    if sys.platform != "win32":
+        return False
+    import winreg
+    pythonw = Path(sys.executable).with_name("pythonw.exe")
+    comando = f'"{pythonw if pythonw.is_file() else sys.executable}" "{Path(__file__).resolve()}" --dopo-riavvio'
+    try:
+        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, CHIAVE_RUNONCE) as chiave:
+            winreg.SetValueEx(chiave, NOME_RUNONCE, 0, winreg.REG_SZ, comando)
+        return True
+    except OSError:
+        return False
+
+
 def main() -> int:
+    usa_certificati_di_sistema()
     app = QApplication.instance() or QApplication(sys.argv)
     guida = ConfigurazioneGuidata()
+    if "--dopo-riavvio" in sys.argv:
+        guida.setStartId(1)   # si riparte dai cavi: si vede il ✓ e si prosegue
     guida.show()
     return app.exec()
 

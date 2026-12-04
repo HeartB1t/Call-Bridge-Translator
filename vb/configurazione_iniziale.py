@@ -303,12 +303,12 @@ def stato_ollama(indirizzo: str, modello: str, timeout: float = 3.0) -> tuple[st
 
 
 def avvia_ollama() -> bool:
-    """Avvia Ollama in background (l'app con l'icona vicino all'orologio, se c'è, altrimenti «ollama serve»)."""
+    """Avvia il motore di Ollama nascosto («ollama serve»). Non l'app «ollama app.exe»: le versioni recenti
+    aprono una finestra di chat che l'utente non deve vedere durante la configurazione (prova in Sandbox)."""
     eseguibile = trova_ollama()
     if not eseguibile:
         return False
-    app = os.path.join(os.path.dirname(eseguibile), "ollama app.exe")
-    comando = [app] if os.path.isfile(app) else [eseguibile, "serve"]
+    comando = [eseguibile, "serve"]
     flag = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NO_WINDOW", 0)
     try:
         subprocess.Popen(comando, creationflags=flag, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
@@ -316,6 +316,29 @@ def avvia_ollama() -> bool:
     except OSError:
         return False
     return True
+
+
+def _gb(byte: int) -> str:
+    return f"{byte / 1e9:.1f}".replace(".", ",")
+
+
+def testo_scaricamento(stato: str, fatto=None, totale=None) -> str:
+    """Lo stato di /api/pull in italiano semplice ("pulling 3d0b790534fe" non dice niente a nessuno)."""
+    if stato.startswith("pulling manifest"):
+        return "Preparo lo scaricamento del modello…"
+    if stato.startswith("pulling"):
+        if isinstance(fatto, int) and isinstance(totale, int) and totale > 0:
+            if totale < 50_000_000:
+                return "Scarico i file del modello…"
+            return f"Scarico il modello: {_gb(fatto)} di {_gb(totale)} GB"
+        return "Scarico il modello…"
+    if stato.startswith("verifying"):
+        return "Verifico l'impronta SHA-256 di quello che ho scaricato…"
+    if stato.startswith("writing") or stato.startswith("removing"):
+        return "Salvo il modello…"
+    if stato == "success":
+        return "Modello scaricato."
+    return stato[:120]
 
 
 def scarica_modello_ollama(indirizzo: str, modello: str, avanzamento=None, timeout: float = 30.0) -> None:
@@ -345,6 +368,6 @@ def scarica_modello_ollama(indirizzo: str, modello: str, avanzamento=None, timeo
             totale, fatto = ultimo.get("total"), ultimo.get("completed")
             frazione = fatto / totale if isinstance(totale, int) and isinstance(fatto, int) and totale > 0 else None
             if avanzamento:
-                avanzamento(str(ultimo.get("status", ""))[:120], frazione)
+                avanzamento(testo_scaricamento(str(ultimo.get("status", "")), fatto, totale), frazione)
     if ultimo.get("status") != "success":
         raise RuntimeError("Ollama ha chiuso lo scaricamento senza confermarlo")
