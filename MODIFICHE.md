@@ -6,6 +6,9 @@
   (riscarica, riverifica la firma, reinstalla) al posto di «Apri il sito di VB-Audio». Se Ollama manca, «Installa
   Ollama» lo installa da qui (stesso passo del setup: firma «Ollama» verificata, per l'utente, nascosto) al posto
   di aprire la pagina di Ollama.
+- **Avvia Ollama non resta più su «spento»** (prova della 1.7.8 sul PC): ricontrolla ogni secondo fino a 90 s e
+  mette la spunta verde appena Ollama risponde; se non si accende lo dice e si può ripremere. Prima ricontrollava
+  una volta sola dopo 4 s.
 
 ## 1.7.8 — 4 dicembre 2026 (prova della 1.7.6 nella Sandbox con microfono)
 

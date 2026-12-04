@@ -326,6 +326,50 @@ class TestProceduraGuidata(unittest.TestCase):
             self.assertTrue(cavi.pulsante_primo.isHidden())
             self.assertIn("sessione remota", cavi.esito.text())
 
+    def test_avvia_ollama_ricontrolla_finche_si_accende(self):
+        """1.7.8 sul PC: un solo ricontrollo dopo 4 s, Ollama acceso più tardi, pagina ferma su «spento»."""
+        import configura_voicebridge as cv
+
+        g = cv.ConfigurazioneGuidata(pc=ProfiloPC("", 0, 16), dispositivi=lambda: ([], []))
+        self.addCleanup(g.deleteLater)
+        ollama = next(p for p in g.pagine if isinstance(p, cv.PaginaOllama))
+        risposte = iter(["spento"] * 2 + ["spento"] * 6 + ["pronto"] * 5)
+        attese = []
+        with mock.patch.object(cv, "stato_ollama", side_effect=lambda *a, **k: (next(risposte), [])), \
+                mock.patch.object(cv, "avvia_ollama"), \
+                mock.patch.object(cv.QTimer, "singleShot", side_effect=lambda ms, f: attese.append(f)):
+            ollama.initializePage()
+            ollama._azione()
+            self.assertFalse(ollama.azione.isEnabled())
+            while attese:
+                attese.pop(0)()
+        self.assertIn("✓", ollama.stato.text())
+        self.assertTrue(ollama.azione.isEnabled())
+
+    def test_avvia_ollama_se_non_si_accende_lo_dice(self):
+        import configura_voicebridge as cv
+
+        g = cv.ConfigurazioneGuidata(pc=ProfiloPC("", 0, 16), dispositivi=lambda: ([], []))
+        self.addCleanup(g.deleteLater)
+        ollama = next(p for p in g.pagine if isinstance(p, cv.PaginaOllama))
+        orologio = [0.0]
+        attese = []
+
+        def aspetta(ms, f):
+            orologio[0] += ms / 1000
+            attese.append(f)
+
+        with mock.patch.object(cv, "stato_ollama", return_value=("spento", [])), \
+                mock.patch.object(cv, "avvia_ollama"), mock.patch("time.monotonic", side_effect=lambda: orologio[0]), \
+                mock.patch.object(cv.QTimer, "singleShot", side_effect=aspetta):
+            ollama.initializePage()
+            ollama._azione()
+            while attese:
+                attese.pop(0)()
+        self.assertLessEqual(orologio[0], cv.ATTESA_OLLAMA_S + 2)
+        self.assertIn("non si è acceso", ollama.dettaglio.text())
+        self.assertTrue(ollama.azione.isEnabled())
+
     def test_interprete_spento_spiegato(self):
         """1.7.2 in Sandbox: «una checkbox che non si clicca» senza sapere cosa fare."""
         import configura_voicebridge as cv
