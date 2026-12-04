@@ -246,3 +246,65 @@ def osserva_cartella(cartella: Path, etichetta: str, mb_attesi: int | None, avan
         if adesso - ultimo_cambio > ferma_dopo:
             testo += f" — nessun dato da {int(adesso - ultimo_cambio)} s: la rete sembra ferma, sto riprovando"
         avanzamento(testo, min(fatto / totale, 0.99) if totale else None)
+
+
+# ---------------------------------------------------------------------------------------------- Whisper
+
+_FILE_WHISPER = re.compile(r"^(config\.json|preprocessor_config\.json|model\.bin|tokenizer\.json|vocabulary\.[a-z]+)$")
+_REPO = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+
+
+def repo_whisper(nome: str) -> str:
+    try:
+        from faster_whisper.utils import _MODELS
+    except ImportError:  # pragma: no cover - faster_whisper c'è sempre dove gira Whisper
+        _MODELS = {}
+    repo = nome if "/" in nome else _MODELS.get(nome, f"Systran/faster-whisper-{nome}")
+    if not _REPO.match(repo):
+        raise ValueError(f"modello Whisper non valido: {nome}")
+    return repo
+
+
+def elenco_file_whisper(repo: str, timeout: float = 20.0, _apri=None) -> tuple[str, list[tuple[str, int, str | None]]]:
+    """(commit, [(nome, byte, sha256 o None)]) dall'API di Hugging Face, solo i file che servono a faster-whisper.
+    Per i file grandi (LFS) l'API dà lo SHA-256: lo scaricamento lo controlla."""
+    import json
+
+    url = f"https://huggingface.co/api/models/{repo}/revision/main?blobs=true"
+    apri = _apri or urllib.request.build_opener(urllib.request.ProxyHandler(), _Rinvii()).open
+    with apri(urllib.request.Request(url, headers={"User-Agent": "VoiceBridge"}), timeout=timeout) as r:
+        dati = json.loads(r.read(4_000_000))
+    commit = str(dati.get("sha", ""))
+    if not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise ErroreScaricamento("risposta di Hugging Face senza versione del modello")
+    file = []
+    for s in dati.get("siblings", []):
+        nome = str(s.get("rfilename", ""))
+        if not _FILE_WHISPER.match(nome):
+            continue
+        lfs = s.get("lfs") or {}
+        sha = lfs.get("sha256") if isinstance(lfs.get("sha256"), str) and re.fullmatch(r"[0-9a-f]{64}", lfs["sha256"]) else None
+        file.append((nome, int(lfs.get("size") or s.get("size") or 0), sha))
+    if not any(n == "model.bin" for n, _, _ in file):
+        raise ErroreScaricamento(f"nel modello {repo} manca model.bin")
+    return commit, file
+
+
+def scarica_whisper(nome: str, destinazione: Path, avanzamento=None, **opzioni) -> Path:
+    """Scarica il modello Whisper con lo stesso scaricatore delle voci (tempo massimo, ripresa, riapertura
+    delle connessioni lente, impronta). Prima della 1.7.7 passava da huggingface_hub, che non riapre le
+    connessioni lente: nella prova della 1.7.6 Whisper small è sceso a 50 kB/s per 23 minuti."""
+    repo = repo_whisper(nome)
+    destinazione = Path(destinazione)
+    destinazione.mkdir(parents=True, exist_ok=True)
+    if avanzamento:
+        avanzamento(f"Whisper {nome}: chiedo a Hugging Face l'elenco dei file…", None)
+    commit, file = elenco_file_whisper(repo)
+    for nome_file, byte, sha in sorted(file, key=lambda f: f[1]):  # i piccoli prima, model.bin per ultimo
+        percorso = destinazione / nome_file
+        if percorso.exists() and (sha is None or impronta(percorso) == sha):
+            continue
+        etichetta = f"Riconoscimento vocale (Whisper {nome})" if nome_file == "model.bin" else f"Whisper {nome}: {nome_file}"
+        scarica_file(f"https://huggingface.co/{repo}/resolve/{commit}/{nome_file}", percorso, etichetta,
+                     avanzamento, attesa=sha, **opzioni)
+    return destinazione

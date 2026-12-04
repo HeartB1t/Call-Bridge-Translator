@@ -180,6 +180,34 @@ class TestScaricaFile(unittest.TestCase):
             for nome in (f"{voce}.onnx", f"{voce}.onnx.json"):
                 self.assertRegex(s.IMPRONTE_VOCI.get(nome, ""), r"^[0-9a-f]{64}$", nome)
 
+    def test_elenco_whisper_dall_api(self):
+        import json
+        risposta = {"sha": "a" * 40, "siblings": [
+            {"rfilename": "model.bin", "lfs": {"sha256": "b" * 64, "size": 484_000_000}},
+            {"rfilename": "config.json", "size": 2000},
+            {"rfilename": "vocabulary.txt", "size": 400_000},
+            {"rfilename": "README.md"}, {"rfilename": "../evil.bin"}, {"rfilename": "sub/model.bin"}]}
+        commit, file = s.elenco_file_whisper("Systran/faster-whisper-small",
+                                             _apri=lambda req, timeout: _Risposta(json.dumps(risposta).encode()))
+        self.assertEqual(commit, "a" * 40)
+        self.assertEqual(sorted(n for n, _, _ in file), ["config.json", "model.bin", "vocabulary.txt"])
+        self.assertEqual(dict((n, h) for n, _, h in file)["model.bin"], "b" * 64)
+
+    def test_whisper_passa_dallo_stesso_scaricatore(self):
+        """1.7.6 in Sandbox: Whisper a 50 kB/s per 23 minuti, senza riaperture (passava da huggingface_hub)."""
+        chiamate = []
+        file = [("model.bin", 484_000_000, "b" * 64), ("config.json", 2000, None)]
+        with mock.patch.object(s, "elenco_file_whisper", return_value=("c" * 40, file)), \
+                mock.patch.object(s, "scarica_file", side_effect=lambda u, d, e, a=None, **k: chiamate.append((u, k))):
+            s.scarica_whisper("small", self.cartella / "whisper-small")
+        self.assertEqual(chiamate[0][0], "https://huggingface.co/Systran/faster-whisper-small/resolve/" + "c" * 40
+                         + "/config.json")
+        self.assertTrue(chiamate[1][0].endswith("/model.bin"))
+        self.assertEqual(chiamate[1][1]["attesa"], "b" * 64)
+        from vb import integrita_modelli
+        sorgente = Path(integrita_modelli.__file__).read_text(encoding="utf-8")
+        self.assertNotIn("download_model(", sorgente)
+
     def test_testo_leggibile(self):
         self.assertEqual(s.testo_avanzamento("Voce", 30_000_000, 60_000_000, 2_000_000),
                          "Voce: 30 di 60 MB (2,0 MB/s, circa 0 min 15 s)")

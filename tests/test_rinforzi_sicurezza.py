@@ -261,13 +261,13 @@ class TestIntegritaModelli(unittest.TestCase):
     def test_assicura_whisper_scarica_una_volta_e_poi_verifica(self):
         chiamate = []
 
-        def finto_download(nome, output_dir):
+        def finto_download(nome, output_dir, avanzamento=None):
             chiamate.append(nome)
             Path(output_dir).mkdir(parents=True, exist_ok=True)
             (Path(output_dir) / "model.bin").write_bytes(b"w")
 
         guardia = GuardiaRete()
-        with mock.patch("faster_whisper.download_model", finto_download):
+        with mock.patch("vb.scaricamento.scarica_whisper", finto_download):
             p1 = im.assicura_whisper("small", guardia)
             p2 = im.assicura_whisper("small", guardia)
         self.assertEqual(p1, p2)

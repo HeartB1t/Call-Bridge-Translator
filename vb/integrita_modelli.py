@@ -85,14 +85,14 @@ def verifica_file_singoli(file: list[Path], cartella_manifest: Path) -> list[str
     return problemi
 
 
-def assicura_whisper(nome: str, guardia=None) -> str:
+def assicura_whisper(nome: str, guardia=None, avanzamento=None) -> str:
     """Scarica (una volta) il modello Whisper nella cartella di Voice Bridge e ne verifica l'integrità."""
     destinazione = cartella_modelli() / f"whisper-{nome}"
     if not (destinazione / "model.bin").exists():
-        from faster_whisper import download_model
+        from .scaricamento import scarica_whisper
         contesto = guardia.consenti_download() if guardia else _nullo()
         with contesto:
-            download_model(nome, output_dir=str(destinazione))
+            scarica_whisper(nome, destinazione, avanzamento)
         registra(destinazione)
     problemi = verifica(destinazione)
     if problemi:
