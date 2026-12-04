@@ -120,6 +120,12 @@ class TestScaricaFile(unittest.TestCase):
         self.assertIn("/it/it_IT/paola/medium/it_IT-paola-medium.onnx?", indirizzi[0])
         self.assertTrue(indirizzi[1].split("?")[0].endswith(".onnx.json"))
 
+    def test_voci_predefinite_hanno_l_impronta(self):
+        from scarica_voci_piper import VOCI_PREDEFINITE
+        for voce in VOCI_PREDEFINITE.values():
+            for nome in (f"{voce}.onnx", f"{voce}.onnx.json"):
+                self.assertRegex(s.IMPRONTE_VOCI.get(nome, ""), r"^[0-9a-f]{64}$", nome)
+
     def test_testo_leggibile(self):
         self.assertEqual(s.testo_avanzamento("Voce", 30_000_000, 60_000_000, 2_000_000),
                          "Voce: 30 di 60 MB (2,0 MB/s, circa 0 min 15 s)")

@@ -1,6 +1,6 @@
 # Modifiche
 
-## 1.7.5 — in preparazione (passo 5 fermo 13 minuti nella prova della 1.7.3)
+## 1.7.5 — 4 dicembre 2026 (passo 5 fermo 13 minuti nella prova della 1.7.3)
 
 - **Voci Piper con uno scaricatore proprio** (`vb/scaricamento.py`) al posto di `piper.download_voices`, che
   usava urlopen senza tempo massimo e scriveva subito il file finale: ora 30 s senza dati = nuovo tentativo che
