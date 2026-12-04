@@ -1,6 +1,6 @@
 # Modifiche
 
-## 1.7.10 — in preparazione (prova della 1.7.9 sul PC vero)
+## 1.7.10 — 4 dicembre 2026 (prova della 1.7.9 sul PC vero)
 
 - **Regola del firewall «solo locale»** (causa di CUDA non installato: pip fermato da «WinError 10051 rete non
   raggiungibile»):
