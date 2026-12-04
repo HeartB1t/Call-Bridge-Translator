@@ -40,8 +40,7 @@ from vb.tema import AMBRA, CARTA, DISATTIVO, FOGLIO_STILE, GRIGIO, SFONDO, TESTO
 
 CARTELLA = Path(__file__).resolve().parent
 INSTALLA_DRIVER = CARTELLA / "installatore" / "installa_driver.ps1"
-PAGINA_DRIVER_VB = "https://vb-audio.com/Cable/"
-PAGINA_OLLAMA = "https://ollama.com/download/windows"
+INSTALLA_DIPENDENZE = CARTELLA / "installatore" / "installa_dipendenze.ps1"
 
 
 def _nota(testo: str = "", colore: str = GRIGIO) -> QLabel:
@@ -180,8 +179,9 @@ class PaginaCavi(Pagina):
         self.pulsante_riavvia.setObjectName("primario")
         self.pulsante_riavvia.clicked.connect(self._riavvia)
         self.pulsante_riavvia.hide()
-        self.pulsante_sito = QPushButton("Apri il sito di VB-Audio")
-        self.pulsante_sito.clicked.connect(self._apri_sito)
+        # Mai rimandare al sito: dopo un errore si riprova da qui, da capo.
+        self.pulsante_sito = QPushButton("Riprova")
+        self.pulsante_sito.clicked.connect(self._riprova)
         self.pulsante_sito.hide()
         self.avviso_remota = _nota(cavi_in_attesa.SESSIONE_REMOTA)
         self.avviso_remota.setStyleSheet(f"color: {AMBRA};")
@@ -248,8 +248,7 @@ class PaginaCavi(Pagina):
             self.aggiorna()
             return
         if sys.platform != "win32" or not INSTALLA_DRIVER.is_file():
-            self.esito.setText("Qui l'installazione automatica non è disponibile: usa «Apri il sito di VB-Audio».")
-            self.pulsante_sito.show()
+            self.esito.setText("Qui l'installazione automatica non è disponibile: rilancia il setup di Voice Bridge.")
             return
         self.pulsante_primo.setEnabled(False)
         self.pulsante_secondo.setEnabled(False)
@@ -268,7 +267,8 @@ class PaginaCavi(Pagina):
         if not ok:
             self.pulsante_primo.setEnabled(True)
             self.pulsante_secondo.setEnabled(True)
-            self.esito.setText(f"{messaggio}\nPuoi riprovare, oppure installarlo a mano dal sito e poi premere Ricontrolla.")
+            self.esito.setText(f"{messaggio}\nPremi «Riprova»: riscarico il driver, verifico di nuovo la firma e lo "
+                               "reinstallo. Se continua a non riuscire, controlla la connessione a internet.")
             self.esito.setStyleSheet(f"color: {AMBRA};")
             self.pulsante_sito.show()
             self.aggiorna()
@@ -321,10 +321,9 @@ class PaginaCavi(Pagina):
                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         self.guida.reject()
 
-    def _apri_sito(self):
-        from PySide6.QtCore import QUrl
-        from PySide6.QtGui import QDesktopServices
-        QDesktopServices.openUrl(QUrl(PAGINA_DRIVER_VB))
+    def _riprova(self):
+        if self._in_verifica:
+            self._installa(self._in_verifica)
 
 
 def _ultimo_errore_del_registro() -> str:
@@ -361,6 +360,24 @@ def installa_driver_vb(componente: str, avanza) -> str:
         raise RuntimeError(f"L'installazione di {nome} non è finita in 15 minuti.")
     motivo = _ultimo_errore_del_registro()
     raise RuntimeError(f"{nome} non installato" + (f": {motivo}" if motivo else "."))
+
+
+def installa_ollama(avanza) -> str:
+    """Solo il passo 4 di installa_dipendenze.ps1 (scarica, verifica la firma «Ollama», installa per l'utente),
+    nascosto e senza amministratore."""
+    if sys.platform != "win32" or not INSTALLA_DIPENDENZE.is_file():
+        raise RuntimeError("qui l'installazione automatica non è disponibile: rilancia il setup di Voice Bridge.")
+    avanza("Scarico Ollama, verifico la firma e lo installo (qualche minuto)…")
+    comando = ["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden",
+               "-File", str(INSTALLA_DIPENDENZE), "-Cartella", str(CARTELLA), "-SoloOllama"]
+    try:
+        esito = subprocess.run(comando, timeout=1200, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except subprocess.TimeoutExpired:
+        raise RuntimeError("l'installazione non è finita in 20 minuti.") from None
+    if esito.returncode != 0:
+        motivo = _ultimo_errore_del_registro()
+        raise RuntimeError((motivo.rstrip(".") + ".") if motivo else "errore durante l'installazione.")
+    return "Ollama installato."
 
 
 # ---------------------------------------------------------------------------------------------- 3. microfono e cuffie
@@ -507,7 +524,7 @@ class PaginaOllama(Pagina):
         g = self.guida
         self._stato, _ = stato_ollama(g.imp.indirizzo_ollama, g.motori.modello_ollama)
         testi = {
-            "assente": ("✗ Ollama non è installato.", "Apri la pagina di Ollama"),
+            "assente": ("✗ Ollama non è installato.", "Installa Ollama"),
             "spento": ("✗ Ollama è installato ma spento.", "Avvia Ollama"),
             "senza_modello": (f"✗ Ollama è acceso ma manca il modello {g.motori.modello_ollama}.",
                               f"Scarica {g.motori.modello_ollama}"),
@@ -523,11 +540,9 @@ class PaginaOllama(Pagina):
     def _azione(self):
         g = self.guida
         if self._stato == "assente":
-            from PySide6.QtCore import QUrl
-            from PySide6.QtGui import QDesktopServices
-            QDesktopServices.openUrl(QUrl(PAGINA_OLLAMA))
-            self.dettaglio.setText("Installa Ollama, poi torna qui: controllo da solo ogni 5 secondi.")
-            QTimer.singleShot(5000, self._ricontrolla_fino_a_installato)
+            # Prima apriva la pagina di Ollama: ora lo installa da qui, con la firma verificata, come il setup.
+            self.azione.setEnabled(False)
+            self.lavoro.avvia(installa_ollama)
         elif self._stato == "spento":
             avvia_ollama()
             self.dettaglio.setText("Avvio Ollama…")
@@ -537,15 +552,18 @@ class PaginaOllama(Pagina):
             modello = g.motori.modello_ollama
             self.lavoro.avvia(lambda av: scarica_modello_ollama(g.imp.indirizzo_ollama, modello, av, timeout=60))
 
-    def _ricontrolla_fino_a_installato(self):
-        if not self.isVisible():
-            return
-        self.aggiorna()
-        if self._stato == "assente":
-            QTimer.singleShot(5000, self._ricontrolla_fino_a_installato)
-
     def _fine(self, ok: bool, messaggio: str):
         self.azione.setEnabled(True)
+        if self._stato == "assente":
+            if ok:
+                avvia_ollama()
+                self.dettaglio.setText("Ollama installato: lo accendo…")
+                QTimer.singleShot(4000, self.aggiorna)
+            else:
+                self.dettaglio.setText(f"Installazione di Ollama non riuscita: {messaggio} Premi di nuovo "
+                                       "«Installa Ollama» per riprovare.")
+                self.aggiorna()
+            return
         self.dettaglio.setText("Modello scaricato." if ok else f"Scaricamento non riuscito: {messaggio}")
         self.aggiorna()
 

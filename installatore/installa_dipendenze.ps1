@@ -14,6 +14,7 @@
 param(
     [string]$Cartella = (Split-Path -Parent $PSScriptRoot),
     [switch]$SenzaOllama,
+    [switch]$SoloOllama,  # dalla configurazione guidata, se Ollama manca: solo il passo 4, senza amministratore
     [switch]$Finestra   # solo per il collaudo: setup lanciato con /FINESTRA, la finestra aspetta Invio sugli errori
 )
 . (Join-Path $PSScriptRoot "comune.ps1")
@@ -27,6 +28,7 @@ try {
     Scrivi "=== Voice Bridge: installazione dei componenti ===" "Cyan"
     Controlla-Prerequisiti
 
+    if (-not $SoloOllama) {
     # ---- 1. Python privato
     if (Test-Path $Python) {
         Scrivi "1/4 Python già presente: $Python" "Green"
@@ -69,6 +71,7 @@ try {
         Scrivi "3/4 Nessuna scheda NVIDIA: niente CUDA, Voice Bridge userà il processore." "Yellow"
     }
 
+    }
     # ---- 4. Ollama
     $Ollama = Get-Command ollama -ErrorAction SilentlyContinue
     if (-not $Ollama) { $Ollama = Get-Item "$env:LOCALAPPDATA\Programs\Ollama\ollama.exe" -ErrorAction SilentlyContinue }
