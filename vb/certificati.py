@@ -30,6 +30,11 @@ def usa_certificati_di_sistema() -> bool:
     return True
 
 
+FIREWALL = ("Il firewall di Windows blocca Voice Bridge verso Internet (la regola «solo locale» scelta nel setup). "
+            "Per scaricare qualcosa o usare i servizi cloud rilancia il setup: toglie la regola, scarica e la rimette "
+            "alla fine solo se la lasci spuntata.")
+
+
 def spiega_errore(errore: BaseException) -> str:
     """Un messaggio per l'utente al posto della traccia tecnica."""
     testo = f"{type(errore).__name__}: {errore}"
@@ -39,6 +44,8 @@ def spiega_errore(errore: BaseException) -> str:
         return ("Windows non è riuscito a verificare il certificato del sito da cui scarico. Di solito succede "
                 "su un PC appena installato o con l'ora sbagliata: controlla che data e ora di Windows siano "
                 "giuste, poi riprova.")
+    if "10051" in testo or "10065" in testo or "rete non raggiungibile" in testo.lower():
+        return FIREWALL
     if any(s in testo for s in ("getaddrinfo failed", "Name or service not known", "No address associated",
                                 "timed out", "Connection refused", "Network is unreachable", "10060", "10061")):
         return "Non riesco a raggiungere il sito: controlla che il PC sia collegato a internet e riprova."

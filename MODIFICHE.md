@@ -1,5 +1,18 @@
 # Modifiche
 
+## 1.7.10 — in preparazione (prova della 1.7.9 sul PC vero)
+
+- **Regola del firewall «solo locale»** (causa di CUDA non installato: pip fermato da «WinError 10051 rete non
+  raggiungibile»):
+  - ora copre anche **pythonw.exe**, cioè la barra e la configurazione; prima copriva solo python.exe, quindi
+    bloccava pip e il collaudo ma non l'app;
+  - il setup la crea **per ultima**, dopo la configurazione guidata (che scarica Whisper, voci e CUDA);
+  - se una regola di un'installazione precedente c'è già, il setup la toglie all'inizio (Windows chiede il
+    permesso) e la rimette alla fine solo se l'opzione resta spuntata.
+- Errore «rete non raggiungibile» (10051) riconosciuto: a video si dice che è il firewall e come fare.
+- Librerie CUDA dalla configurazione: il testo di pip va nel registro di installazione, a video un messaggio
+  semplice; un secondo tentativo automatico (non con il firewall, dove non servirebbe); punto prima di «Senza».
+
 ## 1.7.9 — 4 dicembre 2026 (prova della 1.7.8 sul PC vero)
 
 - **Mai più pagine web dalla configurazione**: se l'installazione di un cavo non riesce, il pulsante è «Riprova»

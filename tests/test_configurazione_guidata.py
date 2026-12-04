@@ -430,6 +430,39 @@ class TestProceduraGuidata(unittest.TestCase):
         self.assertTrue(pc.isComplete())
         self.assertIn("large-v3-turbo", pc.scelta.text())
 
+    def test_cuda_errore_di_pip_mai_a_video_e_firewall_riconosciuto(self):
+        """1.7.9 sul PC: a video «ERROR: No matching distribution found…»; la causa era la regola del firewall."""
+        import subprocess as sp
+
+        import configura_voicebridge as cv
+        from vb.certificati import FIREWALL, spiega_errore
+
+        pip_bloccato = sp.CompletedProcess([], 1, "", "WARNING: Retrying ... [WinError 10051] Tentativo di eseguire "
+                                           "un'operazione su una rete non raggiungibile\nERROR: No matching distribution "
+                                           "found for nvidia-cublas-cu12==12.9.2.10")
+        pip_rotto = sp.CompletedProcess([], 1, "", "ERROR: No matching distribution found for nvidia-cublas-cu12")
+        with mock.patch.object(cv.subprocess, "run", return_value=pip_bloccato) as run:
+            with self.assertRaises(RuntimeError) as e:
+                cv.installa_librerie_cuda(lambda *a: None)
+        self.assertEqual(str(e.exception), FIREWALL)
+        self.assertEqual(run.call_count, 1, "con il firewall riprovare non serve")
+        with mock.patch.object(cv.subprocess, "run", return_value=pip_rotto) as run:
+            with self.assertRaises(RuntimeError) as e:
+                cv.installa_librerie_cuda(lambda *a: None)
+        self.assertNotIn("No matching", str(e.exception))
+        self.assertEqual(run.call_count, 2)
+        self.assertEqual(spiega_errore(OSError("[WinError 10051] rete non raggiungibile")), FIREWALL)
+        registro = Path(os.environ["LOCALAPPDATA"]) / "VoiceBridge" / "installazione.log"
+        self.assertIn("No matching distribution", registro.read_text(encoding="utf-8"))
+
+    def test_messaggio_cuda_con_il_punto(self):
+        import configura_voicebridge as cv
+
+        g = cv.ConfigurazioneGuidata(pc=ProfiloPC("", 0, 16), dispositivi=lambda: ([], []))
+        self.addCleanup(g.deleteLater)
+        g.pagine[0]._cuda_finito(False, "non riuscito")
+        self.assertIn("non riuscito. Senza", g.pagine[0].cuda.text())
+
     def test_interprete_spento_spiegato(self):
         """1.7.2 in Sandbox: «una checkbox che non si clicca» senza sapere cosa fare."""
         import configura_voicebridge as cv
@@ -552,6 +585,16 @@ class TestMessaggiChiari(unittest.TestCase):
 class TestFileDelSetup(unittest.TestCase):
     """Lo script NSIS e il pacchetto: file citati presenti, verifiche non saltate, niente di personale dentro."""
     CARTELLA = RADICE / "installatore"
+
+    def test_firewall_dopo_la_configurazione_e_anche_su_pythonw(self):
+        """1.7.9 sul PC: la regola (creata prima della configurazione, solo su python.exe) bloccava pip e non l'app."""
+        nsi = (self.CARTELLA / "VoiceBridge.nsi").read_text(encoding="utf-8")
+        self.assertLess(nsi.index("configura_voicebridge.py\"'"), nsi.index("-Modalita Locale"))
+        self.assertLess(nsi.index("-Modalita Rimuovi"), nsi.index("installa_dipendenze.ps1\" -Cartella"))
+        regola = (RADICE / "regole_firewall_voicebridge.ps1").read_text(encoding="utf-8-sig")
+        self.assertIn('"pythonw.exe"', regola)
+        self.assertIn('"$PowerShell"', nsi)
+        self.assertNotIn("'powershell.exe", nsi)
 
     def test_i_file_citati_esistono(self):
         nsi = (self.CARTELLA / "VoiceBridge.nsi").read_text(encoding="utf-8")

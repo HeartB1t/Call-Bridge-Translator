@@ -108,6 +108,16 @@ FunctionEnd
 
 Section "-Componenti e configurazione"
   Call TrovaPowerShell
+  ; 0. Una regola «solo locale» lasciata da un'installazione precedente bloccherebbe pip e gli scaricamenti dei
+  ;    modelli (prova della 1.7.9: «WinError 10051 rete non raggiungibile»). Se c'è la tolgo ora (Windows chiede
+  ;    il permesso) e, se la scelta resta, la rimetto alla fine.
+  nsExec::ExecToStack `"$PowerShell" -NoProfile -NonInteractive -Command "if (Get-NetFirewallRule -DisplayName 'VoiceBridge - blocco uscita non locale' -ErrorAction SilentlyContinue) { exit 1 }; exit 0"`
+  Pop $4
+  Pop $5
+  ${If} $4 == 1
+    DetailPrint "Tolgo per ora la regola del firewall di Voice Bridge (la rimetto alla fine, se scelta)…"
+    ExecShellWait "runas" "$PowerShell" '-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File "$INSTDIR\regole_firewall_voicebridge.ps1" -Modalita Rimuovi' SW_HIDE
+  ${EndIf}
   ; 1. Python, librerie, CUDA, Ollama. PowerShell gira nascosto e ogni riga che scrive compare qui, nel riquadro
   ;    «Dettagli» del setup. Solo per il collaudo: VoiceBridge-Setup.exe /FINESTRA lo mostra in una sua finestra.
   StrCpy $0 ""
@@ -139,17 +149,19 @@ Section "-Componenti e configurazione"
     CreateShortcut "$DESKTOP\${NOME}.lnk" "$INSTDIR\python\pythonw.exe" '"$INSTDIR\voice_bridge.py"' "$INSTDIR\dati\voicebridge.ico" 0
   ${EndIf}
 
-  ; 3. Firewall (facoltativo, amministratore)
+  ; 3. Configurazione guidata: fa parte del setup, si apre qui e il setup aspetta che finisca. Scarica Whisper,
+  ;    voci ed eventualmente CUDA: per questo la regola del firewall arriva DOPO.
+  DetailPrint "Configurazione guidata…"
+  SetOutPath "$INSTDIR"
+  ExecWait '"$INSTDIR\python\pythonw.exe" "$INSTDIR\configura_voicebridge.py"'
+
+  ; 4. Firewall (facoltativo, amministratore), per ultimo. Prima della 1.7.10 si creava prima della configurazione
+  ;    e copriva solo python.exe: bloccava pip (CUDA non installabile) ma non l'app, che gira con pythonw.exe.
   ${If} ${SectionIsSelected} ${SecFirewall}
     DetailPrint "Regola del firewall…"
     ; L'unico passo da amministratore, e solo se scelto: Windows chiede il permesso, nessuna finestra di comandi.
     ExecShellWait "runas" "$PowerShell" '-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File "$INSTDIR\regole_firewall_voicebridge.ps1" -Modalita Locale -Python "$INSTDIR\python\python.exe"' SW_HIDE
   ${EndIf}
-
-  ; 4. Configurazione guidata: fa parte del setup, si apre qui e il setup aspetta che finisca.
-  DetailPrint "Configurazione guidata…"
-  SetOutPath "$INSTDIR"
-  ExecWait '"$INSTDIR\python\pythonw.exe" "$INSTDIR\configura_voicebridge.py"'
 SectionEnd
 
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
