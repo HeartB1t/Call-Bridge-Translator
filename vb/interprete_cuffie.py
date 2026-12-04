@@ -253,7 +253,7 @@ def stesso_cavo(a: str, b: str) -> bool:
     return bool(cavo_a) and cavo_a == cavo_b
 
 
-COME_SI_FA = ("Installa VB-Audio Hi-Fi Cable (gratuito, vb-audio.com/Cable; va bene anche VB-Cable A+B), in Zoom/Teams "
+COME_SI_FA = ("Installa Hi-Fi Cable (gratuito) da «Configura Voice Bridge» (menu Start, passo 2), in Zoom/Teams "
               "imposta l'altoparlante su «Hi-Fi Cable Input» e in ⚙ › Interprete scegli «Hi-Fi Cable Output» "
               "come audio della call.")
 

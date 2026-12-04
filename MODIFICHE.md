@@ -1,5 +1,23 @@
 # Modifiche
 
+## 1.7.8 — 4 dicembre 2026 (prova della 1.7.6 nella Sandbox con microfono)
+
+- **Sessione remota o Windows Sandbox**: lì Windows mostra solo «Audio remoto» e i cavi virtuali non compaiono mai,
+  neanche dopo il riavvio (verificato: i driver sono installati e OK, ma non diventano dispositivi audio). La
+  configurazione e la barra ora lo riconoscono e lo dicono, invece di riproporre Installa o il riavvio.
+- **Cavo installato in attesa del riavvio**: lo stato ora resta in un file (con l'ora di avvio di Windows), quindi
+  riaprendo la configurazione non torna più «✗ non installato» e il pulsante Installa resta nascosto. Prima,
+  ripremendolo, la finestra di VB-Audio offriva «Remove».
+- **Barra senza il primo cavo**: parte lo stesso con traduzione e sottotitoli (la tua voce tradotta non va nella
+  call) e spiega perché: «dopo il riavvio», «sessione remota» o «configurazione, passo 2». Mai più il rimando al
+  sito di VB-Audio; sistemato anche il punto mancante prima di «Per sistemarlo».
+- **Whisper small e large-v3-turbo fissati nel codice**: versione (commit) e SHA-256 di ogni file, anche config,
+  tokenizer e vocabolario; niente più impronte lette dalla stessa fonte del file. Gli altri modelli scelti a
+  mano continuano con l'elenco dall'API.
+- **Regola del picco con soglia**: si riapre per «crollo rispetto al picco» solo sotto 1 MB/s (nella prova della
+  1.7.7 riapriva anche a 3700 kB/s).
+- Testi di aiuto sul secondo cavo: rimandano alla configurazione, non al sito.
+
 ## 1.7.7 — 4 dicembre 2026 (Whisper a 50 kB/s per 23 minuti nella prova della 1.7.6)
 
 - **Scaricamento più reattivo** (dalle misure della 1.7.6 sul PC: riaperture utili, ma decise tardi): velocità

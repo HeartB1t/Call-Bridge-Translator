@@ -199,14 +199,48 @@ class TestScaricaFile(unittest.TestCase):
         file = [("model.bin", 484_000_000, "b" * 64), ("config.json", 2000, None)]
         with mock.patch.object(s, "elenco_file_whisper", return_value=("c" * 40, file)), \
                 mock.patch.object(s, "scarica_file", side_effect=lambda u, d, e, a=None, **k: chiamate.append((u, k))):
-            s.scarica_whisper("small", self.cartella / "whisper-small")
-        self.assertEqual(chiamate[0][0], "https://huggingface.co/Systran/faster-whisper-small/resolve/" + "c" * 40
+            s.scarica_whisper("medium", self.cartella / "whisper-medium")
+        self.assertEqual(chiamate[0][0], "https://huggingface.co/Systran/faster-whisper-medium/resolve/" + "c" * 40
                          + "/config.json")
         self.assertTrue(chiamate[1][0].endswith("/model.bin"))
         self.assertEqual(chiamate[1][1]["attesa"], "b" * 64)
         from vb import integrita_modelli
         sorgente = Path(integrita_modelli.__file__).read_text(encoding="utf-8")
         self.assertNotIn("download_model(", sorgente)
+
+    def test_whisper_predefiniti_fissati_nel_codice(self):
+        """Nota di sicurezza sulla 1.7.7: l'impronta letta dall'API viene dalla stessa fonte del file."""
+        for nome in ("small", "large-v3-turbo"):
+            chiamate = []
+            with mock.patch.object(s, "elenco_file_whisper", side_effect=AssertionError("niente API")), \
+                    mock.patch.object(s, "scarica_file", side_effect=lambda u, d, e, a=None, **k: chiamate.append((u, k))):
+                s.scarica_whisper(nome, self.cartella / f"whisper-{nome}")
+            repo, commit, file = s.WHISPER_FISSATI[nome]
+            self.assertEqual(len(chiamate), len(file))
+            for url, opzioni in chiamate:
+                self.assertTrue(url.startswith(f"https://huggingface.co/{repo}/resolve/{commit}/"), url)
+                self.assertRegex(opzioni["attesa"], r"^[0-9a-f]{64}$")   # anche config e vocabolario
+            self.assertTrue(chiamate[-1][0].endswith("/model.bin"))
+
+    def test_veloce_non_si_riapre_anche_se_sotto_il_quarto_del_picco(self):
+        """Prova della 1.7.7: riapertura a 3700 kB/s dopo un picco alto. Sopra 1 MB/s non si riapre."""
+        dati = b"q" * 40_000_000
+        richieste = []
+        t = [0.0]
+
+        class Calo(_Risposta):
+            def read(self, n=-1):
+                pezzo = io.BytesIO.read(self, n)
+                t[0] += len(pezzo) / (16_000_000 if self.tell() < 20_000_000 else 3_700_000)
+                return pezzo
+
+        def apri(req, timeout):
+            richieste.append(req.get_header("Range"))
+            return Calo(dati)
+
+        with mock.patch.object(s.time, "monotonic", side_effect=lambda: t[0]):
+            s.scarica_file(URL, self.cartella / "m.bin", "Whisper", None, _apri=apri)
+        self.assertEqual(len(richieste), 1)
 
     def test_testo_leggibile(self):
         self.assertEqual(s.testo_avanzamento("Voce", 30_000_000, 60_000_000, 2_000_000),

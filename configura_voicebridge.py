@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (
     QWidget, QWizard, QWizardPage,
 )
 
+from vb import cavi_in_attesa
 from vb import impostazioni as imp_mod
 from vb.configurazione_iniziale import (
     avvia_ollama, impostazioni_proposte, istruzioni_videochiamata, proponi_dispositivi, rileva_pc, scarica_modello_ollama,
@@ -182,10 +183,15 @@ class PaginaCavi(Pagina):
         self.pulsante_sito = QPushButton("Apri il sito di VB-Audio")
         self.pulsante_sito.clicked.connect(self._apri_sito)
         self.pulsante_sito.hide()
+        self.avviso_remota = _nota(cavi_in_attesa.SESSIONE_REMOTA)
+        self.avviso_remota.setStyleSheet(f"color: {AMBRA};")
+        self.avviso_remota.hide()
+        self.corpo.addWidget(self.avviso_remota)
         self.barra = QProgressBar()
         self.barra.hide()
         self.lavoro = Lavoro(self.esito, self.barra, self._driver_finito)
-        self._da_riavviare: set[str] = set()   # driver installati che Windows non mostra ancora
+        # driver installati che Windows non mostra ancora: dal file, così riaprendo la configurazione non si perde
+        self._da_riavviare: set[str] = cavi_in_attesa.in_attesa()
         self._in_verifica = ""                 # componente appena installato, in attesa di comparire
         self._tentativi = 0
         riga = QHBoxLayout()
@@ -205,28 +211,42 @@ class PaginaCavi(Pagina):
         g = self.guida
         g.rileva_dispositivi()
         p = g.proposta
-        if p.manca_primo_cavo and "vbcable" in self._da_riavviare:
-            self.primo.setText("⟳ Primo cavo (VB-Cable): installato, Windows lo mostrerà dopo il riavvio del PC.")
-            self.primo.setStyleSheet(f"color: {AMBRA};")
-        elif p.manca_primo_cavo:
-            self.primo.setText("✗ Primo cavo (VB-Cable): non installato. Senza, la call non sente la tua voce tradotta.")
-            self.primo.setStyleSheet(f"color: {AMBRA};")
-        else:
-            self.primo.setText(f"✓ Primo cavo: «{p.microfono_virtuale}»")
-            self.primo.setStyleSheet(f"color: {VERDE};")
-        if p.manca_secondo_cavo and "hificable" in self._da_riavviare:
-            self.secondo.setText("⟳ Secondo cavo (Hi-Fi Cable): installato, Windows lo mostrerà dopo il riavvio del PC.")
-            self.secondo.setStyleSheet(f"color: {AMBRA};")
-        elif p.manca_secondo_cavo:
-            self.secondo.setText("✗ Secondo cavo (Hi-Fi Cable): non installato. Serve solo per la modalità interprete.")
-            self.secondo.setStyleSheet(f"color: {AMBRA};")
-        else:
-            self.secondo.setText(f"✓ Secondo cavo: «{p.cattura_loro}»")
-            self.secondo.setStyleSheet(f"color: {VERDE};")
-        self.pulsante_primo.setVisible(p.manca_primo_cavo and "vbcable" not in self._da_riavviare)
-        self.pulsante_secondo.setVisible(p.manca_secondo_cavo and "hificable" not in self._da_riavviare)
+        remota = cavi_in_attesa.sessione_remota()
+        installati = cavi_in_attesa.gia_installati()
+        self._da_riavviare = cavi_in_attesa.in_attesa() | self._da_riavviare
+        righe = (("vbcable", p.manca_primo_cavo, self.primo, self.pulsante_primo, "Primo cavo (VB-Cable)",
+                  "Senza, la call non sente la tua voce tradotta.", p.microfono_virtuale, "Primo cavo"),
+                 ("hificable", p.manca_secondo_cavo, self.secondo, self.pulsante_secondo,
+                  "Secondo cavo (Hi-Fi Cable)", "Serve solo per la modalità interprete.", p.cattura_loro,
+                  "Secondo cavo"))
+        for componente, manca, riga, pulsante, nome, perche, visto, breve in righe:
+            if not manca:
+                if componente in self._da_riavviare:
+                    self._da_riavviare.discard(componente)
+                    cavi_in_attesa.togli(componente)
+                riga.setText(f"✓ {breve}: «{visto}»")
+                riga.setStyleSheet(f"color: {VERDE};")
+                pulsante.setVisible(False)
+                continue
+            installato = componente in self._da_riavviare or (remota and componente in installati)
+            if remota and installato:
+                # Desktop remoto o Sandbox: i cavi qui non si vedranno mai, neanche riavviando (verificato 4/12).
+                riga.setText(f"ℹ {nome}: installato, ma in questa sessione remota Windows non lo mostra.")
+            elif installato:
+                riga.setText(f"⟳ {nome}: installato, Windows lo mostrerà dopo il riavvio del PC.")
+            else:
+                riga.setText(f"✗ {nome}: non installato. {perche}")
+            riga.setStyleSheet(f"color: {AMBRA};")
+            pulsante.setVisible(not installato)
+        self.avviso_remota.setVisible(remota)
+        self.pulsante_riavvia.setVisible(bool(self._da_riavviare) and not remota)
 
     def _installa(self, componente: str):
+        if componente in cavi_in_attesa.in_attesa() or (
+                cavi_in_attesa.sessione_remota() and componente in cavi_in_attesa.gia_installati()):
+            # Già installato, manca solo il riavvio: rilanciare l'installatore di VB-Audio offrirebbe «Remove».
+            self.aggiorna()
+            return
         if sys.platform != "win32" or not INSTALLA_DRIVER.is_file():
             self.esito.setText("Qui l'installazione automatica non è disponibile: usa «Apri il sito di VB-Audio».")
             self.pulsante_sito.show()
@@ -273,7 +293,14 @@ class PaginaCavi(Pagina):
             return
         else:
             self._da_riavviare.add(componente)
+            cavi_in_attesa.segna(componente)
             self.aggiorna()
+            if cavi_in_attesa.sessione_remota():
+                self.esito.setText(f"{nome}: driver installato. " + cavi_in_attesa.SESSIONE_REMOTA)
+                self.esito.setStyleSheet(f"color: {AMBRA};")
+                self.pulsante_primo.setEnabled(True)
+                self.pulsante_secondo.setEnabled(True)
+                return
             riprendi_dopo_riavvio()
             self.esito.setText(f"{nome}: driver installato. Per usarlo serve riavviare il PC: premi «Riavvia ora e "
                                "riprendi» (salva prima il lavoro aperto). Dopo il riavvio questa configurazione si "

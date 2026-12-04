@@ -95,7 +95,7 @@ class _Lenta(Exception):
 
 
 def scarica_file(url: str, destinazione: Path, etichetta: str, avanzamento=None, ferma_dopo: float = 30.0,
-                 tentativi: int = 4, attesa: str | None = None, lenta_sotto: float = 150_000,
+                 tentativi: int = 4, attesa: str | None = None, lenta_sotto: float = 150_000, crollo_sotto: float = 1_000_000,
                  finestra: float = 5.0, riaperture: int = 8, _apri=None) -> Path:
     """Scarica `url` in `destinazione`. avanzamento(testo, frazione 0-1 o None). Solleva ErroreScaricamento.
 
@@ -103,7 +103,8 @@ def scarica_file(url: str, destinazione: Path, etichetta: str, avanzamento=None,
     stesso PC arriva in 55 s): la velocità è una media mobile sugli ultimi `finestra` secondi (non dall'inizio,
     che reagiva tardi e mostrava stime come «124 min»). Dopo i primi `finestra` secondi della connessione, se
     quella media scende sotto `lenta_sotto` byte/s, oppure sotto un quarto del picco della stessa connessione
-    (picco di almeno 600 kB/s), si chiude e si riapre riprendendo dal punto raggiunto, fino a `riaperture`
+    (picco di almeno 600 kB/s e media sotto `crollo_sotto`, 1 MB/s: nella prova della 1.7.7 la regola del picco
+    da sola riapriva anche a 3700 kB/s), si chiude e si riapre riprendendo dal punto raggiunto, fino a `riaperture`
     volte: spesso la nuova connessione finisce su un altro server del CDN e chiude il file in pochi secondi
     (misure sul PC: 3,5 s dopo la riapertura). Dopo l'ultima riapertura si continua com'è, senza fermarsi."""
     if not _host_ammesso(url):
@@ -153,7 +154,7 @@ def scarica_file(url: str, destinazione: Path, etichetta: str, avanzamento=None,
                         if durata >= finestra * 0.9:
                             picco = max(picco, velocita)
                             if adesso - inizio >= finestra and lente < riaperture and not (totale and fatto >= totale):
-                                if velocita < lenta_sotto or (picco >= 600_000 and velocita < picco / 4):
+                                if velocita < lenta_sotto or (picco >= 600_000 and velocita < min(picco / 4, crollo_sotto)):
                                     raise _Lenta(velocita)
                         if avanzamento and adesso - ultimo_avviso >= 0.5:
                             ultimo_avviso = adesso
@@ -254,11 +255,33 @@ _FILE_WHISPER = re.compile(r"^(config\.json|preprocessor_config\.json|model\.bin
 _REPO = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 
 
+# Modelli Whisper predefiniti fissati nel codice, come le voci: commit e SHA-256 di OGNI file (anche config,
+# tokenizer e vocabolario, per cui l'API di Hugging Face non dà l'impronta). Così una fonte compromessa non
+# basta: l'impronta non viene dalla stessa fonte del file. Misurati sul PC di prova il 4/12/2026.
+WHISPER_FISSATI: dict[str, tuple[str, str, tuple[tuple[str, int, str], ...]]] = {
+    "small": ("Systran/faster-whisper-small", "536b0662742c02347bc0e980a01041f333bce120", (
+        ("config.json", 2370, "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828"),
+        ("model.bin", 483546902, "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671"),
+        ("tokenizer.json", 2203239, "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"),
+        ("vocabulary.txt", 459861, "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"),
+    )),
+    "large-v3-turbo": ("mobiuslabsgmbh/faster-whisper-large-v3-turbo", "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf", (
+        ("config.json", 2263, "b0253ea6c0d3bea6b1e19e91a02acfd3b53f4467362efcb5a3e6b16c9b3a9b7e"),
+        ("model.bin", 1617884929, "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da"),
+        ("preprocessor_config.json", 340, "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711"),
+        ("tokenizer.json", 2710337, "297b13372ac43916285644fb9687add3cc62ee2a1adb60da3dc25cc94c1871fd"),
+        ("vocabulary.json", 1068114, "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1"),
+    )),
+}
+
+
 def repo_whisper(nome: str) -> str:
     try:
         from faster_whisper.utils import _MODELS
     except ImportError:  # pragma: no cover - faster_whisper c'è sempre dove gira Whisper
         _MODELS = {}
+    if nome in WHISPER_FISSATI:
+        return WHISPER_FISSATI[nome][0]
     repo = nome if "/" in nome else _MODELS.get(nome, f"Systran/faster-whisper-{nome}")
     if not _REPO.match(repo):
         raise ValueError(f"modello Whisper non valido: {nome}")
@@ -297,9 +320,13 @@ def scarica_whisper(nome: str, destinazione: Path, avanzamento=None, **opzioni) 
     repo = repo_whisper(nome)
     destinazione = Path(destinazione)
     destinazione.mkdir(parents=True, exist_ok=True)
-    if avanzamento:
-        avanzamento(f"Whisper {nome}: chiedo a Hugging Face l'elenco dei file…", None)
-    commit, file = elenco_file_whisper(repo)
+    if nome in WHISPER_FISSATI:
+        _, commit, file = WHISPER_FISSATI[nome]   # tutto fissato: niente API, ogni file ha la sua impronta
+    else:
+        # Modelli scelti a mano (medium, large-v3…): elenco dall'API, impronta solo per i file grandi.
+        if avanzamento:
+            avanzamento(f"Whisper {nome}: chiedo a Hugging Face l'elenco dei file…", None)
+        commit, file = elenco_file_whisper(repo)
     for nome_file, byte, sha in sorted(file, key=lambda f: f[1]):  # i piccoli prima, model.bin per ultimo
         percorso = destinazione / nome_file
         if percorso.exists() and (sha is None or impronta(percorso) == sha):

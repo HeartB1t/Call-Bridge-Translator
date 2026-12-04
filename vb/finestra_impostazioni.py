@@ -1016,7 +1016,7 @@ class FinestraImpostazioni(QDialog):
         virtuale = self.microfono_virtuale.currentData()
         if virtuale not in self._uscite_presenti:
             testo_cavo = ("Questo dispositivo non è presente sul PC. Senza VB-CABLE la voce tradotta non arriva "
-                          "alla chiamata: si installa da vb-audio.com/Cable.")
+                          "alla chiamata: si installa da «Configura Voice Bridge» (menu Start, passo 2).")
         elif virtuale == self.uscita_chiamata.currentData():
             testo_cavo = ("Il microfono virtuale non può coincidere con l'audio della chiamata: "
                           "la voce tradotta rientrerebbe nei sottotitoli come un'eco.")
