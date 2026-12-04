@@ -158,10 +158,23 @@ class PaginaCavi(Pagina):
             self.corpo.addLayout(riga)
         self.corpo.addWidget(_nota(
             "I driver si scaricano dal sito ufficiale di VB-Audio e si installano solo se la firma digitale è di "
-            "VB-Audio. Windows chiede il permesso di amministratore; nella finestra del driver premi «Install "
-            "Driver». Se dopo l'installazione il cavo non compare, riavvia il PC e rilancia questa configurazione. "
-            "VB-Cable e Hi-Fi Cable sono donationware: se li usi spesso, valuta una donazione all'autore."))
-        self.corpo.addWidget(self.ricontrolla, 0, Qt.AlignmentFlag.AlignLeft)
+            "VB-Audio, senza aprire pagine web: premi Installa e conferma le domande di Windows. VB-Cable si "
+            "installa da solo; per Hi-Fi Cable si apre la finestra di VB-Audio: premi «Install Driver» e chiudila. "
+            "Se il cavo non compare, riavvia il PC e rilancia questa configurazione.\n"
+            "VB-Cable e Hi-Fi Cable sono software di VB-Audio (www.vb-cable.com), donationware: tutte le "
+            "partecipazioni sono benvenute. Per l'uso in azienda VB-Audio chiede di acquistare la licenza."))
+        self.pulsante_sito = QPushButton("Apri il sito di VB-Audio")
+        self.pulsante_sito.clicked.connect(self._apri_sito)
+        self.pulsante_sito.hide()
+        self.barra = QProgressBar()
+        self.barra.hide()
+        self.lavoro = Lavoro(self.esito, self.barra, self._driver_finito)
+        riga = QHBoxLayout()
+        riga.addWidget(self.ricontrolla)
+        riga.addWidget(self.pulsante_sito)
+        riga.addStretch(1)
+        self.corpo.addLayout(riga)
+        self.corpo.addWidget(self.barra)
         self.corpo.addWidget(self.esito)
         self.corpo.addStretch(1)
 
@@ -189,23 +202,69 @@ class PaginaCavi(Pagina):
 
     def _installa(self, componente: str):
         if sys.platform != "win32" or not INSTALLA_DRIVER.is_file():
-            self.esito.setText(f"Scarica il driver da {PAGINA_DRIVER_VB} e installalo, poi premi Ricontrolla.")
+            self.esito.setText("Qui l'installazione automatica non è disponibile: usa «Apri il sito di VB-Audio».")
+            self.pulsante_sito.show()
             return
-        comando = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command",
-                   # -PassThru e WaitForExit: aspetta solo lo script, non i processi che lascia aperti
-                   # (Start-Process -Wait in PowerShell 5.1 aspetterebbe anche quelli).
-                   f"$p = Start-Process powershell -Verb RunAs -PassThru -ArgumentList "
-                   f"'-NoProfile','-ExecutionPolicy','Bypass','-File','\"{INSTALLA_DRIVER}\"','-Componente','{componente}'; "
-                   f"[void]$p.WaitForExit(900000)"]
-        self.esito.setText("Si apre la richiesta di amministratore e poi l'installazione del driver…")
-        QApplication.processEvents()
-        try:
-            subprocess.run(comando, timeout=900, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        except (OSError, subprocess.SubprocessError) as e:
-            self.esito.setText(f"Installazione non partita ({e}). Scarica il driver da {PAGINA_DRIVER_VB}.")
-            return
-        self.esito.setText("Fatto. Se il cavo non compare qui sopra, riavvia il PC e rilancia la configurazione.")
-        QTimer.singleShot(1500, self.aggiorna)
+        self.pulsante_primo.setEnabled(False)
+        self.pulsante_secondo.setEnabled(False)
+        self.pulsante_sito.hide()
+        self.esito.setStyleSheet(f"color: {GRIGIO};")
+        # Lo scaricamento e l'installazione girano in un thread: la finestra resta viva (prima della 1.7.2 si
+        # bloccava su «Non risponde» fino alla fine).
+        self.lavoro.avvia(lambda avanza: installa_driver_vb(componente, avanza))
+
+    def _driver_finito(self, ok: bool, messaggio: str) -> None:
+        self.pulsante_primo.setEnabled(True)
+        self.pulsante_secondo.setEnabled(True)
+        if ok:
+            self.esito.setText(messaggio)
+            self.esito.setStyleSheet(f"color: {VERDE};")
+        else:
+            self.esito.setText(f"{messaggio}\nPuoi riprovare, oppure installarlo a mano dal sito e poi premere Ricontrolla.")
+            self.esito.setStyleSheet(f"color: {AMBRA};")
+            self.pulsante_sito.show()
+        QTimer.singleShot(2000, self.aggiorna)
+
+    def _apri_sito(self):
+        from PySide6.QtCore import QUrl
+        from PySide6.QtGui import QDesktopServices
+        QDesktopServices.openUrl(QUrl(PAGINA_DRIVER_VB))
+
+
+def _ultimo_errore_del_registro() -> str:
+    registro = Path(os.environ.get("LOCALAPPDATA", "")) / "VoiceBridge" / "installazione.log"
+    try:
+        righe = registro.read_text(encoding="utf-8-sig", errors="replace").splitlines()[-40:]
+    except OSError:
+        return ""
+    errori = [r.split("ERRORE:", 1)[1].strip() for r in righe if "ERRORE:" in r]
+    return errori[-1] if errori else ""
+
+
+def installa_driver_vb(componente: str, avanza) -> str:
+    """Lancia installa_driver.ps1 come amministratore (Windows chiede il permesso) e aspetta solo lui."""
+    nome = "VB-Cable" if componente == "vbcable" else "Hi-Fi Cable"
+    if componente == "vbcable":
+        avanza("Windows chiede il permesso di amministratore, poi scarico VB-Cable, verifico la firma e lo installo "
+               "(se Windows chiede di installare il driver, rispondi Installa)…")
+    else:
+        avanza(f"Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma; quando si apre "
+               f"la finestra di VB-Audio premi «Install Driver» e chiudila…")
+    comando = ["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command",
+               # -PassThru e WaitForExit: aspetta solo lo script, non i processi che lascia aperti
+               # (Start-Process -Wait in PowerShell 5.1 aspetterebbe anche quelli). Lo script gira nascosto.
+               f"try {{ $p = Start-Process powershell -Verb RunAs -WindowStyle Hidden -PassThru -ArgumentList "
+               f"'-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File','\"{INSTALLA_DRIVER}\"','-Componente','{componente}' }} "
+               f"catch {{ exit 2 }}; if (-not $p.WaitForExit(900000)) {{ exit 3 }}; exit $p.ExitCode"]
+    esito = subprocess.run(comando, timeout=960, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    if esito.returncode == 0:
+        return f"✓ {nome} installato. Se non compare qui sopra tra qualche secondo, riavvia il PC e rilancia la configurazione."
+    if esito.returncode == 2:
+        raise RuntimeError("Permesso di amministratore non concesso: senza, il driver non si può installare.")
+    if esito.returncode == 3:
+        raise RuntimeError(f"L'installazione di {nome} non è finita in 15 minuti.")
+    motivo = _ultimo_errore_del_registro()
+    raise RuntimeError(f"{nome} non installato" + (f": {motivo}" if motivo else "."))
 
 
 # ---------------------------------------------------------------------------------------------- 3. microfono e cuffie

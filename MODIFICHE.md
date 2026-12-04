@@ -1,11 +1,24 @@
 # Modifiche
 
-## 1.7.2 — in preparazione (correzioni dalla seconda prova del setup in Windows Sandbox)
+## 1.7.2 — 4 dicembre 2026 (correzioni dalla seconda e terza prova del setup in Windows Sandbox)
 
 - **Setup fermo a circa il 90% dopo Ollama**: `Start-Process -Wait` in Windows PowerShell 5.1 aspetta anche i
   processi figli, e l'installatore di Ollama alla fine apre l'app Ollama, che resta accesa. Ora si aspetta solo
   l'installatore (`WaitForExit`), con un massimo di 10 minuti; lo stesso per il driver VB-Audio (15 minuti).
 - Nel riquadro «Dettagli» le lettere accentate diventano apostrofi ("usera'" invece di "usera").
+- **Cavi audio, passo 2 della configurazione** (Utente: "installazione al 100% automatizzata, l'utente non deve
+  andare sul sito"):
+  - il catalogo del driver VB-Cable (`.cat`) è firmato da «Microsoft Windows Hardware Compatibility Publisher»
+    (attestazione WHQL, normale per i driver di Windows 10/11) e veniva rifiutato: ora è accettato solo per i
+    `.cat`; eseguibili e librerie restano accettati solo con la firma di Vincent Burel (VB-Audio);
+  - il nome del pacchetto si legge dalla pagina ufficiale (solo il nome del file, con uno schema fisso;
+    l'indirizzo resta sempre download.vb-audio.com), poi i nomi noti con Pack46 in testa;
+  - VB-Cable si installa in silenzio (`-i -h`), come la licenza VB-Audio permette per il pacchetto base purché
+    si indichi l'origine (www.vb-cable.com) e che è donationware; resta la domanda di Windows sul driver.
+    Hi-Fi Cable apre il suo installatore («Install Driver»): quel permesso non lo copre;
+  - la finestra non va più in «Non risponde»: scaricamento e installazione girano in un thread con la barra;
+  - il sito non si apre più da solo: in caso di errore la finestra dice il motivo e offre un pulsante
+    «Apri il sito di VB-Audio» come ultima risorsa.
 
 ## 1.7.1 — 4 dicembre 2026 (correzioni dalla prima prova del setup in Windows Sandbox)
 
