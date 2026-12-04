@@ -96,7 +96,9 @@ class Controllore(QObject):
             self.ponte.stato("pronto")
         except Exception as e:  # noqa: BLE001
             log.exception("avvio fallito")
-            self.ponte.errore(f"Avvio non riuscito: {e}")
+            from vb.certificati import spiega_errore
+            self.ponte.errore(f"Avvio non riuscito: {spiega_errore(e)} "
+                              "Per sistemarlo riapri «Configura Voice Bridge» dal menu Start.")
             self.ponte.stato("errore")
 
     @staticmethod

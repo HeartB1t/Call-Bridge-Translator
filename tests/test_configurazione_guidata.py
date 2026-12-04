@@ -275,6 +275,36 @@ class TestProceduraGuidata(unittest.TestCase):
         self.assertIn("riavviare", cavi.esito.text())
         self.assertFalse(cavi.pulsante_riavvia.isHidden())
 
+    def test_interprete_spento_spiegato(self):
+        """1.7.2 in Sandbox: «una checkbox che non si clicca» senza sapere cosa fare."""
+        import configura_voicebridge as cv
+
+        g = cv.ConfigurazioneGuidata(pc=ProfiloPC("", 0, 16), dispositivi=lambda: (["Microfono (Realtek(R) Audio)"],
+                                                                                 ["Altoparlanti (Realtek(R) Audio)"]))
+        self.addCleanup(g.deleteLater)
+        video = g.pagine[5]
+        video.initializePage()
+        self.assertFalse(video.interprete.isEnabled())
+        self.assertIn("Hi-Fi Cable", video.perche_spenta.text())
+        self.assertFalse(video.vai_ai_cavi.isHidden())
+        self.assertIn("non si vede ancora", video.avviso.text())
+        zoom = cv.istruzioni_videochiamata(g.proposta, False)["Zoom"]
+        self.assertTrue(any("solo dopo aver installato VB-Cable" in r for r in zoom))
+
+    def test_riepilogo_dice_cosa_manca(self):
+        """1.7.2 in Sandbox: «Fatto» e «Microfono: predefinito» senza microfono e senza Whisper scaricato."""
+        import configura_voicebridge as cv
+
+        g = cv.ConfigurazioneGuidata(pc=ProfiloPC("", 0, 16), dispositivi=lambda: ([], ["Audio remoto"]))
+        self.addCleanup(g.deleteLater)
+        g.pagine[2].initializePage()
+        fine = g.pagine[-1]
+        fine.initializePage()
+        self.assertIn("nessuno trovato", fine.riepilogo.text())
+        self.assertIn("manca", fine.titolo_passo.text())
+        for atteso in ("VB-Cable", "microfono", "Whisper"):
+            self.assertIn(atteso, fine.mancanze.text())
+
     def test_titoli_leggibili(self):
         import configura_voicebridge as cv
 

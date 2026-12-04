@@ -1,6 +1,6 @@
 # Modifiche
 
-## 1.7.3 — in preparazione (prova della 1.7.2 in Windows Sandbox, passi 3-7 in corso)
+## 1.7.3 — 4 dicembre 2026 (giro completo della 1.7.2 in Windows Sandbox)
 
 - **Cavi, un solo messaggio coerente**: dopo l'installatore la configurazione ricontrolla per 12 secondi se
   Windows mostra davvero il cavo. Se c'è: «✓ installato e pronto» e la riga in alto diventa ✓. Se no: «driver
@@ -22,6 +22,14 @@
   (`vb/certificati.py`). La verifica non viene mai spenta. truststore era già nel lock con l'impronta.
 - **Errori in parole semplici**: niente più tracce tecniche nella configurazione (certificato, rete assente,
   guardia di rete spiegati).
+- **Passo 6**: linguetta selezionata leggibile; accanto alla casella della modalità interprete spenta si dice
+  perché (manca Hi-Fi Cable) e come accenderla, con «< Torna ai cavi (passo 2)»; se VB-Cable non si vede ancora,
+  le istruzioni lo dicono invece di nominare un dispositivo che non c'è.
+- **Passo 7**: diventa «Riepilogo» e prima di dire «Fatto» elenca cosa manca e dove sistemarlo (cavo, microfono,
+  modello Ollama, voci e Whisper); «Microfono: nessuno trovato» invece di «predefinito»; testo e caselle leggibili.
+- **Barra all'avvio**: «Avvio… / Preparo la traduzione… la prima volta Whisper si scarica» invece di
+  «Spento / Traduzione non attiva» senza motivo; se l'avvio fallisce, il motivo in parole semplici e
+  «riapri Configura Voice Bridge dal menu Start».
 
 ## 1.7.2 — 4 dicembre 2026 (correzioni dalla seconda e terza prova del setup in Windows Sandbox)
 
