@@ -14,14 +14,18 @@ $Registro = Join-Path $env:LOCALAPPDATA "VoiceBridge\installazione.log"
 New-Item -ItemType Directory -Force -Path (Split-Path $Registro) | Out-Null
 
 # Il setup legge l'uscita di questo script e la mostra nel suo riquadro «Dettagli»: lì le lettere accentate
-# arriverebbero storpiate, quindi a schermo vanno senza accenti; il registro resta in UTF-8 con gli accenti.
+# arriverebbero storpiate, quindi a schermo l'accento diventa un apostrofo ("userà" -> "usera'"), come si scrive
+# l'italiano senza accenti; il registro resta in UTF-8 con gli accenti veri.
 function Senza-Accenti([string]$Testo) {
     $Testo = $Testo.Replace([string][char]0x2026, "...").Replace([string][char]0xAB, '"').Replace([string][char]0xBB, '"')
     $Scomposto = $Testo.Normalize([Text.NormalizationForm]::FormD)
     $Uscita = New-Object Text.StringBuilder
     foreach ($Carattere in $Scomposto.ToCharArray()) {
         $Categoria = [Globalization.CharUnicodeInfo]::GetUnicodeCategory($Carattere)
-        if ($Categoria -eq [Globalization.UnicodeCategory]::NonSpacingMark) { continue }
+        if ($Categoria -eq [Globalization.UnicodeCategory]::NonSpacingMark) {
+            if ([int]$Carattere -eq 0x300 -or [int]$Carattere -eq 0x301) { [void]$Uscita.Append("'") }
+            continue
+        }
         if ([int]$Carattere -lt 128) { [void]$Uscita.Append($Carattere) } else { [void]$Uscita.Append("?") }
     }
     $Uscita.ToString()
@@ -94,4 +98,19 @@ function Esegui-Esterno([scriptblock]$Blocco) {
     $Prima = $ErrorActionPreference
     $ErrorActionPreference = "Continue"
     try { & $Blocco } finally { $ErrorActionPreference = $Prima }
+}
+
+# Lancia un programma e aspetta SOLO lui, con un tempo massimo. Start-Process -Wait in Windows PowerShell 5.1
+# aspetta anche tutti i processi figli: l'installatore di Ollama alla fine avvia l'app Ollama, che resta aperta,
+# e il setup restava fermo per sempre (seconda prova in Windows Sandbox).
+function Avvia-E-Aspetta([string]$File, [string[]]$Argomenti = @(), [string]$Cartella = "", [int]$Minuti = 10) {
+    $Opzioni = @{ FilePath = $File; PassThru = $true }
+    if ($Argomenti.Count -gt 0) { $Opzioni.ArgumentList = $Argomenti }
+    if ($Cartella) { $Opzioni.WorkingDirectory = $Cartella }
+    $Processo = Start-Process @Opzioni
+    if (-not $Processo.WaitForExit($Minuti * 60 * 1000)) {
+        Scrivi "  $(Split-Path -Leaf $File) non ha finito in $Minuti minuti: proseguo senza aspettarlo." "Yellow"
+        return $null
+    }
+    return $Processo.ExitCode
 }

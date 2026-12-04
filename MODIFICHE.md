@@ -1,5 +1,12 @@
 # Modifiche
 
+## 1.7.2 — in preparazione (correzioni dalla seconda prova del setup in Windows Sandbox)
+
+- **Setup fermo a circa il 90% dopo Ollama**: `Start-Process -Wait` in Windows PowerShell 5.1 aspetta anche i
+  processi figli, e l'installatore di Ollama alla fine apre l'app Ollama, che resta accesa. Ora si aspetta solo
+  l'installatore (`WaitForExit`), con un massimo di 10 minuti; lo stesso per il driver VB-Audio (15 minuti).
+- Nel riquadro «Dettagli» le lettere accentate diventano apostrofi ("usera'" invece di "usera").
+
 ## 1.7.1 — 4 dicembre 2026 (correzioni dalla prima prova del setup in Windows Sandbox)
 
 - **Il setup si fermava al passo 1/4** con "Expand-Archive … the module could not be loaded": lo zip di Python e

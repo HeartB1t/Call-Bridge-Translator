@@ -192,8 +192,11 @@ class PaginaCavi(Pagina):
             self.esito.setText(f"Scarica il driver da {PAGINA_DRIVER_VB} e installalo, poi premi Ricontrolla.")
             return
         comando = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command",
-                   f"Start-Process powershell -Verb RunAs -Wait -ArgumentList "
-                   f"'-NoProfile','-ExecutionPolicy','Bypass','-File','\"{INSTALLA_DRIVER}\"','-Componente','{componente}'"]
+                   # -PassThru e WaitForExit: aspetta solo lo script, non i processi che lascia aperti
+                   # (Start-Process -Wait in PowerShell 5.1 aspetterebbe anche quelli).
+                   f"$p = Start-Process powershell -Verb RunAs -PassThru -ArgumentList "
+                   f"'-NoProfile','-ExecutionPolicy','Bypass','-File','\"{INSTALLA_DRIVER}\"','-Componente','{componente}'; "
+                   f"[void]$p.WaitForExit(900000)"]
         self.esito.setText("Si apre la richiesta di amministratore e poi l'installazione del driver…")
         QApplication.processEvents()
         try:
