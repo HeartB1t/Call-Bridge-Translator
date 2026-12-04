@@ -34,7 +34,7 @@ from vb.configurazione_iniziale import (
     scegli_motori, stato_ollama,
 )
 from vb.finestra_impostazioni import dispositivi_audio
-from vb.tema import AMBRA, FOGLIO_STILE, GRIGIO, VERDE
+from vb.tema import AMBRA, CARTA, DISATTIVO, FOGLIO_STILE, GRIGIO, SFONDO, TESTO, VERDE
 
 CARTELLA = Path(__file__).resolve().parent
 INSTALLA_DRIVER = CARTELLA / "installatore" / "installa_driver.ps1"
@@ -97,12 +97,22 @@ class Lavoro:
 
 
 class Pagina(QWizardPage):
+    """Titolo e descrizione sono etichette nostre, non l'intestazione di QWizard: su Windows quella usa lo stile
+    Aero (fondo bianco, il nostro testo chiaro diventava illeggibile e il titolo finiva sopra la freccia Indietro)."""
+
     def __init__(self, titolo: str, sottotitolo: str):
         super().__init__()
-        self.setTitle(titolo)
-        self.setSubTitle(sottotitolo)
+        self.testo_titolo = titolo
         self.corpo = QVBoxLayout(self)
         self.corpo.setSpacing(10)
+        intestazione = QLabel(titolo)
+        intestazione.setObjectName("titoloPasso")
+        intestazione.setStyleSheet(f"color: {TESTO}; font-size: 20px; font-weight: 600;")
+        self.corpo.addWidget(intestazione)
+        descrizione = _nota(sottotitolo, TESTO)
+        descrizione.setStyleSheet(f"color: {TESTO}; font-size: 13px;")
+        self.corpo.addWidget(descrizione)
+        self.corpo.addSpacing(6)
 
     @property
     def guida(self) -> "ConfigurazioneGuidata":
@@ -169,6 +179,9 @@ class PaginaCavi(Pagina):
         self.barra = QProgressBar()
         self.barra.hide()
         self.lavoro = Lavoro(self.esito, self.barra, self._driver_finito)
+        self._da_riavviare: set[str] = set()   # driver installati che Windows non mostra ancora
+        self._in_verifica = ""                 # componente appena installato, in attesa di comparire
+        self._tentativi = 0
         riga = QHBoxLayout()
         riga.addWidget(self.ricontrolla)
         riga.addWidget(self.pulsante_sito)
@@ -185,20 +198,26 @@ class PaginaCavi(Pagina):
         g = self.guida
         g.rileva_dispositivi()
         p = g.proposta
-        if p.manca_primo_cavo:
+        if p.manca_primo_cavo and "vbcable" in self._da_riavviare:
+            self.primo.setText("⟳ Primo cavo (VB-Cable): installato, Windows lo mostrerà dopo il riavvio del PC.")
+            self.primo.setStyleSheet(f"color: {AMBRA};")
+        elif p.manca_primo_cavo:
             self.primo.setText("✗ Primo cavo (VB-Cable): non installato. Senza, la call non sente la tua voce tradotta.")
             self.primo.setStyleSheet(f"color: {AMBRA};")
         else:
             self.primo.setText(f"✓ Primo cavo: «{p.microfono_virtuale}»")
             self.primo.setStyleSheet(f"color: {VERDE};")
-        if p.manca_secondo_cavo:
+        if p.manca_secondo_cavo and "hificable" in self._da_riavviare:
+            self.secondo.setText("⟳ Secondo cavo (Hi-Fi Cable): installato, Windows lo mostrerà dopo il riavvio del PC.")
+            self.secondo.setStyleSheet(f"color: {AMBRA};")
+        elif p.manca_secondo_cavo:
             self.secondo.setText("✗ Secondo cavo (Hi-Fi Cable): non installato. Serve solo per la modalità interprete.")
             self.secondo.setStyleSheet(f"color: {AMBRA};")
         else:
             self.secondo.setText(f"✓ Secondo cavo: «{p.cattura_loro}»")
             self.secondo.setStyleSheet(f"color: {VERDE};")
-        self.pulsante_primo.setVisible(p.manca_primo_cavo)
-        self.pulsante_secondo.setVisible(p.manca_secondo_cavo)
+        self.pulsante_primo.setVisible(p.manca_primo_cavo and "vbcable" not in self._da_riavviare)
+        self.pulsante_secondo.setVisible(p.manca_secondo_cavo and "hificable" not in self._da_riavviare)
 
     def _installa(self, componente: str):
         if sys.platform != "win32" or not INSTALLA_DRIVER.is_file():
@@ -211,19 +230,49 @@ class PaginaCavi(Pagina):
         self.esito.setStyleSheet(f"color: {GRIGIO};")
         # Lo scaricamento e l'installazione girano in un thread: la finestra resta viva (prima della 1.7.2 si
         # bloccava su «Non risponde» fino alla fine).
+        self._in_verifica = componente
         self.lavoro.avvia(lambda avanza: installa_driver_vb(componente, avanza))
 
+    def _manca(self, componente: str) -> bool:
+        p = self.guida.proposta
+        return p.manca_primo_cavo if componente == "vbcable" else p.manca_secondo_cavo
+
     def _driver_finito(self, ok: bool, messaggio: str) -> None:
-        self.pulsante_primo.setEnabled(True)
-        self.pulsante_secondo.setEnabled(True)
-        if ok:
-            self.esito.setText(messaggio)
-            self.esito.setStyleSheet(f"color: {VERDE};")
-        else:
+        if not ok:
+            self.pulsante_primo.setEnabled(True)
+            self.pulsante_secondo.setEnabled(True)
             self.esito.setText(f"{messaggio}\nPuoi riprovare, oppure installarlo a mano dal sito e poi premere Ricontrolla.")
             self.esito.setStyleSheet(f"color: {AMBRA};")
             self.pulsante_sito.show()
-        QTimer.singleShot(2000, self.aggiorna)
+            self.aggiorna()
+            return
+        # L'installatore ha finito bene, ma conta solo se Windows mostra davvero il cavo: si ricontrolla per
+        # qualche secondo e si dice UNA cosa sola (prima comparivano insieme «installato» e «non installato»).
+        self.esito.setText("Driver installato: controllo che Windows veda il cavo…")
+        self.esito.setStyleSheet(f"color: {GRIGIO};")
+        self._tentativi = 0
+        self._verifica_cavo()
+
+    def _verifica_cavo(self) -> None:
+        componente = self._in_verifica
+        nome = "VB-Cable" if componente == "vbcable" else "Hi-Fi Cable"
+        self.aggiorna()
+        if not self._manca(componente):
+            self.esito.setText(f"✓ {nome} installato e pronto.")
+            self.esito.setStyleSheet(f"color: {VERDE};")
+        elif self._tentativi < 12:
+            self._tentativi += 1
+            QTimer.singleShot(1000, self._verifica_cavo)
+            return
+        else:
+            self._da_riavviare.add(componente)
+            self.aggiorna()
+            self.esito.setText(f"{nome}: driver installato, ma Windows lo mostrerà solo dopo un riavvio. Puoi "
+                               "andare avanti; dopo il riavvio rilancia «Configura Voice Bridge» dal menu Start "
+                               "per finire i passi audio.")
+            self.esito.setStyleSheet(f"color: {AMBRA};")
+        self.pulsante_primo.setEnabled(True)
+        self.pulsante_secondo.setEnabled(True)
 
     def _apri_sito(self):
         from PySide6.QtCore import QUrl
@@ -258,7 +307,7 @@ def installa_driver_vb(componente: str, avanza) -> str:
                f"catch {{ exit 2 }}; if (-not $p.WaitForExit(900000)) {{ exit 3 }}; exit $p.ExitCode"]
     esito = subprocess.run(comando, timeout=960, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     if esito.returncode == 0:
-        return f"✓ {nome} installato. Se non compare qui sopra tra qualche secondo, riavvia il PC e rilancia la configurazione."
+        return f"{nome}: installatore finito."
     if esito.returncode == 2:
         raise RuntimeError("Permesso di amministratore non concesso: senza, il driver non si può installare.")
     if esito.returncode == 3:
@@ -582,8 +631,13 @@ class ConfigurazioneGuidata(QWizard):
     def __init__(self, pc=None, dispositivi=None):
         super().__init__()
         self.setWindowTitle("Configura Voice Bridge")
-        self.setStyleSheet(FOGLIO_STILE)
-        self.setWizardStyle(QWizard.WizardStyle.ModernStyle)
+        # ClassicStyle: niente intestazione bianca né freccia Aero; colori espliciti per tutta la finestra e per i
+        # pulsanti disattivati (prima testo scuro su fondo scuro).
+        self.setWizardStyle(QWizard.WizardStyle.ClassicStyle)
+        self.setStyleSheet(FOGLIO_STILE + f"""
+            QWizard, QWizardPage {{ background: {SFONDO}; color: {TESTO}; }}
+            QPushButton:disabled {{ color: {GRIGIO}; background: {CARTA}; border-color: {DISATTIVO}; }}
+        """)
         self.setMinimumSize(720, 520)
         self.setButtonText(QWizard.WizardButton.NextButton, "Avanti >")
         self.setButtonText(QWizard.WizardButton.BackButton, "< Indietro")
