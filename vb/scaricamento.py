@@ -31,7 +31,12 @@ _SHA256 = re.compile(r'^"?([0-9a-f]{64})"?$')
 
 # Impronte SHA-256 fissate nel codice per le voci predefinite: un file diverso (troncato, alterato, o cambiato
 # sul sito) viene scartato, invece di registrarne l'impronta al primo scaricamento.
+# (Scaricate da huggingface.co/rhasspy/piper-voices il 4/12/2026; per i .onnx coincidono con X-Linked-Etag.)
 IMPRONTE_VOCI: dict[str, str] = {
+    "en_US-lessac-medium.onnx": "5efe09e69902187827af646e1a6e9d269dee769f9877d17b16b1b46eeaaf019f",       # 63201294 B
+    "en_US-lessac-medium.onnx.json": "efe19c417bed055f2d69908248c6ba650fa135bc868b0e6abb3da181dab690a0",  # 4885 B
+    "it_IT-paola-medium.onnx": "f9b8658aa8c01f8280aa88488f6e7643a639b6225a81514c40440a01f6364a20",        # 63221984 B
+    "it_IT-paola-medium.onnx.json": "10e46e8534dd2d4051f1534ba6542f189f854454acea44a6d45ff464a83260fa",   # 6114 B
 }
 
 
