@@ -172,7 +172,8 @@ class PaginaPC(Pagina):
             self.cuda.setText("✓ Librerie CUDA installate: Whisper userà la scheda video.")
             self.cuda.setStyleSheet(f"color: {VERDE};")
         else:
-            self.cuda.setText(f"Librerie CUDA non installate: {messaggio} Senza, Whisper usa il processore (più lento). "
+            motivo = messaggio.strip().rstrip(".")
+            self.cuda.setText(f"Librerie CUDA non installate: {motivo}. Senza, Whisper usa il processore (più lento). "
                               "Puoi riprovare o andare avanti.")
             self.cuda.setStyleSheet(f"color: {AMBRA};")
             self.riprova_cuda.show()
@@ -401,6 +402,20 @@ def installa_driver_vb(componente: str, avanza) -> str:
     raise RuntimeError(f"{nome} non installato" + (f": {motivo}" if motivo else "."))
 
 
+def _nel_registro(titolo: str, *testi: str) -> None:
+    """Accoda al registro di installazione (%LOCALAPPDATA%\\VoiceBridge\\installazione.log)."""
+    registro = Path(os.environ.get("LOCALAPPDATA", "")) / "VoiceBridge" / "installazione.log"
+    try:
+        registro.parent.mkdir(parents=True, exist_ok=True)
+        with registro.open("a", encoding="utf-8") as f:
+            f.write(f"=== configurazione: {titolo}\n")
+            for testo in testi:
+                if testo:
+                    f.write(testo.rstrip() + "\n")
+    except OSError:
+        pass
+
+
 def installa_librerie_cuda(avanza) -> str:
     """pip install delle librerie CUDA fissate con le impronte (requirements-cuda.lock), come il passo 3 del setup."""
     elenco = CARTELLA / "requirements-cuda.lock"
@@ -412,15 +427,24 @@ def installa_librerie_cuda(avanza) -> str:
     avanza("La scheda video NVIDIA c'è ma mancano le sue librerie CUDA: le scarico e le installo (circa 1 GB, "
            "qualche minuto)…")
     comando = [str(python), "-m", "pip", "install", "--disable-pip-version-check", "--no-warn-script-location",
-               "--require-hashes", "--progress-bar", "off", "-r", str(elenco)]
-    try:
-        esito = subprocess.run(comando, capture_output=True, text=True, timeout=1800,
-                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-    except subprocess.TimeoutExpired:
-        raise RuntimeError("lo scaricamento non è finito in 30 minuti.") from None
-    if esito.returncode != 0:
-        righe = [r for r in (esito.stderr or esito.stdout or "").splitlines() if r.strip()]
-        raise RuntimeError((righe[-1][:200] if righe else "pip non è riuscito.") + " ")
+               "--require-hashes", "--progress-bar", "off", "--retries", "5", "--timeout", "60", "-r", str(elenco)]
+    for tentativo in (1, 2):
+        try:
+            esito = subprocess.run(comando, capture_output=True, text=True, timeout=1800,
+                                   creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        except subprocess.TimeoutExpired:
+            raise RuntimeError("lo scaricamento non è finito in 30 minuti.") from None
+        _nel_registro(f"pip CUDA, tentativo {tentativo}, codice {esito.returncode}", esito.stdout, esito.stderr)
+        if esito.returncode == 0:
+            break
+        if "10051" in (esito.stdout or "") + (esito.stderr or ""):
+            from vb.certificati import FIREWALL
+            raise RuntimeError(FIREWALL)   # riprovare non serve: è la regola del firewall
+        avanza("Non è riuscito al primo colpo: riprovo…")
+    else:
+        # Il testo di pip (per esempio «No matching distribution found…») va nel registro, non a video.
+        raise RuntimeError("lo scaricamento o l'installazione non sono riusciti (i dettagli sono nel registro "
+                           "di installazione).")
     return "Librerie CUDA installate."
 
 

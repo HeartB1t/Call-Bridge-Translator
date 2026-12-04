@@ -27,7 +27,14 @@ switch ($Modalita) {
         Get-NetFirewallRule -DisplayName $Nome -ErrorAction SilentlyContinue | Remove-NetFirewallRule
         # Il python.exe del venv è un launcher: blocchiamo anche l'interprete base che esegue davvero il codice.
         $Base = & $Reale -c "import sys; print(sys._base_executable)"
-        foreach ($Exe in @($Reale, $Base) | Select-Object -Unique) {
+        # E pythonw.exe accanto a ciascuno: è quello con cui girano la barra e la configurazione. Prima della
+        # 1.7.10 la regola copriva solo python.exe, cioè pip e il collaudo, e non l'app.
+        $Programmi = @($Reale, $Base)
+        foreach ($Exe in @($Reale, $Base)) {
+            $Senza = Join-Path (Split-Path -Parent $Exe) "pythonw.exe"
+            if (Test-Path $Senza) { $Programmi += (Get-Item $Senza).FullName }
+        }
+        foreach ($Exe in $Programmi | Where-Object { $_ } | Select-Object -Unique) {
             New-NetFirewallRule -DisplayName $Nome -Direction Outbound -Action Block -Program $Exe `
                 -RemoteAddress $NonLoopback -Profile Any -Description "Voice Bridge in modalità solo locale" | Out-Null
             Write-Host "Bloccato il traffico non locale di: $Exe"
