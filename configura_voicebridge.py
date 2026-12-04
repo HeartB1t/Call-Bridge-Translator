@@ -40,6 +40,7 @@ from vb.tema import AMBRA, CARTA, DISATTIVO, FOGLIO_STILE, GRIGIO, SFONDO, TESTO
 
 CARTELLA = Path(__file__).resolve().parent
 INSTALLA_DRIVER = CARTELLA / "installatore" / "installa_driver.ps1"
+ATTESA_OLLAMA_S = 90   # il primo avvio dopo l'installazione o al boot può metterci decine di secondi
 INSTALLA_DIPENDENZE = CARTELLA / "installatore" / "installa_dipendenze.ps1"
 
 
@@ -545,20 +546,43 @@ class PaginaOllama(Pagina):
             self.lavoro.avvia(installa_ollama)
         elif self._stato == "spento":
             avvia_ollama()
-            self.dettaglio.setText("Avvio Ollama…")
-            QTimer.singleShot(4000, self.aggiorna)
+            self.azione.setEnabled(False)
+            self._aspetta_ollama()
         elif self._stato == "senza_modello":
             self.azione.setEnabled(False)
             modello = g.motori.modello_ollama
             self.lavoro.avvia(lambda av: scarica_modello_ollama(g.imp.indirizzo_ollama, modello, av, timeout=60))
+
+    def _aspetta_ollama(self, fino_a: float | None = None) -> None:
+        """Ricontrolla ogni secondo fino a ATTESA_OLLAMA_S. Prova della 1.7.8 sul PC: si ricontrollava una volta
+        sola dopo 4 s, Ollama si è acceso dopo e la pagina è rimasta su «spento» per sempre."""
+        import time
+        adesso = time.monotonic()
+        if fino_a is None:
+            fino_a = adesso + ATTESA_OLLAMA_S
+        g = self.guida
+        stato, _ = stato_ollama(g.imp.indirizzo_ollama, g.motori.modello_ollama, timeout=1.0)
+        if stato not in ("assente", "spento"):
+            self.dettaglio.setText("Ollama acceso.")
+            self.azione.setEnabled(True)
+            self.aggiorna()
+            return
+        if adesso >= fino_a:
+            self.dettaglio.setText(f"Ollama non si è acceso entro {ATTESA_OLLAMA_S} secondi. Premi di nuovo «Avvia "
+                                   "Ollama»; se non basta, riavvia il PC e riapri questa configurazione.")
+            self.azione.setEnabled(True)
+            self.aggiorna()
+            return
+        self.dettaglio.setText(f"Avvio Ollama… (aspetto al massimo altri {int(fino_a - adesso) + 1} s)")
+        QTimer.singleShot(1000, lambda: self._aspetta_ollama(fino_a))
 
     def _fine(self, ok: bool, messaggio: str):
         self.azione.setEnabled(True)
         if self._stato == "assente":
             if ok:
                 avvia_ollama()
-                self.dettaglio.setText("Ollama installato: lo accendo…")
-                QTimer.singleShot(4000, self.aggiorna)
+                self.azione.setEnabled(False)
+                self._aspetta_ollama()
             else:
                 self.dettaglio.setText(f"Installazione di Ollama non riuscita: {messaggio} Premi di nuovo "
                                        "«Installa Ollama» per riprovare.")
