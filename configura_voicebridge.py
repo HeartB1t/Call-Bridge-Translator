@@ -565,23 +565,33 @@ class PaginaModelli(Pagina):
         nome_whisper = g.motori.modello_whisper
 
         def lavoro(avanzamento):
-            from piper.download_voices import download_voice
             from scarica_voci_piper import VOCI_PREDEFINITE
-            from vb.integrita_modelli import MANIFEST, assicura_whisper, verifica_file_singoli
+            from vb.integrita_modelli import MANIFEST, assicura_whisper, cartella_modelli, verifica_file_singoli
+            from vb.scaricamento import MB_WHISPER, osserva_cartella, scarica_voce_piper
             cartella = imp_mod.cartella_dati() / "voci"
             cartella.mkdir(parents=True, exist_ok=True)
             percorsi = {}
             for lingua, voce in VOCI_PREDEFINITE.items():
-                avanzamento(f"Voce Piper {voce}…")
-                download_voice(voce, cartella)
-                onnx = cartella / f"{voce}.onnx"
+                avanzamento(f"Voce {voce}: mi collego…")
+                # Con avanzamento in MB, tempo massimo sulla connessione ferma e ripresa (prima: urlopen senza
+                # tempo massimo, fermo 15 minuti nella prova della 1.7.3).
+                onnx = scarica_voce_piper(voce, cartella, avanzamento)
                 problemi = verifica_file_singoli([onnx, onnx.with_name(onnx.name + ".json")], cartella)
                 if problemi:
                     raise RuntimeError(f"{voce} non corrisponde alle impronte registrate ({cartella / MANIFEST})")
                 percorsi[lingua] = str(onnx)
             g.imp = replace(g.imp, voce_piper_en=percorsi["en"], voce_piper_it=percorsi["it"])
-            avanzamento(f"Whisper {nome_whisper} (qualche centinaio di MB)…")
-            assicura_whisper(nome_whisper)
+            avanzamento(f"Whisper {nome_whisper}: mi collego…")
+            fermo = threading.Event()
+            osservatore = threading.Thread(
+                target=osserva_cartella, daemon=True,
+                args=(cartella_modelli() / f"whisper-{nome_whisper}", f"Riconoscimento vocale (Whisper {nome_whisper})",
+                      MB_WHISPER.get(nome_whisper), avanzamento, fermo))
+            osservatore.start()
+            try:
+                assicura_whisper(nome_whisper)
+            finally:
+                fermo.set()
             return ""
 
         self.scarica.setEnabled(False)

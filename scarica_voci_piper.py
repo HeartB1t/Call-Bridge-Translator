@@ -9,7 +9,9 @@ import argparse
 import sys
 from dataclasses import replace
 
-from piper.download_voices import download_voice, list_voices
+from piper.download_voices import list_voices
+
+from vb.scaricamento import scarica_voce_piper
 
 from vb import impostazioni as imp_mod
 from vb.integrita_modelli import MANIFEST, verifica_file_singoli
@@ -31,8 +33,8 @@ def main() -> int:
     percorsi = {}
     for lingua, voce in (("en", args.en), ("it", args.it)):
         print(f"Scarico {voce}…")
-        download_voice(voce, cartella)
-        onnx = cartella / f"{voce}.onnx"
+        onnx = scarica_voce_piper(voce, cartella, lambda testo, _f: print("  " + testo, end="\r", flush=True))
+        print()
         problemi = verifica_file_singoli([onnx, onnx.with_name(onnx.name + ".json")], cartella)
         if problemi:
             print(f"ATTENZIONE: {voce} non corrisponde alle impronte registrate: {problemi}")
