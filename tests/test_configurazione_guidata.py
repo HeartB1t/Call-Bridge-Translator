@@ -220,6 +220,44 @@ class TestProceduraGuidata(unittest.TestCase):
         self.assertTrue(salvate.solo_locale)
         self.assertEqual(salvate.modello_ollama, "qwen3:8b")
 
+    def test_dopo_il_driver_un_solo_messaggio_coerente(self):
+        """1.7.2 in Sandbox: «✓ installato» in basso e «✗ non installato» in alto insieme."""
+        import configura_voicebridge as cv
+
+        dispositivi = {"in": ["Microfono (Realtek(R) Audio)"], "out": ["Altoparlanti (Realtek(R) Audio)"]}
+        g = cv.ConfigurazioneGuidata(pc=ProfiloPC("", 0, 16), dispositivi=lambda: (dispositivi["in"], dispositivi["out"]))
+        self.addCleanup(g.deleteLater)
+        cavi = g.pagine[1]
+        cavi.initializePage()
+        self.assertIn("✗", cavi.primo.text())
+        with mock.patch.object(cv.QTimer, "singleShot"):
+            # il cavo compare: ✓ in alto e «pronto» in basso
+            cavi._in_verifica = "vbcable"
+            dispositivi["in"] = dispositivi["in"] + ["CABLE Output (VB-Audio Virtual Cable)"]
+            dispositivi["out"] = dispositivi["out"] + ["CABLE Input (VB-Audio Virtual Cable)"]
+            cavi._driver_finito(True, "")
+            self.assertIn("✓", cavi.primo.text())
+            self.assertIn("pronto", cavi.esito.text())
+            # il secondo cavo non compare mai: niente ✗, si chiede il riavvio
+            cavi._in_verifica = "hificable"
+            cavi._driver_finito(True, "")
+            self.assertNotIn("pronto", cavi.esito.text())
+            cavi._tentativi = 12
+            cavi._verifica_cavo()
+            self.assertIn("riavvio", cavi.esito.text())
+            self.assertIn("⟳", cavi.secondo.text())
+            self.assertNotIn("✗", cavi.secondo.text())
+
+    def test_titoli_leggibili(self):
+        import configura_voicebridge as cv
+
+        g = cv.ConfigurazioneGuidata(pc=ProfiloPC("", 0, 16), dispositivi=lambda: ([], []))
+        self.addCleanup(g.deleteLater)
+        self.assertEqual(g.wizardStyle(), cv.QWizard.WizardStyle.ClassicStyle)
+        for pagina in g.pagine:
+            self.assertEqual(pagina.title(), "", "niente intestazione Aero bianca")
+            self.assertTrue(pagina.findChild(cv.QLabel, "titoloPasso").text())
+
     def test_senza_secondo_cavo_niente_interprete(self):
         import configura_voicebridge as cv
 

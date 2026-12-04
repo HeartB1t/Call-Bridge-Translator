@@ -1,5 +1,14 @@
 # Modifiche
 
+## 1.7.3 — in preparazione (prova della 1.7.2 in Windows Sandbox, passi 3-7 in corso)
+
+- **Cavi, un solo messaggio coerente**: dopo l'installatore la configurazione ricontrolla per 12 secondi se
+  Windows mostra davvero il cavo. Se c'è: «✓ installato e pronto» e la riga in alto diventa ✓. Se no: «driver
+  installato, Windows lo mostrerà dopo il riavvio» in giallo (⟳, non ✗). Prima comparivano insieme
+  «installato» e «non installato».
+- **Grafica**: titolo e descrizione di ogni passo sono testo chiaro sul fondo scuro (prima grigio chiaro su
+  bianco, con il titolo sopra la freccia Indietro dello stile Aero); pulsanti disattivati leggibili.
+
 ## 1.7.2 — 4 dicembre 2026 (correzioni dalla seconda e terza prova del setup in Windows Sandbox)
 
 - **Setup fermo a circa il 90% dopo Ollama**: `Start-Process -Wait` in Windows PowerShell 5.1 aspetta anche i
