@@ -32,7 +32,7 @@ def main() -> int:
     percorsi = {}
     for lingua, voce in (("en", args.en), ("it", args.it)):
         print(f"Scarico {voce}…")
-        onnx = scarica_voce_piper(voce, cartella, lambda testo, _f: print("  " + testo, end="\r", flush=True))
+        onnx = scarica_voce_piper(voce, cartella, lambda testo, _f: print("  " + testo.replace("…", "..."), end="\r", flush=True))
         print()
         problemi = verifica_file_singoli([onnx, onnx.with_name(onnx.name + ".json")], cartella)
         if problemi:

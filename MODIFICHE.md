@@ -1,5 +1,13 @@
 # Modifiche
 
+## 1.7.7 — in preparazione
+
+- **Scaricamento più reattivo** (dalle misure della 1.7.6 sul PC: riaperture utili, ma decise tardi): velocità
+  come media mobile sugli ultimi 5 s (mostrata e usata per decidere; niente più stime come «124 min»), decisione
+  dopo i primi 5 s della connessione; si riapre anche se la velocità crolla sotto un quarto del picco della
+  stessa connessione (picco di almeno 600 kB/s). Blocchi da 16 kB, così una connessione lenta viene vista presto.
+- `scarica_voci_piper.py` in console scrive "..." invece di "…" (usciva come "�").
+
 ## 1.7.6 — 4 dicembre 2026 (voce italiana a 31 kB/s nella prova della 1.7.5)
 
 - Causa (misurata dal PC): le voci arrivano dal CDN di Hugging Face, e a volte la connessione capita su un nodo

@@ -14,6 +14,7 @@ Qui:
 """
 from __future__ import annotations
 
+import collections
 import hashlib
 import re
 import time
@@ -95,13 +96,16 @@ class _Lenta(Exception):
 
 def scarica_file(url: str, destinazione: Path, etichetta: str, avanzamento=None, ferma_dopo: float = 30.0,
                  tentativi: int = 4, attesa: str | None = None, lenta_sotto: float = 150_000,
-                 finestra: float = 15.0, riaperture: int = 8, _apri=None) -> Path:
+                 finestra: float = 5.0, riaperture: int = 8, _apri=None) -> Path:
     """Scarica `url` in `destinazione`. avanzamento(testo, frazione 0-1 o None). Solleva ErroreScaricamento.
 
     Connessione viva ma lentissima (prova della 1.7.5: 31 kB/s per la seconda voce, mentre lo stesso file dallo
-    stesso PC arriva in 55 s): se in `finestra` secondi la media resta sotto `lenta_sotto` byte/s, si chiude e
-    si riapre riprendendo dal punto raggiunto, fino a `riaperture` volte; spesso la nuova connessione finisce su
-    un altro server del CDN. Dopo l'ultima riapertura si continua com'è, senza fermarsi."""
+    stesso PC arriva in 55 s): la velocità è una media mobile sugli ultimi `finestra` secondi (non dall'inizio,
+    che reagiva tardi e mostrava stime come «124 min»). Dopo i primi `finestra` secondi della connessione, se
+    quella media scende sotto `lenta_sotto` byte/s, oppure sotto un quarto del picco della stessa connessione
+    (picco di almeno 600 kB/s), si chiude e si riapre riprendendo dal punto raggiunto, fino a `riaperture`
+    volte: spesso la nuova connessione finisce su un altro server del CDN e chiude il file in pochi secondi
+    (misure sul PC: 3,5 s dopo la riapertura). Dopo l'ultima riapertura si continua com'è, senza fermarsi."""
     if not _host_ammesso(url):
         raise ErroreScaricamento(f"indirizzo non ammesso: {url}")
     destinazione = Path(destinazione)
@@ -131,24 +135,28 @@ def scarica_file(url: str, destinazione: Path, etichetta: str, avanzamento=None,
                 if lunghezza and lunghezza.isdigit():
                     totale = gia + int(lunghezza)
                 fatto, inizio, ultimo_avviso = gia, time.monotonic(), 0.0
-                finestra_inizio, finestra_byte = inizio, 0
+                campioni = collections.deque([(inizio, fatto)])  # (istante, byte) degli ultimi `finestra` s
+                picco = 0.0
                 with open(parziale, "ab" if gia else "wb") as f:
                     while True:
-                        blocco = r.read(64 * 1024)
+                        blocco = r.read(16 * 1024)  # blocchi piccoli: la decisione arriva presto anche se lenta
                         if not blocco:
                             break
                         f.write(blocco)
                         fatto += len(blocco)
-                        finestra_byte += len(blocco)
                         adesso = time.monotonic()
-                        if adesso - finestra_inizio >= finestra:
-                            media = finestra_byte / (adesso - finestra_inizio)
-                            if media < lenta_sotto and lente < riaperture and not (totale and fatto >= totale):
-                                raise _Lenta(media)
-                            finestra_inizio, finestra_byte = adesso, 0
+                        campioni.append((adesso, fatto))
+                        while len(campioni) > 2 and adesso - campioni[1][0] >= finestra:
+                            campioni.popleft()
+                        durata = adesso - campioni[0][0]
+                        velocita = (fatto - campioni[0][1]) / max(durata, 1e-3)
+                        if durata >= finestra * 0.9:
+                            picco = max(picco, velocita)
+                            if adesso - inizio >= finestra and lente < riaperture and not (totale and fatto >= totale):
+                                if velocita < lenta_sotto or (picco >= 600_000 and velocita < picco / 4):
+                                    raise _Lenta(velocita)
                         if avanzamento and adesso - ultimo_avviso >= 0.5:
                             ultimo_avviso = adesso
-                            velocita = (fatto - gia) / max(adesso - inizio, 1e-3)
                             avanzamento(testo_avanzamento(etichetta, fatto, totale, velocita),
                                         fatto / totale if totale else None)
             if totale and parziale.stat().st_size != totale:
