@@ -692,6 +692,8 @@ def comando_traduzioni(args) -> int:
 
 
 def main() -> int:
+    from vb.certificati import usa_certificati_di_sistema
+    usa_certificati_di_sistema()
     ap = argparse.ArgumentParser(description="Collaudo di Voice Bridge")
     sub = ap.add_subparsers(dest="comando", required=True)
     c = sub.add_parser("controlla", help="verifica l'ambiente")

@@ -129,6 +129,8 @@ class Controllore(QObject):
 
 
 def main() -> int:
+    from vb.certificati import usa_certificati_di_sistema
+    usa_certificati_di_sistema()
     configura_log()
     GUARDIA.installa()  # prima di qualsiasi altra cosa: da qui in poi ogni connessione passa dalla guardia
     app = QApplication(sys.argv)

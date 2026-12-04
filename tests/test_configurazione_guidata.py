@@ -248,6 +248,33 @@ class TestProceduraGuidata(unittest.TestCase):
             self.assertIn("⟳", cavi.secondo.text())
             self.assertNotIn("✗", cavi.secondo.text())
 
+    def test_senza_microfono_lo_dice_e_niente_prova(self):
+        import configura_voicebridge as cv
+
+        g = cv.ConfigurazioneGuidata(pc=ProfiloPC("", 0, 16), dispositivi=lambda: ([], ["Audio remoto"]))
+        self.addCleanup(g.deleteLater)
+        audio = g.pagine[2]
+        audio.initializePage()
+        self.assertIn("Nessun microfono trovato", audio.avvisi.text())
+        self.assertFalse(audio.prova.isEnabled())
+        self.assertNotIn("Ho scelto", audio.stato.text())
+
+    def test_hificable_chiede_il_riavvio_e_riprende(self):
+        import configura_voicebridge as cv
+
+        g = cv.ConfigurazioneGuidata(pc=ProfiloPC("", 0, 16), dispositivi=lambda: ([], []))
+        self.addCleanup(g.deleteLater)
+        cavi = g.pagine[1]
+        cavi.initializePage()
+        with mock.patch.object(cv.QTimer, "singleShot"), mock.patch.object(cv, "riprendi_dopo_riavvio") as riprendi:
+            cavi._in_verifica = "hificable"
+            cavi._driver_finito(True, "")
+            cavi._tentativi = 4
+            cavi._verifica_cavo()
+        riprendi.assert_called_once()
+        self.assertIn("riavviare", cavi.esito.text())
+        self.assertFalse(cavi.pulsante_riavvia.isHidden())
+
     def test_titoli_leggibili(self):
         import configura_voicebridge as cv
 
@@ -274,6 +301,53 @@ class TestProceduraGuidata(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestMessaggiChiari(unittest.TestCase):
+    def test_scaricamento_ollama_in_italiano(self):
+        from vb.configurazione_iniziale import testo_scaricamento
+        self.assertEqual(testo_scaricamento("pulling 3d0b790534fe", 700_000_000, 1_400_000_000),
+                         "Scarico il modello: 0,7 di 1,4 GB")
+        self.assertNotIn("3d0b", testo_scaricamento("pulling 3d0b790534fe"))
+        self.assertIn("SHA-256", testo_scaricamento("verifying sha256 digest"))
+        self.assertEqual(testo_scaricamento("success"), "Modello scaricato.")
+
+    def test_errore_certificato_spiegato(self):
+        import urllib.error
+        from vb.certificati import spiega_errore
+        e = urllib.error.URLError("[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get "
+                                  "local issuer certificate (_ssl.c:1010)")
+        testo = spiega_errore(e)
+        self.assertNotIn("_ssl.c", testo)
+        self.assertNotIn("connessione", testo)
+        self.assertIn("certificato", testo)
+        self.assertIn("internet", spiega_errore(OSError("[Errno 11001] getaddrinfo failed")))
+
+    def test_certificati_di_windows_all_avvio(self):
+        """1.7.2 in Sandbox: CERTIFICATE_VERIFY_FAILED al passo 5 su un Windows appena installato."""
+        for file in ("voice_bridge.py", "configura_voicebridge.py", "collaudo/collaudo_voicebridge.py"):
+            testo = (RADICE / file).read_text(encoding="utf-8")
+            main = testo[testo.index("def main() -> int:"):]
+            self.assertIn("usa_certificati_di_sistema()", main[:400], file)
+        self.assertIn("truststore==", (RADICE / "requirements.lock").read_text(encoding="utf-8"))
+        from vb import certificati
+        with mock.patch.dict(sys.modules, {"truststore": mock.MagicMock()}) as moduli:
+            certificati._FATTO = False
+            self.assertTrue(certificati.usa_certificati_di_sistema())
+            moduli["truststore"].inject_into_ssl.assert_called_once()
+        certificati._FATTO = False
+        testo = (RADICE / "vb" / "certificati.py").read_text(encoding="utf-8")
+        self.assertNotIn("CERT_NONE", testo)
+        self.assertNotIn("check_hostname = False", testo)
+
+    def test_ollama_avviato_senza_finestra(self):
+        from vb import configurazione_iniziale as ci
+        with mock.patch.object(ci, "trova_ollama", return_value=r"C:\\x\\ollama.exe"), \
+                mock.patch.object(ci.subprocess, "Popen") as popen:
+            ci.avvia_ollama()
+        self.assertEqual(popen.call_args[0][0][1:], ["serve"])
+        testo = (RADICE / "installatore" / "installa_dipendenze.ps1").read_text(encoding="utf-8")
+        self.assertIn('Get-Process -Name "ollama app"', testo)
 
 
 class TestFileDelSetup(unittest.TestCase):

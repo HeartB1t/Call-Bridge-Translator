@@ -83,6 +83,10 @@ try {
         Verifica-Firma $SetupOllama "Ollama"
         $Codice = Avvia-E-Aspetta $SetupOllama @("/VERYSILENT", "/NORESTART", "/SUPPRESSMSGBOXES")
         if ($Codice -ne $null -and $Codice -ne 0) { throw "l'installatore di Ollama ha finito con il codice $Codice" }
+        # L'installatore di Ollama alla fine apre la sua app con una finestra: l'utente non deve vederla. La si
+        # chiude; la configurazione guidata riaccende il motore di Ollama nascosto (ollama serve) al passo 4.
+        Start-Sleep -Seconds 3
+        Get-Process -Name "ollama app", "ollama" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
         Scrivi "  Ollama installato. Il modello di traduzione si scarica nella configurazione guidata." "Green"
     }
     Scrivi "=== Componenti pronti. Ora si apre la configurazione guidata. ===" "Green"
