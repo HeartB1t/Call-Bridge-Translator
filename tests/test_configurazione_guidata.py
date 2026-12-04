@@ -289,7 +289,7 @@ class TestFileDelSetup(unittest.TestCase):
         for nome in ("installa_dipendenze.ps1", "installa_driver.ps1"):
             testo = (self.CARTELLA / nome).read_text(encoding="utf-8")
             self.assertIn('. (Join-Path $PSScriptRoot "comune.ps1")', testo)
-            for avvio in re.finditer(r"Start-Process -FilePath", testo):
+            for avvio in re.finditer(r"Avvia-E-Aspetta \$", testo):
                 self.assertIn("Verifica-Firma", testo[:avvio.start()], nome)
         comune = (self.CARTELLA / "comune.ps1").read_text(encoding="utf-8")
         self.assertIn('Status -ne "Valid"', comune)
@@ -304,6 +304,14 @@ class TestFileDelSetup(unittest.TestCase):
                 self.assertNotIn(comando, codice, nome)
         for nome in ("installa_dipendenze.ps1", "installa_driver.ps1"):
             self.assertIn("Controlla-Prerequisiti", (self.CARTELLA / nome).read_text(encoding="utf-8"))
+
+    def test_mai_start_process_wait(self):
+        """Seconda prova in Sandbox: -Wait aspettava anche l'app Ollama rimasta aperta, setup fermo al 90%."""
+        for file in list(self.CARTELLA.glob("*.ps1")) + [RADICE / "configura_voicebridge.py"]:
+            codice = "\n".join(r for r in file.read_text(encoding="utf-8").splitlines() if not r.lstrip().startswith("#"))
+            self.assertNotRegex(codice, r"Start-Process[^\n]*-Wait\b", file.name)
+        comune = (self.CARTELLA / "comune.ps1").read_text(encoding="utf-8")
+        self.assertIn("WaitForExit($Minuti", comune)
 
     def test_nessuna_finestra_di_comandi_durante_il_setup(self):
         nsi = (self.CARTELLA / "VoiceBridge.nsi").read_text(encoding="utf-8")

@@ -81,7 +81,8 @@ try {
         $SetupOllama = Join-Path $Temporanea "OllamaSetup.exe"
         Scarica @("https://ollama.com/download/OllamaSetup.exe") $SetupOllama | Out-Null
         Verifica-Firma $SetupOllama "Ollama"
-        Start-Process -FilePath $SetupOllama -ArgumentList "/VERYSILENT", "/NORESTART", "/SUPPRESSMSGBOXES" -Wait
+        $Codice = Avvia-E-Aspetta $SetupOllama @("/VERYSILENT", "/NORESTART", "/SUPPRESSMSGBOXES")
+        if ($Codice -ne $null -and $Codice -ne 0) { throw "l'installatore di Ollama ha finito con il codice $Codice" }
         Scrivi "  Ollama installato. Il modello di traduzione si scarica nella configurazione guidata." "Green"
     }
     Scrivi "=== Componenti pronti. Ora si apre la configurazione guidata. ===" "Green"

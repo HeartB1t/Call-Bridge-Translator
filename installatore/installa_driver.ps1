@@ -37,7 +37,7 @@ try {
     Get-ChildItem -Path (Join-Path $Lavoro "file") -Recurse -Include *.exe, *.sys, *.cat, *.dll |
         ForEach-Object { if ($_.Extension -ne ".sys") { Verifica-Firma $_.FullName $Firmatario } }
     Scrivi "Si apre l'installatore di $($C.Nome): premi «Install Driver», poi chiudilo." "Cyan"
-    Start-Process -FilePath $Setup.FullName -WorkingDirectory $Setup.DirectoryName -Wait
+    Avvia-E-Aspetta $Setup.FullName @() $Setup.DirectoryName 15 | Out-Null
     Scrivi "$($C.Nome): installatore chiuso. Se il cavo non compare, riavvia il PC." "Green"
 } catch {
     Scrivi "ERRORE: $($_.Exception.Message)" "Red"
