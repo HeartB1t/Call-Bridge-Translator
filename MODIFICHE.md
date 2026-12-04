@@ -12,6 +12,15 @@
 - **Pagine che si aggiornano da sole**: cavi, microfono e cuffie, Ollama si ricontrollano ogni 3 secondi mentre
   sono aperte (un dispositivo collegato, un cavo comparso, Ollama acceso): niente più Indietro e Avanti per vedere
   la spunta verde. Le scelte fatte a mano nelle tendine restano.
+- **CUDA sulle schede NVIDIA** (prova della 1.7.8 sulla RTX 3090: «Nessuna scheda NVIDIA», Whisper sulla CPU): il
+  setup è a 32 bit e lanciava PowerShell a 32 bit, a cui Windows nasconde System32 (e quindi nvidia-smi). Ora usa
+  il PowerShell a 64 bit (Sysnative); lo script cerca nvidia-smi anche lì e un percorso trovato con Get-Item non è
+  più vuoto. In più la configurazione, al passo 1, se vede una scheda NVIDIA senza librerie CUDA le installa da
+  sola (stesse impronte del setup), con «Riprova» se non riesce.
+- **Barra ferma su «Avvio…»** (stessa prova): un avvio alla volta (salvare le impostazioni durante il primo
+  avvio ne lanciava un secondo in parallelo); un avvio superato si ferma subito dopo Whisper; COM inizializzato
+  nel thread che apre l'audio; una riga nel registro a ogni passo dopo Whisper; dopo 60 s senza «pronto» la barra
+  mostra un errore chiaro e il registro riceve lo stato di tutti i thread.
 
 ## 1.7.8 — 4 dicembre 2026 (prova della 1.7.6 nella Sandbox con microfono)
 
