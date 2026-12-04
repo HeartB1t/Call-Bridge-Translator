@@ -82,6 +82,10 @@ def _sc():
     return soundcard
 
 
+class MicrofonoAssente(RuntimeError):
+    """Windows non ha nessun microfono (prova del setup in Windows Sandbox: «Error 0x80070490»)."""
+
+
 def _trova(elenco, nome: str):
     if not nome:
         return None
@@ -174,7 +178,14 @@ class AudioWindows:
         self.on_errore: Callable[[str], None] | None = None
         self.mixer: Mixer | None = None
         self._cuffie_thread: MixerCuffie | None = None
-        self.microfono = _trova(sc.all_microphones(), nome_microfono) or sc.default_microphone()
+        self.microfono = _trova(sc.all_microphones(), nome_microfono)
+        if self.microfono is None:
+            try:
+                self.microfono = sc.default_microphone()
+            except Exception as e:  # noqa: BLE001 - WASAPI senza microfono: "Error 0x80070490" (elemento non trovato)
+                raise MicrofonoAssente(str(e)) from e
+            if self.microfono is None:
+                raise MicrofonoAssente("nessun microfono predefinito")
         self.virtuale = _trova(sc.all_speakers(), nome_microfono_virtuale)
         if self.virtuale is None:
             raise RuntimeError("Microfono virtuale non trovato: installa VB-Cable (vb-audio.com/Cable) e riavvia")

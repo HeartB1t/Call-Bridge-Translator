@@ -39,6 +39,7 @@ class Controllore(QObject):
         self.ponte = ponte
         self.pipeline = self.audio = self.tasto = None
         self._generazione = 0
+        self._avvisato_microfono = False
         ponte.conferma_frase.connect(self._conferma)
         ponte.parla.connect(self._parla)
 
@@ -93,13 +94,33 @@ class Controllore(QObject):
             self.pipeline, self.audio, self.tasto = pipeline, audio, tasto
             log.info("pronto: rete %s, provider cloud %s", "solo locale" if imp.solo_locale else "cloud",
                      ", ".join(provider_cloud(motori)) or "nessuno")
+            if self._avvisato_microfono:
+                self.ponte.avviso("Microfono trovato: traduzione pronta.")
+                self._avvisato_microfono = False
             self.ponte.stato("pronto")
         except Exception as e:  # noqa: BLE001
-            log.exception("avvio fallito")
+            from vb.cattura_audio_windows import MicrofonoAssente
             from vb.certificati import spiega_errore
-            self.ponte.errore(f"Avvio non riuscito: {spiega_errore(e)} "
+            if isinstance(e, MicrofonoAssente):
+                # Niente microfono (per esempio cuffie non ancora collegate): si riprova da soli ogni 10 s,
+                # così appena l'utente lo collega la barra riparte senza fare niente.
+                if not self._avvisato_microfono:
+                    log.warning("nessun microfono (%s): riprovo ogni 10 s", e)
+                    self.ponte.errore(spiega_errore(e))
+                    self.ponte.stato("errore")
+                    self._avvisato_microfono = True
+                timer = threading.Timer(10.0, self._riprova, args=(imp, generazione))
+                timer.daemon = True
+                timer.start()
+                return
+            log.exception("avvio fallito")
+            self.ponte.errore(f"Avvio non riuscito. {spiega_errore(e)} "
                               "Per sistemarlo riapri «Configura Voice Bridge» dal menu Start.")
             self.ponte.stato("errore")
+
+    def _riprova(self, imp: imp_mod.Impostazioni, generazione: int) -> None:
+        if generazione == self._generazione and self.pipeline is None:
+            self._prepara(imp, generazione)
 
     @staticmethod
     def _scalda_voce(sintesi, lingua: str) -> None:

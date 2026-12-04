@@ -11,12 +11,11 @@ from dataclasses import replace
 
 from piper.download_voices import list_voices
 
-from vb.scaricamento import scarica_voce_piper
+from vb.scaricamento import VOCI_PREDEFINITE, scarica_voce_piper
 
 from vb import impostazioni as imp_mod
 from vb.integrita_modelli import MANIFEST, verifica_file_singoli
 
-VOCI_PREDEFINITE = {"en": "en_US-lessac-medium", "it": "it_IT-paola-medium"}
 
 
 def main() -> int:

@@ -565,9 +565,8 @@ class PaginaModelli(Pagina):
         nome_whisper = g.motori.modello_whisper
 
         def lavoro(avanzamento):
-            from scarica_voci_piper import VOCI_PREDEFINITE
             from vb.integrita_modelli import MANIFEST, assicura_whisper, cartella_modelli, verifica_file_singoli
-            from vb.scaricamento import MB_WHISPER, osserva_cartella, scarica_voce_piper
+            from vb.scaricamento import MB_WHISPER, VOCI_PREDEFINITE, osserva_cartella, scarica_voce_piper
             cartella = imp_mod.cartella_dati() / "voci"
             cartella.mkdir(parents=True, exist_ok=True)
             percorsi = {}

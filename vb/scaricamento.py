@@ -29,6 +29,8 @@ _VOCE = re.compile(r"^(?P<famiglia>[a-z]{2,3})_(?P<regione>[A-Z]{2})-(?P<nome>[a
 _SHA256 = re.compile(r'^"?([0-9a-f]{64})"?$')
 
 
+VOCI_PREDEFINITE = {"en": "en_US-lessac-medium", "it": "it_IT-paola-medium"}
+
 # Impronte SHA-256 fissate nel codice per le voci predefinite: un file diverso (troncato, alterato, o cambiato
 # sul sito) viene scartato, invece di registrarne l'impronta al primo scaricamento.
 # (Scaricate da huggingface.co/rhasspy/piper-voices il 4/12/2026; per i .onnx coincidono con X-Linked-Etag.)
