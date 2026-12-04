@@ -40,6 +40,7 @@ from vb.tema import AMBRA, CARTA, DISATTIVO, FOGLIO_STILE, GRIGIO, SFONDO, TESTO
 
 CARTELLA = Path(__file__).resolve().parent
 INSTALLA_DRIVER = CARTELLA / "installatore" / "installa_driver.ps1"
+AGGIORNA_OGNI_MS = 3000   # le pagine con cavi, dispositivi e Ollama si ricontrollano da sole
 ATTESA_OLLAMA_S = 90   # il primo avvio dopo l'installazione o al boot può metterci decine di secondi
 INSTALLA_DIPENDENZE = CARTELLA / "installatore" / "installa_dipendenze.ps1"
 
@@ -242,6 +243,10 @@ class PaginaCavi(Pagina):
         self.avviso_remota.setVisible(remota)
         self.pulsante_riavvia.setVisible(bool(self._da_riavviare) and not remota)
 
+    def aggiorna_da_solo(self):
+        if not self.lavoro.in_corso and self.guida.dispositivi_cambiati():
+            self.aggiorna()
+
     def _installa(self, componente: str):
         if componente in cavi_in_attesa.in_attesa() or (
                 cavi_in_attesa.sessione_remota() and componente in cavi_in_attesa.gia_installati()):
@@ -419,6 +424,17 @@ class PaginaAudio(Pagina):
         self.guida.rileva_dispositivi()
         self.initializePage()
 
+    def aggiorna_da_solo(self):
+        g = self.guida
+        if self.lavoro.in_corso or not g.dispositivi_cambiati():
+            return
+        # le scelte fatte a mano nelle tendine restano, se il dispositivo c'è ancora
+        if self.microfono.currentText():
+            g.proposta.microfono = self.microfono.currentText()
+        if self.cuffie.currentText():
+            g.proposta.cuffie = self.cuffie.currentText()
+        self._ricontrolla()
+
     def initializePage(self):
         g = self.guida
         ingressi, uscite = g.ingressi, g.uscite
@@ -433,10 +449,10 @@ class PaginaAudio(Pagina):
         avvisi = list(g.proposta.avvisi)
         manca_mic, mancano_cuffie = self.microfono.count() == 0, self.cuffie.count() == 0
         if manca_mic:
-            avvisi.insert(0, "Nessun microfono trovato. Collega le cuffie con microfono (o un microfono) e premi "
-                             "Ricontrolla. Puoi anche andare avanti e sceglierlo dopo nelle impostazioni.")
+            avvisi.insert(0, "Nessun microfono trovato. Collega le cuffie con microfono (o un microfono): la pagina "
+                             "si aggiorna da sola. Puoi anche andare avanti e sceglierlo dopo nelle impostazioni.")
         if mancano_cuffie:
-            avvisi.insert(0, "Nessuna cuffia o altoparlante trovato. Collegali e premi Ricontrolla.")
+            avvisi.insert(0, "Nessuna cuffia o altoparlante trovato. Collegali: la pagina si aggiorna da sola.")
         self.avvisi.setText("\n".join(avvisi))
         self.avvisi.setVisible(bool(avvisi))
         self.prova.setEnabled(not (manca_mic or mancano_cuffie))
@@ -552,6 +568,14 @@ class PaginaOllama(Pagina):
             self.azione.setEnabled(False)
             modello = g.motori.modello_ollama
             self.lavoro.avvia(lambda av: scarica_modello_ollama(g.imp.indirizzo_ollama, modello, av, timeout=60))
+
+    def aggiorna_da_solo(self):
+        if self.lavoro.in_corso or not self.azione.isEnabled():
+            return   # scaricamento o attesa dell'avvio già in corso: ci pensano loro
+        g = self.guida
+        stato, _ = stato_ollama(g.imp.indirizzo_ollama, g.motori.modello_ollama, timeout=1.0)
+        if stato != self._stato:
+            self.aggiorna()
 
     def _aspetta_ollama(self, fino_a: float | None = None) -> None:
         """Ricontrolla ogni secondo fino a ATTESA_OLLAMA_S. Prova della 1.7.8 sul PC: si ricontrollava una volta
@@ -815,10 +839,33 @@ class ConfigurazioneGuidata(QWizard):
         self.proposta = None
         self.interprete = self.imp.modalita_interprete
         self.rileva_dispositivi()
+        self._orologio = QTimer(self)
+        self._orologio.setInterval(AGGIORNA_OGNI_MS)
+        self._orologio.timeout.connect(self._aggiorna_da_solo)
+        self._orologio.start()
         self.pagine = [PaginaPC(), PaginaCavi(), PaginaAudio(), PaginaOllama(), PaginaModelli(),
                        PaginaVideochiamata(), PaginaFine()]
         for p in self.pagine:
             self.addPage(p)
+
+    def dispositivi_cambiati(self) -> bool:
+        """True se Windows ora vede dispositivi diversi da quelli dell'ultimo controllo."""
+        try:
+            ingressi, uscite = self._dispositivi()
+        except Exception:  # noqa: BLE001 - un errore di enumerazione non deve rompere l'aggiornamento automatico
+            return False
+        return (list(ingressi), list(uscite)) != (list(self.ingressi), list(self.uscite))
+
+    def _aggiorna_da_solo(self) -> None:
+        """Ogni pagina si aggiorna da sola mentre è aperta (richiesto dopo la prova della 1.7.8: la spunta verde
+        di Ollama compariva solo tornando indietro e avanti)."""
+        funzione = getattr(self.currentPage(), "aggiorna_da_solo", None)
+        if funzione is None or not self.isVisible():
+            return
+        try:
+            funzione()
+        except Exception:  # noqa: BLE001
+            pass
 
     def rileva_dispositivi(self) -> None:
         self.ingressi, self.uscite = self._dispositivi()
