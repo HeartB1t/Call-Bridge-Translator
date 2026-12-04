@@ -416,6 +416,27 @@ def _nel_registro(titolo: str, *testi: str) -> None:
         pass
 
 
+def togli_regola_firewall(avanza) -> bool:
+    """Toglie la regola «solo locale» di Voice Bridge (serve l'amministratore: Windows chiede il permesso).
+    True se tolta."""
+    script = CARTELLA / "regole_firewall_voicebridge.ps1"
+    if sys.platform != "win32" or not script.is_file():
+        return False
+    avanza("Il firewall di Windows blocca lo scaricamento (regola «solo locale» di Voice Bridge): la tolgo. "
+           "Windows ti chiede il permesso: rispondi Sì.")
+    comando = ["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command",
+               f"try {{ $p = Start-Process powershell -Verb RunAs -WindowStyle Hidden -PassThru -ArgumentList "
+               f"'-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File','\"{script}\"','-Modalita','Rimuovi' }} "
+               f"catch {{ exit 2 }}; if (-not $p.WaitForExit(120000)) {{ exit 3 }}; exit $p.ExitCode"]
+    try:
+        esito = subprocess.run(comando, timeout=180, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except subprocess.TimeoutExpired:
+        esito = subprocess.CompletedProcess(comando, 3)
+    _nel_registro(f"configurazione: rimozione della regola del firewall, codice {esito.returncode}"
+                  + (" (permesso negato)" if esito.returncode == 2 else ""))
+    return esito.returncode == 0
+
+
 def installa_librerie_cuda(avanza) -> str:
     """pip install delle librerie CUDA fissate con le impronte (requirements-cuda.lock), come il passo 3 del setup."""
     elenco = CARTELLA / "requirements-cuda.lock"
@@ -438,8 +459,12 @@ def installa_librerie_cuda(avanza) -> str:
         if esito.returncode == 0:
             break
         if "10051" in (esito.stdout or "") + (esito.stderr or ""):
-            from vb.certificati import FIREWALL
-            raise RuntimeError(FIREWALL)   # riprovare non serve: è la regola del firewall
+            # La regola «solo locale» del firewall blocca pip: la si toglie da qui (Windows chiede il permesso),
+            # poi si riprova. Prima della 1.7.11 si diceva solo «rilancia il setup».
+            if tentativo == 2 or not togli_regola_firewall(avanza):
+                from vb.certificati import FIREWALL
+                raise RuntimeError(FIREWALL)
+            continue
         avanza("Non è riuscito al primo colpo: riprovo…")
     else:
         # Il testo di pip (per esempio «No matching distribution found…») va nel registro, non a video.

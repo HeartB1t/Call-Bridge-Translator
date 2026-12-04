@@ -30,9 +30,9 @@ def usa_certificati_di_sistema() -> bool:
     return True
 
 
-FIREWALL = ("Il firewall di Windows blocca Voice Bridge verso Internet (la regola «solo locale» scelta nel setup). "
-            "Per scaricare qualcosa o usare i servizi cloud rilancia il setup: toglie la regola, scarica e la rimette "
-            "alla fine solo se la lasci spuntata.")
+FIREWALL = ("Il firewall di Windows blocca Voice Bridge verso Internet (la regola «solo locale» che puoi scegliere "
+            "nel setup). Per scaricare o usare i servizi cloud va tolta: rilancia il setup senza la spunta sul "
+            "firewall (Windows ti chiede il permesso).")
 
 
 def spiega_errore(errore: BaseException) -> str:

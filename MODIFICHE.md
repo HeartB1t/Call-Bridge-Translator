@@ -1,5 +1,15 @@
 # Modifiche
 
+## 1.7.11 — 4 dicembre 2026 (la 1.7.10 non toglieva la vecchia regola del firewall)
+
+- La rimozione della regola «solo locale» di un'installazione precedente ora è il **primo passo** di
+  installa_dipendenze.ps1 (prima del passo CUDA), con elevazione esplicita (Windows chiede il permesso) e una riga
+  nel registro per ogni esito: tolta, permesso non concesso, non presente, non si sa. Il controllo nel .nsi della
+  1.7.10 non partiva (nessun UAC, nessuna riga nel registro); è stato tolto.
+- La rilevazione usa Get-NetFirewallRule e, se non risponde, netsh.
+- Configurazione, librerie CUDA: se pip è bloccato dal firewall, la regola si toglie da lì (Windows chiede il
+  permesso) e si riprova da solo; se il permesso non viene dato, messaggio chiaro.
+
 ## 1.7.10 — 4 dicembre 2026 (prova della 1.7.9 sul PC vero)
 
 - **Regola del firewall «solo locale»** (causa di CUDA non installato: pip fermato da «WinError 10051 rete non
