@@ -80,6 +80,16 @@ def _ram_gb() -> float:
         return 0.0
 
 
+def librerie_cuda_presenti() -> bool:
+    """cuBLAS e cuDNN (installati con pip da requirements-cuda.lock) ci sono? Senza, Whisper sulla scheda video
+    fallisce alla prima frase e ripiega sulla CPU (prova della 1.7.8 sulla RTX 3090: il setup non le aveva messe)."""
+    import importlib.util
+    try:
+        return all(importlib.util.find_spec(m) is not None for m in ("nvidia.cublas", "nvidia.cudnn"))
+    except (ImportError, ValueError):
+        return False
+
+
 def rileva_pc() -> ProfiloPC:
     gpu, vram = leggi_nvidia_smi(_nvidia_smi())
     return ProfiloPC(gpu, vram, _ram_gb())

@@ -27,6 +27,19 @@ USCITE_FABIO = ["Altoparlanti (Realtek(R) Audio)", "Altoparlanti (Jabra Link 370
                 "Cuffie (Jabra Evolve 75e Stereo)"]
 
 
+
+def attendi_qt(condizione, secondi=5.0):
+    import time
+    from PySide6.QtWidgets import QApplication
+    fine = time.monotonic() + secondi
+    while time.monotonic() < fine:
+        QApplication.processEvents()
+        if condizione():
+            return True
+        time.sleep(0.01)
+    return False
+
+
 class TestProfiloPC(unittest.TestCase):
     def test_nvidia_smi(self):
         self.assertEqual(leggi_nvidia_smi("NVIDIA GeForce RTX 3090, 24576\n"), ("NVIDIA GeForce RTX 3090", 24.0))
@@ -399,6 +412,23 @@ class TestProceduraGuidata(unittest.TestCase):
         with mock.patch.object(cv, "stato_ollama", return_value=("pronto", [])):
             ollama.aggiorna_da_solo()
         self.assertIn("✓", ollama.stato.text())
+
+    def test_scheda_nvidia_senza_cuda_le_installa_da_sola(self):
+        """1.7.8 sulla RTX 3090: il setup (PowerShell a 32 bit) non vedeva la scheda e non installava CUDA."""
+        import configura_voicebridge as cv
+
+        g = cv.ConfigurazioneGuidata(pc=ProfiloPC("NVIDIA GeForce RTX 3090", 24, 32), dispositivi=lambda: ([], []))
+        self.addCleanup(g.deleteLater)
+        pc = g.pagine[0]
+        with mock.patch.object(cv, "librerie_cuda_presenti", return_value=False), \
+                mock.patch.object(cv, "installa_librerie_cuda", return_value="ok") as installa, \
+                mock.patch.object(cv.QTimer, "singleShot", side_effect=lambda ms, f: f()):
+            pc.initializePage()
+            self.assertTrue(attendi_qt(lambda: "✓ Librerie CUDA" in pc.cuda.text()))
+            pc.initializePage()   # tornando sulla pagina non si reinstalla
+        installa.assert_called_once()
+        self.assertTrue(pc.isComplete())
+        self.assertIn("large-v3-turbo", pc.scelta.text())
 
     def test_interprete_spento_spiegato(self):
         """1.7.2 in Sandbox: «una checkbox che non si clicca» senza sapere cosa fare."""

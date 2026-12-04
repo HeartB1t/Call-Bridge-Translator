@@ -31,8 +31,8 @@ from PySide6.QtWidgets import (
 from vb import cavi_in_attesa
 from vb import impostazioni as imp_mod
 from vb.configurazione_iniziale import (
-    avvia_ollama, impostazioni_proposte, istruzioni_videochiamata, proponi_dispositivi, rileva_pc, scarica_modello_ollama,
-    scegli_motori, stato_ollama,
+    avvia_ollama, impostazioni_proposte, istruzioni_videochiamata, librerie_cuda_presenti, proponi_dispositivi, rileva_pc,
+    scarica_modello_ollama, scegli_motori, stato_ollama,
 )
 from vb.certificati import spiega_errore, usa_certificati_di_sistema
 from vb.finestra_impostazioni import Casella, dispositivi_audio
@@ -131,9 +131,18 @@ class PaginaPC(Pagina):
         self.descrizione = _nota()
         self.scelta = _nota()
         self.avviso = _nota("", AMBRA)
-        for w in (self.descrizione, self.scelta, self.avviso):
+        self.cuda = _nota()
+        self.barra = QProgressBar()
+        self.barra.hide()
+        self.riprova_cuda = QPushButton("Riprova a installare le librerie CUDA")
+        self.riprova_cuda.clicked.connect(self._installa_cuda)
+        self.riprova_cuda.hide()
+        self.lavoro = Lavoro(self.cuda, self.barra, self._cuda_finito)
+        for w in (self.descrizione, self.scelta, self.avviso, self.cuda, self.barra):
             self.corpo.addWidget(w)
+        self.corpo.addWidget(self.riprova_cuda, 0, Qt.AlignmentFlag.AlignLeft)
         self.corpo.addStretch(1)
+        self._cuda_tentata = False
 
     def initializePage(self):
         g = self.guida
@@ -147,6 +156,30 @@ class PaginaPC(Pagina):
                             f"Traduzione: Ollama con {m.modello_ollama}")
         self.avviso.setText(m.avviso)
         self.avviso.setVisible(bool(m.avviso))
+        # Scheda NVIDIA ma librerie CUDA assenti (setup vecchio o interrotto): si installano da qui, da sole.
+        if m.whisper_su_gpu and not librerie_cuda_presenti() and not self._cuda_tentata:
+            self._cuda_tentata = True
+            QTimer.singleShot(300, self._installa_cuda)
+
+    def _installa_cuda(self):
+        self.riprova_cuda.hide()
+        self.cuda.setStyleSheet(f"color: {GRIGIO};")
+        self.lavoro.avvia(installa_librerie_cuda)
+        self.completeChanged.emit()
+
+    def _cuda_finito(self, ok: bool, messaggio: str):
+        if ok:
+            self.cuda.setText("✓ Librerie CUDA installate: Whisper userà la scheda video.")
+            self.cuda.setStyleSheet(f"color: {VERDE};")
+        else:
+            self.cuda.setText(f"Librerie CUDA non installate: {messaggio} Senza, Whisper usa il processore (più lento). "
+                              "Puoi riprovare o andare avanti.")
+            self.cuda.setStyleSheet(f"color: {AMBRA};")
+            self.riprova_cuda.show()
+        self.completeChanged.emit()
+
+    def isComplete(self):
+        return not self.lavoro.in_corso
 
 
 # ---------------------------------------------------------------------------------------------- 2. cavi
@@ -366,6 +399,29 @@ def installa_driver_vb(componente: str, avanza) -> str:
         raise RuntimeError(f"L'installazione di {nome} non è finita in 15 minuti.")
     motivo = _ultimo_errore_del_registro()
     raise RuntimeError(f"{nome} non installato" + (f": {motivo}" if motivo else "."))
+
+
+def installa_librerie_cuda(avanza) -> str:
+    """pip install delle librerie CUDA fissate con le impronte (requirements-cuda.lock), come il passo 3 del setup."""
+    elenco = CARTELLA / "requirements-cuda.lock"
+    python = Path(sys.executable)
+    if python.name.lower() == "pythonw.exe":
+        python = python.with_name("python.exe")
+    if not elenco.is_file():
+        raise RuntimeError("manca requirements-cuda.lock: rilancia il setup di Voice Bridge.")
+    avanza("La scheda video NVIDIA c'è ma mancano le sue librerie CUDA: le scarico e le installo (circa 1 GB, "
+           "qualche minuto)…")
+    comando = [str(python), "-m", "pip", "install", "--disable-pip-version-check", "--no-warn-script-location",
+               "--require-hashes", "--progress-bar", "off", "-r", str(elenco)]
+    try:
+        esito = subprocess.run(comando, capture_output=True, text=True, timeout=1800,
+                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except subprocess.TimeoutExpired:
+        raise RuntimeError("lo scaricamento non è finito in 30 minuti.") from None
+    if esito.returncode != 0:
+        righe = [r for r in (esito.stderr or esito.stdout or "").splitlines() if r.strip()]
+        raise RuntimeError((righe[-1][:200] if righe else "pip non è riuscito.") + " ")
+    return "Librerie CUDA installate."
 
 
 def installa_ollama(avanza) -> str:

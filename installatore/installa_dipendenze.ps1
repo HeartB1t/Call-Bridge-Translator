@@ -58,9 +58,17 @@ try {
 
     # ---- 3. CUDA solo con NVIDIA
     $NvidiaSmi = Get-Command nvidia-smi -ErrorAction SilentlyContinue
-    if (-not $NvidiaSmi) { $NvidiaSmi = Get-Item "$env:SystemRoot\System32\nvidia-smi.exe" -ErrorAction SilentlyContinue }
+    # Anche Sysnative: se questo PowerShell fosse a 32 bit, System32 sarebbe ridiretto a SysWOW64 (senza nvidia-smi).
+    foreach ($Candidato in @("$env:SystemRoot\System32\nvidia-smi.exe", "$env:SystemRoot\Sysnative\nvidia-smi.exe")) {
+        if (-not $NvidiaSmi) { $NvidiaSmi = Get-Item $Candidato -ErrorAction SilentlyContinue }
+    }
+    if ([Environment]::Is64BitOperatingSystem -and -not [Environment]::Is64BitProcess) {
+        Scrivi "  Attenzione: PowerShell a 32 bit su Windows a 64 bit." "Yellow"
+    }
     if ($NvidiaSmi) {
-        $Scheda = Esegui-Esterno { & $NvidiaSmi.Source "--query-gpu=name,memory.total" "--format=csv,noheader" 2>$null | Select-Object -First 1 }
+        # Get-Command dà .Source, Get-Item dà .FullName: prima il ripiego su System32 passava un percorso vuoto.
+        $PercorsoSmi = if ($NvidiaSmi.Source) { $NvidiaSmi.Source } else { $NvidiaSmi.FullName }
+        $Scheda = Esegui-Esterno { & $PercorsoSmi "--query-gpu=name,memory.total" "--format=csv,noheader" 2>$null | Select-Object -First 1 }
         Scrivi "3/4 Scheda NVIDIA trovata ($Scheda): librerie CUDA (circa 1 GB)…" "Cyan"
         Esegui-Esterno {
             & $Python -m pip install --disable-pip-version-check --no-warn-script-location --require-hashes --progress-bar off `

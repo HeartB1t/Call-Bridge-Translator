@@ -93,7 +93,21 @@ SectionEnd
 Section /o "Regola del firewall: Voice Bridge parla solo con questo PC (chiede l'amministratore)" SecFirewall
 SectionEnd
 
+Var PowerShell
+
+; Il setup (NSIS) è a 32 bit: «powershell.exe» sarebbe quello a 32 bit e Windows gli nasconde System32 (lo
+; ridirige a SysWOW64), dove nvidia-smi non c'è. Nella prova della 1.7.8 sulla RTX 3090: «Nessuna scheda NVIDIA»,
+; CUDA non installato. Sysnative è la via che un programma a 32 bit usa per il PowerShell vero a 64 bit.
+Function TrovaPowerShell
+  StrCpy $PowerShell "$WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe"
+  ${If} ${RunningX64}
+  ${AndIf} ${FileExists} "$WINDIR\Sysnative\WindowsPowerShell\v1.0\powershell.exe"
+    StrCpy $PowerShell "$WINDIR\Sysnative\WindowsPowerShell\v1.0\powershell.exe"
+  ${EndIf}
+FunctionEnd
+
 Section "-Componenti e configurazione"
+  Call TrovaPowerShell
   ; 1. Python, librerie, CUDA, Ollama. PowerShell gira nascosto e ogni riga che scrive compare qui, nel riquadro
   ;    «Dettagli» del setup. Solo per il collaudo: VoiceBridge-Setup.exe /FINESTRA lo mostra in una sua finestra.
   StrCpy $0 ""
@@ -105,10 +119,10 @@ Section "-Componenti e configurazione"
   ${GetOptions} $2 "/FINESTRA" $3
   DetailPrint "Installo Python, librerie e Ollama (qualche minuto, l'avanzamento è qui sotto)…"
   ${If} ${Errors}
-    nsExec::ExecToLog 'powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File "$INSTDIR\installatore\installa_dipendenze.ps1" -Cartella "$INSTDIR" $0'
+    nsExec::ExecToLog '"$PowerShell" -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File "$INSTDIR\installatore\installa_dipendenze.ps1" -Cartella "$INSTDIR" $0'
     Pop $1
   ${Else}
-    ExecWait 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$INSTDIR\installatore\installa_dipendenze.ps1" -Cartella "$INSTDIR" $0 -Finestra' $1
+    ExecWait '"$PowerShell" -NoProfile -ExecutionPolicy Bypass -File "$INSTDIR\installatore\installa_dipendenze.ps1" -Cartella "$INSTDIR" $0 -Finestra' $1
   ${EndIf}
   ${If} $1 != 0
     MessageBox MB_ICONEXCLAMATION "L'installazione dei componenti non è finita (codice $1).$\r$\nRegistro: %LOCALAPPDATA%\VoiceBridge\installazione.log$\r$\nPuoi rilanciare il setup: riprende da dove si è fermato."
@@ -129,7 +143,7 @@ Section "-Componenti e configurazione"
   ${If} ${SectionIsSelected} ${SecFirewall}
     DetailPrint "Regola del firewall…"
     ; L'unico passo da amministratore, e solo se scelto: Windows chiede il permesso, nessuna finestra di comandi.
-    ExecShellWait "runas" "powershell.exe" '-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File "$INSTDIR\regole_firewall_voicebridge.ps1" -Modalita Locale -Python "$INSTDIR\python\python.exe"' SW_HIDE
+    ExecShellWait "runas" "$PowerShell" '-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File "$INSTDIR\regole_firewall_voicebridge.ps1" -Modalita Locale -Python "$INSTDIR\python\python.exe"' SW_HIDE
   ${EndIf}
 
   ; 4. Configurazione guidata: fa parte del setup, si apre qui e il setup aspetta che finisca.

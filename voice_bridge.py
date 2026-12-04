@@ -20,6 +20,9 @@ from vb.ponte_segnali_qt import PonteEventi
 from vb.tema import prepara_applicazione
 
 log = logging.getLogger("voicebridge")
+# Oltre questo tempo «Avvio…» diventa un errore chiaro (prova della 1.7.8: barra ferma su «Avvio…» senza nulla
+# nel registro). Il primo scaricamento di Whisper può essere lungo: il tempo conta solo da quando Whisper è pronto.
+TEMPO_MASSIMO_AVVIO_S = 60.0
 
 
 def configura_log() -> None:
@@ -40,6 +43,9 @@ class Controllore(QObject):
         self.pipeline = self.audio = self.tasto = None
         self._generazione = 0
         self._avvisato_microfono = False
+        # Un avvio alla volta: salvare le impostazioni mentre il primo avvio è ancora in corso ne lanciava un
+        # secondo in parallelo (due Whisper sulla CPU e due aperture WASAPI insieme), e la barra restava su «Avvio…».
+        self._un_avvio_alla_volta = threading.Lock()
         ponte.conferma_frase.connect(self._conferma)
         ponte.parla.connect(self._parla)
 
@@ -49,10 +55,28 @@ class Controllore(QObject):
         threading.Thread(target=self._prepara, args=(imp, self._generazione), daemon=True).start()
 
     def _prepara(self, imp: imp_mod.Impostazioni, generazione: int) -> None:
+        with self._un_avvio_alla_volta:
+            if generazione != self._generazione:
+                log.info("avvio %d superato da uno più recente: salto", generazione)
+                return
+            _com_per_questo_thread()   # WASAPI dal thread di avvio, come fanno già i thread di registrazione
+            self._prepara_davvero(imp, generazione)
+
+    def _controlla_tempo(self, generazione: int) -> None:
+        if generazione == self._generazione and self.pipeline is None:
+            log.error("avvio %d non finito in %.0f s dopo Whisper: stato dei thread qui sotto", generazione,
+                      TEMPO_MASSIMO_AVVIO_S)
+            _scrivi_stato_thread()
+            self.ponte.errore("L'avvio si è bloccato mentre apriva microfono e cuffie. Chiudi Voice Bridge (X) e "
+                              "riaprilo; se succede ancora, scollega e ricollega le cuffie oppure riavvia il PC.")
+            self.ponte.stato("errore")
+
+    def _prepara_davvero(self, imp: imp_mod.Impostazioni, generazione: int) -> None:
         from vb.cattura_audio_windows import AudioWindows
         from vb.fabbrica_motori import costruisci, provider_cloud
         from vb.pipeline_traduzione_live import PipelineVoiceBridge
         from vb.tasto_windows_registerhotkey import crea_tasto
+        orologio = None
         try:
             self.ponte.stato("spento")
             GUARDIA.configura(True, imp.indirizzo_ollama)  # chiuso finché i motori non sono decisi
@@ -69,6 +93,13 @@ class Controllore(QObject):
             self.ponte.avviso(f"Carico Whisper {imp.modello_whisper} (la prima volta lo scarica)…")
             motori.riconoscitore.carica()
             log.info("Whisper pronto su %s", motori.riconoscitore.dispositivo)
+            if generazione != self._generazione:
+                log.info("avvio %d superato da uno più recente dopo Whisper: mi fermo", generazione)
+                return
+            orologio = threading.Timer(TEMPO_MASSIMO_AVVIO_S, self._controlla_tempo, args=(generazione,))
+            orologio.daemon = True
+            orologio.start()
+            log.info("apro microfono e cuffie")
             interprete = {}
             if imp.modalita_interprete:
                 # La call arriva dal secondo cavo virtuale e in cuffia suona il mixer (voce italiana + originale).
@@ -81,16 +112,21 @@ class Controllore(QObject):
                 self._scalda_voce(interprete["sintesi_loro"], imp.mia_lingua)
             else:
                 audio = AudioWindows(imp.microfono, imp.uscita_chiamata, imp.microfono_virtuale)
+            log.info("audio aperto; preparo la pipeline")
             pipeline = PipelineVoiceBridge(
                 imp, motori.riconoscitore, motori.traduttore, motori.sintesi, audio.riproduci,
                 mascheratore=motori.mascheratore, eventi=self.ponte, sintesi_riserva=motori.sintesi_riserva,
                 sottotitoli_parziali=motori.riconoscitore.dispositivo == "cuda", **interprete)
             if generazione != self._generazione:
+                orologio.cancel()
                 pipeline.chiudi()
                 return
+            log.info("avvio la registrazione")
             audio.avvia(pipeline.audio_loro, pipeline.audio_mio)
+            log.info("registro il tasto %s", imp.tasto_parla)
             tasto = crea_tasto(imp.tasto_parla, self._parla, imp.modalita_tasto)
             tasto.avvia()
+            orologio.cancel()
             self.pipeline, self.audio, self.tasto = pipeline, audio, tasto
             log.info("pronto: rete %s, provider cloud %s", "solo locale" if imp.solo_locale else "cloud",
                      ", ".join(provider_cloud(motori)) or "nessuno")
@@ -102,6 +138,8 @@ class Controllore(QObject):
                 from vb.cavi_in_attesa import messaggio_senza_cavo
                 self.ponte.avviso(messaggio_senza_cavo())
         except Exception as e:  # noqa: BLE001
+            if orologio is not None:
+                orologio.cancel()
             from vb.cattura_audio_windows import MicrofonoAssente
             from vb.certificati import spiega_errore
             if isinstance(e, MicrofonoAssente):
@@ -155,6 +193,22 @@ class Controllore(QObject):
             if parte:
                 getattr(parte, metodo)()
         self.pipeline = self.audio = self.tasto = None
+
+
+def _com_per_questo_thread() -> None:
+    try:
+        import pythoncom
+        pythoncom.CoInitialize()
+    except ImportError:
+        pass
+
+
+def _scrivi_stato_thread() -> None:
+    """Dove sono fermi i thread, nel registro: senza, un blocco non lascia traccia (prova della 1.7.8)."""
+    import traceback
+    nomi = {t.ident: t.name for t in threading.enumerate()}
+    for ident, frame in sys._current_frames().items():
+        log.error("thread %s:\n%s", nomi.get(ident, ident), "".join(traceback.format_stack(frame, limit=12)))
 
 
 def main() -> int:

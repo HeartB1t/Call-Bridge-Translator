@@ -2,6 +2,7 @@
 import os
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from types import SimpleNamespace
@@ -219,3 +220,68 @@ class TestIntegrazioneInterprete(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestAvvioSenzaBlocchi(unittest.TestCase):
+    """Prova della 1.7.8 sul PC: barra ferma su «Avvio…» dopo due avvii sovrapposti, senza errori nel registro."""
+
+    def motori(self, stt):
+        return SimpleNamespace(riconoscitore=stt, traduttore=Traduttore(), sintesi=Sintesi(), sintesi_riserva=None,
+                               mascheratore=None, avvisi=[])
+
+    def test_due_avvii_di_fila_uno_solo_apre_l_audio(self):
+        lento = threading.Event()
+
+        class STTLento(STT):
+            def carica(self):
+                lento.wait(2)
+
+        costruiti = iter([self.motori(STTLento()), self.motori(STT())])
+        aperti = []
+
+        class AudioContato(Audio):
+            def __init__(self, *a):
+                super().__init__(*a)
+                aperti.append(threading.current_thread().name)
+
+        for p in (mock.patch("vb.fabbrica_motori.costruisci", side_effect=lambda imp: next(costruiti)),
+                  mock.patch("vb.cattura_audio_windows.AudioWindows", AudioContato),
+                  mock.patch("vb.tasto_windows_registerhotkey.crea_tasto", Tasto)):
+            p.start()
+            self.addCleanup(p.stop)
+        ponte = PonteEventi()
+        ctrl = voice_bridge.Controllore(ponte)
+        self.addCleanup(ctrl.ferma)
+        ctrl.avvia(Impostazioni())
+        time.sleep(0.1)
+        ctrl.avvia(Impostazioni())   # impostazioni salvate mentre il primo avvio carica Whisper
+        lento.set()
+        self.assertTrue(attendi(lambda: ctrl.pipeline is not None))
+        time.sleep(0.2)
+        self.assertEqual(len(aperti), 1, "il primo avvio, superato, non deve aprire l'audio")
+
+    def test_blocco_nell_audio_diventa_un_errore_chiaro(self):
+        sblocca = threading.Event()
+        self.addCleanup(sblocca.set)
+
+        class AudioBloccato(Audio):
+            def __init__(self, *a):
+                sblocca.wait(5)
+                super().__init__(*a)
+
+        for p in (mock.patch("vb.fabbrica_motori.costruisci", return_value=self.motori(STT())),
+                  mock.patch("vb.cattura_audio_windows.AudioWindows", AudioBloccato),
+                  mock.patch("vb.tasto_windows_registerhotkey.crea_tasto", Tasto),
+                  mock.patch.object(voice_bridge, "TEMPO_MASSIMO_AVVIO_S", 0.3)):
+            p.start()
+            self.addCleanup(p.stop)
+        ponte = PonteEventi()
+        errori = []
+        ponte.segnale_errore.connect(errori.append)
+        ctrl = voice_bridge.Controllore(ponte)
+        self.addCleanup(ctrl.ferma)
+        with self.assertLogs("voicebridge", level="ERROR") as registro:
+            ctrl.avvia(Impostazioni())
+            self.assertTrue(attendi(lambda: errori))
+        self.assertIn("bloccato", errori[0])
+        self.assertTrue(any("thread" in r for r in registro.output))
