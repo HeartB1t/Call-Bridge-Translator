@@ -565,8 +565,8 @@ class PaginaModelli(Pagina):
         nome_whisper = g.motori.modello_whisper
 
         def lavoro(avanzamento):
-            from vb.integrita_modelli import MANIFEST, assicura_whisper, cartella_modelli, verifica_file_singoli
-            from vb.scaricamento import MB_WHISPER, VOCI_PREDEFINITE, osserva_cartella, scarica_voce_piper
+            from vb.integrita_modelli import MANIFEST, assicura_whisper, verifica_file_singoli
+            from vb.scaricamento import VOCI_PREDEFINITE, scarica_voce_piper
             cartella = imp_mod.cartella_dati() / "voci"
             cartella.mkdir(parents=True, exist_ok=True)
             percorsi = {}
@@ -581,16 +581,8 @@ class PaginaModelli(Pagina):
                 percorsi[lingua] = str(onnx)
             g.imp = replace(g.imp, voce_piper_en=percorsi["en"], voce_piper_it=percorsi["it"])
             avanzamento(f"Whisper {nome_whisper}: mi collego…")
-            fermo = threading.Event()
-            osservatore = threading.Thread(
-                target=osserva_cartella, daemon=True,
-                args=(cartella_modelli() / f"whisper-{nome_whisper}", f"Riconoscimento vocale (Whisper {nome_whisper})",
-                      MB_WHISPER.get(nome_whisper), avanzamento, fermo))
-            osservatore.start()
-            try:
-                assicura_whisper(nome_whisper)
-            finally:
-                fermo.set()
+            # Stesso scaricatore delle voci: velocità sugli ultimi 5 s, riapertura delle connessioni lente.
+            assicura_whisper(nome_whisper, avanzamento=avanzamento)
             return ""
 
         self.scarica.setEnabled(False)

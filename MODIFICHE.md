@@ -1,11 +1,17 @@
 # Modifiche
 
-## 1.7.7 — in preparazione
+## 1.7.7 — 4 dicembre 2026 (Whisper a 50 kB/s per 23 minuti nella prova della 1.7.6)
 
 - **Scaricamento più reattivo** (dalle misure della 1.7.6 sul PC: riaperture utili, ma decise tardi): velocità
   come media mobile sugli ultimi 5 s (mostrata e usata per decidere; niente più stime come «124 min»), decisione
   dopo i primi 5 s della connessione; si riapre anche se la velocità crolla sotto un quarto del picco della
   stessa connessione (picco di almeno 600 kB/s). Blocchi da 16 kB, così una connessione lenta viene vista presto.
+- **Whisper con lo stesso scaricatore delle voci**: prima passava da huggingface_hub, che non riapre le
+  connessioni lente (Whisper small sceso a 50 kB/s per 23 minuti nella prova della 1.7.6, senza nessuna
+  riapertura). Ora l'elenco dei file viene dall'API di Hugging Face (con la versione esatta del modello e lo
+  SHA-256 di model.bin, controllato a fine scaricamento) e ogni file passa da `scarica_file`. Vale sia per la
+  configurazione guidata sia per l'app (primo avvio).
+- Scaricamento a più connessioni in parallelo: non aggiunto; la riapertura sul nodo lento basta nelle misure.
 - `scarica_voci_piper.py` in console scrive "..." invece di "…" (usciva come "�").
 
 ## 1.7.6 — 4 dicembre 2026 (voce italiana a 31 kB/s nella prova della 1.7.5)
