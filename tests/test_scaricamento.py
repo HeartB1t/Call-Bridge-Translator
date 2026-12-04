@@ -66,6 +66,36 @@ class TestScaricaFile(unittest.TestCase):
         self.assertEqual(richieste[0], (None, 30))
         self.assertEqual(richieste[1][0], "bytes=3000-")
 
+    def test_connessione_lentissima_si_riapre(self):
+        """1.7.5 in Sandbox: 31 kB/s per la voce italiana, il timeout sui dati fermi non scattava."""
+        dati = bytes(range(256)) * 1000  # 256 kB
+        richieste = []
+        orologio = iter(float(i) for i in range(0, 100000, 1))
+
+        class Lenta(_Risposta):
+            def read(self, n=-1):  # 1 kB a «secondo»: lentissima
+                return io.BytesIO.read(self, 1000)
+
+        class Veloce(_Risposta):
+            def read(self, n=-1):  # 64 kB a «secondo»
+                return io.BytesIO.read(self, n)
+
+        def apri(req, timeout):
+            richieste.append(req.get_header("Range"))
+            inizio = int(req.get_header("Range").split("=")[1].rstrip("-")) if req.get_header("Range") else 0
+            if len(richieste) == 1:
+                return Lenta(dati[inizio:], stato=206 if inizio else 200)
+            return Veloce(dati[inizio:], stato=206 if inizio else 200)
+
+        testi = []
+        with mock.patch.object(s.time, "monotonic", side_effect=lambda: next(orologio)):
+            s.scarica_file(URL, self.cartella / "v.onnx", "Voce", lambda t, f: testi.append(t), finestra=10,
+                           lenta_sotto=20_000, _apri=apri)
+        self.assertEqual((self.cartella / "v.onnx").read_bytes(), dati)
+        self.assertEqual(len(richieste), 2)
+        self.assertTrue(richieste[1].startswith("bytes="))
+        self.assertTrue(any("connessione lenta" in t for t in testi))
+
     def test_mai_un_file_a_meta_al_posto_di_quello_buono(self):
         dati = b"y" * 4000
         with self.assertRaises(s.ErroreScaricamento) as e:
