@@ -89,9 +89,19 @@ def impronta(percorso: Path) -> str:
     return h.hexdigest()
 
 
+class _Lenta(Exception):
+    """La connessione è viva ma lentissima: conviene chiuderla e aprirne un'altra."""
+
+
 def scarica_file(url: str, destinazione: Path, etichetta: str, avanzamento=None, ferma_dopo: float = 30.0,
-                 tentativi: int = 4, attesa: str | None = None, _apri=None) -> Path:
-    """Scarica `url` in `destinazione`. avanzamento(testo, frazione 0-1 o None). Solleva ErroreScaricamento."""
+                 tentativi: int = 4, attesa: str | None = None, lenta_sotto: float = 150_000,
+                 finestra: float = 15.0, riaperture: int = 8, _apri=None) -> Path:
+    """Scarica `url` in `destinazione`. avanzamento(testo, frazione 0-1 o None). Solleva ErroreScaricamento.
+
+    Connessione viva ma lentissima (prova della 1.7.5: 31 kB/s per la seconda voce, mentre lo stesso file dallo
+    stesso PC arriva in 55 s): se in `finestra` secondi la media resta sotto `lenta_sotto` byte/s, si chiude e
+    si riapre riprendendo dal punto raggiunto, fino a `riaperture` volte; spesso la nuova connessione finisce su
+    un altro server del CDN. Dopo l'ultima riapertura si continua com'è, senza fermarsi."""
     if not _host_ammesso(url):
         raise ErroreScaricamento(f"indirizzo non ammesso: {url}")
     destinazione = Path(destinazione)
@@ -100,7 +110,9 @@ def scarica_file(url: str, destinazione: Path, etichetta: str, avanzamento=None,
     dichiarata = None
     ultimo_errore = None
     riuscito = False
-    for tentativo in range(1, tentativi + 1):
+    tentativo, lente = 0, 0
+    while tentativo < tentativi:
+        tentativo += 1
         gia = parziale.stat().st_size if parziale.exists() else 0
         rinvii = _Rinvii()
         apri = _apri or urllib.request.build_opener(urllib.request.ProxyHandler(), rinvii).open
@@ -119,14 +131,21 @@ def scarica_file(url: str, destinazione: Path, etichetta: str, avanzamento=None,
                 if lunghezza and lunghezza.isdigit():
                     totale = gia + int(lunghezza)
                 fatto, inizio, ultimo_avviso = gia, time.monotonic(), 0.0
+                finestra_inizio, finestra_byte = inizio, 0
                 with open(parziale, "ab" if gia else "wb") as f:
                     while True:
-                        blocco = r.read(256 * 1024)
+                        blocco = r.read(64 * 1024)
                         if not blocco:
                             break
                         f.write(blocco)
                         fatto += len(blocco)
+                        finestra_byte += len(blocco)
                         adesso = time.monotonic()
+                        if adesso - finestra_inizio >= finestra:
+                            media = finestra_byte / (adesso - finestra_inizio)
+                            if media < lenta_sotto and lente < riaperture and not (totale and fatto >= totale):
+                                raise _Lenta(media)
+                            finestra_inizio, finestra_byte = adesso, 0
                         if avanzamento and adesso - ultimo_avviso >= 0.5:
                             ultimo_avviso = adesso
                             velocita = (fatto - gia) / max(adesso - inizio, 1e-3)
@@ -136,6 +155,13 @@ def scarica_file(url: str, destinazione: Path, etichetta: str, avanzamento=None,
                 raise ErroreScaricamento(f"file incompleto ({parziale.stat().st_size} di {totale} byte)")
             riuscito = True
             break
+        except _Lenta as e:
+            lente += 1
+            tentativo -= 1  # una riapertura per lentezza non consuma i tentativi per gli errori
+            if avanzamento:
+                avanzamento(f"{etichetta}: connessione lenta ({float(e.args[0]) / 1e3:.0f} kB/s), ne apro un'altra e "
+                            "riprendo da dove ero arrivato…", None)
+            continue
         except (OSError, urllib.error.URLError, ErroreScaricamento) as e:  # TimeoutError è un OSError
             if isinstance(e, ErroreScaricamento) and "non ammesso" in str(e):
                 raise

@@ -1,5 +1,15 @@
 # Modifiche
 
+## 1.7.6 — 4 dicembre 2026 (voce italiana a 31 kB/s nella prova della 1.7.5)
+
+- Causa (misurata dal PC): le voci arrivano dal CDN di Hugging Face, e a volte la connessione capita su un nodo
+  lentissimo; dallo stesso PC, con lo stesso codice, la stessa voce arriva in 5-18 s.
+- **Connessione lenta**: se per 15 s la media resta sotto 150 kB/s lo scaricamento chiude la connessione e ne apre
+  un'altra riprendendo dal punto raggiunto (fino a 8 volte, senza consumare i tentativi per gli errori), e lo
+  dice: «connessione lenta (31 kB/s), ne apro un'altra…». Dopo l'ultima riapertura continua com'è.
+- Seconda fonte per gli stessi file: non aggiunta. Sarebbe un altro sito da ammettere nella rete; le riaperture
+  bastano se il problema è il nodo del CDN.
+
 ## 1.7.5 — 4 dicembre 2026 (passo 5 fermo 13 minuti nella prova della 1.7.3)
 
 - **Voci Piper con uno scaricatore proprio** (`vb/scaricamento.py`) al posto di `piper.download_voices`, che
