@@ -800,6 +800,8 @@ def riprendi_dopo_riavvio() -> bool:
 def main() -> int:
     usa_certificati_di_sistema()
     app = QApplication.instance() or QApplication(sys.argv)
+    from vb.tema import applica_icona
+    applica_icona(app)
     guida = ConfigurazioneGuidata()
     if "--dopo-riavvio" in sys.argv:
         guida.setStartId(1)   # si riparte dai cavi: si vede il ✓ e si prosegue

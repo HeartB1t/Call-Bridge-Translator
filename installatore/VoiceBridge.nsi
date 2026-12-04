@@ -49,6 +49,8 @@ VIAddVersionKey /LANG=1040 "LegalCopyright" "${NOME}"
 !include "FileFunc.nsh"
 
 !define MUI_ABORTWARNING
+!define MUI_ICON "${SORGENTE}\dati\voicebridge.ico"
+!define MUI_UNICON "${SORGENTE}\dati\voicebridge.ico"
 !define MUI_WELCOMEPAGE_TITLE "Installazione di ${NOME}"
 !define MUI_WELCOMEPAGE_TEXT "Voice Bridge traduce le tue videochiamate in tempo reale, sul tuo PC.$\r$\n$\r$\nIl setup installa i componenti che servono (scaricandoli dai siti ufficiali e controllandone la firma digitale) e poi apre la configurazione guidata: microfono, cuffie, cavi audio virtuali, modello di traduzione e istruzioni per Zoom, Teams e Meet.$\r$\n$\r$\nServe la connessione a Internet durante l'installazione. Dopo, Voice Bridge lavora in «solo locale»: niente esce dal PC."
 !insertmacro MUI_PAGE_WELCOME
@@ -77,6 +79,7 @@ Section "Voice Bridge (obbligatorio)" SecBase
   WriteRegStr HKCU "${CHIAVE_DISINSTALLA}" "Publisher" "${NOME}"
   WriteRegStr HKCU "${CHIAVE_DISINSTALLA}" "UninstallString" '"$INSTDIR\Disinstalla.exe"'
   WriteRegStr HKCU "${CHIAVE_DISINSTALLA}" "InstallLocation" "$INSTDIR"
+  WriteRegStr HKCU "${CHIAVE_DISINSTALLA}" "DisplayIcon" "$INSTDIR\dati\voicebridge.ico"
   WriteRegDWORD HKCU "${CHIAVE_DISINSTALLA}" "NoModify" 1
   WriteRegDWORD HKCU "${CHIAVE_DISINSTALLA}" "NoRepair" 1
 SectionEnd
@@ -114,12 +117,12 @@ Section "-Componenti e configurazione"
 
   ; 2. Collegamenti
   CreateDirectory "$SMPROGRAMS\${NOME}"
-  CreateShortcut "$SMPROGRAMS\${NOME}\${NOME}.lnk" "$INSTDIR\python\pythonw.exe" '"$INSTDIR\voice_bridge.py"' "" "" SW_SHOWNORMAL "" "Traduttore per videochiamate"
-  CreateShortcut "$SMPROGRAMS\${NOME}\Configura ${NOME}.lnk" "$INSTDIR\python\pythonw.exe" '"$INSTDIR\configura_voicebridge.py"'
+  CreateShortcut "$SMPROGRAMS\${NOME}\${NOME}.lnk" "$INSTDIR\python\pythonw.exe" '"$INSTDIR\voice_bridge.py"' "$INSTDIR\dati\voicebridge.ico" 0 SW_SHOWNORMAL "" "Traduttore per videochiamate"
+  CreateShortcut "$SMPROGRAMS\${NOME}\Configura ${NOME}.lnk" "$INSTDIR\python\pythonw.exe" '"$INSTDIR\configura_voicebridge.py"' "$INSTDIR\dati\voicebridge.ico" 0
   CreateShortcut "$SMPROGRAMS\${NOME}\Controllo di ${NOME}.lnk" "$INSTDIR\python\python.exe" '"$INSTDIR\collaudo\collaudo_voicebridge.py" controlla'
   CreateShortcut "$SMPROGRAMS\${NOME}\Disinstalla ${NOME}.lnk" "$INSTDIR\Disinstalla.exe"
   ${If} ${SectionIsSelected} ${SecDesktop}
-    CreateShortcut "$DESKTOP\${NOME}.lnk" "$INSTDIR\python\pythonw.exe" '"$INSTDIR\voice_bridge.py"'
+    CreateShortcut "$DESKTOP\${NOME}.lnk" "$INSTDIR\python\pythonw.exe" '"$INSTDIR\voice_bridge.py"' "$INSTDIR\dati\voicebridge.ico" 0
   ${EndIf}
 
   ; 3. Firewall (facoltativo, amministratore)
@@ -132,7 +135,7 @@ Section "-Componenti e configurazione"
   ; 4. Configurazione guidata: fa parte del setup, si apre qui e il setup aspetta che finisca.
   DetailPrint "Configurazione guidata…"
   SetOutPath "$INSTDIR"
-  ExecWait '"$INSTDIR\python\pythonw.exe" "$INSTDIR\configura_voicebridge.py"'
+  ExecWait '"$INSTDIR\python\pythonw.exe" "$INSTDIR\configura_voicebridge.py"' "$INSTDIR\dati\voicebridge.ico" 0
 SectionEnd
 
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN

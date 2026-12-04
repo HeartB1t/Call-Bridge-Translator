@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import sys
+from pathlib import Path
 
 from PySide6.QtGui import QColor, QFont
 
@@ -45,6 +46,7 @@ def prepara_applicazione(app) -> None:
     elenchi cambiano aspetto da una versione all'altra, con Fusion restano come nelle anteprime.
     """
     app.setStyle("Fusion")
+    applica_icona(app)
     try:
         from PySide6.QtCore import Qt
 
@@ -140,3 +142,21 @@ QScrollBar::handle:vertical {{ background: #454B59; border-radius: 3px; min-heig
 QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0; }}
 {STILE_SUGGERIMENTO}
 """
+
+
+ICONA = Path(__file__).resolve().parent.parent / "dati" / "voicebridge.ico"
+
+
+def applica_icona(app) -> None:
+    """Icona di Voice Bridge per tutte le finestre e, su Windows, sulla barra delle applicazioni: senza un
+    AppUserModelID proprio Windows raggruppa la finestra sotto pythonw.exe e mostra l'icona di Python."""
+    from PySide6.QtGui import QIcon
+
+    if ICONA.is_file():
+        app.setWindowIcon(QIcon(str(ICONA)))
+    if sys.platform == "win32":
+        try:
+            import ctypes
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("VoiceBridge.App")
+        except (AttributeError, OSError):
+            pass

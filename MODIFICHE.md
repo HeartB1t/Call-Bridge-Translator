@@ -1,5 +1,15 @@
 # Modifiche
 
+## 1.7.4 — 4 dicembre 2026 (icona)
+
+- **Icona di Voice Bridge** (scelta da Utente tra tre proposte: cuffie arancione e blu con due frecce opposte, le
+  due direzioni della traduzione) su setup, disinstallatore, «App installate», collegamenti del menu Start e del
+  desktop, finestra di configurazione e barra. Su Windows la barra delle applicazioni mostra l'icona di Voice
+  Bridge invece di quella di Python (AppUserModelID proprio).
+- `grafica/icona.svg` è il disegno; `grafica/crea_icona.py` ne fa `dati/voicebridge.ico` con ogni misura disegnata
+  alla sua dimensione vera (16-256 px). Nel pacchetto del setup l'icona è l'unico file non di testo ammesso, e
+  il controllo verifica che sia davvero un'icona.
+
 ## 1.7.3 — 4 dicembre 2026 (giro completo della 1.7.2 in Windows Sandbox)
 
 - **Cavi, un solo messaggio coerente**: dopo l'installatore la configurazione ricontrolla per 12 secondi se

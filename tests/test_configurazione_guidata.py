@@ -404,6 +404,7 @@ class TestFileDelSetup(unittest.TestCase):
             for necessario in ("voice_bridge.py", "configura_voicebridge.py", "vb/pipeline_traduzione_live.py",
                                "installatore/installa_dipendenze.ps1", "requirements.lock", "LEGGIMI-PRIVACY.txt"):
                 self.assertIn(necessario, nomi)
+            self.assertIn("dati/voicebridge.ico", nomi)
             for mai in ("MODIFICHE.md", "collaudo/COLLAUDO.md"):
                 self.assertNotIn(mai, nomi)
             self.assertFalse(any(n.startswith(("tests/", "anteprima/", "installatore/VoiceBridge")) for n in nomi))
@@ -459,6 +460,16 @@ class TestFileDelSetup(unittest.TestCase):
         self.assertIn("www.vb-cable.com", guida)
         self.assertIn("self.lavoro.avvia(lambda avanza: installa_driver_vb", guida)
         self.assertNotIn("QDesktopServices.openUrl(QUrl(PAGINA_DRIVER_VB))\n        return", guida)
+
+    def test_icona_ovunque(self):
+        ico = RADICE / "dati" / "voicebridge.ico"
+        self.assertEqual(ico.read_bytes()[:4], b"\x00\x00\x01\x00")
+        nsi = (self.CARTELLA / "VoiceBridge.nsi").read_text(encoding="utf-8")
+        for atteso in ("MUI_ICON", "MUI_UNICON", "DisplayIcon"):
+            self.assertIn(atteso, nsi)
+        collegamenti = [r for r in nsi.splitlines() if "CreateShortcut" in r and "voice_bridge.py" in r]
+        self.assertTrue(collegamenti and all("voicebridge.ico" in r for r in collegamenti))
+        self.assertIn("applica_icona(app)", (RADICE / "configura_voicebridge.py").read_text(encoding="utf-8"))
 
     def test_mai_start_process_wait(self):
         """Seconda prova in Sandbox: -Wait aspettava anche l'app Ollama rimasta aperta, setup fermo al 90%."""
