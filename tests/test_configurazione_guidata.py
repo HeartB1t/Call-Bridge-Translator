@@ -353,6 +353,20 @@ class TestMessaggiChiari(unittest.TestCase):
         self.assertIn("certificato", testo)
         self.assertIn("internet", spiega_errore(OSError("[Errno 11001] getaddrinfo failed")))
 
+    def test_niente_microfono_e_mai_nomi_di_eccezioni(self):
+        """1.7.3 in Sandbox: «Avvio non riuscito: RuntimeError: Error 0x80070490»."""
+        from vb.cattura_audio_windows import MicrofonoAssente
+        from vb.certificati import spiega_errore
+        for e in (MicrofonoAssente("Error 0x80070490"), RuntimeError("Error 0x80070490")):
+            testo = spiega_errore(e)
+            self.assertIn("Nessun microfono", testo)
+            self.assertNotIn("0x", testo)
+            self.assertNotIn("Error", testo)
+        self.assertEqual(spiega_errore(RuntimeError("Microfono virtuale non trovato: installa VB-Cable")),
+                         "Microfono virtuale non trovato: installa VB-Cable")
+        self.assertNotIn("0x", spiega_errore(OSError("[WinError -2147023728] 0x80070491 boh")))
+        self.assertNotIn("ValueError", spiega_errore(ValueError("qualcosa")))
+
     def test_certificati_di_windows_all_avvio(self):
         """1.7.2 in Sandbox: CERTIFICATE_VERIFY_FAILED al passo 5 su un Windows appena installato."""
         for file in ("voice_bridge.py", "configura_voicebridge.py", "collaudo/collaudo_voicebridge.py"):

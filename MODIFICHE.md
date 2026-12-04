@@ -9,6 +9,11 @@
   solo HTTPS verso Hugging Face, avanzamento "Voce …: 30 di 60 MB (2,0 MB/s, circa 0 min 15 s)".
   Una voce troncata lasciata da una versione precedente viene riconosciuta e riscaricata.
 - **Whisper**: avanzamento in MB sulla dimensione attesa del modello, e avviso se per 90 s non arriva niente.
+- Impronte SHA-256 delle due voci predefinite fissate nel codice (misurate scaricandole da huggingface.co).
+- **Barra senza microfono** («Avvio non riuscito: RuntimeError: Error 0x80070490»): ora «Nessun microfono
+  trovato: collega le cuffie con microfono. Riparto da solo appena lo vedo», e Voice Bridge riprova ogni 10 s
+  finché il microfono compare, poi dice «Microfono trovato: traduzione pronta».
+- **Mai nomi di eccezioni o codici esadecimali a video**: il dettaglio va nel registro, a video il messaggio.
 
 ## 1.7.4 — 4 dicembre 2026 (icona)
 

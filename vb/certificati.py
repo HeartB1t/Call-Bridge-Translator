@@ -9,6 +9,7 @@ piena (catena, nome, revoca secondo le regole di Windows), non viene mai disatti
 from __future__ import annotations
 
 import logging
+import re
 
 log = logging.getLogger("voicebridge.certificati")
 _FATTO = False
@@ -32,6 +33,8 @@ def usa_certificati_di_sistema() -> bool:
 def spiega_errore(errore: BaseException) -> str:
     """Un messaggio per l'utente al posto della traccia tecnica."""
     testo = f"{type(errore).__name__}: {errore}"
+    if type(errore).__name__ == "MicrofonoAssente" or "0x80070490" in testo:
+        return "Nessun microfono trovato: collega le cuffie con microfono (o un microfono). Riparto da solo appena lo vedo."
     if "CERTIFICATE_VERIFY_FAILED" in testo or "certificate verify failed" in testo:
         return ("Windows non è riuscito a verificare il certificato del sito da cui scarico. Di solito succede "
                 "su un PC appena installato o con l'ora sbagliata: controlla che data e ora di Windows siano "
@@ -41,4 +44,8 @@ def spiega_errore(errore: BaseException) -> str:
         return "Non riesco a raggiungere il sito: controlla che il PC sia collegato a internet e riprova."
     if "bloccat" in testo.lower() and "guardia" in testo.lower():
         return "La guardia di rete di Voice Bridge ha bloccato la connessione (solo locale)."
-    return testo[:300]
+    # Mai «RuntimeError: …» all'utente: il dettaglio tecnico va nel registro, a video solo il messaggio.
+    messaggio = str(errore).strip() or "errore imprevisto"
+    if re.search(r"0x[0-9A-Fa-f]{8}|Traceback|File \"", messaggio):
+        return "Errore imprevisto: i dettagli sono nel registro di Voice Bridge."
+    return messaggio[:300]

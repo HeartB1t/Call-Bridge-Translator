@@ -121,8 +121,7 @@ class TestScaricaFile(unittest.TestCase):
         self.assertTrue(indirizzi[1].split("?")[0].endswith(".onnx.json"))
 
     def test_voci_predefinite_hanno_l_impronta(self):
-        from scarica_voci_piper import VOCI_PREDEFINITE
-        for voce in VOCI_PREDEFINITE.values():
+        for voce in s.VOCI_PREDEFINITE.values():
             for nome in (f"{voce}.onnx", f"{voce}.onnx.json"):
                 self.assertRegex(s.IMPRONTE_VOCI.get(nome, ""), r"^[0-9a-f]{64}$", nome)
 
