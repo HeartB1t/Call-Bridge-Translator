@@ -188,7 +188,7 @@ class TestProceduraGuidata(unittest.TestCase):
         self.app = QApplication.instance() or QApplication([])
         cartella = tempfile.TemporaryDirectory()
         self.addCleanup(cartella.cleanup)
-        ambiente = mock.patch.dict(os.environ, {"APPDATA": cartella.name, "VB_SENZA_DISPOSITIVI": "1"})
+        ambiente = mock.patch.dict(os.environ, {"APPDATA": cartella.name, "LOCALAPPDATA": cartella.name, "VB_SENZA_DISPOSITIVI": "1", "VB_SESSIONE_REMOTA": "0"})
         ambiente.start()
         self.addCleanup(ambiente.stop)
 
@@ -274,6 +274,57 @@ class TestProceduraGuidata(unittest.TestCase):
         riprendi.assert_called_once()
         self.assertIn("riavviare", cavi.esito.text())
         self.assertFalse(cavi.pulsante_riavvia.isHidden())
+
+    def test_riaprendo_la_configurazione_il_cavo_resta_in_attesa_del_riavvio(self):
+        """1.7.6 in Sandbox: riaperta la configurazione, Hi-Fi Cable tornava «✗ non installato» con Installa
+        attivo, e l'installatore di VB-Audio offriva «Remove»."""
+        import configura_voicebridge as cv
+
+        def nuova():
+            g = cv.ConfigurazioneGuidata(pc=ProfiloPC("", 0, 16), dispositivi=lambda: ([], []))
+            self.addCleanup(g.deleteLater)
+            cavi = g.pagine[1]
+            cavi.initializePage()
+            return cavi
+
+        cavi = nuova()
+        with mock.patch.object(cv.QTimer, "singleShot"), mock.patch.object(cv, "riprendi_dopo_riavvio"):
+            for componente in ("vbcable", "hificable"):
+                cavi._in_verifica = componente
+                cavi._driver_finito(True, "")
+                cavi._tentativi = 12
+                cavi._verifica_cavo()
+        cavi = nuova()
+        for riga, pulsante in ((cavi.primo, cavi.pulsante_primo), (cavi.secondo, cavi.pulsante_secondo)):
+            self.assertIn("⟳", riga.text())
+            self.assertTrue(pulsante.isHidden())
+        self.assertFalse(cavi.pulsante_riavvia.isHidden())
+        with mock.patch.object(cv, "installa_driver_vb") as installa:
+            cavi._installa("hificable")
+            installa.assert_not_called()
+
+    def test_sessione_remota_o_sandbox_lo_dice_e_non_chiede_il_riavvio(self):
+        """1.7.6 in Sandbox: i cavi installati non comparivano neanche dopo il riavvio (sessione remota)."""
+        import configura_voicebridge as cv
+
+        with mock.patch.dict(os.environ, {"VB_SESSIONE_REMOTA": "1"}):
+            g = cv.ConfigurazioneGuidata(pc=ProfiloPC("", 0, 16), dispositivi=lambda: ([], ["Audio remoto"]))
+            self.addCleanup(g.deleteLater)
+            cavi = g.pagine[1]
+            cavi.initializePage()
+            self.assertFalse(cavi.avviso_remota.isHidden())
+            self.assertIn("sessione remota", cavi.avviso_remota.text())
+            self.assertFalse(cavi.pulsante_primo.isHidden())   # la prima installazione si può fare anche da qui
+            with mock.patch.object(cv.QTimer, "singleShot"), mock.patch.object(cv, "riprendi_dopo_riavvio") as riprendi:
+                cavi._in_verifica = "vbcable"
+                cavi._driver_finito(True, "")
+                cavi._tentativi = 12
+                cavi._verifica_cavo()
+            riprendi.assert_not_called()
+            self.assertTrue(cavi.pulsante_riavvia.isHidden())
+            self.assertIn("ℹ", cavi.primo.text())
+            self.assertTrue(cavi.pulsante_primo.isHidden())
+            self.assertIn("sessione remota", cavi.esito.text())
 
     def test_interprete_spento_spiegato(self):
         """1.7.2 in Sandbox: «una checkbox che non si clicca» senza sapere cosa fare."""

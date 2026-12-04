@@ -187,8 +187,11 @@ class AudioWindows:
             if self.microfono is None:
                 raise MicrofonoAssente("nessun microfono predefinito")
         self.virtuale = _trova(sc.all_speakers(), nome_microfono_virtuale)
-        if self.virtuale is None:
-            raise RuntimeError("Microfono virtuale non trovato: installa VB-Cable (vb-audio.com/Cable) e riavvia")
+        # Senza il primo cavo (per esempio installato ma in attesa del riavvio) si parte lo stesso: sottotitoli
+        # e traduzione funzionano, solo la tua voce tradotta non va nella call. Prima la barra si fermava.
+        self.senza_cavo = self.virtuale is None
+        if self.senza_cavo:
+            log.warning("microfono virtuale %r non trovato: parto senza voce nella call", nome_microfono_virtuale)
         if self.interprete:
             # Niente ripiego sul microfono predefinito: tradurrebbe la tua voce al posto della call.
             self.loopback = _trova(sc.all_microphones(), nome_cattura_loro)
@@ -199,14 +202,14 @@ class AudioWindows:
                 self.cuffie = sc.default_speaker()
             problemi = problemi_instradamento(
                 self.loopback.name if self.loopback is not None else nome_cattura_loro, self.loopback is not None,
-                self.virtuale.name, self.cuffie.name)
+                self.virtuale.name if self.virtuale is not None else "", self.cuffie.name)
             if problemi:
                 raise RuntimeError("Modalità interprete: " + problemi[0])
             self.mixer = Mixer(volume_originale / 100)
         else:
             uscita = _trova(sc.all_speakers(), nome_uscita_chiamata) or sc.default_speaker()
             self.loopback = sc.get_microphone(id=str(uscita.name), include_loopback=True)
-            if self.virtuale.name == uscita.name:
+            if self.virtuale is not None and self.virtuale.name == uscita.name:
                 raise RuntimeError("Il microfono virtuale non può coincidere con l'uscita della chiamata (eco)")
         self._thread: list[_Registratore] = []
         self._lock_riproduzione = threading.Lock()
@@ -227,6 +230,8 @@ class AudioWindows:
             self.on_errore(testo)
 
     def riproduci(self, audio: np.ndarray, sr: int) -> None:
+        if self.virtuale is None:
+            return   # nessun cavo: la frase resta nei sottotitoli
         dati = ricampiona(audio, sr, FREQ_DISPOSITIVO)
         dati = np.clip(dati, -1, 1)
         with self._lock_riproduzione:

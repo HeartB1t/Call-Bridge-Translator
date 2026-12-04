@@ -98,6 +98,9 @@ class Controllore(QObject):
                 self.ponte.avviso("Microfono trovato: traduzione pronta.")
                 self._avvisato_microfono = False
             self.ponte.stato("pronto")
+            if getattr(audio, "senza_cavo", False):
+                from vb.cavi_in_attesa import messaggio_senza_cavo
+                self.ponte.avviso(messaggio_senza_cavo())
         except Exception as e:  # noqa: BLE001
             from vb.cattura_audio_windows import MicrofonoAssente
             from vb.certificati import spiega_errore
@@ -114,7 +117,10 @@ class Controllore(QObject):
                 timer.start()
                 return
             log.exception("avvio fallito")
-            self.ponte.errore(f"Avvio non riuscito. {spiega_errore(e)} "
+            motivo = spiega_errore(e).rstrip()
+            if motivo and motivo[-1] not in ".!?…»":
+                motivo += "."
+            self.ponte.errore(f"Avvio non riuscito. {motivo} "
                               "Per sistemarlo riapri «Configura Voice Bridge» dal menu Start.")
             self.ponte.stato("errore")
 

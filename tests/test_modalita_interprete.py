@@ -417,7 +417,7 @@ class TestProblemiInstradamento(unittest.TestCase):
     def test_secondo_cavo_assente(self):
         p = problemi_instradamento(CAVO_A_REC, False, CAVO, CUFFIE)
         self.assertEqual(len(p), 1)
-        for pezzo in ("Hi-Fi Cable", "gratuito", "VB-Cable A+B", "Hi-Fi Cable Input", "Hi-Fi Cable Output", "altoparlante"):
+        for pezzo in ("Hi-Fi Cable", "gratuito", "passo 2", "Hi-Fi Cable Input", "Hi-Fi Cable Output", "altoparlante"):
             self.assertIn(pezzo, p[0])
 
     def test_cattura_dal_capo_del_microfono_virtuale(self):
@@ -561,8 +561,7 @@ class TestAudioWindows(unittest.TestCase):
 
     def test_senza_interprete_gli_errori_di_prima(self):
         self.scheda(uscite=(CUFFIE,))
-        with self.assertRaisesRegex(RuntimeError, "VB-Cable"):
-            ca.AudioWindows("", "", CAVO)
+        self.assertTrue(ca.AudioWindows("", "", CAVO).senza_cavo)   # 1.7.8: si parte con i soli sottotitoli
         self.scheda()
         with self.assertRaisesRegex(RuntimeError, "eco"):
             ca.AudioWindows("", CAVO, CAVO)
@@ -595,7 +594,7 @@ class TestAudioWindows(unittest.TestCase):
 
     def test_cattura_non_impostata_non_ripiega_sul_microfono(self):
         self.scheda()
-        with self.assertRaisesRegex(RuntimeError, "VB-Cable A\\+B"):
+        with self.assertRaisesRegex(RuntimeError, "Configura Voice Bridge"):
             ca.AudioWindows("", "", CAVO, "")
 
     def test_cattura_dal_cavo_del_microfono_virtuale_e_eco(self):
@@ -617,10 +616,13 @@ class TestAudioWindows(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "Modalità interprete.*eco"):
             ca.AudioWindows("", "", CAVO, CAVO_A_REC, "")
 
-    def test_microfono_virtuale_assente_anche_in_interprete(self):
+    def test_microfono_virtuale_assente_si_parte_senza_voce_nella_call(self):
+        # 1.7.8: senza il primo cavo (per esempio in attesa del riavvio) la barra parte lo stesso con i
+        # sottotitoli; prima si fermava con «installa VB-Cable (vb-audio.com/Cable)».
         self.scheda(uscite=(CUFFIE, CAVO_A))
-        with self.assertRaisesRegex(RuntimeError, "Microfono virtuale non trovato"):
-            ca.AudioWindows("", "", CAVO, CAVO_A_REC, CUFFIE)
+        a = ca.AudioWindows("", "", CAVO, CAVO_A_REC, CUFFIE)
+        self.assertTrue(a.senza_cavo)
+        a.riproduci(np.zeros(1600, dtype=np.float32), 16000)   # niente cavo: non fa niente e non si rompe
 
     def test_interprete_originale_in_cuffia_e_16k_alla_pipeline(self):
         sc = self.scheda()
