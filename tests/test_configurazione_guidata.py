@@ -305,6 +305,19 @@ class TestFileDelSetup(unittest.TestCase):
         for nome in ("installa_dipendenze.ps1", "installa_driver.ps1"):
             self.assertIn("Controlla-Prerequisiti", (self.CARTELLA / nome).read_text(encoding="utf-8"))
 
+    def test_driver_senza_browser_e_firme_whql(self):
+        """Terza prova in Sandbox: il .cat WHQL (Microsoft) veniva rifiutato e si apriva il sito di VB-Audio."""
+        testo = (self.CARTELLA / "installa_driver.ps1").read_text(encoding="utf-8")
+        self.assertNotIn('Start-Process "https://', testo)
+        self.assertIn("Microsoft Windows Hardware Compatibility Publisher", testo)
+        self.assertIn("VBCABLE_Driver_Pack46.zip", testo)
+        self.assertNotIn("A_B", testo)
+        self.assertIn('$Base = "https://download.vb-audio.com/Download_CABLE/"', testo)
+        guida = (RADICE / "configura_voicebridge.py").read_text(encoding="utf-8")
+        self.assertIn("www.vb-cable.com", guida)
+        self.assertIn("self.lavoro.avvia(lambda avanza: installa_driver_vb", guida)
+        self.assertNotIn("QDesktopServices.openUrl(QUrl(PAGINA_DRIVER_VB))\n        return", guida)
+
     def test_mai_start_process_wait(self):
         """Seconda prova in Sandbox: -Wait aspettava anche l'app Ollama rimasta aperta, setup fermo al 90%."""
         for file in list(self.CARTELLA.glob("*.ps1")) + [RADICE / "configura_voicebridge.py"]:
