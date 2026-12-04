@@ -1,6 +1,6 @@
 # Modifiche
 
-## 1.7.9 — in preparazione
+## 1.7.9 — 4 dicembre 2026 (prova della 1.7.8 sul PC vero)
 
 - **Mai più pagine web dalla configurazione**: se l'installazione di un cavo non riesce, il pulsante è «Riprova»
   (riscarica, riverifica la firma, reinstalla) al posto di «Apri il sito di VB-Audio». Se Ollama manca, «Installa
