@@ -1,5 +1,15 @@
 # Modifiche
 
+## 1.7.5 — in preparazione (passo 5 fermo 13 minuti nella prova della 1.7.3)
+
+- **Voci Piper con uno scaricatore proprio** (`vb/scaricamento.py`) al posto di `piper.download_voices`, che
+  usava urlopen senza tempo massimo e scriveva subito il file finale: ora 30 s senza dati = nuovo tentativo che
+  riprende da dove era arrivato (fino a 4), file `.parziale` rinominato solo quando è intero, impronta SHA-256
+  controllata (fissata nel codice per le voci predefinite, altrimenti quella dichiarata da Hugging Face), rinvii
+  solo HTTPS verso Hugging Face, avanzamento "Voce …: 30 di 60 MB (2,0 MB/s, circa 0 min 15 s)".
+  Una voce troncata lasciata da una versione precedente viene riconosciuta e riscaricata.
+- **Whisper**: avanzamento in MB sulla dimensione attesa del modello, e avviso se per 90 s non arriva niente.
+
 ## 1.7.4 — 4 dicembre 2026 (icona)
 
 - **Icona di Voice Bridge** (scelta da Fabio tra tre proposte: cuffie arancione e blu con due frecce opposte, le

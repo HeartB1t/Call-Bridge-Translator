@@ -1,0 +1,207 @@
+"""Scaricamento dei modelli con avanzamento, tempo massimo, ripresa e verifica.
+
+Perché non `piper.download_voices`: usa urlopen senza tempo massimo, quindi una connessione che si ferma
+resta appesa per sempre (prova del setup 1.7.3 in Windows Sandbox: passo 5 fermo 15 minuti senza un numero),
+e scrive direttamente il file finale, così un file a metà sembrerebbe una voce già scaricata.
+
+Qui:
+  - ogni lettura ha un tempo massimo (`ferma_dopo`): se per tanti secondi non arriva niente si riprova;
+  - si riprende da dove si era arrivati (intestazione Range), fino a `tentativi` volte;
+  - si scrive in «<nome>.parziale» e si rinomina solo quando la lunghezza torna;
+  - se Hugging Face dichiara l'impronta SHA-256 del file (X-Linked-Etag, per i file grandi), la si controlla;
+  - si seguono solo rinvii HTTPS verso Hugging Face e il suo CDN;
+  - l'avanzamento dice MB fatti, totali e velocità.
+"""
+from __future__ import annotations
+
+import hashlib
+import re
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+HOST_AMMESSI = ("huggingface.co", "hf.co")
+URL_VOCE_PIPER = ("https://huggingface.co/rhasspy/piper-voices/resolve/main/{famiglia}/{codice}/{nome}/{qualita}/"
+                  "{codice}-{nome}-{qualita}{estensione}?download=true")
+_VOCE = re.compile(r"^(?P<famiglia>[a-z]{2,3})_(?P<regione>[A-Z]{2})-(?P<nome>[a-z0-9_]+)-(?P<qualita>[a-z_]+)$")
+_SHA256 = re.compile(r'^"?([0-9a-f]{64})"?$')
+
+
+# Impronte SHA-256 fissate nel codice per le voci predefinite: un file diverso (troncato, alterato, o cambiato
+# sul sito) viene scartato, invece di registrarne l'impronta al primo scaricamento.
+IMPRONTE_VOCI: dict[str, str] = {
+}
+
+
+class ErroreScaricamento(RuntimeError):
+    pass
+
+
+def _host_ammesso(url: str) -> bool:
+    parti = urllib.parse.urlsplit(url)
+    host = (parti.hostname or "").lower()
+    return parti.scheme == "https" and any(host == h or host.endswith("." + h) for h in HOST_AMMESSI)
+
+
+class _Rinvii(urllib.request.HTTPRedirectHandler):
+    """Segue i rinvii solo verso Hugging Face in HTTPS e ricorda le intestazioni della prima risposta
+    (lì c'è l'impronta SHA-256 dichiarata del file)."""
+
+    def __init__(self):
+        super().__init__()
+        self.prime_intestazioni = None
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if self.prime_intestazioni is None:
+            self.prime_intestazioni = headers
+        if not _host_ammesso(newurl):
+            raise ErroreScaricamento(f"rinvio verso un indirizzo non ammesso: {urllib.parse.urlsplit(newurl).hostname}")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _mb(byte: float) -> str:
+    return f"{byte / 1e6:.0f}" if byte >= 10e6 else f"{byte / 1e6:.1f}".replace(".", ",")
+
+
+def testo_avanzamento(etichetta: str, fatto: int, totale: int | None, velocita: float) -> str:
+    v = f"{velocita / 1e6:.1f} MB/s".replace(".", ",") if velocita >= 1e5 else f"{velocita / 1e3:.0f} kB/s"
+    if totale:
+        resto = (totale - fatto) / velocita if velocita > 0 else 0
+        stima = f", circa {int(resto // 60)} min {int(resto % 60)} s" if velocita > 0 and resto >= 5 else ""
+        return f"{etichetta}: {_mb(fatto)} di {_mb(totale)} MB ({v}{stima})"
+    return f"{etichetta}: {_mb(fatto)} MB ({v})"
+
+
+def impronta(percorso: Path) -> str:
+    h = hashlib.sha256()
+    with open(percorso, "rb") as f:
+        for blocco in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(blocco)
+    return h.hexdigest()
+
+
+def scarica_file(url: str, destinazione: Path, etichetta: str, avanzamento=None, ferma_dopo: float = 30.0,
+                 tentativi: int = 4, attesa: str | None = None, _apri=None) -> Path:
+    """Scarica `url` in `destinazione`. avanzamento(testo, frazione 0-1 o None). Solleva ErroreScaricamento."""
+    if not _host_ammesso(url):
+        raise ErroreScaricamento(f"indirizzo non ammesso: {url}")
+    destinazione = Path(destinazione)
+    parziale = destinazione.with_name(destinazione.name + ".parziale")
+    totale = None
+    dichiarata = None
+    ultimo_errore = None
+    riuscito = False
+    for tentativo in range(1, tentativi + 1):
+        gia = parziale.stat().st_size if parziale.exists() else 0
+        rinvii = _Rinvii()
+        apri = _apri or urllib.request.build_opener(urllib.request.ProxyHandler(), rinvii).open
+        richiesta = urllib.request.Request(url, headers={"User-Agent": "VoiceBridge", "Accept-Encoding": "identity"})
+        if gia:
+            richiesta.add_header("Range", f"bytes={gia}-")
+        try:
+            with apri(richiesta, timeout=ferma_dopo) as r:
+                if rinvii.prime_intestazioni is not None and dichiarata is None:
+                    m = _SHA256.match(rinvii.prime_intestazioni.get("X-Linked-Etag", "") or "")
+                    dichiarata = m.group(1) if m else None
+                stato = getattr(r, "status", 200)
+                if gia and stato != 206:  # il server ricomincia da capo: si butta il pezzo vecchio
+                    gia = 0
+                lunghezza = r.headers.get("Content-Length")
+                if lunghezza and lunghezza.isdigit():
+                    totale = gia + int(lunghezza)
+                fatto, inizio, ultimo_avviso = gia, time.monotonic(), 0.0
+                with open(parziale, "ab" if gia else "wb") as f:
+                    while True:
+                        blocco = r.read(256 * 1024)
+                        if not blocco:
+                            break
+                        f.write(blocco)
+                        fatto += len(blocco)
+                        adesso = time.monotonic()
+                        if avanzamento and adesso - ultimo_avviso >= 0.5:
+                            ultimo_avviso = adesso
+                            velocita = (fatto - gia) / max(adesso - inizio, 1e-3)
+                            avanzamento(testo_avanzamento(etichetta, fatto, totale, velocita),
+                                        fatto / totale if totale else None)
+            if totale and parziale.stat().st_size != totale:
+                raise ErroreScaricamento(f"file incompleto ({parziale.stat().st_size} di {totale} byte)")
+            riuscito = True
+            break
+        except (OSError, urllib.error.URLError, ErroreScaricamento) as e:  # TimeoutError è un OSError
+            if isinstance(e, ErroreScaricamento) and "non ammesso" in str(e):
+                raise
+            ultimo_errore = e
+            if isinstance(e, urllib.error.HTTPError) and e.code == 416:  # Range oltre la fine: si ricomincia
+                parziale.unlink(missing_ok=True)
+            if tentativo == tentativi:
+                break
+            if avanzamento:
+                avanzamento(f"{etichetta}: la connessione si è fermata, riprendo da dove ero arrivato "
+                            f"(tentativo {tentativo + 1} di {tentativi})…", None)
+            time.sleep(min(2 * tentativo, 6))
+    if not riuscito:
+        raise ErroreScaricamento(
+            f"{etichetta}: scaricamento non riuscito dopo {tentativi} tentativi. La rete sembra molto lenta o "
+            f"interrotta: riprova più tardi, riprenderà da dove si era fermato. ({type(ultimo_errore).__name__})")
+    if attesa or dichiarata:
+        trovata = impronta(parziale)
+        if trovata != (attesa or dichiarata):
+            parziale.unlink(missing_ok=True)
+            chi = "registrata in Voice Bridge" if attesa else "dichiarata dal sito"
+            raise ErroreScaricamento(f"{etichetta}: l'impronta SHA-256 non è quella {chi}: file scartato.")
+    parziale.replace(destinazione)
+    return destinazione
+
+
+def scarica_voce_piper(voce: str, cartella: Path, avanzamento=None, **opzioni) -> Path:
+    """Scarica <voce>.onnx e <voce>.onnx.json se mancano. Restituisce il percorso del .onnx."""
+    m = _VOCE.match(voce.strip())
+    if not m:
+        raise ValueError(f"nome di voce Piper non valido: {voce}")
+    codice = f"{m['famiglia']}_{m['regione']}"
+    campi = {"famiglia": m["famiglia"], "codice": codice, "nome": m["nome"], "qualita": m["qualita"]}
+    cartella = Path(cartella)
+    onnx = cartella / f"{voce}.onnx"
+    for estensione, file in ((".onnx", onnx), (".onnx.json", onnx.with_name(onnx.name + ".json"))):
+        attesa = IMPRONTE_VOCI.get(file.name)
+        if file.exists() and file.stat().st_size > 0:
+            if attesa is None or impronta(file) == attesa:
+                continue
+            file.unlink()  # per esempio un file a metà lasciato da una versione precedente: si riscarica
+        scarica_file(URL_VOCE_PIPER.format(estensione=estensione, **campi), file,
+                     f"Voce {voce}" if estensione == ".onnx" else f"Impostazioni della voce {voce}",
+                     avanzamento, attesa=attesa, **opzioni)
+    return onnx
+
+
+# Dimensioni indicative dei modelli Whisper (CTranslate2), per dare un avanzamento mentre li scarica
+# huggingface_hub, che non lo comunica.
+MB_WHISPER = {"tiny": 75, "base": 145, "small": 484, "medium": 1530, "large-v3": 3090, "large-v3-turbo": 1620,
+              "distil-large-v3": 1510}
+
+
+def dimensione_cartella(cartella: Path) -> int:
+    try:
+        return sum(p.stat().st_size for p in Path(cartella).rglob("*") if p.is_file())
+    except OSError:
+        return 0
+
+
+def osserva_cartella(cartella: Path, etichetta: str, mb_attesi: int | None, avanzamento, fermo, ferma_dopo=90.0):
+    """Finché `fermo` (threading.Event) non è impostato, riporta quanto è cresciuta la cartella.
+    Se non cresce per `ferma_dopo` secondi lo dice: almeno l'utente sa che non è il programma a essere fermo."""
+    inizio = ultimo_cambio = time.monotonic()
+    ultimo = dimensione_cartella(cartella)
+    while not fermo.wait(1.0):
+        fatto = dimensione_cartella(cartella)
+        adesso = time.monotonic()
+        if fatto != ultimo:
+            ultimo, ultimo_cambio = fatto, adesso
+        velocita = fatto / max(adesso - inizio, 1e-3)
+        totale = mb_attesi * 1_000_000 if mb_attesi else None
+        testo = testo_avanzamento(etichetta, fatto, totale, velocita)
+        if adesso - ultimo_cambio > ferma_dopo:
+            testo += f" — nessun dato da {int(adesso - ultimo_cambio)} s: la rete sembra ferma, sto riprovando"
+        avanzamento(testo, min(fatto / totale, 0.99) if totale else None)
