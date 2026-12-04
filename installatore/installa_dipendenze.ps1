@@ -13,7 +13,8 @@
 #>
 param(
     [string]$Cartella = (Split-Path -Parent $PSScriptRoot),
-    [switch]$SenzaOllama
+    [switch]$SenzaOllama,
+    [switch]$Finestra   # solo per il collaudo: setup lanciato con /FINESTRA, la finestra aspetta Invio sugli errori
 )
 . (Join-Path $PSScriptRoot "comune.ps1")
 
@@ -24,6 +25,7 @@ New-Item -ItemType Directory -Force -Path $Temporanea | Out-Null
 
 try {
     Scrivi "=== Voice Bridge: installazione dei componenti ===" "Cyan"
+    Controlla-Prerequisiti
 
     # ---- 1. Python privato
     if (Test-Path $Python) {
@@ -33,27 +35,35 @@ try {
         $Pacchetto = Join-Path $Temporanea "python.zip"
         Scarica ($VersioniPython | ForEach-Object { "https://www.nuget.org/api/v2/package/python/$_" }) $Pacchetto | Out-Null
         $Estratto = Join-Path $Temporanea "python"
-        Expand-Archive -Path $Pacchetto -DestinationPath $Estratto -Force
+        Estrai-Zip $Pacchetto $Estratto
         Verifica-Firma (Join-Path $Estratto "tools\python.exe") "Python Software Foundation"
         Move-Item (Join-Path $Estratto "tools") (Join-Path $Cartella "python")
-        & $Python -m ensurepip --upgrade 2>&1 | Out-Null
+        Esegui-Esterno { & $Python -m ensurepip --upgrade 2>&1 | Out-Null }
         if ($LASTEXITCODE -ne 0) { throw "ensurepip non riuscito" }
     }
 
     # ---- 2. Librerie
     Scrivi "2/4 Librerie (impronte SHA-256 verificate da pip)… qualche minuto." "Cyan"
-    & $Python -m pip install --disable-pip-version-check --no-warn-script-location --require-hashes `
-        -r (Join-Path $Cartella "requirements.lock") 2>&1 | Tee-Object -FilePath $Registro -Append | Select-String -Pattern "Successfully|ERROR" | ForEach-Object { Scrivi "  $_" }
+    Esegui-Esterno {
+        & $Python -m pip install --disable-pip-version-check --no-warn-script-location --require-hashes --progress-bar off `
+            -r (Join-Path $Cartella "requirements.lock") 2>&1 | ForEach-Object {
+                $Riga = "$_"
+                Add-Content -Path $Registro -Value $Riga -Encoding UTF8
+                if ($Riga -match "^(Collecting|Successfully|ERROR)") { Write-Host "  $(Senza-Accenti $Riga)" }
+            }
+    }
     if ($LASTEXITCODE -ne 0) { throw "pip non ha installato le librerie: vedi $Registro" }
 
     # ---- 3. CUDA solo con NVIDIA
     $NvidiaSmi = Get-Command nvidia-smi -ErrorAction SilentlyContinue
     if (-not $NvidiaSmi) { $NvidiaSmi = Get-Item "$env:SystemRoot\System32\nvidia-smi.exe" -ErrorAction SilentlyContinue }
     if ($NvidiaSmi) {
-        $Scheda = (& $NvidiaSmi.Source "--query-gpu=name,memory.total" "--format=csv,noheader" 2>$null | Select-Object -First 1)
+        $Scheda = Esegui-Esterno { & $NvidiaSmi.Source "--query-gpu=name,memory.total" "--format=csv,noheader" 2>$null | Select-Object -First 1 }
         Scrivi "3/4 Scheda NVIDIA trovata ($Scheda): librerie CUDA (circa 1 GB)…" "Cyan"
-        & $Python -m pip install --disable-pip-version-check --no-warn-script-location --require-hashes `
-            -r (Join-Path $Cartella "requirements-cuda.lock") 2>&1 | Tee-Object -FilePath $Registro -Append | Out-Null
+        Esegui-Esterno {
+            & $Python -m pip install --disable-pip-version-check --no-warn-script-location --require-hashes --progress-bar off `
+                -r (Join-Path $Cartella "requirements-cuda.lock") 2>&1 | ForEach-Object { Add-Content -Path $Registro -Value "$_" -Encoding UTF8 }
+        }
         if ($LASTEXITCODE -ne 0) { Scrivi "  CUDA non installato: Voice Bridge userà il processore (più lento)." "Yellow" }
     } else {
         Scrivi "3/4 Nessuna scheda NVIDIA: niente CUDA, Voice Bridge userà il processore." "Yellow"
@@ -79,7 +89,7 @@ try {
 } catch {
     Scrivi "ERRORE: $($_.Exception.Message)" "Red"
     Scrivi "Registro completo: $Registro. Puoi rilanciare il setup: riprende da dove si è fermato." "Yellow"
-    Read-Host "Premi Invio per chiudere"
+    if ($Finestra) { Read-Host "Premi Invio per chiudere" }
     exit 1
 } finally {
     Remove-Item -Recurse -Force $Temporanea -ErrorAction SilentlyContinue

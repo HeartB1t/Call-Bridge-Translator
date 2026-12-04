@@ -27,9 +27,10 @@ $Lavoro = Join-Path $env:TEMP ("voicebridge-" + $Componente + "-" + [guid]::NewG
 New-Item -ItemType Directory -Force -Path $Lavoro | Out-Null
 try {
     Scrivi "Installo $($C.Nome)…" "Cyan"
+    Controlla-Prerequisiti
     $Zip = Join-Path $Lavoro "driver.zip"
     Scarica $C.Indirizzi $Zip | Out-Null
-    Expand-Archive -Path $Zip -DestinationPath (Join-Path $Lavoro "file") -Force
+    Estrai-Zip $Zip (Join-Path $Lavoro "file")
     $Setup = Get-ChildItem -Path (Join-Path $Lavoro "file") -Recurse -Filter $C.Setup | Select-Object -First 1
     if (-not $Setup) { throw "Nel pacchetto non c'è $($C.Setup)" }
     # Si verificano TUTTI gli eseguibili e i driver del pacchetto, non solo il setup.
