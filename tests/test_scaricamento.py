@@ -90,11 +90,36 @@ class TestScaricaFile(unittest.TestCase):
         testi = []
         with mock.patch.object(s.time, "monotonic", side_effect=lambda: next(orologio)):
             s.scarica_file(URL, self.cartella / "v.onnx", "Voce", lambda t, f: testi.append(t), finestra=10,
-                           lenta_sotto=20_000, _apri=apri)
+                           lenta_sotto=10_000, _apri=apri)
         self.assertEqual((self.cartella / "v.onnx").read_bytes(), dati)
         self.assertEqual(len(richieste), 2)
         self.assertTrue(richieste[1].startswith("bytes="))
         self.assertTrue(any("connessione lenta" in t for t in testi))
+
+    def test_crollo_rispetto_al_picco_si_riapre(self):
+        """Da 1 MB/s a 100 kB/s sulla stessa connessione: si riapre anche se sopra la soglia assoluta."""
+        dati = b"q" * 10_000_000
+        richieste = []
+        t = [0.0]
+
+        class Crollo(_Risposta):
+            def read(self, n=-1):
+                pezzo = io.BytesIO.read(self, n)
+                t[0] += len(pezzo) / (1_000_000 if self.tell() < 8_000_000 else 100_000)
+                return pezzo
+
+        def apri(req, timeout):
+            richieste.append(req.get_header("Range"))
+            inizio = int(req.get_header("Range").split("=")[1].rstrip("-")) if req.get_header("Range") else 0
+            risposta = (Crollo if len(richieste) == 1 else _Risposta)(dati[inizio:], stato=206 if inizio else 200)
+            if len(richieste) > 1:
+                risposta.read = lambda n=-1, r=risposta: io.BytesIO.read(r, n)
+            return risposta
+
+        with mock.patch.object(s.time, "monotonic", side_effect=lambda: t[0]):
+            s.scarica_file(URL, self.cartella / "v.onnx", "Voce", None, lenta_sotto=50_000, _apri=apri)
+        self.assertEqual((self.cartella / "v.onnx").stat().st_size, len(dati))
+        self.assertGreaterEqual(len(richieste), 2)
 
     def test_mai_un_file_a_meta_al_posto_di_quello_buono(self):
         dati = b"y" * 4000
