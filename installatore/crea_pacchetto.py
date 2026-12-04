@@ -21,11 +21,13 @@ RADICE = Path(__file__).resolve().parent.parent
 ELENCO = [
     "voice_bridge.py", "configura_voicebridge.py", "scarica_voci_piper.py", "regole_firewall_voicebridge.ps1",
     "requirements.lock", "requirements-cuda.lock", "README.md", "LEGGIMI-PRIVACY.txt",
-    "vb/*.py", "dati/glossario_soc.txt",
+    "vb/*.py", "dati/glossario_soc.txt", "dati/voicebridge.ico",
     "installatore/comune.ps1", "installatore/installa_dipendenze.ps1", "installatore/installa_driver.ps1",
     "collaudo/collaudo_voicebridge.py", "collaudo/casi_cifre.csv", "collaudo/frasi_prova_it_en.csv",
     "collaudo/frasi_traduzioni.csv",
 ]
+
+ICONA_AMMESSA = "dati/voicebridge.ico"
 
 # Mai dentro il setup, qualunque cosa dica l'elenco.
 ESTENSIONI_VIETATE = {".wav", ".mp3", ".flac", ".onnx", ".bin", ".pt", ".log", ".json", ".db", ".sqlite", ".pfx",
@@ -82,6 +84,11 @@ def controlla_cartella(cartella: Path) -> list[str]:
         registro = p.suffix.lower() != ".py" and fnmatch.fnmatch(p.name.lower(), "*trascrizion*")
         if p.suffix.lower() in ESTENSIONI_VIETATE or p.name.lower() in NOMI_VIETATI or registro:
             problemi.append(f"{nome}: tipo di file che non deve stare nel setup")
+            continue
+        if nome.endswith(ICONA_AMMESSA):
+            # L'unico file non di testo ammesso: deve essere davvero un'icona (intestazione ICO), niente altro.
+            if not p.read_bytes()[:4] == b"\x00\x00\x01\x00":
+                problemi.append(f"{nome}: non è un'icona valida")
             continue
         try:
             testo = p.read_text(encoding="utf-8-sig")
