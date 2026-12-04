@@ -441,11 +441,19 @@ class TestProceduraGuidata(unittest.TestCase):
                                            "un'operazione su una rete non raggiungibile\nERROR: No matching distribution "
                                            "found for nvidia-cublas-cu12==12.9.2.10")
         pip_rotto = sp.CompletedProcess([], 1, "", "ERROR: No matching distribution found for nvidia-cublas-cu12")
-        with mock.patch.object(cv.subprocess, "run", return_value=pip_bloccato) as run:
+        # firewall: si prova a togliere la regola (UAC); se l'utente dice no, messaggio chiaro, niente altri giri
+        with mock.patch.object(cv.subprocess, "run", return_value=pip_bloccato) as run, \
+                mock.patch.object(cv, "togli_regola_firewall", return_value=False) as togli:
             with self.assertRaises(RuntimeError) as e:
                 cv.installa_librerie_cuda(lambda *a: None)
         self.assertEqual(str(e.exception), FIREWALL)
-        self.assertEqual(run.call_count, 1, "con il firewall riprovare non serve")
+        self.assertEqual(run.call_count, 1)
+        togli.assert_called_once()
+        # regola tolta: si riprova e va
+        risposte = iter([pip_bloccato, sp.CompletedProcess([], 0, "Successfully installed", "")])
+        with mock.patch.object(cv.subprocess, "run", side_effect=lambda *a, **k: next(risposte)), \
+                mock.patch.object(cv, "togli_regola_firewall", return_value=True):
+            self.assertIn("installate", cv.installa_librerie_cuda(lambda *a: None))
         with mock.patch.object(cv.subprocess, "run", return_value=pip_rotto) as run:
             with self.assertRaises(RuntimeError) as e:
                 cv.installa_librerie_cuda(lambda *a: None)
@@ -590,7 +598,13 @@ class TestFileDelSetup(unittest.TestCase):
         """1.7.9 sul PC: la regola (creata prima della configurazione, solo su python.exe) bloccava pip e non l'app."""
         nsi = (self.CARTELLA / "VoiceBridge.nsi").read_text(encoding="utf-8")
         self.assertLess(nsi.index("configura_voicebridge.py\"'"), nsi.index("-Modalita Locale"))
-        self.assertLess(nsi.index("-Modalita Rimuovi"), nsi.index("installa_dipendenze.ps1\" -Cartella"))
+        # 1.7.10 sul PC: il controllo nel .nsi non partiva. Ora è il primo passo di installa_dipendenze.ps1.
+        dipendenze = (self.CARTELLA / "installa_dipendenze.ps1").read_text(encoding="utf-8-sig")
+        self.assertLess(dipendenze.index("Togli-Regola-Firewall $Cartella"), dipendenze.index("# ---- 1. Python"))
+        comune = (self.CARTELLA / "comune.ps1").read_text(encoding="utf-8-sig")
+        for pezzo in ("function Togli-Regola-Firewall", "-Verb RunAs", "-Modalita\", \"Rimuovi\"",
+                      "non concesso", "Regola del firewall tolta", "nessuna regola"):
+            self.assertIn(pezzo, comune)
         regola = (RADICE / "regole_firewall_voicebridge.ps1").read_text(encoding="utf-8-sig")
         self.assertIn('"pythonw.exe"', regola)
         self.assertIn('"$PowerShell"', nsi)

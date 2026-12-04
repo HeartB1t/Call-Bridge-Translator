@@ -114,3 +114,56 @@ function Avvia-E-Aspetta([string]$File, [string[]]$Argomenti = @(), [string]$Car
     }
     return $Processo.ExitCode
 }
+
+# ---- Regola del firewall «solo locale» di Voice Bridge (regole_firewall_voicebridge.ps1)
+# Una regola lasciata da un'installazione precedente blocca pip e gli scaricamenti (prova della 1.7.9 e 1.7.10:
+# «WinError 10051 rete non raggiungibile» e CUDA non installato). Il controllo che c'era nel .nsi non partiva:
+# ora è qui, primo passo, con una riga nel registro per ogni esito.
+$NomeRegolaFirewall = "VoiceBridge - blocco uscita non locale"
+
+function Regola-Firewall-Presente {
+    # $true / $false; $null se non si riesce a saperlo.
+    try {
+        $Regole = Get-NetFirewallRule -DisplayName $NomeRegolaFirewall -ErrorAction Stop
+        return [bool]$Regole
+    } catch {
+        if ($_.CategoryInfo.Category -eq "ObjectNotFound") { return $false }
+    }
+    try {
+        $Uscita = (& netsh advfirewall firewall show rule "name=$NomeRegolaFirewall" 2>&1 | Out-String)
+        if ($Uscita -match [regex]::Escape($NomeRegolaFirewall)) { return $true }
+        if ($LASTEXITCODE -ne 0) { return $false }
+    } catch { }
+    return $null
+}
+
+function Togli-Regola-Firewall([string]$CartellaApp) {
+    $Presente = Regola-Firewall-Presente
+    if ($Presente -eq $false) {
+        Scrivi "0/4 Firewall: nessuna regola di Voice Bridge da togliere." "Green"
+        return "assente"
+    }
+    if ($Presente) {
+        Scrivi "0/4 Firewall: c'e' la regola 'solo locale' di un'installazione precedente. La tolgo per gli scaricamenti: Windows chiede il permesso, rispondi Si'. Se l'opzione resta scelta, il setup la rimette alla fine." "Cyan"
+    } else {
+        Scrivi "0/4 Firewall: non riesco a sapere se c'e' la regola di Voice Bridge, provo a toglierla (Windows chiede il permesso)." "Yellow"
+    }
+    $Script = Join-Path $CartellaApp "regole_firewall_voicebridge.ps1"
+    try {
+        $Processo = Start-Process (Join-Path $PSHOME "powershell.exe") -Verb RunAs -WindowStyle Hidden -PassThru `
+            -ArgumentList @("-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", "`"$Script`"", "-Modalita", "Rimuovi")
+    } catch {
+        Scrivi "  Permesso di amministratore non concesso: la regola resta e gli scaricamenti saranno bloccati." "Yellow"
+        return "rifiutato"
+    }
+    if (-not $Processo.WaitForExit(120000)) {
+        Scrivi "  La rimozione della regola non e' finita in 2 minuti." "Yellow"
+        return "tempo"
+    }
+    if (Regola-Firewall-Presente) {
+        Scrivi "  La regola e' ancora presente." "Yellow"
+        return "ancora"
+    }
+    Scrivi "  Regola del firewall tolta." "Green"
+    return "tolta"
+}

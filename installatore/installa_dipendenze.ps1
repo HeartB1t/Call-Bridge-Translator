@@ -29,6 +29,9 @@ try {
     Controlla-Prerequisiti
 
     if (-not $SoloOllama) {
+    # ---- 0. Regola del firewall di un'installazione precedente: prima di tutto, se no pip è bloccato
+    Togli-Regola-Firewall $Cartella | Out-Null
+
     # ---- 1. Python privato
     if (Test-Path $Python) {
         Scrivi "1/4 Python già presente: $Python" "Green"
