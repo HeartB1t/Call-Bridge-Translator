@@ -9,11 +9,12 @@ from collections.abc import Iterable, Iterator
 from typing import NamedTuple
 
 from .impostazioni import LINGUE, MODELLO_CLAUDE
+from .lingue import nome_inglese
 
 log = logging.getLogger("voicebridge.traduzione")
 
 _MAX_RISPOSTA_MODELLI = 4 * 1024 * 1024
-_NOMI_EN = {"it": "Italian", "en": "English", "fr": "French", "de": "German", "es": "Spanish"}
+_NOMI_EN = {c: nome_inglese(c) for c in LINGUE}
 
 
 def istruzioni_interprete(da: str, a: str, termini: str = "") -> str:

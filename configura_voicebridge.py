@@ -7,7 +7,7 @@ Sette passi, ognuno con un consiglio già scelto (basta premere Avanti):
  2. Cavi virtuali      VB-Cable (la tua voce verso la call) e Hi-Fi Cable (la call verso di te, per l'interprete)
  3. Microfono e cuffie scelti da soli, con la prova: parli 3 secondi e ti riascolti in cuffia
  4. Traduzione         Ollama acceso e modello scaricato
- 5. Voci e riconoscimento   voci Piper e modello Whisper scaricati e verificati (SHA-256)
+ 5. Lingue e voci    le tue due lingue, voci Piper per quelle lingue e modello Whisper (verificati, SHA-256)
  6. Zoom, Teams, Meet  cosa scegliere nell'app, con i nomi dei dispositivi di questo PC
  7. Fatto              salva e avvia
 
@@ -115,6 +115,7 @@ class Pagina(QWizardPage):
         self.corpo.addWidget(intestazione)
         descrizione = _nota(sottotitolo, TESTO)
         descrizione.setStyleSheet(f"color: {TESTO}; font-size: 13px;")
+        self.descrizione = descrizione
         self.corpo.addWidget(descrizione)
         self.corpo.addSpacing(6)
 
@@ -727,8 +728,22 @@ class PaginaOllama(Pagina):
 
 class PaginaModelli(Pagina):
     def __init__(self):
-        super().__init__("5. Voci e riconoscimento", "Scarico le voci Piper (inglese e italiano) e il modello Whisper. "
-                                                      "Ogni file viene registrato con la sua impronta SHA-256.")
+        super().__init__("5. Lingue, voci e riconoscimento",
+                         "Scegli le due lingue della call. Scarico le voci Piper per quelle lingue (più italiano e "
+                         "inglese) e il modello Whisper. Ogni file viene registrato con la sua impronta SHA-256.")
+        self.mia_lingua, self.lingua_loro = QComboBox(), QComboBox()
+        for tendina in (self.mia_lingua, self.lingua_loro):
+            for codice, nome in imp_mod.LINGUE.items():
+                tendina.addItem(nome, codice)
+            tendina.setMaxVisibleItems(16)
+        riga = QHBoxLayout()
+        for etichetta, tendina in (("Io parlo", self.mia_lingua), ("Loro parlano", self.lingua_loro)):
+            riga.addWidget(QLabel(etichetta))
+            riga.addWidget(tendina, 1)
+            riga.addSpacing(12)
+        self.corpo.addLayout(riga)
+        self.livello = _nota()
+        self.corpo.addWidget(self.livello)
         self.stato = _nota()
         self.barra = QProgressBar()
         self.barra.hide()
@@ -743,9 +758,46 @@ class PaginaModelli(Pagina):
         self.corpo.addStretch(1)
         self.fatto = False
 
-    def initializePage(self):
+    def lingue_con_voce(self) -> dict[str, str]:
+        """{lingua: voce Piper} da avere: italiano, inglese e le due lingue scelte, se hanno una voce."""
+        from vb.scaricamento import voce_piper_per
         g = self.guida
-        voci_ok = all(p and Path(p).is_file() for p in (g.imp.voce_piper_en, g.imp.voce_piper_it))
+        lingue = dict.fromkeys(("it", "en", g.imp.mia_lingua, g.imp.lingua_interlocutore))
+        return {lingua: voce for lingua in lingue if (voce := voce_piper_per(lingua))}
+
+    def _scegli(self, tendina: QComboBox, codice: str) -> None:
+        indice = tendina.findData(codice)
+        tendina.blockSignals(True)
+        tendina.setCurrentIndex(max(0, indice))
+        tendina.blockSignals(False)
+
+    def _lingue_cambiate(self, *_):
+        g = self.guida
+        g.imp = replace(g.imp, mia_lingua=self.mia_lingua.currentData(), lingua_interlocutore=self.lingua_loro.currentData())
+        self._aggiorna_lingue()
+        if not self.lavoro.in_corso:
+            self.initializePage(scarica_da_solo=False)
+
+    def _aggiorna_lingue(self):
+        from vb.lingue import descrivi_coppia
+        g = self.guida
+        uguali = g.imp.mia_lingua == g.imp.lingua_interlocutore
+        self.livello.setText("Le due lingue coincidono: non c'è niente da tradurre." if uguali else
+                             descrivi_coppia(g.imp.mia_lingua, g.imp.lingua_interlocutore))
+        self.livello.setStyleSheet(f"color: {AMBRA if uguali else TESTO};")
+
+    def initializePage(self, scarica_da_solo: bool = True):
+        g = self.guida
+        if not getattr(self, "_collegata", False):
+            self.mia_lingua.currentIndexChanged.connect(self._lingue_cambiate)
+            self.lingua_loro.currentIndexChanged.connect(self._lingue_cambiate)
+            self._collegata = True
+        self._scegli(self.mia_lingua, g.imp.mia_lingua)
+        self._scegli(self.lingua_loro, g.imp.lingua_interlocutore)
+        self._aggiorna_lingue()
+        installate = g.imp.percorsi_voci()
+        voci_ok = all(installate.get(lingua) and Path(installate[lingua]).is_file()
+                      and Path(installate[lingua]).stem == voce for lingua, voce in self.lingue_con_voce().items())
         from vb.integrita_modelli import cartella_modelli
         whisper_ok = (cartella_modelli() / f"whisper-{g.motori.modello_whisper}" / "model.bin").exists()
         self.fatto = voci_ok and whisper_ok
@@ -754,7 +806,7 @@ class PaginaModelli(Pagina):
                            f"{'Whisper ' + g.motori.modello_whisper if not whisper_ok else ''}".rstrip(", "))
         self.scarica.setVisible(not self.fatto)
         self.completeChanged.emit()
-        if not self.fatto:
+        if not self.fatto and scarica_da_solo:
             QTimer.singleShot(300, self._scarica)  # parte da solo: è il passo più lungo
 
     def isComplete(self):
@@ -764,13 +816,15 @@ class PaginaModelli(Pagina):
         g = self.guida
         nome_whisper = g.motori.modello_whisper
 
+        da_avere = self.lingue_con_voce()
+
         def lavoro(avanzamento):
             from vb.integrita_modelli import MANIFEST, assicura_whisper, verifica_file_singoli
-            from vb.scaricamento import VOCI_PREDEFINITE, scarica_voce_piper
+            from vb.scaricamento import scarica_voce_piper
             cartella = imp_mod.cartella_dati() / "voci"
             cartella.mkdir(parents=True, exist_ok=True)
             percorsi = {}
-            for lingua, voce in VOCI_PREDEFINITE.items():
+            for lingua, voce in da_avere.items():
                 avanzamento(f"Voce {voce}: mi collego…")
                 # Con avanzamento in MB, tempo massimo sulla connessione ferma e ripresa (prima: urlopen senza
                 # tempo massimo, fermo 15 minuti nella prova della 1.7.3).
@@ -779,7 +833,9 @@ class PaginaModelli(Pagina):
                 if problemi:
                     raise RuntimeError(f"{voce} non corrisponde alle impronte registrate ({cartella / MANIFEST})")
                 percorsi[lingua] = str(onnx)
-            g.imp = replace(g.imp, voce_piper_en=percorsi["en"], voce_piper_it=percorsi["it"])
+            altre = {**g.imp.voci_piper, **{k: v for k, v in percorsi.items() if k not in ("en", "it")}}
+            g.imp = replace(g.imp, voce_piper_en=percorsi.get("en", g.imp.voce_piper_en),
+                            voce_piper_it=percorsi.get("it", g.imp.voce_piper_it), voci_piper=altre)
             avanzamento(f"Whisper {nome_whisper}: mi collego…")
             # Stesso scaricatore delle voci: velocità sugli ultimi 5 s, riapertura delle connessioni lente.
             assicura_whisper(nome_whisper, avanzamento=avanzamento)
@@ -862,6 +918,12 @@ class PaginaVideochiamata(Pagina):
 
 # ---------------------------------------------------------------------------------------------- 7. fine
 
+def tasto_leggibile(tasti: str) -> str:
+    """«Ctrl+Space» -> «Ctrl+Spazio», come lo si legge sulla tastiera italiana."""
+    nomi = {"space": "Spazio", "shift": "Maiusc", "return": "Invio", "enter": "Invio", "meta": "Win"}
+    return "+".join(nomi.get(p.lower(), p) for p in (tasti or "").split("+") if p) or "nessuno"
+
+
 class PaginaFine(Pagina):
     def __init__(self):
         super().__init__("7. Riepilogo", "Salvo le impostazioni. Call Bridge resta in «solo locale»: niente esce dal PC.")
@@ -875,13 +937,21 @@ class PaginaFine(Pagina):
             "Voce clonata ElevenLabs o traduzione con Claude: si attivano dopo, in ⚙ Impostazioni, togliendo "
             "«Solo locale» nella scheda Privacy (poi Salva e riapri). Con «Solo locale» acceso l'elenco delle voci "
             "ElevenLabs resta vuoto apposta: Call Bridge non contatta nessun servizio esterno."))
-        self.corpo.addWidget(_nota("Puoi rilanciare questa configurazione quando vuoi dal menu Start: "
-                                   "«Configura Call Bridge». Tasto per parlare: Ctrl+Spazio."))
+        self.rilancia = _nota("")
+        self.corpo.addWidget(self.rilancia)
         self.corpo.addStretch(1)
 
     def initializePage(self):
         g = self.guida
         nuove = g.impostazioni_finali()
+        # Dalla prova della 1.9.0: il testo diceva sempre «resta in solo locale» anche con «Solo locale: no»
+        # sotto, e «Ctrl+Spazio» anche con un altro tasto salvato.
+        self.descrizione.setText(
+            "Salvo le impostazioni. Call Bridge resta in «solo locale»: niente esce dal PC." if nuove.solo_locale else
+            "Salvo le impostazioni. «Solo locale» è spento (scelta tua, in ⚙ › Privacy): i servizi cloud che hai "
+            "scelto ricevono il testo delle frasi. La configurazione non lo cambia.")
+        self.rilancia.setText("Puoi rilanciare questa configurazione quando vuoi dal menu Start: «Configura Call "
+                              f"Bridge». Tasto per parlare: {tasto_leggibile(nuove.tasto_parla)}.")
         audio = g.pagine[2]
         nessun_microfono = audio.microfono.count() == 0
         righe = [f"Microfono: {'nessuno trovato' if nessun_microfono else (nuove.microfono or 'predefinito')}",

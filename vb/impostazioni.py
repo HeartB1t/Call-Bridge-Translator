@@ -9,13 +9,9 @@ import os
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 
-LINGUE = {
-    "it": "Italiano",
-    "en": "Inglese",
-    "fr": "Francese",
-    "de": "Tedesco",
-    "es": "Spagnolo",
-}
+from .lingue import elenco as _elenco_lingue
+
+LINGUE = _elenco_lingue()   # le 100 lingue di Whisper; livelli e limiti in vb/lingue.py
 
 MODELLI_WHISPER = ["small", "medium", "large-v3-turbo", "large-v3"]
 
@@ -76,6 +72,7 @@ class Impostazioni:
     motore_voce: str = "piper"
     voce_piper_en: str = ""
     voce_piper_it: str = ""
+    voci_piper: dict = field(default_factory=dict)   # 1.10: {lingua: percorso .onnx} per le lingue oltre en/it
     voce_elevenlabs: str = ""
     campione_voce: str = ""
     consenso_clonazione: bool = False
@@ -93,6 +90,12 @@ class Impostazioni:
     dimensione_testo: int = 15
     mostra_originale: bool = True
     extra: dict = field(default_factory=dict)
+
+    def percorsi_voci(self) -> dict[str, str]:
+        """{lingua: percorso .onnx} di tutte le voci Piper installate."""
+        voci = {k: v for k, v in (self.voci_piper or {}).items() if isinstance(k, str) and isinstance(v, str) and v}
+        voci.update({k: v for k, v in (("en", self.voce_piper_en), ("it", self.voce_piper_it)) if v})
+        return voci
 
     @property
     def cloud_attivo(self) -> bool:
@@ -150,6 +153,11 @@ def carica() -> Impostazioni:
     imp = Impostazioni(**{k: v for k, v in dati.items() if k in noti})
     if imp.motore_voce not in MOTORI_VOCE:
         imp.motore_voce = "piper"
+    if not isinstance(imp.voci_piper, dict):
+        imp.voci_piper = {}
+    for campo in ("mia_lingua", "lingua_interlocutore"):
+        if getattr(imp, campo) not in LINGUE:
+            setattr(imp, campo, getattr(Impostazioni(), campo))
     if imp.modalita_tasto not in MODALITA_TASTO:
         imp.modalita_tasto = "tieni"
     try:

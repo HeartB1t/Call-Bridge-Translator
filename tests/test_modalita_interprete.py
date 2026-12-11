@@ -636,7 +636,9 @@ class TestAudioWindows(unittest.TestCase):
         suonato = cuffie.tutto()
         np.testing.assert_allclose(suonato[np.nonzero(suonato)[0][0]:][:TRAMA * 3], 0.5 * 0.2, atol=1e-5,
                                    err_msg="l'originale (0,5) arriva in cuffia al 20%")
-        self.assertEqual(self.uscita(sc, CAVO).trame, [], "l'originale non va mai nel microfono virtuale")
+        # dalla 1.10 il microfono virtuale è un flusso continuo: con la voce diretta spenta solo silenzio
+        self.assertFalse(any(np.count_nonzero(t) for t in self.uscita(sc, CAVO).trame),
+                         "l'originale non va mai nel microfono virtuale")
 
     def test_interprete_voce_in_cuffia_mai_nel_microfono_virtuale(self):
         sc = self.scheda()
@@ -648,9 +650,9 @@ class TestAudioWindows(unittest.TestCase):
         self.assertLess(time.monotonic() - t, 0.2, "accodare non blocca: la voce dura 1 s")
         cuffie, virtuale = self.uscita(sc, CUFFIE), self.uscita(sc, CAVO)
         self.assertTrue(attendi(lambda: np.count_nonzero(cuffie.tutto()) >= FREQ_MIXER - 10, 8))
-        self.assertEqual(virtuale.suonati, [])
-        a.riproduci(np.zeros(1600, np.float32), 16000)   # la tua voce inglese: solo nel microfono virtuale
-        self.assertEqual(virtuale.suonati, [(4800, 48000)])
+        self.assertFalse(any(np.count_nonzero(t) for t in virtuale.trame), "la voce in cuffia mai nella call")
+        a.riproduci(np.full(1600, 0.4, np.float32), 16000)   # la tua voce inglese: solo nel microfono virtuale
+        self.assertTrue(any(np.max(t) > 0.3 for t in virtuale.trame))
 
     def test_coda_voce_piena_restituisce_false(self):
         self.scheda()

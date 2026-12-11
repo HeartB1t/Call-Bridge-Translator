@@ -13,7 +13,7 @@ from PySide6.QtCore import (
 )
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPainterPath, QPalette, QPen
 from PySide6.QtWidgets import (
-    QAbstractButton, QGraphicsOpacityEffect, QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget,
+    QAbstractButton, QGraphicsOpacityEffect, QHBoxLayout, QLabel, QSizePolicy, QToolTip, QVBoxLayout, QWidget,
 )
 
 from .impostazioni import LINGUE, Impostazioni
@@ -140,7 +140,7 @@ class Distintivo(QWidget):
 class MisuratoreLivello(QWidget):
     """Misuratore di picco a segmenti: sale quasi subito, scende morbido, si ridisegna solo se cambia."""
 
-    SEGMENTI = 12
+    SEGMENTI = 9    # 1.10: da 12, per far stare gli interruttori nella testata
     LARGHEZZA_SEGMENTO = 3
     PASSO = 5
     ALTEZZA = 10
@@ -375,6 +375,59 @@ class PulsanteLingue(PulsanteTesto):
         self.update()
 
 
+class PulsanteInterruttore(PulsanteTesto):
+    """Interruttore a pillola: verde pieno = acceso, grigio tenue = spento. Lo stato si legge a colpo d'occhio."""
+    ALTEZZA = 22
+
+    def __init__(self, etichetta: str, se_acceso: str, se_spento: str, parent: QWidget | None = None):
+        super().__init__(etichetta, VERDE, parent)
+        self._carattere = carattere(11, QFont.Weight.DemiBold)
+        self._suggerimenti = (se_spento, se_acceso)
+        self.acceso = False
+
+    def imposta(self, acceso: bool) -> None:
+        self.acceso = bool(acceso)
+        self._tinta = QColor(VERDE if acceso else GRIGIO)
+        self.setToolTip(self._suggerimenti[self.acceso] + "\nClic per " + ("spegnere." if acceso else "accendere."))
+        self.setAccessibleName(f"{self.text()} {'acceso' if acceso else 'spento'}")
+        self.update()
+
+
+TESTO_INFO = ("Diretta (verde = accesa): senza tasto la tua voce va nella call così com'è. "
+              "Spenta: ti sentono solo quando premi il tasto, tradotto.\n"
+              "Sottofondo (verde = acceso): mentre suona la traduzione, la tua voce originale resta bassa sotto. "
+              "Il volume si regola in ⚙ › Audio.\n"
+              "IT | EN: la prima è la lingua in cui parli; clic per invertire.")
+
+
+class PulsanteInfo(QAbstractButton):
+    """La (i): al clic spiega gli interruttori della barra."""
+    LATO = 22
+
+    def __init__(self, parent: QWidget | None = None):
+        super().__init__(parent)
+        self.setFixedSize(self.LATO, self.LATO)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.setAttribute(Qt.WidgetAttribute.WA_Hover)
+        self.setToolTip(TESTO_INFO)
+        self.setAccessibleName("Spiegazione degli interruttori")
+        self.clicked.connect(self.mostra)
+
+    def mostra(self) -> None:
+        QToolTip.showText(self.mapToGlobal(QPoint(0, self.height())), TESTO_INFO, self, self.rect(), 12000)
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        tinta = colore(TESTO, 1.0 if self.underMouse() else 0.7)
+        p.setPen(QPen(tinta, 1.3))
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        p.drawEllipse(QRectF(self.rect()).adjusted(2, 2, -2, -2))
+        p.setFont(carattere(11, QFont.Weight.Bold))
+        p.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, "i")
+
+
 class PannelloFrasiTrattenute(QWidget):
     """Frasi ferme perché le cifre non tornano: una alla volta, in ordine di arrivo, finché non si decide."""
 
@@ -580,6 +633,8 @@ class BarraSottotitoli(QWidget):
     apri_impostazioni = Signal()
     parla_premuto = Signal(bool)
     lingue_scelte = Signal(str, str)   # (mia, loro) dopo un clic su «IT | EN»
+    voce_diretta_scelta = Signal(bool)
+    sottofondo_scelto = Signal(bool)
 
     LARGHEZZA = 760
     RAGGIO = 16
@@ -621,8 +676,20 @@ class BarraSottotitoli(QWidget):
         self.punto_fase = Puntino()
         self.etichetta_fase = _riga_testo(a_capo=False)
         self.etichetta_lingue = _riga_testo(a_capo=False)
+        # Dalla 1.10 la coppia la mostra «IT | EN» (nomi interi nel suggerimento): con i due interruttori e
+        # lingue dai nomi lunghi («Hawaiano → Portoghese») la testata non stava più nella barra.
+        self.etichetta_lingue.hide()
         self.pulsante_lingue = PulsanteLingue()
         self.pulsante_lingue.clicked.connect(self.inverti_lingue)
+        self.pulsante_voce = PulsanteInterruttore(
+            "Diretta", "Voce diretta ACCESA: senza tasto la tua voce va nella call così com'è.",
+            "Voce diretta spenta: ti sentono solo quando premi il tasto, tradotto.")
+        self.pulsante_voce.clicked.connect(self.alterna_voce_diretta)
+        self.pulsante_sottofondo = PulsanteInterruttore(
+            "Sottofondo", "Voce in sottofondo ACCESA: mentre suona la traduzione la tua voce resta bassa sotto.",
+            "Voce in sottofondo spenta: mentre suona la traduzione la tua voce non si sente.")
+        self.pulsante_sottofondo.clicked.connect(self.alterna_sottofondo)
+        self.pulsante_info = PulsanteInfo()
         self.distintivo_modo = Distintivo()
         self.distintivo_latenza = Distintivo()
         self.distintivo_latenza.hide()
@@ -647,11 +714,12 @@ class BarraSottotitoli(QWidget):
 
         testata = QHBoxLayout()
         testata.setSpacing(0)
-        for elemento in (self.punto_fase, 8, self.etichetta_fase, 12, self.etichetta_lingue, 8,
-                         self.pulsante_lingue, 10,
+        for elemento in (self.punto_fase, 8, self.etichetta_fase, 12, self.etichetta_lingue,
+                         self.pulsante_lingue, 6, self.pulsante_voce, 4, self.pulsante_sottofondo, 2,
+                         self.pulsante_info, 8,
                          self.distintivo_modo, 6, self.distintivo_latenza, None,
-                         self._etichetta_canale("loro"), 6, self.misuratore_loro, 14,
-                         self._etichetta_canale("tu"), 6, self.misuratore_mio, 16,
+                         self._etichetta_canale("loro"), 6, self.misuratore_loro, 10,
+                         self._etichetta_canale("tu"), 6, self.misuratore_mio, 12,
                          self.pulsante_parla, 6, self.pulsante_impostazioni, 6, self.pulsante_chiudi):
             if elemento is None:
                 testata.addStretch(1)
@@ -736,6 +804,8 @@ class BarraSottotitoli(QWidget):
         self.etichetta_lingue.setText(f"{loro} → {mia}")
         _tingi(self.etichetta_lingue, QColor(GRIGIO))
         self.pulsante_lingue.imposta(imp.mia_lingua, imp.lingua_interlocutore)
+        self.pulsante_voce.imposta(imp.voce_diretta)
+        self.pulsante_sottofondo.imposta(imp.voce_sottofondo)
 
         if imp.solo_locale:
             self.distintivo_modo.imposta("solo locale", VERDE)
@@ -923,6 +993,16 @@ class BarraSottotitoli(QWidget):
                       lingua_interlocutore=self._imp.mia_lingua)
         self.applica(imp)
         self.lingue_scelte.emit(imp.mia_lingua, imp.lingua_interlocutore)
+
+    def alterna_voce_diretta(self) -> None:
+        imp = replace(self._imp, voce_diretta=not self._imp.voce_diretta)
+        self.applica(imp)
+        self.voce_diretta_scelta.emit(imp.voce_diretta)
+
+    def alterna_sottofondo(self) -> None:
+        imp = replace(self._imp, voce_sottofondo=not self._imp.voce_sottofondo)
+        self.applica(imp)
+        self.sottofondo_scelto.emit(imp.voce_sottofondo)
 
     def _parla_dal_pulsante(self, premuto: bool) -> None:
         self._aggiorna_pulsante_parla()

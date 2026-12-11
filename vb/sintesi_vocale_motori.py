@@ -16,6 +16,10 @@ from typing import NamedTuple
 import numpy as np
 
 
+class VoceAssente(RuntimeError):
+    """Nessuna voce per questa lingua: la frase resta nei sottotitoli (non è un guasto)."""
+
+
 class SintesiPiper:
     """Voce neurale locale, veloce anche su CPU. Una voce per lingua (file .onnx + .onnx.json)."""
     cloud = False
@@ -29,9 +33,9 @@ class SintesiPiper:
 
     def _voce(self, lingua: str):
         if lingua not in self._voci:
-            from piper import PiperVoice
             if not self.disponibile(lingua):
-                raise RuntimeError(f"Nessuna voce Piper per la lingua '{lingua}': scaricala con scarica_voci_piper.py")
+                raise VoceAssente(f"Nessuna voce Piper per la lingua '{lingua}'")
+            from piper import PiperVoice
             self._voci[lingua] = PiperVoice.load(self._percorsi[lingua])
         return self._voci[lingua]
 
@@ -41,6 +45,23 @@ class SintesiPiper:
         if not blocchi:
             return np.zeros(0, np.float32), 22050
         return np.concatenate([b.audio_float_array for b in blocchi]).astype(np.float32), blocchi[0].sample_rate
+
+
+def voce_windows_per(nome: str, lingue_voce, lingua: str) -> bool:
+    """True se la voce di Windows parla `lingua`. I nomi SAPI dicono la lingua in inglese
+    («Microsoft Hortense Desktop - French»); alcune voci la dicono solo nel campo languages (es. «fr-FR»)."""
+    from .lingue import nome_inglese
+    nome = nome.lower()
+    if lingua == "it" and ("ital" in nome or "elsa" in nome):
+        return True
+    if nome_inglese(lingua).lower() in nome:
+        return True
+    for codice in lingue_voce or []:
+        if isinstance(codice, bytes):
+            codice = codice.decode("ascii", "ignore")
+        if str(codice).lower().replace("_", "-").split("-")[0].strip("\x05\x00") == lingua:
+            return True
+    return False
 
 
 class SintesiSistema:
@@ -58,10 +79,13 @@ class SintesiSistema:
         import pyttsx3
         motore = pyttsx3.init()
         for v in motore.getProperty("voices"):
-            nome = f"{v.name} {v.id}".lower()
-            if (lingua == "en" and "english" in nome) or (lingua == "it" and ("ital" in nome or "elsa" in nome)):
+            if voce_windows_per(f"{v.name} {v.id}", getattr(v, "languages", None), lingua):
                 motore.setProperty("voice", v.id)
                 break
+        else:
+            if lingua not in ("it", "en"):
+                # Leggere il cinese con la voce italiana non serve a nessuno: meglio solo i sottotitoli.
+                raise VoceAssente(f"Windows non ha una voce per la lingua '{lingua}'")
         fd, percorso = tempfile.mkstemp(suffix=".wav")
         os.close(fd)
         try:

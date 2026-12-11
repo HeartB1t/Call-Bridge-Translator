@@ -18,10 +18,40 @@ _PAROLE_NUMERO = {
            "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13,
            "fourteen": 14, "fifteen": 15, "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19, "twenty": 20, "thirty": 30,
            "forty": 40, "fifty": 50, "hundred": 100, "thousand": 1000},
+    # 1.10: francese, tedesco, spagnolo, portoghese (numeri composti col trattino: vedi _COMPOSTI)
+    "fr": {"zéro": 0, "deux": 2, "trois": 3, "quatre": 4, "cinq": 5, "six": 6, "sept": 7, "huit": 8,
+           "dix": 10, "onze": 11, "douze": 12, "treize": 13, "quatorze": 14, "quinze": 15, "seize": 16,
+           "vingt": 20, "trente": 30, "quarante": 40, "cinquante": 50, "soixante": 60, "cent": 100, "mille": 1000},
+    "de": {"zwei": 2, "zwo": 2, "drei": 3, "vier": 4, "fünf": 5, "sechs": 6, "sieben": 7, "acht": 8,
+           "neun": 9, "zehn": 10, "elf": 11, "zwölf": 12, "dreizehn": 13, "vierzehn": 14, "fünfzehn": 15,
+           "sechzehn": 16, "siebzehn": 17, "achtzehn": 18, "neunzehn": 19, "zwanzig": 20, "dreißig": 30,
+           "vierzig": 40, "fünfzig": 50, "hundert": 100, "tausend": 1000},
+    "es": {"cero": 0, "dos": 2, "tres": 3, "cuatro": 4, "cinco": 5, "seis": 6, "siete": 7, "ocho": 8,
+           "nueve": 9, "diez": 10, "once": 11, "doce": 12, "trece": 13, "catorce": 14, "quince": 15,
+           "dieciséis": 16, "dieciseis": 16, "diecisiete": 17, "dieciocho": 18, "diecinueve": 19, "veinte": 20,
+           "treinta": 30, "cuarenta": 40, "cincuenta": 50, "cien": 100, "ciento": 100, "mil": 1000},
+    "pt": {"zero": 0, "dois": 2, "duas": 2, "três": 3, "tres": 3, "quatro": 4, "cinco": 5, "seis": 6,
+           "sete": 7, "oito": 8, "nove": 9, "dez": 10, "onze": 11, "doze": 12, "treze": 13, "catorze": 14,
+           "quatorze": 14, "quinze": 15, "dezasseis": 16, "dezesseis": 16, "dezassete": 17, "dezessete": 17,
+           "dezoito": 18, "dezanove": 19, "dezenove": 19, "vinte": 20, "trinta": 30, "quarenta": 40,
+           "cinquenta": 50, "cem": 100, "cento": 100, "mil": 1000},
 }
-# "un/uno/una" e "one" sono spesso articoli ("una GPO" -> "a GPO"): valgono 1 solo se dall'altra parte c'è un 1.
-_UNO_DEBOLE = {"it": {"un", "uno", "una"}, "en": {"one"}}
-_DEBOLE = "~1"
+# Parole che spesso NON sono numeri: articoli ("una GPO" -> "a GPO"), "neuf" (= nuovo), "null" in informatica.
+# Valgono quel numero solo se dall'altra parte c'è proprio quel numero.
+_DEBOLI = {
+    "it": {"un": 1, "uno": 1, "una": 1}, "en": {"one": 1},
+    "fr": {"un": 1, "une": 1, "neuf": 9}, "es": {"un": 1, "uno": 1, "una": 1}, "pt": {"um": 1, "uma": 1},
+    "de": {"ein": 1, "eine": 1, "einen": 1, "einem": 1, "einer": 1, "eines": 1, "eins": 1, "null": 0},
+}
+# Numeri composti col trattino, da leggere prima di spezzare in parole ("dix-sept" non è 10 + 7).
+_COMPOSTI = {
+    "fr": {"quatre-vingt-dix": 90, "soixante-dix": 70, "quatre-vingts": 80, "quatre-vingt": 80, "dix-sept": 17,
+           "dix-huit": 18, "dix-neuf": 19},
+}
+_COMPOSTI_RX = {lingua: re.compile(r"\b(" + "|".join(sorted(v, key=len, reverse=True)) + r")\b", re.I)
+                for lingua, v in _COMPOSTI.items()}
+# Lingue che scrivono i decimali con la virgola (1,5) e le migliaia col punto (1.000).
+_VIRGOLA_DECIMALE = frozenset({"it", "fr", "de", "es", "pt"})
 _ORDINALI_EN = {
     "first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8,
     "ninth": 9, "tenth": 10, "eleventh": 11, "twelfth": 12, "thirteenth": 13, "fourteenth": 14, "fifteenth": 15,
@@ -43,6 +73,28 @@ _MESI = {
     "january": 1, "february": 2, "march": 3, "april": 4, "may": 5, "june": 6, "july": 7, "august": 8,
     "september": 9, "october": 10, "november": 11, "december": 12,
 }
+# Giorni e mesi delle altre lingue: valgono solo nella loro lingua ("mai" è maggio in francese e tedesco, ma in
+# italiano vuol dire «mai»). Italiano e inglese valgono in tutte: chi parla mescola spesso («entro monday»).
+_CALENDARIO_LINGUA = {
+    "fr": ({"lundi": 1, "mardi": 2, "mercredi": 3, "jeudi": 4, "vendredi": 5, "samedi": 6, "dimanche": 7},
+           {"janvier": 1, "février": 2, "fevrier": 2, "mars": 3, "avril": 4, "mai": 5, "juin": 6, "juillet": 7,
+            "août": 8, "aout": 8, "septembre": 9, "octobre": 10, "décembre": 12, "decembre": 12}),
+    "de": ({"montag": 1, "dienstag": 2, "mittwoch": 3, "donnerstag": 4, "freitag": 5, "samstag": 6,
+            "sonnabend": 6, "sonntag": 7},
+           {"januar": 1, "jänner": 1, "februar": 2, "märz": 3, "maerz": 3, "mai": 5, "juni": 6, "juli": 7,
+            "oktober": 10, "dezember": 12}),
+    "es": ({"lunes": 1, "martes": 2, "miércoles": 3, "miercoles": 3, "jueves": 4, "viernes": 5, "sábado": 6,
+            "sabado": 6, "domingo": 7},
+           {"enero": 1, "febrero": 2, "abril": 4, "mayo": 5, "junio": 6, "julio": 7, "septiembre": 9,
+            "setiembre": 9, "octubre": 10, "noviembre": 11, "diciembre": 12}),
+    "pt": ({"sábado": 6, "sabado": 6, "domingo": 7},   # gli altri giorni solo con «-feira»: vedi _FEIRA
+           {"janeiro": 1, "fevereiro": 2, "março": 3, "marco": 3, "abril": 4, "maio": 5, "junho": 6, "julho": 7,
+            "setembro": 9, "outubro": 10, "novembro": 11, "dezembro": 12}),
+}
+_FEIRA = re.compile(r"\b(segunda|terça|terca|quarta|quinta|sexta)(?:-|\s)feira\b", re.I)
+_FEIRA_GIORNO = {"segunda": 1, "terça": 2, "terca": 2, "quarta": 3, "quinta": 4, "sexta": 5}
+_ORA_H = re.compile(r"\b([01]?\d|2[0-3])\s?h(?:\s?([0-5]\d))?(?![\w])", re.I)   # 15h, 15h30, 15 h 30
+_ORD_CIFRA_FR = re.compile(r"\b(\d{1,2})(?:er|re|e|ème|eme)\b", re.I)
 _NUMERO = re.compile(r"(?<![\w\[])(\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d+)?)(?:\s?(%|percento|per cent|percent))?(?![\w\]])")
 _ORARIO = re.compile(r"\b(\d{1,2})[:.](\d{2})(?:\s*(a\.?m\.?|p\.?m\.?))?(?!\d|\.\d)", re.I)
 _ORA_AMPM = re.compile(r"\b(\d{1,2})\s*(a\.?m\.?|p\.?m\.?)(?!\w)", re.I)
@@ -70,6 +122,10 @@ def _ordinali_in_cifre(testo: str, lingua: str) -> str:
         testo = _ORD_CIFRA_EN.sub(r"\1", testo)
         testo = _ORD_PRIMA_DEL_MESE.sub(lambda m: f"{_ORDINALI_EN[m.group(1).lower()]} {m.group(2)}", testo)
         testo = _ORD_DOPO_IL_MESE.sub(lambda m: f"{m.group(1)} {_ORDINALI_EN[m.group(2).lower()]}", testo)
+    elif lingua == "fr":
+        testo = _ORD_CIFRA_FR.sub(r"\1", testo)
+    elif lingua in ("es", "pt"):
+        testo = _ORD_CIFRA_IT.sub(r"\1", testo)
     elif lingua == "it":
         testo = _ORD_CIFRA_IT.sub(r"\1", testo)
         testo = _PRIMO_IT.sub(r"1 \1", testo)
@@ -100,11 +156,11 @@ def _numero(testo: str, lingua: str) -> float | None:
     t = testo.replace(" ", "")
     if re.fullmatch(r"\d{1,3}(?:[.,]\d{3})+", t):
         sep = t[len(t) - 4]
-        migliaia = "." if lingua == "it" else ","
+        migliaia = "." if lingua in _VIRGOLA_DECIMALE else ","
         if sep == migliaia or t.count(sep) > 1:
             return float(t.replace(sep, ""))
     try:
-        return float(t.replace(",", ".")) if lingua == "it" else float(t.replace(",", ""))
+        return float(t.replace(",", ".")) if lingua in _VIRGOLA_DECIMALE else float(t.replace(",", ""))
     except ValueError:
         return None
 
@@ -139,16 +195,32 @@ def estrai(testo: str, lingua: str) -> tuple[Counter, Counter, Counter]:
         for m in _ORA_IT.finditer(consumato):
             orari[ora(int(m.group(1)))] += 1
         consumato = _ORA_IT.sub(" ", consumato)
+    if lingua in ("fr", "pt"):
+        for m in _ORA_H.finditer(consumato):
+            orari[ora(int(m.group(1)), int(m.group(2) or 0))] += 1
+        consumato = _ORA_H.sub(" ", consumato)
+    if lingua == "pt":
+        for m in _FEIRA.finditer(consumato):
+            calendario[f"giorno{_FEIRA_GIORNO[m.group(1).lower()]}"] += 1
+        consumato = _FEIRA.sub(" ", consumato)
+    if lingua in _COMPOSTI_RX:
+        for m in _COMPOSTI_RX[lingua].finditer(consumato):
+            numeri[_formatta(_COMPOSTI[lingua][m.group(1).lower()])] += 1
+        consumato = _COMPOSTI_RX[lingua].sub(" ", consumato)
 
+    giorni_lingua, mesi_lingua = _CALENDARIO_LINGUA.get(lingua, ({}, {}))
+    deboli = _DEBOLI.get(lingua, {})
     for parola in re.findall(r"[^\W\d_]+", consumato.lower()):
         if parola in _ORE_PAROLA:
             orari[ora(_ORE_PAROLA[parola])] += 1
-        elif parola in _GIORNI:
-            calendario[f"giorno{_GIORNI[parola]}"] += 1
+        elif parola in giorni_lingua or parola in _GIORNI:
+            calendario[f"giorno{giorni_lingua.get(parola) or _GIORNI[parola]}"] += 1
+        elif parola in mesi_lingua:
+            calendario[f"mese{mesi_lingua[parola]}"] += 1
         elif parola in _MESI and not (parola == "may" and lingua != "en"):
             calendario[f"mese{_MESI[parola]}"] += 1
-        elif parola in _UNO_DEBOLE.get(lingua, ()):
-            numeri[_DEBOLE] += 1
+        elif parola in deboli:
+            numeri[f"~{deboli[parola]}"] += 1
         elif parola in _PAROLE_NUMERO.get(lingua, {}):
             numeri[_formatta(_PAROLE_NUMERO[lingua][parola])] += 1
 
@@ -185,11 +257,14 @@ def confronta(originale: str, lingua_orig: str, traduzione: str, lingua_trad: st
                     manca -= 1
     # Un "1" vero può essere reso con "one"/"una" dall'altra parte; i "deboli" rimasti sono articoli.
     for num_a, num_b in ((o_num, t_num), (t_num, o_num)):
-        while num_a["1"] > num_b["1"] and num_b[_DEBOLE] > 0:
-            num_b[_DEBOLE] -= 1
-            num_b["1"] += 1
-    o_num.pop(_DEBOLE, None)
-    t_num.pop(_DEBOLE, None)
+        for debole in [k for k in num_b if k.startswith("~")]:
+            v = debole[1:]
+            while num_a[v] > num_b[v] and num_b[debole] > 0:
+                num_b[debole] -= 1
+                num_b[v] += 1
+    for num in (o_num, t_num):
+        for debole in [k for k in num if k.startswith("~")]:
+            del num[debole]
     mancanti, aggiunti = [], []
     for a, b in ((o_or, t_or), (o_num, t_num), (o_cal, t_cal)):
         a, b = +a, +b
@@ -203,5 +278,6 @@ def confronta(originale: str, lingua_orig: str, traduzione: str, lingua_trad: st
 def valori(testo: str, lingua: str) -> list[str]:
     """Le cifre, gli orari e le date di una frase, leggibili (per spiegare un avviso)."""
     orari, numeri, calendario = estrai(testo, lingua)
-    numeri.pop(_DEBOLE, None)
+    for debole in [k for k in numeri if k.startswith("~")]:
+        del numeri[debole]
     return [*orari.elements(), *numeri.elements(), *(_NOMI_CAL.get(k, k) for k in calendario.elements())]

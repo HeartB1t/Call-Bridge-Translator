@@ -1,5 +1,31 @@
 # Modifiche
 
+## 1.10.0 — 11 dicembre 2026: tutte le lingue di Whisper, a livelli dichiarati
+
+- **100 lingue** selezionabili (tutte quelle che Whisper riconosce), in Impostazioni › Lingue e nella configurazione
+  guidata (passo 5, «Io parlo / Loro parlano»). Ogni coppia dice cosa funziona davvero (vb/lingue.py):
+  - **completo** (6): italiano, inglese, francese, tedesco, spagnolo, portoghese: voce locale + controllo cifre/date;
+  - **voce locale** (52): voce Piper, controllo delle cifre spento per quella coppia;
+  - **sottotitoli e traduzione** (42): niente voce locale; voce di Windows se ne ha una per la lingua, o ElevenLabs.
+  - Qualità della traduzione misurata solo per italiano e inglese: per le altre lingue lo dice.
+- **Voci Piper per 58 lingue**, scaricate solo per le lingue scelte (più italiano e inglese). Impronte SHA-256 fissate
+  nel codice (prese dal catalogo ufficiale rhasspy/piper-voices). Una voce senza impronta fissata non si scarica.
+- **Controllo di cifre e date** anche in francese, tedesco, spagnolo, portoghese (numeri a parole, composti come
+  «dix-sept», giorni, mesi, «15h30», «segunda-feira», decimali con la virgola). Fuori da queste 6 lingue il controllo
+  si spegne da solo: fermerebbe frasi giuste. «mai» (maggio) vale solo in francese e tedesco, non in italiano.
+  Parole ambigue («neuf» = nuovo, «null», articoli) contano come numero solo se dall'altra parte c'è quel numero.
+- Senza voce per una lingua: un solo avviso («la traduzione resta nei sottotitoli»), mai la voce italiana che legge
+  il cinese.
+- **Due interruttori sulla barra**: «Diretta» (voce diretta) e «Sottofondo» (voce in sottofondo); verde = acceso,
+  grigio = spento. Effetto immediato con rampa senza clic, scelta salvata e uguale in ⚙ › Audio (dove resta il
+  volume del sottofondo). La **(i)** accanto spiega in tre righe i due interruttori e «IT | EN».
+  Il microfono virtuale ora è sempre il mixer continuo (con tutto spento dal vivo non passa niente).
+- Barra: la coppia di lingue la mostra «IT | EN» (nomi interi nel suggerimento).
+- Dalla prova della 1.9.0 sul PC:
+  - configurazione, ultimo passo: non dice più «resta in solo locale» se «Solo locale» è spento; il tasto per
+    parlare è quello salvato, non sempre «Ctrl+Spazio»;
+  - setup: chi aveva l'icona sul desktop (anche «Voice Bridge») trova la casella già spuntata.
+
 ## 1.9.0 — 11 dicembre 2026: voce diretta, voce in sottofondo, interruttore delle lingue
 
 Per le call miste (colleghi che parlano la tua lingua + interlocutori stranieri).

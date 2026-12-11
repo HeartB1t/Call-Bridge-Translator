@@ -47,7 +47,7 @@ def costruisci(imp: Impostazioni) -> Motori:
         else:
             traduttore = TraduttoreClaude(chiave, termini=termini)
 
-    voci = {"en": imp.voce_piper_en, "it": imp.voce_piper_it}
+    voci = imp.percorsi_voci()
     for lingua, percorso in list(voci.items()):
         if percorso:
             onnx = Path(percorso)
