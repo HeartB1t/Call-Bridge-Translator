@@ -56,7 +56,7 @@ class Impostazioni:
     voce_diretta: bool = True
     # Voce in sottofondo: col tasto premuto e mentre suona la traduzione, la tua voce resta a volume basso.
     voce_sottofondo: bool = False
-    volume_sottofondo: int = 20                    # percento
+    volume_sottofondo: int = 10                    # percento (1.10.5: da 20, al 20 % l'altra parte la trascriveva)
     # Lingue
     mia_lingua: str = "it"
     lingua_interlocutore: str = "en"

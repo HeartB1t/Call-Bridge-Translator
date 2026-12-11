@@ -234,12 +234,12 @@ class TestInterruttoreVoceDiretta(unittest.TestCase):
 class TestImpostazioniNuove(unittest.TestCase):
     def test_predefinite(self):
         imp = Impostazioni()
-        self.assertEqual((imp.voce_diretta, imp.voce_sottofondo, imp.volume_sottofondo), (True, False, 20))
+        self.assertEqual((imp.voce_diretta, imp.voce_sottofondo, imp.volume_sottofondo), (True, False, 10))
 
     def test_volume_sottofondo_limitato(self):
         with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"APPDATA": d}):
             imp_mod.percorso_file().parent.mkdir(parents=True, exist_ok=True)
-            for scritto, letto in ((90, 50), (0, 5), ("x", 20)):
+            for scritto, letto in ((90, 50), (0, 5), ("x", 10)):
                 imp_mod.percorso_file().write_text(json.dumps({"volume_sottofondo": scritto}), encoding="utf-8")
                 self.assertEqual(imp_mod.carica().volume_sottofondo, letto)
 

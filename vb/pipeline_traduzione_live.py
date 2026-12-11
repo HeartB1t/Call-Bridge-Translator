@@ -38,7 +38,8 @@ from .verifica_cifre_date import confronta, valori
 log = logging.getLogger("voicebridge.pipeline")
 _FINE = object()
 MAX_FRASI_VOCE_LORO = 8  # frasi dell'interlocutore in attesa di sintesi: oltre, si saltano (restano i sottotitoli)
-ATTESA_UNIONE = 0.9      # s: un pezzo di frase rimasto a metà aspetta tanto che l'interlocutore riprenda a parlare
+ATTESA_UNIONE = 1.5      # s: un pezzo di frase rimasto a metà aspetta tanto che l'interlocutore riprenda a parlare
+                         # (1.10.5: da 0,9; nel giro 3 le pause a metà frase di 1-1,5 s spezzavano le domande)
 ATTESA_UNIONE_MAX = 8.0  # s: anche se continua a parlare, oltre questo il pezzo va da solo
 UNIONE_MAX_S = 12.0      # s di audio: oltre, due pezzi uniti non si tengono più in sospeso
 
@@ -58,13 +59,22 @@ _PAROLE_SOSPESE = {
 _NUMERO_COI_PUNTI_IN_FONDO = re.compile(r"\d+\.\d+\.$|\b(?:version|versione|v|build|release)\s*\d+\.$", re.I)
 
 
-def togli_eco_del_contesto(testo: str, contesto: str, minimo: int = 4) -> str:
+PAROLE_AL_SECONDO_MAX = 4.2   # oltre, il testo è più lungo di quanto l'audio possa contenere: Whisper ha aggiunto
+
+
+def togli_eco_del_contesto(testo: str, contesto: str, minimo: int = 4, durata_s: float | None = None) -> str:
     """Whisper a volte riscrive un pezzo del prompt (le frasi già sentite) dentro la frase nuova: «I can help you the
     exact version number? I can help you without…». Toglie ogni sequenza di almeno `minimo` parole identica a una del
-    contesto, e una ripetizione immediata di 3+ parole («I can help you I can help you»)."""
+    contesto, e una ripetizione immediata di 3+ parole («I can help you I can help you»).
+
+    Con `durata_s` (secondi di audio) l'eco del contesto si toglie solo se il testo è troppo lungo per quell'audio.
+    Giro 3 della 1.10.3: l'interlocutrice ripeteva davvero metà della frase prima («The logs aren't showing up in the
+    console…») e il filtro tagliava contenuto vero."""
     parole = testo.split()
     if not parole:
         return testo
+    if durata_s is not None and durata_s > 0 and len(parole) / durata_s <= PAROLE_AL_SECONDO_MAX:
+        return _togli_ripetizioni(parole)
     norma = lambda p: re.sub(r"[^\w]", "", p.lower())  # noqa: E731
     gia = [norma(p) for p in contesto.split()]
     seq = {tuple(gia[i:i + minimo]) for i in range(len(gia) - minimo + 1)} if len(gia) >= minimo else set()
@@ -76,8 +86,13 @@ def togli_eco_del_contesto(testo: str, contesto: str, minimo: int = 4) -> str:
                 via[j] = True
     if all(via):
         return testo   # tutta la frase uguale a una già detta: la ripete davvero, si lascia
-    parole = [p for p, v in zip(parole, via) if not v]
-    chiavi = [k for k, v in zip(chiavi, via) if not v]
+    return _togli_ripetizioni([p for p, v in zip(parole, via) if not v])
+
+
+def _togli_ripetizioni(parole: list[str]) -> str:
+    """Toglie una ripetizione immediata di 3-8 parole («I can help you I can help you»)."""
+    parole = list(parole)
+    chiavi = [re.sub(r"[^\w]", "", p.lower()) for p in parole]
     for n in range(8, 2, -1):
         i = 0
         while i + 2 * n <= len(parole):
@@ -358,7 +373,7 @@ class PipelineVoiceBridge:
                 contesto = " ".join(self._detto_loro)
                 tr = self.stt.trascrivi(audio, lingua, filtra_silenzio=True, contesto=contesto)
                 if tr.testo and contesto:
-                    pulito = togli_eco_del_contesto(tr.testo, contesto)
+                    pulito = togli_eco_del_contesto(tr.testo, contesto, durata_s=len(audio) / FREQ)
                     if pulito != tr.testo:
                         log.info("tolta dalla trascrizione un'eco del contesto (%d → %d caratteri)",
                                  len(tr.testo), len(pulito))
