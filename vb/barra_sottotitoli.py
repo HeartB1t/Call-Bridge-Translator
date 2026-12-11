@@ -385,6 +385,10 @@ class PulsanteInterruttore(PulsanteTesto):
         self._suggerimenti = (se_spento, se_acceso)
         self.acceso = False
 
+    def sizeHint(self) -> QSize:
+        # 1.10.4: pillole più strette (margine 20 invece di 30) per far stare anche «Muto» nella testata.
+        return QSize(QFontMetrics(self._carattere).horizontalAdvance(self.text()) + 20, self.ALTEZZA)
+
     def imposta(self, acceso: bool) -> None:
         self.acceso = bool(acceso)
         self._tinta = QColor(VERDE if acceso else GRIGIO)
@@ -393,7 +397,23 @@ class PulsanteInterruttore(PulsanteTesto):
         self.update()
 
 
-TESTO_INFO = ("Diretta (verde = accesa): senza tasto la tua voce va nella call così com'è. "
+class PulsanteMuto(PulsanteInterruttore):
+    """Muto: rosso pieno quando attivo, così non si dimentica. Spento = grigio come gli altri."""
+
+    def __init__(self, parent: QWidget | None = None):
+        super().__init__("Muto", "MUTO ATTIVO: nella call non va niente di tuo, né voce diretta né traduzione.",
+                         "Muto spento: la call ti sente come indicano Diretta e il tasto.", parent)
+
+    def imposta(self, acceso: bool) -> None:
+        super().imposta(acceso)
+        self._tinta = QColor(ROSSO if self.acceso else GRIGIO)
+        self.setAccessibleName(f"Muto {'attivo' if self.acceso else 'spento'}")
+        self.update()
+
+
+TESTO_INFO = ("Muto (rosso = attivo): nella call non va niente di tuo, né la voce diretta né la traduzione; "
+              "sottotitoli e ascolto continuano. Al riavvio riparte spento.\n"
+              "Diretta (verde = accesa): senza tasto la tua voce va nella call così com'è. "
               "Spenta: ti sentono solo quando premi il tasto, tradotto.\n"
               "Sottofondo (verde = acceso): mentre suona la traduzione, la tua voce originale resta bassa sotto. "
               "Il volume si regola in ⚙ › Audio.\n"
@@ -635,6 +655,7 @@ class BarraSottotitoli(QWidget):
     lingue_scelte = Signal(str, str)   # (mia, loro) dopo un clic su «IT | EN»
     voce_diretta_scelta = Signal(bool)
     sottofondo_scelto = Signal(bool)
+    muto_scelto = Signal(bool)
 
     LARGHEZZA = 760
     RAGGIO = 16
@@ -689,6 +710,9 @@ class BarraSottotitoli(QWidget):
             "Sottofondo", "Voce in sottofondo ACCESA: mentre suona la traduzione la tua voce resta bassa sotto.",
             "Voce in sottofondo spenta: mentre suona la traduzione la tua voce non si sente.")
         self.pulsante_sottofondo.clicked.connect(self.alterna_sottofondo)
+        self.pulsante_muto = PulsanteMuto()
+        self.pulsante_muto.imposta(False)
+        self.pulsante_muto.clicked.connect(self.alterna_muto)
         self.pulsante_info = PulsanteInfo()
         self.distintivo_modo = Distintivo()
         self.distintivo_latenza = Distintivo()
@@ -715,7 +739,8 @@ class BarraSottotitoli(QWidget):
         testata = QHBoxLayout()
         testata.setSpacing(0)
         for elemento in (self.punto_fase, 8, self.etichetta_fase, 12, self.etichetta_lingue,
-                         self.pulsante_lingue, 6, self.pulsante_voce, 4, self.pulsante_sottofondo, 2,
+                         self.pulsante_lingue, 6, self.pulsante_muto, 4, self.pulsante_voce, 4,
+                         self.pulsante_sottofondo, 2,
                          self.pulsante_info, 8,
                          self.distintivo_modo, 6, self.distintivo_latenza, None,
                          self._etichetta_canale("loro"), 6, self.misuratore_loro, 10,
@@ -1003,6 +1028,11 @@ class BarraSottotitoli(QWidget):
         imp = replace(self._imp, voce_sottofondo=not self._imp.voce_sottofondo)
         self.applica(imp)
         self.sottofondo_scelto.emit(imp.voce_sottofondo)
+
+    def alterna_muto(self) -> None:
+        # Non salvato nelle impostazioni: al riavvio si riparte sempre senza muto (lo stato resta visibile).
+        self.pulsante_muto.imposta(not self.pulsante_muto.acceso)
+        self.muto_scelto.emit(self.pulsante_muto.acceso)
 
     def _parla_dal_pulsante(self, premuto: bool) -> None:
         self._aggiorna_pulsante_parla()

@@ -1,5 +1,14 @@
 # Modifiche
 
+## 1.10.4 — 12 dicembre 2026: Muto sulla barra
+
+- **Muto** (pillola rossa accanto a Diretta e Sottofondo): nella call non va niente di tuo, né la voce diretta né
+  il sottofondo né la traduzione col tasto. Sottotitoli, ascolto dell'interlocutore e voce in cuffia continuano.
+  Agisce in un punto solo, l'ultimo prima del cavo verso la call, e vale per tutto il processo (anche per un flusso
+  rimasto aperto per errore, come la seconda catena della 1.10.1). Rampa di 60 ms all'inizio e alla fine (niente
+  clic). Non viene salvato: al riavvio si riparte senza muto. Spiegato nella (i).
+- Pillole della testata più strette per far stare il nuovo pulsante.
+
 ## 1.10.3 — 12 dicembre 2026: un avvio non riuscito non lascia niente aperto
 
 - **Difetto serio della 1.10.1 (privacy).** Se l'avvio falliva sul tasto per parlare (occupato da un'altra barra),

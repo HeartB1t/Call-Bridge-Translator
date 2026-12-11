@@ -209,14 +209,42 @@ class Mixer:
         return np.clip(originale * guadagno + voce, -1.0, 1.0)
 
 
+# Muto (dalla 1.10.4, chiesto dopo la prova della 1.10.1): UNO per tutto il processo, controllato
+# nell'ultimo punto prima del cavo verso la call. Vale per ogni flusso verso la call, anche uno rimasto aperto per
+# errore (come la seconda catena della 1.10.1): voce diretta, sottofondo e voce tradotta tacciono insieme.
+MUTO = threading.Event()
+
+
+def silenzia_trama(trama: np.ndarray, prima: bool, adesso: bool) -> np.ndarray:
+    """Applica il muto a una trama: rampa di una trama al cambio di stato (niente clic), zeri se resta muto."""
+    if not prima and not adesso:
+        return trama
+    if prima and adesso:
+        return np.zeros_like(trama)
+    n = len(trama)
+    rampa = np.linspace(1.0, 0.0, n, dtype=np.float32) if adesso else np.linspace(0.0, 1.0, n, dtype=np.float32)
+    if trama.ndim > 1:
+        rampa = rampa[:, None]
+    return (trama * rampa).astype(trama.dtype, copy=False)
+
+
 class MixerCuffie(threading.Thread):
-    """Suona il mixer sulle cuffie, una trama da 20 ms per volta. Il ritmo lo dà WASAPI (play è bloccante)."""
+    """Suona il mixer sulle cuffie, una trama da 20 ms per volta. Il ritmo lo dà WASAPI (play è bloccante).
+    Con `verso_call` (il microfono virtuale) rispetta il muto."""
 
     def __init__(self, cuffie, mixer: Mixer, on_errore: Callable[[str], None] | None = None,
-                 nome: str = "interprete-cuffie"):
+                 nome: str = "interprete-cuffie", verso_call: bool = False):
         super().__init__(daemon=True, name=nome)
         self.cuffie, self.mixer, self.on_errore = cuffie, mixer, on_errore
+        self.verso_call = verso_call
         self._ferma = threading.Event()
+
+    def _trama(self, muto_prima: bool) -> tuple[np.ndarray, bool]:
+        trama = self.mixer.prossimo()   # sempre consumata: la voce tradotta col muto si perde, non si accumula
+        if not self.verso_call:
+            return trama, False
+        muto = MUTO.is_set()
+        return silenzia_trama(trama, muto_prima, muto), muto
 
     def run(self) -> None:
         try:
@@ -227,8 +255,10 @@ class MixerCuffie(threading.Thread):
         try:
             # buffer da 60 ms: abbastanza per non avere buchi, poco per non ritardare l'originale
             with self.cuffie.player(samplerate=FREQ_MIXER, blocksize=FREQ_MIXER * 6 // 100) as player:
+                muto = False
                 while not self._ferma.is_set():
-                    player.play(self.mixer.prossimo())
+                    trama, muto = self._trama(muto)
+                    player.play(trama)
         except Exception as e:  # noqa: BLE001
             log.exception("uscita cuffie della modalità interprete interrotta")
             if self.on_errore and not self._ferma.is_set():
