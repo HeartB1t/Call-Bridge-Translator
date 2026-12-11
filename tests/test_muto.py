@@ -99,6 +99,24 @@ class TestMuto(unittest.TestCase):
         self.assertEqual(scelte, [True, False])
         self.assertIn("Muto", barra.pulsante_info.toolTip())
 
+    def test_col_muto_il_livello_tu_resta_fermo(self):
+        # 1.10.4 sul PC: col Muto la barretta «tu» si muoveva ancora e sembrava che la voce passasse.
+        from vb.barra_sottotitoli import BarraSottotitoli
+        from vb.impostazioni import Impostazioni
+        from vb.ponte_segnali_qt import PonteEventi
+        barra = BarraSottotitoli(Impostazioni(), PonteEventi())
+        self.addCleanup(barra.close)
+        barra.alterna_muto()
+        barra.imposta_livello("mio", 0.3)
+        barra.misuratore_mio.avanza(0.1)
+        self.assertEqual(barra.misuratore_mio.valore, 0.0)
+        self.assertTrue(barra.misuratore_mio.muto)
+        self.assertIn("non va niente", barra.misuratore_mio.toolTip())
+        barra.alterna_muto()
+        barra.imposta_livello("mio", 0.3)
+        barra.misuratore_mio.avanza(0.1)
+        self.assertGreater(barra.misuratore_mio.valore, 0.0)
+
     def test_controllore_accende_e_spegne(self):
         import voice_bridge
         voice_bridge.Controllore.imposta_muto(True)

@@ -1,5 +1,16 @@
 # Modifiche
 
+## 1.10.6 — 12 dicembre 2026: Muto a scorrimento, indicatore che non inganna
+
+- **Muto a scorrimento**: «Muto» con un interruttore a pomello (scuro e pomello a sinistra = spento; rosso e
+  pomello a destra = attivo), animato.
+- **Indicatore «tu» col Muto**: prima continuava a muoversi (misura il microfono, che resta acceso per i
+  sottotitoli) e sembrava che la voce passasse. Ora resta fermo con una riga rossa sopra, «tu» diventa rosso e il
+  suggerimento spiega che nella call non va niente. Misurato sul PC con la 1.10.4: su CABLE Output zero digitale
+  esatto per 90 s col Muto attivo.
+- **Log della chiusura della catena**: ogni riavvio (anche dopo «Salva» nelle impostazioni) scrive «chiudo la
+  catena in corso» e una riga per parte chiusa; un errore nel chiudere una parte non impedisce di chiudere le altre.
+
 ## 1.10.5 — 12 dicembre 2026: dal terzo giro con l'interlocutrice simulata (1.10.3)
 
 - **Filtro dell'eco meno aggressivo.** Quando l'interlocutore ripeteva davvero un pezzo della frase prima («The

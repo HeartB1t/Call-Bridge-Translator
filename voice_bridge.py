@@ -271,9 +271,19 @@ class Controllore(QObject):
             self.pipeline.conferma_frase(id_frase, invia)
 
     def ferma(self) -> None:
-        for parte, metodo in ((self.tasto, "ferma"), (self.audio, "ferma"), (self.pipeline, "chiudi")):
+        """Chiude la catena in corso (tasto, audio verso il cavo, pipeline). Lo chiama ogni nuovo avvio, anche quello
+        dopo il salvataggio delle impostazioni, e l'uscita. Una riga nel log per parte, così si verifica da fuori."""
+        if self.tasto is None and self.audio is None and self.pipeline is None:
+            return
+        log.info("chiudo la catena in corso")
+        for nome, parte, metodo in (("tasto", self.tasto, "ferma"), ("audio", self.audio, "ferma"),
+                                    ("pipeline", self.pipeline, "chiudi")):
             if parte:
-                getattr(parte, metodo)()
+                try:
+                    getattr(parte, metodo)()
+                    log.info("catena: chiuso %s", nome)
+                except Exception:  # noqa: BLE001 - le altre parti vanno chiuse lo stesso
+                    log.warning("catena: chiusura di %s non riuscita", nome, exc_info=True)
         self.pipeline = self.audio = self.tasto = None
 
 
