@@ -265,6 +265,13 @@ def main() -> int:
     app = QApplication(sys.argv)
     app.setApplicationName("Call Bridge")
     prepara_applicazione(app)
+    # Una barra sola: se ne è aperta un'altra (anche di una versione appena installata sopra) la chiudo prima di
+    # prendere il tasto per parlare, che Windows concede a un solo programma.
+    from vb.istanza_unica import IstanzaUnica, chiudi_precedente
+    chiudi_precedente()
+    istanza = IstanzaUnica(parent=app)
+    istanza.ascolta()
+    istanza.chiudi_richiesto.connect(app.quit)
     imp = imp_mod.carica()
     ponte = PonteEventi()
     barra = BarraSottotitoli(imp, ponte)

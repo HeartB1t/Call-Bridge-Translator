@@ -161,6 +161,20 @@ class TestPipeline(unittest.TestCase):
         p.conferma_frase(id_frase, True)
         self.assertTrue(attendi(lambda: len(self.riprodotte) == 2))
 
+    def test_frase_confermata_finisce_nelle_trascrizioni(self):
+        class RegFinto:
+            def __init__(self): self.righe = []
+            def scrivi(self, chi, orig, trad): self.righe.append((chi, orig, trad))
+        p = self.costruisci(STTFinto("Il ticket 4471 riguarda 3 host."), TraduttoreFinto("The ticket involves 3 hosts."))
+        p.trascrizioni = RegFinto()
+        parla(p)
+        self.assertTrue(attendi(lambda: self.reg.di("avviso_cifre")))
+        id_frase = self.reg.di("avviso_cifre")[0][0]
+        p.conferma_frase(id_frase, True)
+        self.assertTrue(attendi(lambda: p.trascrizioni.righe))
+        self.assertEqual(p.trascrizioni.righe[0],
+                         ("tu", "Il ticket 4471 riguarda 3 host.", "The ticket involves 3 hosts."))
+
     def test_conferma_cifre_capite(self):
         # Whisper ha sentito "200" invece di "2.000": la traduzione è coerente, solo tu puoi accorgertene.
         trad = TraduttoreFinto("I blocked 200 IPs. Now I'm checking the logs.")

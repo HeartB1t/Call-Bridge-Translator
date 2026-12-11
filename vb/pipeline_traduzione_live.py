@@ -159,7 +159,8 @@ class PipelineVoiceBridge:
         self._q_mio: queue.Queue = queue.Queue()
         self._q_sintesi: queue.Queue = queue.Queue()
         self._q_audio: queue.Queue = queue.Queue(maxsize=3)
-        self._in_attesa: dict[int, tuple[str, dict]] = {}
+        self._in_attesa: dict[int, tuple[str, dict, str]] = {}   # frase, metrica, originale (per le trascrizioni)
+        self._originale_turno = ""
         self._id = itertools.count(1)
         self._registro = False
         self._buffer_mio: list[np.ndarray] = []
@@ -237,9 +238,12 @@ class PipelineVoiceBridge:
     def conferma_frase(self, id_frase: int, invia: bool) -> None:
         voce = self._in_attesa.pop(id_frase, None)
         if voce and invia:
-            frase, metrica = voce
+            frase, metrica, originale = voce
             self.eventi.frase_mia(frase, "")
             self._q_sintesi.put((frase, metrica))
+            # Dalla prova della 1.10.0: le frasi mandate con Invia non finivano nelle trascrizioni.
+            if self.trascrizioni:
+                self.trascrizioni.scrivi("tu", originale, frase)
         else:
             self._forse_pronto()
 
@@ -328,6 +332,7 @@ class PipelineVoiceBridge:
             if tipo == "da_solo":
                 _, tr, t0 = self._sospeso
                 self._sospeso = None
+                log.info("loro: il resto non è arrivato, traduco il pezzo da solo")
                 self._lavoro_loro = True
                 try:
                     self._elabora_loro(tr, True, t0)
@@ -363,6 +368,7 @@ class PipelineVoiceBridge:
                 if (definitivo and tr.lingua != self.imp.mia_lingua and len(audio) < UNIONE_MAX_S * FREQ
                         and frase_incompleta(tr.testo, tr.lingua)):
                     self._sospeso = (audio, tr, t0)
+                    log.info("loro: frase a metà (%.1f s), aspetto il resto", len(audio) / FREQ)
                     self.eventi.sottotitolo_loro("", tr.testo, False)  # si vede l'originale mentre si aspetta il resto
                     continue
                 self._elabora_loro(tr, definitivo, t0)
@@ -474,6 +480,7 @@ class PipelineVoiceBridge:
                 metrica["lingua"] = a
                 tr = self.stt.trascrivi(audio, da)
                 metrica["riconoscimento"] = _ms(t0)
+                self._originale_turno = tr.testo
                 if not tr.testo:
                     self.eventi.avviso("Non ho capito: riprova tenendo premuto il tasto mentre parli")
                     continue
@@ -559,7 +566,7 @@ class PipelineVoiceBridge:
 
     def _trattieni(self, frase: str, metrica: dict, originali: list[str] | None, dettaglio: str) -> None:
         i = next(self._id)
-        self._in_attesa[i] = (frase, metrica)
+        self._in_attesa[i] = (frase, metrica, self._originale_turno)
         if originali is not None:
             dettaglio = f"nell'originale: {', '.join(originali) or 'nessuna cifra'} — {dettaglio}"
         self.eventi.avviso_cifre(i, frase, dettaglio)

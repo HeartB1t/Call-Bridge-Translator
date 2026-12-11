@@ -1,5 +1,18 @@
 # Modifiche
 
+## 1.10.2 — 12 dicembre 2026: installazione sopra una barra aperta, trascrizioni complete
+
+- **Una barra sola.** Con la barra della versione precedente ancora aperta, la nuova non riusciva a prendere il tasto
+  per parlare («Ctrl+Space è già usata da un altro programma»): Windows lo concede a un solo programma. Ora:
+  - il setup chiude la barra aperta prima di copiare i file (solo i processi del Python di Call Bridge), e così fa
+    la disinstallazione;
+  - una barra che parte chiede a quella già aperta di chiudersi e poi prende il suo posto (vb/istanza_unica.py,
+    canale locale riservato all'utente, nessuna porta di rete);
+  - se il tasto resta occupato, il messaggio dice che spesso è un'altra finestra di Call Bridge.
+- **Trascrizioni**: anche le frasi trattenute e poi mandate con Invia finiscono nel registro (prima mancavano).
+- **Diagnosi**: righe nel log (senza testo) quando una frase dell'interlocutore resta a metà o parte da sola.
+- Messaggio dei buchi di cattura: non parla più di «VM» (suggerisce driver o cuffie USB/wireless).
+
 ## 1.10.1 — 12 dicembre 2026: difetti della prova della 1.10.0 con l'interlocutrice simulata
 
 - **Contesto del traduttore separato per lingua.** Le ultime frasi dell'interlocutore facevano da contesto anche alle
