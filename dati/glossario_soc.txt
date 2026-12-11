@@ -40,5 +40,10 @@ hash = ascita
 IP
 quell'IP = quelli P, quelli pi, quell'i p
 indirizzo IP = indirizzo i p, indirizzo ipi
+# aggiunte 1.10.1: prova con l'interlocutrice simulata («console» capita «toilet»)
+console = consolle
+dashboard
+agent
+policy
 # Riservati (esempi: sostituisci con i tuoi, es. nomi di clienti o progetti interni)
 !ProgettoRiservato
