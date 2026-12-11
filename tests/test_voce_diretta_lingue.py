@@ -84,9 +84,10 @@ class TestAudioConVoceDiretta(unittest.TestCase):
     def cavo(self, sc):
         return next(u for u in sc.uscite if u.name == CAVO)
 
-    def test_senza_le_opzioni_nessun_mixer(self):
+    def test_senza_le_opzioni_il_mixer_tace(self):
         self.scheda()
-        self.assertIsNone(ca.AudioWindows("", CUFFIE, CAVO).mixer_cavo)
+        m = ca.AudioWindows("", CUFFIE, CAVO).mixer_cavo
+        self.assertEqual((m.riposo, m.ducking), (0.0, 0.0), "dal vivo non passa niente, solo la traduzione")
 
     def test_voce_diretta_la_tua_voce_nel_cavo_e_il_tasto_la_toglie(self):
         sc = self.scheda()
@@ -161,6 +162,73 @@ class TestInterruttoreLingue(unittest.TestCase):
         ctrl._parla(True)
         ctrl._parla(False)
         self.assertEqual(premuti, [True, False])
+
+
+class TestInterruttoreVoceDiretta(unittest.TestCase):
+    def test_il_clic_spegne_e_riaccende(self):
+        barra = BarraSottotitoli(Impostazioni(voce_diretta=True), PonteEventi())
+        self.addCleanup(barra.close)
+        barra.show()
+        scelte = []
+        barra.voce_diretta_scelta.connect(scelte.append)
+        self.assertTrue(barra.pulsante_voce.acceso)
+        self.assertIn("ACCESA", barra.pulsante_voce.toolTip())
+        QTest.mouseClick(barra.pulsante_voce, Qt.MouseButton.LeftButton)
+        self.assertEqual(scelte, [False])
+        self.assertFalse(barra.pulsante_voce.acceso)
+        self.assertIn("spenta", barra.pulsante_voce.toolTip())
+        self.assertFalse(barra.impostazioni.voce_diretta)
+        QTest.mouseClick(barra.pulsante_voce, Qt.MouseButton.LeftButton)
+        self.assertEqual(scelte, [False, True])
+
+    def test_sottofondo_e_info(self):
+        barra = BarraSottotitoli(Impostazioni(voce_sottofondo=False), PonteEventi())
+        self.addCleanup(barra.close)
+        barra.show()
+        scelte = []
+        barra.sottofondo_scelto.connect(scelte.append)
+        QTest.mouseClick(barra.pulsante_sottofondo, Qt.MouseButton.LeftButton)
+        self.assertEqual(scelte, [True])
+        self.assertTrue(barra.impostazioni.voce_sottofondo)
+        for parola in ("Diretta", "Sottofondo", "IT | EN"):
+            self.assertIn(parola, barra.pulsante_info.toolTip())
+        self.assertLessEqual(barra._colonna.minimumSize().width(), barra.LARGHEZZA, "la testata sta nella barra")
+
+    def test_il_controllore_regola_il_sottofondo(self):
+        ctrl = voice_bridge.Controllore(PonteEventi())
+        livelli = []
+        ctrl.audio = SimpleNamespace(imposta_sottofondo=livelli.append)
+        ctrl.pipeline = SimpleNamespace(imp=Impostazioni(volume_sottofondo=30))
+        ctrl.imposta_sottofondo(True)
+        ctrl.imposta_sottofondo(False)
+        self.assertEqual(livelli, [0.3, 0.0])
+
+    def test_la_voce_scende_con_la_rampa_quando_la_spegni(self):
+        m = partito(Mixer(1.0, ducking=0.0, riposo=1.0))
+        gira(m, 5)
+        m.riposo = 0.0
+        out = gira(m, int(TEMPO_DISCESA * 50) + 3)
+        self.assertTrue(np.all(np.diff(out) <= 1e-7))
+        np.testing.assert_allclose(out[-TRAMA:], 0.0, atol=1e-6, err_msg="spenta in TEMPO_DISCESA, non in 3 s")
+        m.riposo = 1.0
+        np.testing.assert_allclose(gira(m, 60)[-TRAMA:], 1.0, atol=1e-6)
+
+    def test_mixer_sul_cavo_anche_con_la_voce_diretta_spenta(self):
+        sc = SoundcardFinta(("Microfono (Jabra)",), (CUFFIE, CAVO))
+        with mock.patch.object(ca, "_sc", return_value=sc):
+            a = ca.AudioWindows("", CUFFIE, CAVO)
+        self.assertEqual(a.mixer_cavo.riposo, 0.0)
+        a.imposta_voce_diretta(True)
+        self.assertEqual(a.mixer_cavo.riposo, 1.0)
+
+    def test_il_controllore_passa_la_scelta_all_audio(self):
+        ctrl = voice_bridge.Controllore(PonteEventi())
+        scelte = []
+        ctrl.audio = SimpleNamespace(imposta_voce_diretta=scelte.append)
+        ctrl.pipeline = SimpleNamespace(imp=Impostazioni())
+        ctrl.imposta_voce_diretta(False)
+        self.assertEqual(scelte, [False])
+        self.assertFalse(ctrl.pipeline.imp.voce_diretta)
 
 
 class TestImpostazioniNuove(unittest.TestCase):

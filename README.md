@@ -6,6 +6,7 @@ Traduzione in tempo reale delle chiamate **Zoom, Teams e Meet**, italiano ↔ in
 - **Tu → loro:** tieni premuto il tasto, parli in italiano, e nella call esce la tua frase in inglese attraverso il microfono virtuale VB-Cable. Nessun bot entra nella riunione.
 - **Modalità interprete (facoltativa):** oltre a leggerlo, l'interlocutore lo **senti** in italiano in cuffia, frase per frase, con la sua voce originale sotto a volume basso. Vedi [Modalità interprete](#modalità-interprete).
 - **Call miste (dalla 1.9):** con la **voce diretta** (accesa di serie) senza tasto la tua voce va nella call così com'è, per chi parla la tua lingua; col tasto si abbassa e passa la traduzione. La **voce in sottofondo** lascia la tua voce bassa sotto la traduzione. L'interruttore **IT | EN** sulla barra inverte le lingue con un clic.
+- **Lingue (dalla 1.10):** tutte le 100 lingue di Whisper. Livello completo (voce locale + controllo cifre) per italiano, inglese, francese, tedesco, spagnolo, portoghese; voce locale per altre 52; per le restanti sottotitoli e traduzione. Le impostazioni dicono cosa manca per la coppia scelta.
 
 ## Cosa migliora rispetto a Cicada
 
@@ -19,7 +20,7 @@ Traduzione in tempo reale delle chiamate **Zoom, Teams e Meet**, italiano ↔ in
 
 ## Installazione con il setup (consigliata, dalla 1.7)
 
-Lancia `CallBridge-Setup-1.9.0.exe` (non serve l'amministratore) e premi Avanti. Il setup:
+Lancia `CallBridge-Setup-1.10.0.exe` (non serve l'amministratore) e premi Avanti. Il setup:
 
 1. copia Call Bridge in `%LOCALAPPDATA%\Programs\VoiceBridge`;
 2. installa un **Python 3.12 privato** (pacchetto ufficiale python.org, accettato solo con la firma della Python
@@ -41,7 +42,7 @@ Si rilancia quando vuoi dal menu Start: «Configura Call Bridge».
 
 Il setup **non contiene chiavi, password, trascrizioni né dati di nessuno**: parte in «solo locale», e le funzioni
 cloud (voce ElevenLabs, traduzione Claude) restano spente finché non le attivi tu con la tua chiave. Cosa contiene,
-cosa scarica e dove salva i dati: `LEGGIMI-PRIVACY.txt`. Per ricompilarlo: `installatore/compila_setup.sh 1.9.0 <cartella>`
+cosa scarica e dove salva i dati: `LEGGIMI-PRIVACY.txt`. Per ricompilarlo: `installatore/compila_setup.sh 1.10.0 <cartella>`
 (serve `makensis`, NSIS 3; funziona anche su Linux).
 
 **Senza scheda video si può usare**, più lento. Scelte automatiche:

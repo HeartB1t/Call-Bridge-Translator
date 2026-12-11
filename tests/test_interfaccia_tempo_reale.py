@@ -1762,7 +1762,8 @@ class TestSalvataggio(ProvaFinestra):
         attese = asdict(self._modifica_tutto(f))
         partenza = asdict(Impostazioni())
         immutati = [campo for campo in partenza if attese[campo] == partenza[campo]]
-        self.assertEqual(sorted(immutati), ["campione_voce", "extra"],
+        # voci_piper la scrive la configurazione guidata (voci scaricate per le lingue scelte), non la finestra
+        self.assertEqual(sorted(immutati), ["campione_voce", "extra", "voci_piper"],
                          "ogni altro campo deve cambiare nel test, altrimenti il salvataggio non lo copre")
 
     def test_il_pulsante_salva_e_il_pulsante_annulla(self):
@@ -2098,7 +2099,9 @@ class TestDemoSchermate(unittest.TestCase):
                 self.assertFalse(immagine.isNull(), nome)
                 self.assertGreaterEqual(immagine.width(), 700, nome)
                 self.assertGreaterEqual(immagine.height(), 150, nome)
-                angolo, centro = immagine.pixelColor(4, 4), immagine.pixelColor(immagine.width() // 2, 60)
+                # punto dentro la finestra ma fuori da testi e pulsanti: il margine sinistro, a metà altezza
+                # (al centro della testata, dalla 1.10, ci sono gli interruttori colorati)
+                angolo, centro = immagine.pixelColor(4, 4), immagine.pixelColor(38, immagine.height() // 2)
                 canali = (angolo.red(), angolo.green(), angolo.blue())
                 self.assertLess(max(canali) - min(canali), 16, f"{nome}: lo sfondo non è grigio neutro")
                 self.assertLess(centro.lightness(), angolo.lightness(), f"{nome}: manca la finestra scura al centro")

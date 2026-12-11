@@ -27,6 +27,7 @@ from . import impostazioni as imp_mod
 from . import protezione_dpapi
 from .chiavi_api_sicure import SERVIZI, imposta_chiave, leggi_chiave, oscura
 from .impostazioni import Impostazioni
+from .lingue import descrivi_coppia
 from .guardia_rete import GUARDIA
 from .interprete_cuffie import problemi_instradamento
 from .sintesi_vocale_motori import CATEGORIE_VOCI, ErroreElevenLabs, VoceElevenLabs, voci_elevenlabs
@@ -720,7 +721,9 @@ class FinestraImpostazioni(QDialog):
         pagina.campo("Lingua dell'interlocutore", self.lingua_interlocutore)
         self.avviso_lingue = pagina.nota("Le due lingue coincidono: non c'è niente da tradurre.", "avviso")
         pagina.nota("Tu parli nella tua lingua e loro ti sentono nella loro. "
-                    "Quello che dicono loro lo leggi nei sottotitoli.")
+                    "Quello che dicono loro lo leggi nei sottotitoli. Sulla barra, «IT | EN» inverte la coppia.")
+        # Cosa funziona davvero con la coppia scelta (vb/lingue.py): una lingua non passa per equivalente.
+        self.livello_lingue = pagina.nota("", "aiuto")
         pagina.stacco()
         pagina.intera(self.rileva_lingua_auto)
         return pagina.chiudi()
@@ -1050,6 +1053,8 @@ class FinestraImpostazioni(QDialog):
         self.avviso_interprete.setText(testo_interprete)
         self.avviso_interprete.setVisible(bool(testo_interprete))
         self.avviso_lingue.setVisible(self.mia_lingua.currentData() == self.lingua_interlocutore.currentData())
+        self.livello_lingue.setText(descrivi_coppia(self.mia_lingua.currentData() or "it",
+                                                    self.lingua_interlocutore.currentData() or "en"))
         self.avviso_tasto.setVisible(not combinazione_registrabile(self._tasti_scelti()))
         for i in range(self.tab.count()):
             # Un avviso comparso in una scheda nascosta deve comunque far crescere la finestra.

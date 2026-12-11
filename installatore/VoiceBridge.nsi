@@ -47,6 +47,7 @@ VIAddVersionKey /LANG=1040 "LegalCopyright" "${NOME}"
 !include "LogicLib.nsh"
 !include "x64.nsh"
 !include "FileFunc.nsh"
+!include "Sections.nsh"
 
 !define MUI_ABORTWARNING
 !define MUI_ICON "${SORGENTE}/dati/voicebridge.ico"
@@ -92,6 +93,15 @@ SectionEnd
 
 Section /o "Regola del firewall: Call Bridge parla solo con questo PC (chiede l'amministratore)" SecFirewall
 SectionEnd
+
+; Chi aggiorna e aveva l'icona sul desktop (col nome vecchio o nuovo) la ritrova: la casella parte già spuntata.
+; Nella prova della 1.9.0 il setup toglieva «Voice Bridge» dal desktop e la casella partiva spenta.
+Function .onInit
+  ${If} ${FileExists} "$DESKTOP\Voice Bridge.lnk"
+  ${OrIf} ${FileExists} "$DESKTOP\${NOME}.lnk"
+    !insertmacro SelectSection ${SecDesktop}
+  ${EndIf}
+FunctionEnd
 
 Var PowerShell
 

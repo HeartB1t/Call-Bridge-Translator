@@ -43,6 +43,8 @@ class Controllore(QObject):
         self.pipeline = self.audio = self.tasto = None
         self._generazione = 0
         self._lingue: tuple[str, str] | None = None
+        self._voce_diretta: bool | None = None
+        self._sottofondo: bool | None = None
         self._avvisato_microfono = False
         # Un avvio alla volta: salvare le impostazioni mentre il primo avvio è ancora in corso ne lanciava un
         # secondo in parallelo (due Whisper sulla CPU e due aperture WASAPI insieme), e la barra restava su «Avvio…».
@@ -53,6 +55,8 @@ class Controllore(QObject):
     def avvia(self, imp: imp_mod.Impostazioni) -> None:
         self.ferma()
         self._lingue = None
+        self._voce_diretta = None
+        self._sottofondo = None
         self._generazione += 1
         threading.Thread(target=self._prepara, args=(imp, self._generazione), daemon=True).start()
 
@@ -136,6 +140,10 @@ class Controllore(QObject):
             self.pipeline, self.audio, self.tasto = pipeline, audio, tasto
             if self._lingue is not None:
                 pipeline.imp.mia_lingua, pipeline.imp.lingua_interlocutore = self._lingue
+            if self._voce_diretta is not None:
+                self.imposta_voce_diretta(self._voce_diretta)
+            if self._sottofondo is not None:
+                self.imposta_sottofondo(self._sottofondo)
             log.info("pronto: rete %s, provider cloud %s", "solo locale" if imp.solo_locale else "cloud",
                      ", ".join(provider_cloud(motori)) or "nessuno")
             if self._avvisato_microfono:
@@ -202,6 +210,26 @@ class Controllore(QObject):
             self.pipeline.imp.mia_lingua, self.pipeline.imp.lingua_interlocutore = mia, loro
         log.info("lingue: io %s, loro %s", mia, loro)
 
+    def imposta_voce_diretta(self, accesa: bool) -> None:
+        """Interruttore sulla barra: effetto immediato, con la rampa del mixer (niente clic nella call)."""
+        self._voce_diretta = accesa
+        if self.pipeline is not None:
+            self.pipeline.imp.voce_diretta = accesa
+        if self.audio is not None and hasattr(self.audio, "imposta_voce_diretta"):
+            self.audio.imposta_voce_diretta(accesa)
+        log.info("voce diretta %s", "accesa" if accesa else "spenta")
+
+    def imposta_sottofondo(self, acceso: bool) -> None:
+        """Interruttore sulla barra: il volume resta quello scelto in ⚙ › Audio."""
+        self._sottofondo = acceso
+        volume = 20
+        if self.pipeline is not None:
+            self.pipeline.imp.voce_sottofondo = acceso
+            volume = self.pipeline.imp.volume_sottofondo
+        if self.audio is not None and hasattr(self.audio, "imposta_sottofondo"):
+            self.audio.imposta_sottofondo(volume / 100 if acceso else 0.0)
+        log.info("voce in sottofondo %s", "accesa" if acceso else "spenta")
+
     def _conferma(self, id_frase: int, invia: bool) -> None:
         if self.pipeline:
             self.pipeline.conferma_frase(id_frase, invia)
@@ -263,6 +291,10 @@ def main() -> int:
     barra.apri_impostazioni.connect(apri_impostazioni)
     barra.lingue_scelte.connect(controllore.imposta_lingue)
     barra.lingue_scelte.connect(lambda *_: imp_mod.salva(barra.impostazioni))
+    barra.voce_diretta_scelta.connect(controllore.imposta_voce_diretta)
+    barra.voce_diretta_scelta.connect(lambda *_: imp_mod.salva(barra.impostazioni))
+    barra.sottofondo_scelto.connect(controllore.imposta_sottofondo)
+    barra.sottofondo_scelto.connect(lambda *_: imp_mod.salva(barra.impostazioni))
     schermo = app.primaryScreen().availableGeometry()
     barra.adjustSize()
     barra.move(schermo.center().x() - barra.width() // 2, schermo.bottom() - barra.height() - 40)

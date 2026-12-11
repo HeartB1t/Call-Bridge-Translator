@@ -58,7 +58,8 @@ class Mixer:
         # voce tradotta o con `abbassa` acceso. Per le cuffie 1,0 e DUCKING; per il microfono virtuale
         # (voce diretta, 1.9.0) li decidono le impostazioni.
         self.ducking = min(max(float(ducking), 0.0), 1.0)
-        self.riposo = min(max(float(riposo), 0.0), 1.0)
+        self._riposo = min(max(float(riposo), 0.0), 1.0)
+        self._ampiezza = 0.0   # salto da coprire dopo un cambio di `riposo` (interruttore voce diretta)
         self.abbassa = False
         self._originale: deque[np.ndarray] = deque()
         self._n_originale = 0
@@ -84,6 +85,17 @@ class Mixer:
         self._volume = min(max(float(valore), 0.0), 1.0)
 
     # ---- ingressi (da altri thread) ----
+    @property
+    def riposo(self) -> float:
+        return self._riposo
+
+    @riposo.setter
+    def riposo(self, valore: float) -> None:
+        """Cambiato al volo (voce diretta dalla barra): la rampa copre tutto il salto nel tempo di sempre."""
+        valore = min(max(float(valore), 0.0), 1.0)
+        self._ampiezza = max(self._ampiezza, abs(valore - self._abbasso))
+        self._riposo = valore
+
     def aggiungi_originale(self, blocco: np.ndarray) -> None:
         """Audio della call, mono float32 a 48 kHz, appena catturato."""
         blocco = np.asarray(blocco, np.float32)
@@ -188,8 +200,10 @@ class Mixer:
         obiettivo = self.ducking if (k or self._tenuta or self.abbassa) else self.riposo
         # rampa a tempo fisso, lineare dentro la trama: niente "clic" quando il volume cambia
         tempo = TEMPO_DISCESA if obiettivo < self._abbasso else TEMPO_RISALITA
-        passo = max(abs(self.riposo - self.ducking), 0.05) * n / (FREQ_MIXER * tempo)
+        passo = max(abs(self.riposo - self.ducking), self._ampiezza, 0.05) * n / (FREQ_MIXER * tempo)
         self._abbasso += max(-passo, min(passo, obiettivo - self._abbasso))
+        if self._abbasso == obiettivo:
+            self._ampiezza = 0.0
         inizio, self._guadagno = self._guadagno, volume * self._abbasso
         guadagno = np.linspace(inizio, self._guadagno, n, dtype=np.float32)
         return np.clip(originale * guadagno + voce, -1.0, 1.0)

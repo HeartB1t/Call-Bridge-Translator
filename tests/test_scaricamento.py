@@ -145,7 +145,8 @@ class TestScaricaFile(unittest.TestCase):
         buona = b"voce intera"
         (self.cartella / "it_IT-paola-medium.onnx").write_bytes(b"voce tr")
         (self.cartella / "it_IT-paola-medium.onnx.json").write_bytes(b"{}")
-        impronte = {"it_IT-paola-medium.onnx": hashlib.sha256(buona).hexdigest()}
+        impronte = {"it_IT-paola-medium.onnx": hashlib.sha256(buona).hexdigest(),
+                    "it_IT-paola-medium.onnx.json": hashlib.sha256(b"{}").hexdigest()}
         with mock.patch.dict(s.IMPRONTE_VOCI, impronte, clear=True), \
                 mock.patch.object(s, "scarica_file", side_effect=lambda u, d, *a, **k: Path(d).write_bytes(buona)) as sf:
             s.scarica_voce_piper("it_IT-paola-medium", self.cartella)
@@ -174,6 +175,16 @@ class TestScaricaFile(unittest.TestCase):
         self.assertEqual(onnx.name, "it_IT-paola-medium.onnx")
         self.assertIn("/it/it_IT/paola/medium/it_IT-paola-medium.onnx?", indirizzi[0])
         self.assertTrue(indirizzi[1].split("?")[0].endswith(".onnx.json"))
+
+    def test_voce_senza_impronta_non_si_scarica(self):
+        with mock.patch.dict(s.VOCI_PIPER, {"xx": "fr_FR-prova-medium"}), \
+                mock.patch.object(s, "scarica_file") as sf:
+            self.assertIsNone(s.voce_piper_per("xx"))
+            with self.assertRaisesRegex(s.ErroreScaricamento, "senza impronta"):
+                s.scarica_voce_piper("fr_FR-prova-medium", self.cartella)
+        sf.assert_not_called()
+        self.assertEqual(s.voce_piper_per("it"), "it_IT-paola-medium")
+        self.assertIsNone(s.voce_piper_per("tlh"))
 
     def test_voci_predefinite_hanno_l_impronta(self):
         for voce in s.VOCI_PREDEFINITE.values():

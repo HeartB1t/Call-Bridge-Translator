@@ -214,12 +214,12 @@ class AudioWindows:
                 raise RuntimeError("Il microfono virtuale non può coincidere con l'uscita della chiamata (eco)")
         self._thread: list[_Registratore] = []
         self._lock_riproduzione = threading.Lock()
-        # Microfono virtuale come mixer (1.9.0): la tua voce dal vivo (voce diretta, o in sottofondo) + la voce
-        # tradotta, su un flusso continuo verso «CABLE Input». Senza voce diretta né sottofondo si resta come
-        # prima: solo la traduzione, suonata frase per frase.
+        # Microfono virtuale come mixer (dalla 1.9.0; dalla 1.10 sempre, così la voce diretta si accende e spegne
+        # dalla barra senza riaprire l'audio): la tua voce dal vivo (diretta, o in sottofondo) + la voce tradotta,
+        # su un flusso continuo verso «CABLE Input». Con voce diretta e sottofondo spenti dal vivo non passa niente.
         self.mixer_cavo: Mixer | None = None
         self._cavo_thread: MixerCuffie | None = None
-        if self.virtuale is not None and (voce_diretta or sottofondo > 0):
+        if self.virtuale is not None:
             self.mixer_cavo = Mixer(1.0, ducking=sottofondo, riposo=1.0 if voce_diretta else 0.0)
 
     def avvia(self, on_loro: Callable[[np.ndarray], None], on_mio: Callable[[np.ndarray], None]) -> None:
@@ -241,6 +241,16 @@ class AudioWindows:
     def _errore_cuffie(self, testo: str) -> None:
         if self.on_errore:
             self.on_errore(testo)
+
+    def imposta_voce_diretta(self, accesa: bool) -> None:
+        """Dall'interruttore sulla barra: la voce dal vivo sale o scende con la rampa del mixer, senza clic."""
+        if self.mixer_cavo is not None:
+            self.mixer_cavo.riposo = 1.0 if accesa else 0.0
+
+    def imposta_sottofondo(self, livello: float) -> None:
+        """0 = col tasto (e mentre parla la traduzione) la tua voce dal vivo tace; 0,2 = resta al 20 %."""
+        if self.mixer_cavo is not None:
+            self.mixer_cavo.ducking = min(max(float(livello), 0.0), 1.0)
 
     def tasto(self, premuto: bool) -> None:
         """Col tasto premuto la tua voce dal vivo scende al livello del sottofondo (o tace): passa la traduzione."""

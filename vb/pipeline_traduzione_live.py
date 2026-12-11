@@ -25,9 +25,11 @@ import numpy as np
 from .impostazioni import Impostazioni
 from .mascheramento_dati_sensibili import MascheratoreDati
 from .segmentatore_vad import FREQ, SegmentatoreVAD
-from .traduzione_motori import frasi_in_streaming, nomi_aggiunti, rifinisci
+from .sintesi_vocale_motori import VoceAssente
+from .traduzione_motori import frasi_in_streaming, nome_lingua, nomi_aggiunti, rifinisci
 from .registro_trascrizioni import RegistroTrascrizioni
 from .riconoscimento_whisper import SOGLIA_VOCE_RMS, energia_voce, saturazione
+from .lingue import cifre_verificabili
 from .verifica_cifre_date import confronta, valori
 
 log = logging.getLogger("voicebridge.pipeline")
@@ -111,6 +113,7 @@ class PipelineVoiceBridge:
         self._pre_roll: deque = deque(maxlen=20)
         self._lock = threading.Lock()
         self.metriche: list[dict] = []
+        self._senza_voce: set[str] = set()   # lingue per cui si è già avvisato che manca la voce
         self._lavoro_loro = self._lavoro_mio = self._sintetizzo = self._riproduco = False
         self._ultimo_avviso_saturo = -1e9
         # Le ultime frasi della call (originali, tutte e due le corsie): al traduttore come contesto, così una frase
@@ -350,6 +353,14 @@ class PipelineVoiceBridge:
             self.eventi.avviso("La voce in cuffia è rimasta indietro: salto qualche frase, "
                                "i sottotitoli restano completi")
 
+    def _avvisa_senza_voce(self, lingua: str) -> None:
+        """Una volta per lingua: senza voce la frase resta nei sottotitoli (e chi ascolta non sente niente)."""
+        if lingua in self._senza_voce:
+            return
+        self._senza_voce.add(lingua)
+        self.eventi.avviso(f"Nessuna voce per {nome_lingua(lingua)} su questo PC: la traduzione resta nei "
+                           "sottotitoli. Per la voce: Configura Call Bridge › Lingue, o ElevenLabs.")
+
     def _lavora_voce_loro(self) -> None:
         """Sintesi e consegna alle cuffie per la corsia "loro": coda e thread separati da quelli del microfono virtuale."""
         while (voce := self._q_voce_loro.get()) is not _FINE:
@@ -369,6 +380,8 @@ class PipelineVoiceBridge:
                 del self.metriche_loro[:-200]
                 if self.riproduci_loro(audio, sr) is False:  # il mixer ha già troppi secondi di voce in coda
                     self._avvisa_ritardo_voce()
+            except VoceAssente:
+                self._avvisa_senza_voce(self.imp.mia_lingua)
             except Exception as e:  # noqa: BLE001 - la voce in cuffia non deve fermare sottotitoli né la tua corsia
                 log.exception("errore nella voce della modalità interprete")
                 self.eventi.avviso(f"Voce in cuffia non riuscita ({type(e).__name__}): restano i sottotitoli")
@@ -404,7 +417,10 @@ class PipelineVoiceBridge:
                 # Omissioni: se l'originale ha cifre o date, le frasi restano in sospeso finché la traduzione
                 # non le contiene tutte. Di solito la cifra è nella prima frase e non si aspetta niente; se
                 # alla fine ne manca una, la frase viene trattenuta come quelle con una cifra sbagliata.
-                originali = valori(tr.testo, da) if self.imp.verifica_cifre else []
+                # Solo nelle coppie di lingue in cui il controllo sa leggere i numeri (vb/lingue.py): altrove
+                # fermerebbe frasi giuste («trois» non riconosciuto, «three» sì).
+                verifica = self.imp.verifica_cifre and cifre_verificabili(da, a)
+                originali = valori(tr.testo, da) if verifica else []
                 rilasciate = not originali
                 # Conferma: con cifre nell'originale tutto aspetta un Invia, con la trascrizione sotto gli occhi.
                 conferma = bool(originali) and self.imp.conferma_cifre_capite
@@ -428,7 +444,7 @@ class PipelineVoiceBridge:
                             self._rilascia(in_sospeso, tr.testo, metrica)
                             in_sospeso = []
                         continue
-                    if self.imp.verifica_cifre:
+                    if verifica:
                         esito = confronta(tr.testo, da, frase, a, solo_aggiunti=True)
                         if not esito.ok:
                             self._trattieni(frase, metrica, originali, f"nella traduzione: {', '.join(esito.aggiunti)}")
@@ -496,9 +512,13 @@ class PipelineVoiceBridge:
                 except Exception as e:  # noqa: BLE001
                     if not self.sintesi_riserva:
                         raise
-                    self.eventi.avviso(f"Voce principale non disponibile ({type(e).__name__}): uso la voce di riserva")
+                    if not isinstance(e, VoceAssente):
+                        self.eventi.avviso(f"Voce principale non disponibile ({type(e).__name__}): "
+                                           "uso la voce di riserva")
                     audio, sr = self.sintesi_riserva.sintetizza(frase, lingua)
                 self._q_audio.put((audio, sr, metrica))
+            except VoceAssente:
+                self._avvisa_senza_voce(lingua)
             except Exception as e:  # noqa: BLE001
                 self._errore("voce", e)
             finally:
