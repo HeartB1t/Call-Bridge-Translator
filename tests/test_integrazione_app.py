@@ -56,8 +56,9 @@ class Sintesi:
 class Audio:
     istanze = []
 
-    def __init__(self, *a):
+    def __init__(self, *a, **kw):
         self.suonate = []
+        self.kw = kw
         Audio.istanze.append(self)
 
     def avvia(self, on_loro, on_mio):
@@ -165,8 +166,8 @@ class TestIntegrazione(unittest.TestCase):
 
 
 class AudioInterprete(Audio):
-    def __init__(self, *a):
-        super().__init__(*a)
+    def __init__(self, *a, **kw):
+        super().__init__(*a, **kw)
         self.argomenti = a
         self.in_cuffia = []
 
@@ -240,8 +241,8 @@ class TestAvvioSenzaBlocchi(unittest.TestCase):
         aperti = []
 
         class AudioContato(Audio):
-            def __init__(self, *a):
-                super().__init__(*a)
+            def __init__(self, *a, **kw):
+                super().__init__(*a, **kw)
                 aperti.append(threading.current_thread().name)
 
         for p in (mock.patch("vb.fabbrica_motori.costruisci", side_effect=lambda imp: next(costruiti)),
@@ -265,9 +266,9 @@ class TestAvvioSenzaBlocchi(unittest.TestCase):
         self.addCleanup(sblocca.set)
 
         class AudioBloccato(Audio):
-            def __init__(self, *a):
+            def __init__(self, *a, **kw):
                 sblocca.wait(5)
-                super().__init__(*a)
+                super().__init__(*a, **kw)
 
         for p in (mock.patch("vb.fabbrica_motori.costruisci", return_value=self.motori(STT())),
                   mock.patch("vb.cattura_audio_windows.AudioWindows", AudioBloccato),

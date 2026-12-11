@@ -391,13 +391,15 @@ class PipelineVoiceBridge:
                     self.eventi.avviso("Il microfono satura: abbassane il volume in Windows (Suono › Input) "
                                        "o allontanalo un po', Whisper sbaglia di più")
                 self.eventi.stato("riconoscimento")
-                tr = self.stt.trascrivi(audio, self.imp.mia_lingua)
+                # Le lingue si fissano a inizio turno: l'interruttore IT | EN premuto a metà vale dal turno dopo.
+                da, a = self.imp.mia_lingua, self.imp.lingua_interlocutore
+                metrica["lingua"] = a
+                tr = self.stt.trascrivi(audio, da)
                 metrica["riconoscimento"] = _ms(t0)
                 if not tr.testo:
                     self.eventi.avviso("Non ho capito: riprova tenendo premuto il tasto mentre parli")
                     continue
                 self.eventi.stato("traduzione")
-                da, a = self.imp.mia_lingua, self.imp.lingua_interlocutore
                 tradotte: list[str] = []
                 # Omissioni: se l'originale ha cifre o date, le frasi restano in sospeso finché la traduzione
                 # non le contiene tutte. Di solito la cifra è nella prima frase e non si aspetta niente; se
@@ -488,13 +490,14 @@ class PipelineVoiceBridge:
             self._sintetizzo = True
             try:
                 self.eventi.stato("sintesi")
+                lingua = metrica.get("lingua", self.imp.lingua_interlocutore)
                 try:
-                    audio, sr = self.sintesi.sintetizza(frase, self.imp.lingua_interlocutore)
+                    audio, sr = self.sintesi.sintetizza(frase, lingua)
                 except Exception as e:  # noqa: BLE001
                     if not self.sintesi_riserva:
                         raise
                     self.eventi.avviso(f"Voce principale non disponibile ({type(e).__name__}): uso la voce di riserva")
-                    audio, sr = self.sintesi_riserva.sintetizza(frase, self.imp.lingua_interlocutore)
+                    audio, sr = self.sintesi_riserva.sintetizza(frase, lingua)
                 self._q_audio.put((audio, sr, metrica))
             except Exception as e:  # noqa: BLE001
                 self._errore("voce", e)
@@ -507,7 +510,7 @@ class PipelineVoiceBridge:
             audio, sr, metrica = voce
             if "primo_audio" not in metrica:
                 metrica["primo_audio"] = _ms(metrica["t0"])
-                self.eventi.latenza({k: v for k, v in metrica.items() if k != "t0"})
+                self.eventi.latenza({k: v for k, v in metrica.items() if k not in ("t0", "lingua")})
             self.eventi.stato("riproduzione")
             self._riproduco = True
             try:

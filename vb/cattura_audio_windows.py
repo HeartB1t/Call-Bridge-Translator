@@ -172,7 +172,8 @@ class AudioWindows:
     interprete: la call arriva dal secondo cavo e in cuffia suona il mixer."""
 
     def __init__(self, nome_microfono: str, nome_uscita_chiamata: str, nome_microfono_virtuale: str,
-                 nome_cattura_loro: str | None = None, nome_cuffie: str = "", volume_originale: int = 20):
+                 nome_cattura_loro: str | None = None, nome_cuffie: str = "", volume_originale: int = 20,
+                 voce_diretta: bool = False, sottofondo: float = 0.0):
         sc = _sc()
         self.interprete = nome_cattura_loro is not None
         self.on_errore: Callable[[str], None] | None = None
@@ -213,15 +214,27 @@ class AudioWindows:
                 raise RuntimeError("Il microfono virtuale non può coincidere con l'uscita della chiamata (eco)")
         self._thread: list[_Registratore] = []
         self._lock_riproduzione = threading.Lock()
+        # Microfono virtuale come mixer (1.9.0): la tua voce dal vivo (voce diretta, o in sottofondo) + la voce
+        # tradotta, su un flusso continuo verso «CABLE Input». Senza voce diretta né sottofondo si resta come
+        # prima: solo la traduzione, suonata frase per frase.
+        self.mixer_cavo: Mixer | None = None
+        self._cavo_thread: MixerCuffie | None = None
+        if self.virtuale is not None and (voce_diretta or sottofondo > 0):
+            self.mixer_cavo = Mixer(1.0, ducking=sottofondo, riposo=1.0 if voce_diretta else 0.0)
 
     def avvia(self, on_loro: Callable[[np.ndarray], None], on_mio: Callable[[np.ndarray], None]) -> None:
+        dal_microfono = None
+        if self.mixer_cavo is not None:
+            self._cavo_thread = MixerCuffie(self.virtuale, self.mixer_cavo, self._errore_cuffie, nome="microfono-virtuale")
+            self._cavo_thread.start()
+            dal_microfono = self.mixer_cavo.aggiungi_originale
         if self.interprete:
             self._cuffie_thread = MixerCuffie(self.cuffie, self.mixer, self._errore_cuffie)
             self._cuffie_thread.start()
             loro = _Registratore(self.loopback, on_loro, "call-dal-cavo", on_grezzo=self.mixer.aggiungi_originale)
         else:
             loro = _Registratore(self.loopback, on_loro, "loopback")
-        self._thread = [loro, _Registratore(self.microfono, on_mio, "microfono")]
+        self._thread = [loro, _Registratore(self.microfono, on_mio, "microfono", on_grezzo=dal_microfono)]
         for t in self._thread:
             t.start()
 
@@ -229,9 +242,25 @@ class AudioWindows:
         if self.on_errore:
             self.on_errore(testo)
 
+    def tasto(self, premuto: bool) -> None:
+        """Col tasto premuto la tua voce dal vivo scende al livello del sottofondo (o tace): passa la traduzione."""
+        if self.mixer_cavo is not None:
+            self.mixer_cavo.abbassa = premuto
+
     def riproduci(self, audio: np.ndarray, sr: int) -> None:
         if self.virtuale is None:
             return   # nessun cavo: la frase resta nei sottotitoli
+        if self.mixer_cavo is not None:
+            # Nel mixer, e si aspetta che sia suonata: la pipeline sa così quando la voce ha finito.
+            voce = np.clip(ricampiona(audio, sr, FREQ_MIXER), -1, 1)
+            limite = time.monotonic() + len(voce) / FREQ_MIXER + 5.0
+            while not self.mixer_cavo.aggiungi_voce(voce):
+                if time.monotonic() > limite:
+                    return
+                time.sleep(0.05)
+            while self.mixer_cavo.parla and time.monotonic() < limite:
+                time.sleep(0.02)
+            return
         dati = ricampiona(audio, sr, FREQ_DISPOSITIVO)
         dati = np.clip(dati, -1, 1)
         with self._lock_riproduzione:
@@ -248,3 +277,5 @@ class AudioWindows:
             t.ferma()
         if self._cuffie_thread is not None:
             self._cuffie_thread.ferma()
+        if self._cavo_thread is not None:
+            self._cavo_thread.ferma()

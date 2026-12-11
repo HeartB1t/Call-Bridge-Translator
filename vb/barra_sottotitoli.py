@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import math
 import sys
+from dataclasses import replace
 
 from PySide6.QtCore import (
     QEasingCurve, QElapsedTimer, QPoint, QPointF, QRectF, QSize, Qt, QTimer, QVariantAnimation, Signal, Slot,
@@ -358,6 +359,22 @@ class PulsanteTesto(QAbstractButton):
         p.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, self.text())
 
 
+class PulsanteLingue(PulsanteTesto):
+    """«IT | EN»: la prima è la lingua in cui parli tu. Un clic inverte la coppia."""
+    ALTEZZA = 22
+
+    def __init__(self, parent: QWidget | None = None):
+        super().__init__("", ACCENTO, parent)
+        self._carattere = carattere(11, QFont.Weight.DemiBold)
+
+    def imposta(self, mia: str, loro: str) -> None:
+        self.setText(f"{mia.upper()} | {loro.upper()}")
+        self.setToolTip(f"Parli in {LINGUE.get(mia, mia)}, l'interlocutore in {LINGUE.get(loro, loro)}.\n"
+                        "Clic per invertire (vale dalla prossima frase).")
+        self.updateGeometry()
+        self.update()
+
+
 class PannelloFrasiTrattenute(QWidget):
     """Frasi ferme perché le cifre non tornano: una alla volta, in ordine di arrivo, finché non si decide."""
 
@@ -562,6 +579,7 @@ class RigaAvviso(QWidget):
 class BarraSottotitoli(QWidget):
     apri_impostazioni = Signal()
     parla_premuto = Signal(bool)
+    lingue_scelte = Signal(str, str)   # (mia, loro) dopo un clic su «IT | EN»
 
     LARGHEZZA = 760
     RAGGIO = 16
@@ -603,6 +621,8 @@ class BarraSottotitoli(QWidget):
         self.punto_fase = Puntino()
         self.etichetta_fase = _riga_testo(a_capo=False)
         self.etichetta_lingue = _riga_testo(a_capo=False)
+        self.pulsante_lingue = PulsanteLingue()
+        self.pulsante_lingue.clicked.connect(self.inverti_lingue)
         self.distintivo_modo = Distintivo()
         self.distintivo_latenza = Distintivo()
         self.distintivo_latenza.hide()
@@ -627,7 +647,8 @@ class BarraSottotitoli(QWidget):
 
         testata = QHBoxLayout()
         testata.setSpacing(0)
-        for elemento in (self.punto_fase, 8, self.etichetta_fase, 12, self.etichetta_lingue, 10,
+        for elemento in (self.punto_fase, 8, self.etichetta_fase, 12, self.etichetta_lingue, 8,
+                         self.pulsante_lingue, 10,
                          self.distintivo_modo, 6, self.distintivo_latenza, None,
                          self._etichetta_canale("loro"), 6, self.misuratore_loro, 14,
                          self._etichetta_canale("tu"), 6, self.misuratore_mio, 16,
@@ -714,6 +735,7 @@ class BarraSottotitoli(QWidget):
         self.etichetta_lingue.setFont(carattere(12))
         self.etichetta_lingue.setText(f"{loro} → {mia}")
         _tingi(self.etichetta_lingue, QColor(GRIGIO))
+        self.pulsante_lingue.imposta(imp.mia_lingua, imp.lingua_interlocutore)
 
         if imp.solo_locale:
             self.distintivo_modo.imposta("solo locale", VERDE)
@@ -894,6 +916,13 @@ class BarraSottotitoli(QWidget):
         self._pianifica_altezza()
 
     # ---- azioni dell'utente
+
+    def inverti_lingue(self) -> None:
+        # Un oggetto nuovo: quello vecchio può essere condiviso con la pipeline in corso, che lo aggiorna da sé.
+        imp = replace(self._imp, mia_lingua=self._imp.lingua_interlocutore,
+                      lingua_interlocutore=self._imp.mia_lingua)
+        self.applica(imp)
+        self.lingue_scelte.emit(imp.mia_lingua, imp.lingua_interlocutore)
 
     def _parla_dal_pulsante(self, premuto: bool) -> None:
         self._aggiorna_pulsante_parla()

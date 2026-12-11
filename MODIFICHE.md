@@ -1,5 +1,22 @@
 # Modifiche
 
+## 1.9.0 — 11 dicembre 2026: voce diretta, voce in sottofondo, interruttore delle lingue
+
+Per le call miste (colleghi che parlano la tua lingua + interlocutori stranieri).
+
+- **Voce diretta** (Impostazioni › Audio, accesa di serie): senza tasto la tua voce va nella call così com'è, dal
+  microfono virtuale. Col tasto premuto si abbassa (rampa da 0,15 s, niente clic) e passa la voce tradotta; torna su
+  quando la traduzione ha finito di parlare.
+- **Voce in sottofondo** (spenta di serie, volume 5–50 %, predefinito 20 %): mentre parla la traduzione la tua voce
+  resta bassa sotto, come un interprete in TV. Funziona anche senza voce diretta (allora a riposo non passa niente).
+- Come funziona: con una delle due opzioni il microfono virtuale diventa un flusso continuo a 48 kHz, fatto dallo
+  stesso mixer dell'interprete in cuffia (cuscinetto con correzione della deriva tra microfono e cavo): la tua voce
+  dal vivo + la voce tradotta. Con tutte e due spente si resta come prima (solo la traduzione, frase per frase).
+- **Interruttore «IT | EN» sulla barra**: la prima sigla è la lingua in cui parli. Un clic inverte la coppia, senza
+  ricaricare Whisper né le voci; vale dalla frase successiva (le lingue si fissano a inizio turno) e resta salvato.
+  Con le altre coppie mostra le loro sigle (es. «FR | DE»).
+- Nota: se la finestra Impostazioni era già aperta prima del clic, salvandola si torna alle lingue che mostra.
+
 ## 1.8.0 — 11 dicembre 2026: il prodotto si chiama Call Bridge
 
 - Nome nuovo ovunque lo vede l'utente: barra, finestre, configurazione guidata, messaggi, setup

@@ -664,6 +664,22 @@ class FinestraImpostazioni(QDialog):
             "anche insieme a Ctrl, Alt, Maiusc o Win.", "avviso")
         pagina.campo("Modalità tasto", self.modalita_tasto)
         pagina.nota("Il tasto è registrato con l'API ufficiale di Windows: Call Bridge non vede mai gli altri tasti.")
+        self.voce_diretta = Casella("Voce diretta: senza tasto la mia voce va nella call così com'è",
+                                    self._imp.voce_diretta)
+        self.voce_sottofondo = Casella("Voce in sottofondo: col tasto premuto la mia voce resta bassa sotto la traduzione",
+                                       self._imp.voce_sottofondo)
+        self.volume_sottofondo = QSlider(Qt.Orientation.Horizontal)
+        self.volume_sottofondo.setRange(5, 50)
+        self.volume_sottofondo.setValue(min(50, max(5, self._imp.volume_sottofondo)))
+        self.voce_sottofondo.toggled.connect(self.volume_sottofondo.setEnabled)
+        self.volume_sottofondo.setEnabled(self._imp.voce_sottofondo)
+        self.voce_diretta.setToolTip("Per le call miste: chi parla la tua lingua ti sente subito. "
+                                     "Col tasto premuto la tua voce si abbassa e passa quella tradotta.")
+        self.voce_sottofondo.setToolTip("Chi ascolta sente il tono della tua voce sotto la traduzione, "
+                                        "come un interprete in TV.")
+        pagina.intera(self.voce_diretta)
+        pagina.intera(self.voce_sottofondo)
+        pagina.campo("Volume del sottofondo", self._con_valore(self.volume_sottofondo, "{} %"))
         return pagina.chiudi()
 
     def _tab_interprete(self) -> QWidget:
@@ -1323,6 +1339,9 @@ class FinestraImpostazioni(QDialog):
             cattura_loro=self.cattura_loro.currentData() or predefinite.cattura_loro,
             uscita_cuffie=self.uscita_cuffie.currentData(),
             volume_originale=self.volume_originale.value(),
+            voce_diretta=self.voce_diretta.isChecked(),
+            voce_sottofondo=self.voce_sottofondo.isChecked(),
+            volume_sottofondo=self.volume_sottofondo.value(),
             mia_lingua=self.mia_lingua.currentData(),
             lingua_interlocutore=self.lingua_interlocutore.currentData(),
             rileva_lingua_auto=self.rileva_lingua_auto.isChecked(),
