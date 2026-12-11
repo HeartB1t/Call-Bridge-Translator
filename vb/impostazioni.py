@@ -1,4 +1,4 @@
-"""Impostazioni di Voice Bridge: un file JSON in %APPDATA%\\VoiceBridge (o ~/.config su Linux).
+"""Impostazioni di Call Bridge: un file JSON in %APPDATA%\\VoiceBridge (o ~/.config su Linux).
 
 Le chiavi API NON stanno qui: vivono nel Windows Credential Manager (vedi chiavi_api_sicure.py).
 """

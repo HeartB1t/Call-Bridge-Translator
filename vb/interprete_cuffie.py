@@ -253,7 +253,7 @@ def stesso_cavo(a: str, b: str) -> bool:
     return bool(cavo_a) and cavo_a == cavo_b
 
 
-COME_SI_FA = ("Installa Hi-Fi Cable (gratuito) da «Configura Voice Bridge» (menu Start, passo 2), in Zoom/Teams "
+COME_SI_FA = ("Installa Hi-Fi Cable (gratuito) da «Configura Call Bridge» (menu Start, passo 2), in Zoom/Teams "
               "imposta l'altoparlante su «Hi-Fi Cable Input» e in ⚙ › Interprete scegli «Hi-Fi Cable Output» "
               "come audio della call.")
 
@@ -264,9 +264,9 @@ def problemi_instradamento(cattura: str, cattura_presente: bool, microfono_virtu
     problemi = []
     if not cattura_presente:
         problemi.append(f"Il secondo cavo virtuale non c'è (cercavo «{cattura or 'Hi-Fi Cable Output'}»): senza, la call "
-                        f"non arriva a Voice Bridge. {COME_SI_FA}")
+                        f"non arriva a Call Bridge. {COME_SI_FA}")
     elif stesso_cavo(cattura, microfono_virtuale):
-        problemi.append(f"«{cattura}» è l'altro capo del microfono virtuale: Voice Bridge riascolterebbe la tua voce "
+        problemi.append(f"«{cattura}» è l'altro capo del microfono virtuale: Call Bridge riascolterebbe la tua voce "
                         f"tradotta e te la ritradurrebbe (eco). Serve un secondo cavo. {COME_SI_FA}")
     if cuffie:
         if cuffie == microfono_virtuale or stesso_cavo(cuffie, microfono_virtuale):

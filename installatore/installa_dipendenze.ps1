@@ -1,5 +1,5 @@
 <#
-  Passo del setup.exe (gira come utente, senza amministratore): tutto quello che serve a Voice Bridge per partire.
+  Passo del setup.exe (gira come utente, senza amministratore): tutto quello che serve a Call Bridge per partire.
 
     1. Python 3.12 privato in <app>\python (pacchetto ufficiale python.org da NuGet: non tocca altri Python
        del PC, non va nel PATH). Si accetta solo se python.exe è firmato dalla Python Software Foundation.
@@ -25,7 +25,7 @@ $Temporanea = Join-Path $env:TEMP ("voicebridge-setup-" + [guid]::NewGuid().ToSt
 New-Item -ItemType Directory -Force -Path $Temporanea | Out-Null
 
 try {
-    Scrivi "=== Voice Bridge: installazione dei componenti ===" "Cyan"
+    Scrivi "=== Call Bridge: installazione dei componenti ===" "Cyan"
     Controlla-Prerequisiti
 
     if (-not $SoloOllama) {
@@ -77,9 +77,9 @@ try {
             & $Python -m pip install --disable-pip-version-check --no-warn-script-location --require-hashes --progress-bar off `
                 -r (Join-Path $Cartella "requirements-cuda.lock") 2>&1 | ForEach-Object { Add-Content -Path $Registro -Value "$_" -Encoding UTF8 }
         }
-        if ($LASTEXITCODE -ne 0) { Scrivi "  CUDA non installato: Voice Bridge userà il processore (più lento)." "Yellow" }
+        if ($LASTEXITCODE -ne 0) { Scrivi "  CUDA non installato: Call Bridge userà il processore (più lento)." "Yellow" }
     } else {
-        Scrivi "3/4 Nessuna scheda NVIDIA: niente CUDA, Voice Bridge userà il processore." "Yellow"
+        Scrivi "3/4 Nessuna scheda NVIDIA: niente CUDA, Call Bridge userà il processore." "Yellow"
     }
 
     }

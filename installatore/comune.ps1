@@ -1,5 +1,5 @@
 <#
-  Funzioni comuni agli script del setup di Voice Bridge: scaricamento e verifica della firma digitale.
+  Funzioni comuni agli script del setup di Call Bridge: scaricamento e verifica della firma digitale.
 
   Perché la firma e non (solo) l'impronta SHA-256: VB-Audio, Ollama e python.org aggiornano i file allo stesso
   indirizzo, e un'impronta fissata oggi romperebbe il setup domani. La firma Authenticode invece resta: si accetta
@@ -115,7 +115,7 @@ function Avvia-E-Aspetta([string]$File, [string[]]$Argomenti = @(), [string]$Car
     return $Processo.ExitCode
 }
 
-# ---- Regola del firewall «solo locale» di Voice Bridge (regole_firewall_voicebridge.ps1)
+# ---- Regola del firewall «solo locale» di Call Bridge (regole_firewall_voicebridge.ps1)
 # Una regola lasciata da un'installazione precedente blocca pip e gli scaricamenti (prova della 1.7.9 e 1.7.10:
 # «WinError 10051 rete non raggiungibile» e CUDA non installato). Il controllo che c'era nel .nsi non partiva:
 # ora è qui, primo passo, con una riga nel registro per ogni esito.
@@ -140,13 +140,13 @@ function Regola-Firewall-Presente {
 function Togli-Regola-Firewall([string]$CartellaApp) {
     $Presente = Regola-Firewall-Presente
     if ($Presente -eq $false) {
-        Scrivi "0/4 Firewall: nessuna regola di Voice Bridge da togliere." "Green"
+        Scrivi "0/4 Firewall: nessuna regola di Call Bridge da togliere." "Green"
         return "assente"
     }
     if ($Presente) {
         Scrivi "0/4 Firewall: c'e' la regola 'solo locale' di un'installazione precedente. La tolgo per gli scaricamenti: Windows chiede il permesso, rispondi Si'. Se l'opzione resta scelta, il setup la rimette alla fine." "Cyan"
     } else {
-        Scrivi "0/4 Firewall: non riesco a sapere se c'e' la regola di Voice Bridge, provo a toglierla (Windows chiede il permesso)." "Yellow"
+        Scrivi "0/4 Firewall: non riesco a sapere se c'e' la regola di Call Bridge, provo a toglierla (Windows chiede il permesso)." "Yellow"
     }
     $Script = Join-Path $CartellaApp "regole_firewall_voicebridge.ps1"
     try {

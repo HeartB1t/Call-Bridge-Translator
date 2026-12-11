@@ -1,5 +1,15 @@
 # Modifiche
 
+## 1.8.0 — 11 dicembre 2026: il prodotto si chiama Call Bridge
+
+- Nome nuovo ovunque lo vede l'utente: barra, finestre, configurazione guidata, messaggi, setup
+  (`CallBridge-Setup-<versione>.exe`), menu Start, desktop, Programmi installati, README.
+- Nomi interni invariati, così un aggiornamento sopra una versione precedente non perde niente: cartella del
+  programma (`%LOCALAPPDATA%\Programs\VoiceBridge`), impostazioni e voci (`%APPDATA%\VoiceBridge`), chiavi nel
+  Credential Manager (servizio «VoiceBridge»), campione voce cifrato, regola del firewall, voce in Programmi
+  installati (stessa chiave, nome mostrato aggiornato), nomi dei file .py.
+- Il setup toglie i collegamenti col nome vecchio (menu Start «Voice Bridge» e icona sul desktop).
+
 ## 1.7.11 — 4 dicembre 2026 (la 1.7.10 non toglieva la vecchia regola del firewall)
 
 - La rimozione della regola «solo locale» di un'installazione precedente ora è il **primo passo** di

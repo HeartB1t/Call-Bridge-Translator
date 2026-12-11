@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Compila VoiceBridge-Setup-<versione>.exe anche senza Windows (serve NSIS 3: apt install nsis).
+# Compila CallBridge-Setup-<versione>.exe anche senza Windows (serve NSIS 3: apt install nsis).
 #   installatore/compila_setup.sh 1.7 <cartella_di_uscita>
 set -euo pipefail
 VERSIONE="${1:-1.7}"
@@ -11,5 +11,5 @@ python3 "$QUI/crea_pacchetto.py" "$LAVORO/pacchetto"
 mkdir -p "$USCITA"
 # Windows vuole la versione del file in 4 numeri: 1.7 -> 1.7.0.0, 1.7.1 -> 1.7.1.0
 QUATTRO="$(echo "$VERSIONE.0.0.0" | cut -d. -f1-4)"
-makensis -V2 -DVERSIONE="$VERSIONE" -DVERSIONE_FILE="$QUATTRO" -DSORGENTE="$LAVORO/pacchetto" -DUSCITA="$USCITA/VoiceBridge-Setup-$VERSIONE.exe" "$QUI/VoiceBridge.nsi"
-cd "$USCITA" && sha256sum "VoiceBridge-Setup-$VERSIONE.exe" | tee "VoiceBridge-Setup-$VERSIONE.exe.sha256"
+makensis -V2 -DVERSIONE="$VERSIONE" -DVERSIONE_FILE="$QUATTRO" -DSORGENTE="$LAVORO/pacchetto" -DUSCITA="$USCITA/CallBridge-Setup-$VERSIONE.exe" "$QUI/VoiceBridge.nsi"
+cd "$USCITA" && sha256sum "CallBridge-Setup-$VERSIONE.exe" | tee "CallBridge-Setup-$VERSIONE.exe.sha256"

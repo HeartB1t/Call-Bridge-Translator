@@ -8,15 +8,15 @@ Richiesta di Fabio (4/12/2026), dall'idea emersa nel confronto con Cicada.
 
 - **Idea:** catturare l'audio della call con il «process loopback» di WASAPI
   (`ActivateAudioInterfaceAsync` con `AUDIOCLIENT_ACTIVATION_TYPE_PROCESS_LOOPBACK`). Si cattura l'audio di
-  tutto il PC **escludendo** il processo di Voice Bridge (`PROCESS_LOOPBACK_MODE_EXCLUDE_TARGET_PROCESS_TREE`),
+  tutto il PC **escludendo** il processo di Call Bridge (`PROCESS_LOOPBACK_MODE_EXCLUDE_TARGET_PROCESS_TREE`),
   oppure solo il processo della call (`INCLUDE_TARGET_PROCESS_TREE`). Cicada lo fa su Windows.
 - **Perché:** la modalità interprete non avrebbe più bisogno di Hi-Fi Cable, che la licenza VB-Audio non lascia
   installare in automatico.
 - **È una deduzione del confronto, non ancora provata.** Da verificare:
-  - [ ] **Eco:** la voce italiana che Voice Bridge suona in cuffia non deve rientrare nella cattura (modo EXCLUDE
+  - [ ] **Eco:** la voce italiana che Call Bridge suona in cuffia non deve rientrare nella cattura (modo EXCLUDE
         sul nostro albero di processi; il mixer delle cuffie gira nello stesso processo?).
   - [ ] **Cattura del solo programma di call** (Zoom, Teams, WhatsApp, browser con Meet): scelta del processo,
-        processi figli (Teams nuovo e browser usano più processi), cosa succede se la call parte dopo Voice Bridge.
+        processi figli (Teams nuovo e browser usano più processi), cosa succede se la call parte dopo Call Bridge.
   - [ ] **Versione minima di Windows:** il process loopback esiste da Windows 10 build 20348 / Windows 11. Sotto,
         resta Hi-Fi Cable. Va rilevata e detta in chiaro nella configurazione.
   - [ ] **Libreria:** la libreria audio di oggi (soundcard) non lo espone. Serve una chiamata COM diretta (ctypes o

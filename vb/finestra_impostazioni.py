@@ -580,7 +580,7 @@ class FinestraImpostazioni(QDialog):
 
     def __init__(self, imp: Impostazioni, parent: QWidget | None = None):
         super().__init__(parent)
-        self.setWindowTitle("Impostazioni — Voice Bridge")
+        self.setWindowTitle("Impostazioni — Call Bridge")
         self.setStyleSheet(FOGLIO_STILE)
         self.setMinimumWidth(680)
         self._imp = imp
@@ -663,7 +663,7 @@ class FinestraImpostazioni(QDialog):
             "Combinazione non supportata: serve un solo tasto (lettera, numero, F1–F24, Spazio…), "
             "anche insieme a Ctrl, Alt, Maiusc o Win.", "avviso")
         pagina.campo("Modalità tasto", self.modalita_tasto)
-        pagina.nota("Il tasto è registrato con l'API ufficiale di Windows: Voice Bridge non vede mai gli altri tasti.")
+        pagina.nota("Il tasto è registrato con l'API ufficiale di Windows: Call Bridge non vede mai gli altri tasti.")
         return pagina.chiudi()
 
     def _tab_interprete(self) -> QWidget:
@@ -683,7 +683,7 @@ class FinestraImpostazioni(QDialog):
         pagina.intera(self.modalita_interprete)
         pagina.nota("Una voce nella tua lingua (Piper, sempre locale) ti dice la traduzione frase per frase, con "
                     "l'originale sotto a volume basso. Serve un secondo cavo virtuale (VB-Audio Hi-Fi Cable, gratuito, "
-                    "oppure VB-Cable A+B): in Zoom o Teams l'altoparlante diventa «Hi-Fi Cable Input», così la call la senti solo attraverso Voice Bridge. "
+                    "oppure VB-Cable A+B): in Zoom o Teams l'altoparlante diventa «Hi-Fi Cable Input», così la call la senti solo attraverso Call Bridge. "
                     "«Audio della chiamata» (scheda Audio) non si usa più.", sotto="casella")
         pagina.campo("Audio della call (2° cavo)", self.cattura_loro)
         pagina.nota("Il capo di registrazione del secondo cavo: «Hi-Fi Cable Output» (con A+B «CABLE-A Output»).")
@@ -1016,7 +1016,7 @@ class FinestraImpostazioni(QDialog):
         virtuale = self.microfono_virtuale.currentData()
         if virtuale not in self._uscite_presenti:
             testo_cavo = ("Questo dispositivo non è presente sul PC. Senza VB-CABLE la voce tradotta non arriva "
-                          "alla chiamata: si installa da «Configura Voice Bridge» (menu Start, passo 2).")
+                          "alla chiamata: si installa da «Configura Call Bridge» (menu Start, passo 2).")
         elif virtuale == self.uscita_chiamata.currentData():
             testo_cavo = ("Il microfono virtuale non può coincidere con l'audio della chiamata: "
                           "la voce tradotta rientrerebbe nei sottotitoli come un'eco.")
@@ -1112,7 +1112,7 @@ class FinestraImpostazioni(QDialog):
         if not modelli:
             self._dimentica_modelli()
         if modelli is None and errore == "bloccato":
-            self._stato_modelli(f"La protezione di rete di Voice Bridge non lascia ancora passare {indirizzo}: salva, "
+            self._stato_modelli(f"La protezione di rete di Call Bridge non lascia ancora passare {indirizzo}: salva, "
                                 f"poi riapri questa finestra per leggere l'elenco. {a_mano}", True)
         elif modelli is None and errore == "non_ollama":
             self._stato_modelli(f"A {indirizzo} risponde qualcosa che non sembra Ollama: controlla l'indirizzo "
@@ -1215,7 +1215,7 @@ class FinestraImpostazioni(QDialog):
         threading.Thread(target=lavoro, daemon=True, name="voci-elevenlabs").start()
 
     SPIEGAZIONE_SOLO_LOCALE = (
-        "Elenco vuoto perché «Solo locale» è attivo: Voice Bridge non contatta ElevenLabs. Per le tue voci togli "
+        "Elenco vuoto perché «Solo locale» è attivo: Call Bridge non contatta ElevenLabs. Per le tue voci togli "
         "la spunta in Privacy, Salva e riapri; con la voce ElevenLabs ciò che dici va a ElevenLabs in chiaro.")
 
     def _spiega_voci(self, *_a) -> None:

@@ -1,4 +1,4 @@
-; Setup di Voice Bridge (NSIS 3, Unicode). Si compila anche su Linux: installatore/compila_setup.sh
+; Setup di Call Bridge (NSIS 3, Unicode). Si compila anche su Linux: installatore/compila_setup.sh
 ;
 ; Passi visti dall'utente:
 ;   1. Benvenuto
@@ -23,9 +23,9 @@ Unicode true
   !define SORGENTE "pacchetto"
 !endif
 !ifndef USCITA
-  !define USCITA "VoiceBridge-Setup-${VERSIONE}.exe"
+  !define USCITA "CallBridge-Setup-${VERSIONE}.exe"
 !endif
-!define NOME "Voice Bridge"
+!define NOME "Call Bridge"
 !define CHIAVE_DISINSTALLA "Software\Microsoft\Windows\CurrentVersion\Uninstall\VoiceBridge"
 
 Name "${NOME} ${VERSIONE}"
@@ -52,22 +52,22 @@ VIAddVersionKey /LANG=1040 "LegalCopyright" "${NOME}"
 !define MUI_ICON "${SORGENTE}/dati/voicebridge.ico"
 !define MUI_UNICON "${SORGENTE}/dati/voicebridge.ico"
 !define MUI_WELCOMEPAGE_TITLE "Installazione di ${NOME}"
-!define MUI_WELCOMEPAGE_TEXT "Voice Bridge traduce le tue videochiamate in tempo reale, sul tuo PC.$\r$\n$\r$\nIl setup installa i componenti che servono (scaricandoli dai siti ufficiali e controllandone la firma digitale) e poi apre la configurazione guidata: microfono, cuffie, cavi audio virtuali, modello di traduzione e istruzioni per Zoom, Teams e Meet.$\r$\n$\r$\nServe la connessione a Internet durante l'installazione. Dopo, Voice Bridge lavora in «solo locale»: niente esce dal PC."
+!define MUI_WELCOMEPAGE_TEXT "Call Bridge traduce le tue videochiamate in tempo reale, sul tuo PC.$\r$\n$\r$\nIl setup installa i componenti che servono (scaricandoli dai siti ufficiali e controllandone la firma digitale) e poi apre la configurazione guidata: microfono, cuffie, cavi audio virtuali, modello di traduzione e istruzioni per Zoom, Teams e Meet.$\r$\n$\r$\nServe la connessione a Internet durante l'installazione. Dopo, Call Bridge lavora in «solo locale»: niente esce dal PC."
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 ; Niente "Avvia" qui: lo offre già l'ultimo passo della configurazione guidata.
-!define MUI_FINISHPAGE_TEXT "Voice Bridge è installato e configurato.$\r$\n$\r$\nLo trovi nel menu Start. Per rifare la configurazione: «Configura Voice Bridge». Per un controllo completo: «Controllo di Voice Bridge»."
+!define MUI_FINISHPAGE_TEXT "Call Bridge è installato e configurato.$\r$\n$\r$\nLo trovi nel menu Start. Per rifare la configurazione: «Configura Call Bridge». Per un controllo completo: «Controllo di Call Bridge»."
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "Italian"
 
-Section "Voice Bridge (obbligatorio)" SecBase
+Section "Call Bridge (obbligatorio)" SecBase
   SectionIn RO
   ${IfNot} ${RunningX64}
-    MessageBox MB_ICONSTOP "Voice Bridge richiede Windows a 64 bit."
+    MessageBox MB_ICONSTOP "Call Bridge richiede Windows a 64 bit."
     Abort
   ${EndIf}
   SetOutPath "$INSTDIR"
@@ -90,7 +90,7 @@ SectionEnd
 Section /o "Icona sul desktop" SecDesktop
 SectionEnd
 
-Section /o "Regola del firewall: Voice Bridge parla solo con questo PC (chiede l'amministratore)" SecFirewall
+Section /o "Regola del firewall: Call Bridge parla solo con questo PC (chiede l'amministratore)" SecFirewall
 SectionEnd
 
 Var PowerShell
@@ -112,7 +112,7 @@ Section "-Componenti e configurazione"
   ;    (Togli-Regola-Firewall in comune.ps1, con una riga nel registro): il controllo che stava qui nella 1.7.10
   ;    non partiva.
   ; 1. Python, librerie, CUDA, Ollama. PowerShell gira nascosto e ogni riga che scrive compare qui, nel riquadro
-  ;    «Dettagli» del setup. Solo per il collaudo: VoiceBridge-Setup.exe /FINESTRA lo mostra in una sua finestra.
+  ;    «Dettagli» del setup. Solo per il collaudo: CallBridge-Setup.exe /FINESTRA lo mostra in una sua finestra.
   StrCpy $0 ""
   ${IfNot} ${SectionIsSelected} ${SecOllama}
     StrCpy $0 "-SenzaOllama"
@@ -133,6 +133,11 @@ Section "-Componenti e configurazione"
   ${EndIf}
 
   ; 2. Collegamenti
+  ; Dalla 1.8.0 il prodotto si chiama Call Bridge: via i collegamenti col nome vecchio. Cartelle interne
+  ; (programma, impostazioni, chiavi nel Credential Manager, regola del firewall) restano «VoiceBridge», così
+  ; un aggiornamento non perde chiavi né impostazioni.
+  RMDir /r "$SMPROGRAMS\Voice Bridge"
+  Delete "$DESKTOP\Voice Bridge.lnk"
   CreateDirectory "$SMPROGRAMS\${NOME}"
   CreateShortcut "$SMPROGRAMS\${NOME}\${NOME}.lnk" "$INSTDIR\python\pythonw.exe" '"$INSTDIR\voice_bridge.py"' "$INSTDIR\dati\voicebridge.ico" 0 SW_SHOWNORMAL "" "Traduttore per videochiamate"
   CreateShortcut "$SMPROGRAMS\${NOME}\Configura ${NOME}.lnk" "$INSTDIR\python\pythonw.exe" '"$INSTDIR\configura_voicebridge.py"' "$INSTDIR\dati\voicebridge.ico" 0
@@ -160,15 +165,15 @@ SectionEnd
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
   !insertmacro MUI_DESCRIPTION_TEXT ${SecBase} "Programma, Python privato e librerie (scaricati e verificati durante l'installazione)."
   !insertmacro MUI_DESCRIPTION_TEXT ${SecOllama} "Ollama fa la traduzione sul tuo PC. Si scarica dal sito ufficiale e si installa solo con la firma digitale di Ollama."
-  !insertmacro MUI_DESCRIPTION_TEXT ${SecDesktop} "Collegamento a Voice Bridge sul desktop."
-  !insertmacro MUI_DESCRIPTION_TEXT ${SecFirewall} "Difesa in più: Windows blocca ogni connessione di Voice Bridge verso Internet. Da togliere se userai servizi cloud."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecDesktop} "Collegamento a Call Bridge sul desktop."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecFirewall} "Difesa in più: Windows blocca ogni connessione di Call Bridge verso Internet. Da togliere se userai servizi cloud."
 !insertmacro MUI_FUNCTION_DESCRIPTION_END
 
 Section "Uninstall"
   ; Le impostazioni, il glossario e le voci scaricate in %APPDATA%\VoiceBridge restano: sono tuoi.
   Delete "$DESKTOP\${NOME}.lnk"
   RMDir /r "$SMPROGRAMS\${NOME}"
-  ; Solo se la cartella è davvero quella di Voice Bridge (mai una cartella scelta male, come C:\).
+  ; Solo se la cartella è davvero quella di Call Bridge (mai una cartella scelta male, come C:\).
   ${If} ${FileExists} "$INSTDIR\voice_bridge.py"
     RMDir /r "$INSTDIR"
   ${EndIf}

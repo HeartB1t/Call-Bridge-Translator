@@ -557,7 +557,7 @@ class TestAudioWindows(unittest.TestCase):
         self.assertTrue(attendi(lambda: loro and mio))
         self.assertEqual([t.name for t in a._thread], ["loopback", "microfono"])
         self.assertIsNone(a._thread[0].on_grezzo)
-        self.assertEqual(self.uscita(sc, CUFFIE).trame, [], "Voice Bridge non suona niente in cuffia")
+        self.assertEqual(self.uscita(sc, CUFFIE).trame, [], "Call Bridge non suona niente in cuffia")
 
     def test_senza_interprete_gli_errori_di_prima(self):
         self.scheda(uscite=(CUFFIE,))
@@ -594,7 +594,7 @@ class TestAudioWindows(unittest.TestCase):
 
     def test_cattura_non_impostata_non_ripiega_sul_microfono(self):
         self.scheda()
-        with self.assertRaisesRegex(RuntimeError, "Configura Voice Bridge"):
+        with self.assertRaisesRegex(RuntimeError, "Configura Call Bridge"):
             ca.AudioWindows("", "", CAVO, "")
 
     def test_cattura_dal_cavo_del_microfono_virtuale_e_eco(self):

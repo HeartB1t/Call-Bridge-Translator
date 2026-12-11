@@ -1,8 +1,8 @@
 <#
-  Voice Bridge — regole del firewall di Windows (barriera esterna, oltre alla guardia di rete interna).
+  Call Bridge — regole del firewall di Windows (barriera esterna, oltre alla guardia di rete interna).
 
   Uso (PowerShell come amministratore, dalla cartella del progetto):
-    .\regole_firewall_voicebridge.ps1 -Modalita Locale     # Python di Voice Bridge può parlare solo con 127.0.0.1 / ::1
+    .\regole_firewall_voicebridge.ps1 -Modalita Locale     # Python di Call Bridge può parlare solo con 127.0.0.1 / ::1
     .\regole_firewall_voicebridge.ps1 -Modalita Rimuovi    # toglie la regola (serve per scaricare i modelli o usare il cloud)
     .\regole_firewall_voicebridge.ps1 -Modalita Stato
 
@@ -36,7 +36,7 @@ switch ($Modalita) {
         }
         foreach ($Exe in $Programmi | Where-Object { $_ } | Select-Object -Unique) {
             New-NetFirewallRule -DisplayName $Nome -Direction Outbound -Action Block -Program $Exe `
-                -RemoteAddress $NonLoopback -Profile Any -Description "Voice Bridge in modalità solo locale" | Out-Null
+                -RemoteAddress $NonLoopback -Profile Any -Description "Call Bridge in modalità solo locale" | Out-Null
             Write-Host "Bloccato il traffico non locale di: $Exe"
         }
         Write-Host "Ricorda: anche l'interprete base è bloccato per tutti i progetti Python che lo usano."
