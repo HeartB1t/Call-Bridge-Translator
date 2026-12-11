@@ -351,3 +351,34 @@ class TestAvvioFallitoRilasciaTutto(unittest.TestCase):
                 self.assertTrue(attendi(lambda: errori))
         self.assertEqual(fermati, ["tasto", "audio", "pipeline"])
         self.assertIsNone(ctrl.audio)
+
+
+class TestRiavvioDopoImpostazioni(unittest.TestCase):
+    """Giro della 1.10.4: due avvii nello stesso processo (impostazioni salvate) senza una riga di chiusura nel log.
+    La catena vecchia si chiudeva, ma da fuori non si poteva verificare."""
+
+    def test_il_riavvio_chiude_la_catena_vecchia_e_lo_scrive(self):
+        fermati = []
+
+        class AudioContato(Audio):
+            def ferma(self):
+                fermati.append(self)
+
+        motori = lambda imp: SimpleNamespace(riconoscitore=STT(), traduttore=Traduttore(),  # noqa: E731
+                                             sintesi=Sintesi(), sintesi_riserva=None, mascheratore=None, avvisi=[])
+        for p in (mock.patch("vb.fabbrica_motori.costruisci", side_effect=motori),
+                  mock.patch("vb.cattura_audio_windows.AudioWindows", AudioContato),
+                  mock.patch("vb.tasto_windows_registerhotkey.crea_tasto", Tasto)):
+            p.start()
+            self.addCleanup(p.stop)
+        ctrl = voice_bridge.Controllore(PonteEventi())
+        self.addCleanup(ctrl.ferma)
+        ctrl.avvia(Impostazioni())
+        self.assertTrue(attendi(lambda: ctrl.audio is not None))
+        primo = ctrl.audio
+        with self.assertLogs("voicebridge", level="INFO") as registro:
+            ctrl.avvia(Impostazioni())   # come dopo «Salva» nelle impostazioni
+            self.assertTrue(attendi(lambda: ctrl.audio is not None and ctrl.audio is not primo))
+        self.assertEqual(fermati, [primo])
+        self.assertTrue(any("chiudo la catena in corso" in r for r in registro.output))
+        self.assertTrue(any("catena: chiuso audio" in r for r in registro.output))

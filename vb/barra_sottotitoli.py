@@ -157,7 +157,16 @@ class MisuratoreLivello(QWidget):
         self._mostrato = 0.0
         self._dipinto = 0.0
         self._eta_campione = 0.0
+        self.muto = False
         self.setFixedSize((self.SEGMENTI - 1) * self.PASSO + self.LARGHEZZA_SEGMENTO, self.ALTEZZA)
+
+    def imposta_muto(self, muto: bool) -> None:
+        """1.10.4 sulla barra: col Muto il livello del microfono si muoveva ancora e sembrava che la voce passasse.
+        Ora resta fermo, con una riga rossa sopra: nella call non va niente."""
+        self.muto = bool(muto)
+        self._bersaglio = self._mostrato = 0.0
+        self._dipinto = -1.0
+        self.update()
 
     @property
     def valore(self) -> float:
@@ -167,6 +176,8 @@ class MisuratoreLivello(QWidget):
         return self._mostrato > 0.0 or self._bersaglio > 0.0
 
     def imposta_rms(self, rms: float) -> None:
+        if self.muto:
+            return
         self._bersaglio = scala_livello(rms)
         self._eta_campione = 0.0
 
@@ -213,6 +224,11 @@ class MisuratoreLivello(QWidget):
                 acceso.setAlphaF(quota)
                 p.setBrush(acceso)
                 p.drawRoundedRect(segmento, raggio, raggio)
+        if self.muto:
+            penna = QPen(QColor(ROSSO), 1.6)
+            penna.setCapStyle(Qt.PenCapStyle.RoundCap)
+            p.setPen(penna)
+            p.drawLine(QPointF(1, self.ALTEZZA - 1), QPointF(self.width() - 1, 1))
         self._dipinto = self._mostrato
 
 
@@ -397,18 +413,74 @@ class PulsanteInterruttore(PulsanteTesto):
         self.update()
 
 
-class PulsanteMuto(PulsanteInterruttore):
-    """Muto: rosso pieno quando attivo, così non si dimentica. Spento = grigio come gli altri."""
+class PulsanteMuto(QAbstractButton):
+    """Muto come interruttore a scorrimento (richiesta dopo la prova della 1.10.4): «Muto» e accanto
+    una pillola col pomello. Spento: fondo scuro, pomello chiaro a sinistra. Attivo: fondo rosso, pomello a destra."""
+    ALTEZZA = 22
+    BINARIO_L, BINARIO_A = 28, 16
 
     def __init__(self, parent: QWidget | None = None):
-        super().__init__("Muto", "MUTO ATTIVO: nella call non va niente di tuo, né voce diretta né traduzione.",
-                         "Muto spento: la call ti sente come indicano Diretta e il tasto.", parent)
+        super().__init__(parent)
+        self._carattere = carattere(11, QFont.Weight.DemiBold)
+        self._suggerimenti = ("Muto spento: la call ti sente come indicano Diretta e il tasto.",
+                              "MUTO ATTIVO: nella call non va niente di tuo, né voce diretta né traduzione.")
+        self.setText("Muto")
+        self.acceso = False
+        self._posizione = 0.0   # 0 = pomello a sinistra (spento), 1 = a destra (attivo)
+        self._corsa = QVariantAnimation(self)
+        self._corsa.setDuration(140)
+        self._corsa.setEasingCurve(QEasingCurve.Type.OutCubic)
+        self._corsa.valueChanged.connect(self._muovi)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.setAttribute(Qt.WidgetAttribute.WA_Hover)
+        self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+
+    def sizeHint(self) -> QSize:
+        testo = QFontMetrics(self._carattere).horizontalAdvance(self.text())
+        return QSize(testo + 4 + self.BINARIO_L, self.ALTEZZA)
+
+    def _muovi(self, valore) -> None:
+        self._posizione = float(valore)
+        self.update()
 
     def imposta(self, acceso: bool) -> None:
-        super().imposta(acceso)
-        self._tinta = QColor(ROSSO if self.acceso else GRIGIO)
+        self.acceso = bool(acceso)
+        self._corsa.stop()
+        if self.isVisible():
+            self._corsa.setStartValue(self._posizione)
+            self._corsa.setEndValue(1.0 if self.acceso else 0.0)
+            self._corsa.start()
+        else:
+            self._posizione = 1.0 if self.acceso else 0.0
+        self.setToolTip(self._suggerimenti[self.acceso] + "\nClic per " + ("toglierlo." if acceso else "attivarlo."))
         self.setAccessibleName(f"Muto {'attivo' if self.acceso else 'spento'}")
         self.update()
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setFont(self._carattere)
+        p.setPen(QColor(ROSSO) if self.acceso else colore(TESTO, 0.95 if self.underMouse() else 0.75))
+        larghezza_testo = self.width() - self.BINARIO_L - 4
+        p.drawText(QRectF(0, 0, larghezza_testo, self.height()),
+                   int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter), self.text())
+        x0 = self.width() - self.BINARIO_L
+        y0 = (self.height() - self.BINARIO_A) / 2
+        binario = QRectF(x0, y0, self.BINARIO_L, self.BINARIO_A)
+        spento, rosso = QColor("#2A2E37"), QColor(ROSSO)
+        fondo = QColor(
+            round(spento.red() + (rosso.red() - spento.red()) * self._posizione),
+            round(spento.green() + (rosso.green() - spento.green()) * self._posizione),
+            round(spento.blue() + (rosso.blue() - spento.blue()) * self._posizione))
+        p.setBrush(fondo)
+        p.setPen(QPen(colore(TESTO, 0.0 if self.acceso else 0.35), 1.0))
+        p.drawRoundedRect(binario.adjusted(0.5, 0.5, -0.5, -0.5), self.BINARIO_A / 2, self.BINARIO_A / 2)
+        lato = self.BINARIO_A - 4
+        cx = x0 + 2 + lato / 2 + (self.BINARIO_L - 4 - lato) * self._posizione
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(QColor("#F3F4F6"))
+        p.drawEllipse(QPointF(cx, y0 + self.BINARIO_A / 2), lato / 2, lato / 2)
 
 
 TESTO_INFO = ("Muto (rosso = attivo): nella call non va niente di tuo, né la voce diretta né la traduzione; "
@@ -720,6 +792,7 @@ class BarraSottotitoli(QWidget):
         self.distintivo_latenza.hide()
         self.misuratore_loro = MisuratoreLivello(TESTO)
         self.misuratore_mio = MisuratoreLivello(ACCENTO)
+        self.etichetta_tu = self._etichetta_canale("tu")
         self.pulsante_parla = PulsanteParla()
         self.pulsante_parla.tenuto.connect(self._parla_dal_pulsante)
         self.pulsante_impostazioni = PulsanteIcona("ingranaggio", "Impostazioni")
@@ -742,10 +815,10 @@ class BarraSottotitoli(QWidget):
         for elemento in (self.punto_fase, 8, self.etichetta_fase, 12, self.etichetta_lingue,
                          self.pulsante_lingue, 6, self.pulsante_muto, 4, self.pulsante_voce, 4,
                          self.pulsante_sottofondo, 2,
-                         self.pulsante_info, 8,
+                         self.pulsante_info, 6,
                          self.distintivo_modo, 6, self.distintivo_latenza, None,
-                         self._etichetta_canale("loro"), 6, self.misuratore_loro, 10,
-                         self._etichetta_canale("tu"), 6, self.misuratore_mio, 12,
+                         self._etichetta_canale("loro"), 4, self.misuratore_loro, 8,
+                         self.etichetta_tu, 4, self.misuratore_mio, 8,
                          self.pulsante_parla, 6, self.pulsante_impostazioni, 6, self.pulsante_chiudi):
             if elemento is None:
                 testata.addStretch(1)
@@ -1032,8 +1105,15 @@ class BarraSottotitoli(QWidget):
 
     def alterna_muto(self) -> None:
         # Non salvato nelle impostazioni: al riavvio si riparte sempre senza muto (lo stato resta visibile).
-        self.pulsante_muto.imposta(not self.pulsante_muto.acceso)
-        self.muto_scelto.emit(self.pulsante_muto.acceso)
+        muto = not self.pulsante_muto.acceso
+        self.pulsante_muto.imposta(muto)
+        self.misuratore_mio.imposta_muto(muto)
+        _tingi(self.etichetta_tu, QColor(ROSSO) if muto else colore(GRIGIO, 0.9))
+        suggerimento = ("Muto: il microfono resta acceso per i sottotitoli, ma nella call non va niente."
+                        if muto else "")
+        self.etichetta_tu.setToolTip(suggerimento)
+        self.misuratore_mio.setToolTip(suggerimento)
+        self.muto_scelto.emit(muto)
 
     def _parla_dal_pulsante(self, premuto: bool) -> None:
         self._aggiorna_pulsante_parla()
