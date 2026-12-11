@@ -1,5 +1,16 @@
 # Modifiche
 
+## 1.10.3 — 12 dicembre 2026: un avvio non riuscito non lascia niente aperto
+
+- **Difetto serio della 1.10.1 (privacy).** Se l'avvio falliva sul tasto per parlare (occupato da un'altra barra),
+  microfono, cavo virtuale e pipeline restavano aperti; il tentativo successivo ne apriva altri nello stesso
+  processo. Risultato: due catene insieme, ogni frase dell'interlocutore tradotta due volte e, peggio, la catena
+  vecchia continuava a mandare la tua voce nella call anche con «Diretta» spento. Ora:
+  - il tasto si registra per primo: se è occupato, l'audio non viene nemmeno aperto;
+  - qualunque errore durante l'avvio chiude tutto ciò che quel tentativo aveva aperto (tasto, audio, pipeline);
+  - prima di diventare «pronta» una catena nuova chiude quella vecchia, se ce n'è ancora una.
+- La 1.10.2 (non distribuita) è compresa qui.
+
 ## 1.10.2 — 12 dicembre 2026: installazione sopra una barra aperta, trascrizioni complete
 
 - **Una barra sola.** Con la barra della versione precedente ancora aperta, la nuova non riusciva a prendere il tasto

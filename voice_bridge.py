@@ -83,6 +83,11 @@ class Controllore(QObject):
         from vb.pipeline_traduzione_live import PipelineVoiceBridge
         from vb.tasto_windows_registerhotkey import crea_tasto
         orologio = None
+        # Quello che questo tentativo apre, per richiuderlo se non arriva in fondo. Dalla prova della 1.10.1: un
+        # avvio fallito sul tasto lasciava aperti microfono, cavo e pipeline; il tentativo dopo ne apriva altri e
+        # nello stesso processo giravano due catene (frasi tradotte due volte, e la vecchia mandava la tua voce
+        # nella call anche con «Diretta» spento).
+        aperti: dict = {"tasto": None, "audio": None, "pipeline": None}
         try:
             self.ponte.stato("spento")
             GUARDIA.configura(True, imp.indirizzo_ollama)  # chiuso finché i motori non sono decisi
@@ -102,6 +107,10 @@ class Controllore(QObject):
             if generazione != self._generazione:
                 log.info("avvio %d superato da uno più recente dopo Whisper: mi fermo", generazione)
                 return
+            # Il tasto per primo: se è occupato (per esempio da un'altra barra) si esce prima di aprire l'audio.
+            log.info("registro il tasto %s", imp.tasto_parla)
+            aperti["tasto"] = crea_tasto(imp.tasto_parla, self._parla, imp.modalita_tasto)
+            aperti["tasto"].avvia()
             orologio = threading.Timer(TEMPO_MASSIMO_AVVIO_S, self._controlla_tempo, args=(generazione,))
             orologio.daemon = True
             orologio.start()
@@ -113,31 +122,34 @@ class Controllore(QObject):
                          "sottofondo": imp.volume_sottofondo / 100 if imp.voce_sottofondo else 0.0}
             if imp.modalita_interprete:
                 # La call arriva dal secondo cavo virtuale e in cuffia suona il mixer (voce italiana + originale).
-                audio = AudioWindows(imp.microfono, imp.uscita_chiamata, imp.microfono_virtuale,
-                                     imp.cattura_loro, imp.uscita_cuffie, imp.volume_originale, **voce_live)
+                audio = aperti["audio"] = AudioWindows(
+                    imp.microfono, imp.uscita_chiamata, imp.microfono_virtuale,
+                    imp.cattura_loro, imp.uscita_cuffie, imp.volume_originale, **voce_live)
                 audio.on_errore = self.ponte.errore
                 interprete = {"sintesi_loro": getattr(motori, "sintesi_loro", None),
                               "sintesi_loro_riserva": getattr(motori, "sintesi_loro_riserva", None),
                               "riproduci_loro": audio.riproduci_cuffie}
                 self._scalda_voce(interprete["sintesi_loro"], imp.mia_lingua)
             else:
-                audio = AudioWindows(imp.microfono, imp.uscita_chiamata, imp.microfono_virtuale, **voce_live)
+                audio = aperti["audio"] = AudioWindows(imp.microfono, imp.uscita_chiamata,
+                                                       imp.microfono_virtuale, **voce_live)
             log.info("audio aperto; preparo la pipeline")
-            pipeline = PipelineVoiceBridge(
+            pipeline = aperti["pipeline"] = PipelineVoiceBridge(
                 imp, motori.riconoscitore, motori.traduttore, motori.sintesi, audio.riproduci,
                 mascheratore=motori.mascheratore, eventi=self.ponte, sintesi_riserva=motori.sintesi_riserva,
                 sottotitoli_parziali=motori.riconoscitore.dispositivo == "cuda", **interprete)
             if generazione != self._generazione:
                 orologio.cancel()
-                pipeline.chiudi()
+                self._rilascia(aperti)
                 return
             log.info("avvio la registrazione")
             audio.avvia(pipeline.audio_loro, pipeline.audio_mio)
-            log.info("registro il tasto %s", imp.tasto_parla)
-            tasto = crea_tasto(imp.tasto_parla, self._parla, imp.modalita_tasto)
-            tasto.avvia()
             orologio.cancel()
-            self.pipeline, self.audio, self.tasto = pipeline, audio, tasto
+            if self.pipeline is not None or self.audio is not None:  # mai due catene nello stesso processo
+                log.warning("c'era ancora una catena aperta: la chiudo")
+                self.ferma()
+            self.pipeline, self.audio, self.tasto = pipeline, audio, aperti["tasto"]
+            aperti = {}
             if self._lingue is not None:
                 pipeline.imp.mia_lingua, pipeline.imp.lingua_interlocutore = self._lingue
             if self._voce_diretta is not None:
@@ -156,6 +168,7 @@ class Controllore(QObject):
         except Exception as e:  # noqa: BLE001
             if orologio is not None:
                 orologio.cancel()
+            self._rilascia(aperti)
             from vb.cattura_audio_windows import MicrofonoAssente
             from vb.certificati import spiega_errore
             if isinstance(e, MicrofonoAssente):
@@ -181,6 +194,21 @@ class Controllore(QObject):
     def _riprova(self, imp: imp_mod.Impostazioni, generazione: int) -> None:
         if generazione == self._generazione and self.pipeline is None:
             self._prepara(imp, generazione)
+
+    @staticmethod
+    def _rilascia(aperti: dict) -> None:
+        """Chiude ciò che un avvio non riuscito aveva aperto, nell'ordine inverso (prima il tasto, poi l'audio
+        che scrive sul cavo, poi la pipeline). Un errore in chiusura non deve nascondere quello dell'avvio."""
+        for nome, metodo in (("tasto", "ferma"), ("audio", "ferma"), ("pipeline", "chiudi")):
+            parte = aperti.get(nome)
+            if parte is None:
+                continue
+            try:
+                getattr(parte, metodo)()
+                log.info("avvio non riuscito: chiuso %s", nome)
+            except Exception:  # noqa: BLE001
+                log.warning("chiusura di %s dopo un avvio non riuscito", nome, exc_info=True)
+        aperti.clear()
 
     @staticmethod
     def _scalda_voce(sintesi, lingua: str) -> None:
