@@ -258,6 +258,14 @@ class Controllore(QObject):
             self.audio.imposta_sottofondo(volume / 100 if acceso else 0.0)
         log.info("voce in sottofondo %s", "accesa" if acceso else "spenta")
 
+    @staticmethod
+    def imposta_muto(attivo: bool) -> None:
+        """Muto dalla barra: un solo interruttore per tutto il processo, nell'ultimo punto prima del cavo
+        (vb.interprete_cuffie.MUTO), quindi vale anche per un flusso rimasto aperto per errore."""
+        from vb.interprete_cuffie import MUTO
+        (MUTO.set if attivo else MUTO.clear)()
+        log.info("muto %s", "attivo" if attivo else "spento")
+
     def _conferma(self, id_frase: int, invia: bool) -> None:
         if self.pipeline:
             self.pipeline.conferma_frase(id_frase, invia)
@@ -330,6 +338,7 @@ def main() -> int:
     barra.voce_diretta_scelta.connect(lambda *_: imp_mod.salva(barra.impostazioni))
     barra.sottofondo_scelto.connect(controllore.imposta_sottofondo)
     barra.sottofondo_scelto.connect(lambda *_: imp_mod.salva(barra.impostazioni))
+    barra.muto_scelto.connect(controllore.imposta_muto)
     schermo = app.primaryScreen().availableGeometry()
     barra.adjustSize()
     barra.move(schermo.center().x() - barra.width() // 2, schermo.bottom() - barra.height() - 40)

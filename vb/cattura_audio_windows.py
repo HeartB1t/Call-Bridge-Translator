@@ -17,7 +17,7 @@ from collections.abc import Callable
 
 import numpy as np
 
-from .interprete_cuffie import FREQ_MIXER, Mixer, MixerCuffie, problemi_instradamento
+from .interprete_cuffie import FREQ_MIXER, MUTO, Mixer, MixerCuffie, problemi_instradamento
 from .segmentatore_vad import FREQ
 from .sintesi_vocale_motori import ricampiona
 
@@ -225,7 +225,8 @@ class AudioWindows:
     def avvia(self, on_loro: Callable[[np.ndarray], None], on_mio: Callable[[np.ndarray], None]) -> None:
         dal_microfono = None
         if self.mixer_cavo is not None:
-            self._cavo_thread = MixerCuffie(self.virtuale, self.mixer_cavo, self._errore_cuffie, nome="microfono-virtuale")
+            self._cavo_thread = MixerCuffie(self.virtuale, self.mixer_cavo, self._errore_cuffie, nome="microfono-virtuale",
+                                           verso_call=True)
             self._cavo_thread.start()
             dal_microfono = self.mixer_cavo.aggiungi_originale
         if self.interprete:
@@ -270,6 +271,8 @@ class AudioWindows:
                 time.sleep(0.05)
             while self.mixer_cavo.parla and time.monotonic() < limite:
                 time.sleep(0.02)
+            return
+        if MUTO.is_set():
             return
         dati = ricampiona(audio, sr, FREQ_DISPOSITIVO)
         dati = np.clip(dati, -1, 1)
