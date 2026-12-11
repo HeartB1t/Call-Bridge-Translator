@@ -286,3 +286,68 @@ class TestAvvioSenzaBlocchi(unittest.TestCase):
             self.assertTrue(attendi(lambda: errori))
         self.assertIn("bloccato", errori[0])
         self.assertTrue(any("thread" in r for r in registro.output))
+
+
+class TestAvvioFallitoRilasciaTutto(unittest.TestCase):
+    """Dalla prova della 1.10.1: tasto occupato -> avvio fallito, ma audio e pipeline restavano aperti; il
+    tentativo successivo apriva una seconda catena nello stesso processo (frasi doppie, «Diretta» spento solo
+    su una delle due)."""
+
+    def motori(self):
+        return SimpleNamespace(riconoscitore=STT(), traduttore=Traduttore(), sintesi=Sintesi(),
+                               sintesi_riserva=None, mascheratore=None, avvisi=[])
+
+    def avvia(self, audio_cls, tasto_cls):
+        for p in (mock.patch("vb.fabbrica_motori.costruisci", side_effect=lambda imp: self.motori()),
+                  mock.patch("vb.cattura_audio_windows.AudioWindows", audio_cls),
+                  mock.patch("vb.tasto_windows_registerhotkey.crea_tasto", tasto_cls)):
+            p.start()
+            self.addCleanup(p.stop)
+        ponte = PonteEventi()
+        errori = []
+        ponte.segnale_errore.connect(errori.append)
+        ctrl = voice_bridge.Controllore(ponte)
+        self.addCleanup(ctrl.ferma)
+        return ctrl, errori
+
+    def test_tasto_occupato_non_apre_l_audio(self):
+        aperti = []
+
+        class AudioContato(Audio):
+            def __init__(self, *a, **kw):
+                super().__init__(*a, **kw)
+                aperti.append(self)
+
+        class TastoOccupato(Tasto):
+            def avvia(self):
+                raise RuntimeError("La combinazione Ctrl+Space è già usata da un altro programma")
+
+        ctrl, errori = self.avvia(AudioContato, TastoOccupato)
+        with self.assertLogs("voicebridge", level="ERROR"):
+            ctrl.avvia(Impostazioni())
+            self.assertTrue(attendi(lambda: errori))
+        self.assertEqual(aperti, [], "con il tasto occupato non si apre né microfono né cavo")
+        self.assertIsNone(ctrl.pipeline)
+
+    def test_errore_dopo_l_audio_chiude_audio_pipeline_e_tasto(self):
+        fermati = []
+
+        class AudioCheSiRompe(Audio):
+            def avvia(self, on_loro, on_mio):
+                raise OSError("dispositivo sparito")
+
+            def ferma(self):
+                fermati.append("audio")
+
+        class TastoContato(Tasto):
+            def ferma(self):
+                fermati.append("tasto")
+
+        ctrl, errori = self.avvia(AudioCheSiRompe, TastoContato)
+        with mock.patch("vb.pipeline_traduzione_live.PipelineVoiceBridge.chiudi", autospec=True,
+                        side_effect=lambda self: fermati.append("pipeline")):
+            with self.assertLogs("voicebridge", level="ERROR"):
+                ctrl.avvia(Impostazioni())
+                self.assertTrue(attendi(lambda: errori))
+        self.assertEqual(fermati, ["tasto", "audio", "pipeline"])
+        self.assertIsNone(ctrl.audio)

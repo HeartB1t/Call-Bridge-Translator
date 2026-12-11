@@ -123,10 +123,10 @@ Tutti i comandi si lanciano da `voicebridge\` con il venv attivo (`.venv\Scripts
 15. **Setup (nuovo nella 1.7, beta).** Meglio in **Windows Sandbox** (Windows Pro: «Attiva/disattiva funzionalità
     Windows» › Sandbox), che è un Windows pulito come quello di un utente nuovo; la Sandbox non ha GPU né
     microfono, quindi lì si prova il percorso «solo processore» fino al passo 5.
-    1. Il setup è già compilato (`CallBridge-Setup-1.10.2.exe`, con NSIS: `installatore/compila_setup.sh 1.10.2 <cartella>`).
-       Controlla l'impronta: `Get-FileHash .\CallBridge-Setup-1.10.2.exe` deve dare quella del file `.sha256`.
+    1. Il setup è già compilato (`CallBridge-Setup-1.10.3.exe`, con NSIS: `installatore/compila_setup.sh 1.10.3 <cartella>`).
+       Controlla l'impronta: `Get-FileHash .\CallBridge-Setup-1.10.3.exe` deve dare quella del file `.sha256`.
        Non è firmato: SmartScreen avvisa, «Ulteriori informazioni» › «Esegui comunque».
-       Per vedere PowerShell in una sua finestra (solo collaudo): `.\CallBridge-Setup-1.10.2.exe /FINESTRA`.
+       Per vedere PowerShell in una sua finestra (solo collaudo): `.\CallBridge-Setup-1.10.3.exe /FINESTRA`.
     2. Copia il setup nella Sandbox e lancialo: annota ogni passo che non è chiaro, quanto dura il passo 4,
        e il contenuto di `%LOCALAPPDATA%\VoiceBridge\installazione.log`.
     3. Al passo 2 della configurazione premi «Installa VB-Cable»: deve scaricare, dire «firma valida» e aprire
