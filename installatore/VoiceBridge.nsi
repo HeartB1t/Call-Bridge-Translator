@@ -71,6 +71,13 @@ Section "Call Bridge (obbligatorio)" SecBase
     MessageBox MB_ICONSTOP "Call Bridge richiede Windows a 64 bit."
     Abort
   ${EndIf}
+  ; Una barra ancora aperta (anche di una versione vecchia) tiene il tasto per parlare e i file di Python:
+  ; la chiudo prima di copiare. Solo i processi del Python privato di questa cartella che eseguono voice_bridge.py.
+  Call TrovaPowerShell
+  System::Call 'Kernel32::SetEnvironmentVariable(t "CB_CARTELLA", t "$INSTDIR")'
+  DetailPrint "Chiudo Call Bridge se è aperto…"
+  nsExec::ExecToLog `"$PowerShell" -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -Command "Get-CimInstance Win32_Process | Where-Object { $$_.ExecutablePath -and $$_.ExecutablePath.StartsWith($$env:CB_CARTELLA + '\python\', [StringComparison]::OrdinalIgnoreCase) -and $$_.CommandLine -match 'voice_bridge\.py' } | ForEach-Object { Write-Output ('Chiudo la barra aperta (processo ' + $$_.ProcessId + ')'); Stop-Process -Id $$_.ProcessId -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 500 }"`
+  Pop $0
   SetOutPath "$INSTDIR"
   File /r "${SORGENTE}\*.*"
   WriteRegStr HKCU "Software\VoiceBridge" "Cartella" "$INSTDIR"
@@ -109,6 +116,14 @@ Var PowerShell
 ; ridirige a SysWOW64), dove nvidia-smi non c'è. Nella prova della 1.7.8 sulla RTX 3090: «Nessuna scheda NVIDIA»,
 ; CUDA non installato. Sysnative è la via che un programma a 32 bit usa per il PowerShell vero a 64 bit.
 Function TrovaPowerShell
+  StrCpy $PowerShell "$WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe"
+  ${If} ${RunningX64}
+  ${AndIf} ${FileExists} "$WINDIR\Sysnative\WindowsPowerShell\v1.0\powershell.exe"
+    StrCpy $PowerShell "$WINDIR\Sysnative\WindowsPowerShell\v1.0\powershell.exe"
+  ${EndIf}
+FunctionEnd
+
+Function un.TrovaPowerShell
   StrCpy $PowerShell "$WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe"
   ${If} ${RunningX64}
   ${AndIf} ${FileExists} "$WINDIR\Sysnative\WindowsPowerShell\v1.0\powershell.exe"
@@ -180,6 +195,10 @@ SectionEnd
 !insertmacro MUI_FUNCTION_DESCRIPTION_END
 
 Section "Uninstall"
+  Call un.TrovaPowerShell
+  System::Call 'Kernel32::SetEnvironmentVariable(t "CB_CARTELLA", t "$INSTDIR")'
+  nsExec::ExecToLog `"$PowerShell" -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -Command "Get-CimInstance Win32_Process | Where-Object { $$_.ExecutablePath -and $$_.ExecutablePath.StartsWith($$env:CB_CARTELLA + '\python\', [StringComparison]::OrdinalIgnoreCase) } | ForEach-Object { Stop-Process -Id $$_.ProcessId -Force -ErrorAction SilentlyContinue }"`
+  Pop $0
   ; Le impostazioni, il glossario e le voci scaricate in %APPDATA%\VoiceBridge restano: sono tuoi.
   Delete "$DESKTOP\${NOME}.lnk"
   RMDir /r "$SMPROGRAMS\${NOME}"

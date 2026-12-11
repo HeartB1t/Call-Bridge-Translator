@@ -20,7 +20,7 @@ Traduzione in tempo reale delle chiamate **Zoom, Teams e Meet**, italiano ↔ in
 
 ## Installazione con il setup (consigliata, dalla 1.7)
 
-Lancia `CallBridge-Setup-1.10.1.exe` (non serve l'amministratore) e premi Avanti. Il setup:
+Lancia `CallBridge-Setup-1.10.2.exe` (non serve l'amministratore) e premi Avanti. Il setup:
 
 1. copia Call Bridge in `%LOCALAPPDATA%\Programs\VoiceBridge`;
 2. installa un **Python 3.12 privato** (pacchetto ufficiale python.org, accettato solo con la firma della Python
@@ -42,7 +42,7 @@ Si rilancia quando vuoi dal menu Start: «Configura Call Bridge».
 
 Il setup **non contiene chiavi, password, trascrizioni né dati di nessuno**: parte in «solo locale», e le funzioni
 cloud (voce ElevenLabs, traduzione Claude) restano spente finché non le attivi tu con la tua chiave. Cosa contiene,
-cosa scarica e dove salva i dati: `LEGGIMI-PRIVACY.txt`. Per ricompilarlo: `installatore/compila_setup.sh 1.10.1 <cartella>`
+cosa scarica e dove salva i dati: `LEGGIMI-PRIVACY.txt`. Per ricompilarlo: `installatore/compila_setup.sh 1.10.2 <cartella>`
 (serve `makensis`, NSIS 3; funziona anche su Linux).
 
 **Senza scheda video si può usare**, più lento. Scelte automatiche:

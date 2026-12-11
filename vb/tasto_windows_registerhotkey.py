@@ -116,8 +116,9 @@ class TastoRegisterHotKey:
         user32, kernel32 = ctypes.windll.user32, ctypes.windll.kernel32
         self._id_thread = kernel32.GetCurrentThreadId()
         if not user32.RegisterHotKey(None, self.ID, self.mod | MOD_NOREPEAT, self.vk):
-            self._errore = (f"La combinazione {self.combinazione} è già usata da un altro programma: "
-                            f"scegline un'altra in Impostazioni › Audio")
+            self._errore = (f"La combinazione {self.combinazione} è già usata da un altro programma, spesso "
+                            f"un'altra finestra di Call Bridge ancora aperta (chiudila e riapri Call Bridge). "
+                            f"Altrimenti scegline un'altra in Impostazioni › Audio")
             self._pronto.set()
             return
         self._pronto.set()

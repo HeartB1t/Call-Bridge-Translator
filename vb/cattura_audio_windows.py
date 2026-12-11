@@ -50,7 +50,7 @@ class ContatoreBuchi:
                 return
             n, self._dall_ultimo, self._ultimo = self._dall_ultimo, 0, adesso
         log.warning("cattura audio: %d buchi (discontinuità) dall'ultimo avviso, %d in tutto. "
-                    "Se sono tanti: CPU sovraccarica o driver audio della VM.", n, self.totale)
+                    "Se sono tanti: CPU sovraccarica, driver audio o cuffie USB/wireless (prova un altro dispositivo).", n, self.totale)
 
 
 BUCHI = ContatoreBuchi()
