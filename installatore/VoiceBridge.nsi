@@ -65,6 +65,8 @@ VIAddVersionKey /LANG=1040 "LegalCopyright" "${NOME}"
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "Italian"
 
+Var PowerShell
+
 Section "Call Bridge (obbligatorio)" SecBase
   SectionIn RO
   ${IfNot} ${RunningX64}
@@ -109,8 +111,6 @@ Function .onInit
     !insertmacro SelectSection ${SecDesktop}
   ${EndIf}
 FunctionEnd
-
-Var PowerShell
 
 ; Il setup (NSIS) è a 32 bit: «powershell.exe» sarebbe quello a 32 bit e Windows gli nasconde System32 (lo
 ; ridirige a SysWOW64), dove nvidia-smi non c'è. Nella prova della 1.7.8 sulla RTX 3090: «Nessuna scheda NVIDIA»,
