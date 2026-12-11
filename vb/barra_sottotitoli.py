@@ -579,7 +579,7 @@ class BarraSottotitoli(QWidget):
         # Le finestre Tool non chiudono l'app quando spariscono: questa è la finestra principale, quindi sì.
         self.setAttribute(Qt.WidgetAttribute.WA_QuitOnClose)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.setWindowTitle("Voice Bridge")
+        self.setWindowTitle("Call Bridge")
         self.setStyleSheet(STILE_SUGGERIMENTO)
         self.setFixedWidth(self.LARGHEZZA)
 
@@ -612,7 +612,7 @@ class BarraSottotitoli(QWidget):
         self.pulsante_parla.tenuto.connect(self._parla_dal_pulsante)
         self.pulsante_impostazioni = PulsanteIcona("ingranaggio", "Impostazioni")
         self.pulsante_impostazioni.clicked.connect(self.apri_impostazioni)
-        self.pulsante_chiudi = PulsanteIcona("chiusura", "Chiudi Voice Bridge")
+        self.pulsante_chiudi = PulsanteIcona("chiusura", "Chiudi Call Bridge")
         self.pulsante_chiudi.clicked.connect(self.close)
 
         self.riga_loro = _riga_testo()

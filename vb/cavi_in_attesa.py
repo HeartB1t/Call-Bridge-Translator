@@ -115,4 +115,4 @@ def messaggio_senza_cavo(_file_stato: Path | None = None, _avvio: float | None =
         return ("Sottotitoli attivi. La tua voce tradotta arriverà nella call dopo il riavvio del PC: VB-Cable è "
                 "già installato, Windows lo mostra solo dopo il riavvio.")
     return ("Sottotitoli attivi. Per mandare la tua voce tradotta nella call manca il cavo VB-Cable: riapri "
-            "«Configura Voice Bridge» dal menu Start, passo 2, e premi «Installa VB-Cable».")
+            "«Configura Call Bridge» dal menu Start, passo 2, e premi «Installa VB-Cable».")

@@ -2,7 +2,7 @@
   Installa un cavo audio virtuale di VB-Audio (va lanciato come amministratore: lo fa la configurazione guidata).
 
     installa_driver.ps1 -Componente vbcable     # VB-Cable: la tua voce tradotta entra nella call
-    installa_driver.ps1 -Componente hificable   # Hi-Fi Cable: la call arriva a Voice Bridge (modalità interprete)
+    installa_driver.ps1 -Componente hificable   # Hi-Fi Cable: la call arriva a Call Bridge (modalità interprete)
 
   I driver non si possono ridistribuire dentro il nostro setup (licenza VB-Audio, donationware): si scaricano dal
   sito ufficiale e si accettano solo con la firma digitale di VB-Audio.

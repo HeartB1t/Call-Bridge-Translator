@@ -191,7 +191,7 @@ def scarica_file(url: str, destinazione: Path, etichetta: str, avanzamento=None,
         trovata = impronta(parziale)
         if trovata != (attesa or dichiarata):
             parziale.unlink(missing_ok=True)
-            chi = "registrata in Voice Bridge" if attesa else "dichiarata dal sito"
+            chi = "registrata in Call Bridge" if attesa else "dichiarata dal sito"
             raise ErroreScaricamento(f"{etichetta}: l'impronta SHA-256 non è quella {chi}: file scartato.")
     parziale.replace(destinazione)
     return destinazione

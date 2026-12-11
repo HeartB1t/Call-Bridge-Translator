@@ -1,7 +1,7 @@
 """Cifratura del campione vocale con DPAPI di Windows: legata al tuo account, nessuna chiave da gestire.
 
 Il file WAV originale viene importato e cifrato in %APPDATA%\\VoiceBridge\\campione_voce.dpapi;
-da quel momento Voice Bridge non usa più il file in chiaro (cancellalo tu, se vuoi).
+da quel momento Call Bridge non usa più il file in chiaro (cancellalo tu, se vuoi).
 Copiato su un altro PC o letto da un altro utente, il file cifrato è inutilizzabile.
 """
 from __future__ import annotations
@@ -40,7 +40,7 @@ def _chiama(funzione: str, dati: bytes) -> bytes:
     entropia = BLOB(len(ENTROPIA), ctypes.cast(buf_ent, ctypes.POINTER(ctypes.c_char)))
     uscita = BLOB()
     if funzione == "cifra":
-        ok = crypt32.CryptProtectData(ctypes.byref(ingresso), "Voice Bridge", ctypes.byref(entropia),
+        ok = crypt32.CryptProtectData(ctypes.byref(ingresso), "Call Bridge", ctypes.byref(entropia),
                                       None, None, _UI_VIETATA, ctypes.byref(uscita))
     else:
         ok = crypt32.CryptUnprotectData(ctypes.byref(ingresso), None, ctypes.byref(entropia),

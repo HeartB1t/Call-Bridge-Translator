@@ -30,7 +30,7 @@ def usa_certificati_di_sistema() -> bool:
     return True
 
 
-FIREWALL = ("Il firewall di Windows blocca Voice Bridge verso Internet (la regola «solo locale» che puoi scegliere "
+FIREWALL = ("Il firewall di Windows blocca Call Bridge verso Internet (la regola «solo locale» che puoi scegliere "
             "nel setup). Per scaricare o usare i servizi cloud va tolta: rilancia il setup senza la spunta sul "
             "firewall (Windows ti chiede il permesso).")
 
@@ -50,9 +50,9 @@ def spiega_errore(errore: BaseException) -> str:
                                 "timed out", "Connection refused", "Network is unreachable", "10060", "10061")):
         return "Non riesco a raggiungere il sito: controlla che il PC sia collegato a internet e riprova."
     if "bloccat" in testo.lower() and "guardia" in testo.lower():
-        return "La guardia di rete di Voice Bridge ha bloccato la connessione (solo locale)."
+        return "La guardia di rete di Call Bridge ha bloccato la connessione (solo locale)."
     # Mai «RuntimeError: …» all'utente: il dettaglio tecnico va nel registro, a video solo il messaggio.
     messaggio = str(errore).strip() or "errore imprevisto"
     if re.search(r"0x[0-9A-Fa-f]{8}|Traceback|File \"", messaggio):
-        return "Errore imprevisto: i dettagli sono nel registro di Voice Bridge."
+        return "Errore imprevisto: i dettagli sono nel registro di Call Bridge."
     return messaggio[:300]

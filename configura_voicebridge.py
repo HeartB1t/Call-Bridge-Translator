@@ -1,4 +1,4 @@
-"""Configurazione guidata di Voice Bridge: l'ultimo passo del setup.exe, e si può rilanciare quando si vuole.
+"""Configurazione guidata di Call Bridge: l'ultimo passo del setup.exe, e si può rilanciare quando si vuole.
 
     python configura_voicebridge.py
 
@@ -11,7 +11,7 @@ Sette passi, ognuno con un consiglio già scelto (basta premere Avanti):
  6. Zoom, Teams, Meet  cosa scegliere nell'app, con i nomi dei dispositivi di questo PC
  7. Fatto              salva e avvia
 
-La rete serve solo qui (scaricamenti). Voice Bridge resta in «solo locale»: la configurazione non lo cambia.
+La rete serve solo qui (scaricamenti). Call Bridge resta in «solo locale»: la configurazione non lo cambia.
 """
 from __future__ import annotations
 
@@ -189,7 +189,7 @@ class PaginaCavi(Pagina):
     def __init__(self):
         super().__init__("2. Cavi audio virtuali",
                          "Servono due «cavi» gratuiti di VB-Audio: uno porta la tua voce tradotta nella call, "
-                         "l'altro porta la call a Voice Bridge (per sentirla in italiano).")
+                         "l'altro porta la call a Call Bridge (per sentirla in italiano).")
         self.primo = _nota()
         self.pulsante_primo = QPushButton("Installa VB-Cable")
         self.pulsante_primo.clicked.connect(lambda: self._installa("vbcable"))
@@ -288,7 +288,7 @@ class PaginaCavi(Pagina):
             self.aggiorna()
             return
         if sys.platform != "win32" or not INSTALLA_DRIVER.is_file():
-            self.esito.setText("Qui l'installazione automatica non è disponibile: rilancia il setup di Voice Bridge.")
+            self.esito.setText("Qui l'installazione automatica non è disponibile: rilancia il setup di Call Bridge.")
             return
         self.pulsante_primo.setEnabled(False)
         self.pulsante_secondo.setEnabled(False)
@@ -357,7 +357,7 @@ class PaginaCavi(Pagina):
         if risposta != QMessageBox.StandardButton.Yes:
             return
         riprendi_dopo_riavvio()
-        subprocess.Popen(["shutdown", "/r", "/t", "10", "/c", "Voice Bridge: riavvio per i cavi audio"],
+        subprocess.Popen(["shutdown", "/r", "/t", "10", "/c", "Call Bridge: riavvio per i cavi audio"],
                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         self.guida.reject()
 
@@ -419,12 +419,12 @@ def _nel_registro(titolo: str, *testi: str) -> None:
 
 
 def togli_regola_firewall(avanza) -> bool:
-    """Toglie la regola «solo locale» di Voice Bridge (serve l'amministratore: Windows chiede il permesso).
+    """Toglie la regola «solo locale» di Call Bridge (serve l'amministratore: Windows chiede il permesso).
     True se tolta."""
     script = CARTELLA / "regole_firewall_voicebridge.ps1"
     if sys.platform != "win32" or not script.is_file():
         return False
-    avanza("Il firewall di Windows blocca lo scaricamento (regola «solo locale» di Voice Bridge): la tolgo. "
+    avanza("Il firewall di Windows blocca lo scaricamento (regola «solo locale» di Call Bridge): la tolgo. "
            "Windows ti chiede il permesso: rispondi Sì.")
     comando = ["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command",
                f"try {{ $p = Start-Process powershell -Verb RunAs -WindowStyle Hidden -PassThru -ArgumentList "
@@ -446,7 +446,7 @@ def installa_librerie_cuda(avanza) -> str:
     if python.name.lower() == "pythonw.exe":
         python = python.with_name("python.exe")
     if not elenco.is_file():
-        raise RuntimeError("manca requirements-cuda.lock: rilancia il setup di Voice Bridge.")
+        raise RuntimeError("manca requirements-cuda.lock: rilancia il setup di Call Bridge.")
     avanza("La scheda video NVIDIA c'è ma mancano le sue librerie CUDA: le scarico e le installo (circa 1 GB, "
            "qualche minuto)…")
     comando = [str(python), "-m", "pip", "install", "--disable-pip-version-check", "--no-warn-script-location",
@@ -479,7 +479,7 @@ def installa_ollama(avanza) -> str:
     """Solo il passo 4 di installa_dipendenze.ps1 (scarica, verifica la firma «Ollama», installa per l'utente),
     nascosto e senza amministratore."""
     if sys.platform != "win32" or not INSTALLA_DIPENDENZE.is_file():
-        raise RuntimeError("qui l'installazione automatica non è disponibile: rilancia il setup di Voice Bridge.")
+        raise RuntimeError("qui l'installazione automatica non è disponibile: rilancia il setup di Call Bridge.")
     avanza("Scarico Ollama, verifico la firma e lo installo (qualche minuto)…")
     comando = ["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden",
                "-File", str(INSTALLA_DIPENDENZE), "-Cartella", str(CARTELLA), "-SoloOllama"]
@@ -637,7 +637,7 @@ class PaginaOllama(Pagina):
         self.corpo.addWidget(self.barra)
         self.corpo.addWidget(self.dettaglio)
         self.corpo.addWidget(_nota("Ollama parte da solo all'accensione del PC (icona vicino all'orologio). "
-                                   "Se lo chiudi, Voice Bridge non può tradurre."))
+                                   "Se lo chiudi, Call Bridge non può tradurre."))
         self.corpo.addStretch(1)
         self._stato = ""
 
@@ -841,7 +841,7 @@ class PaginaVideochiamata(Pagina):
         manca = g.proposta.manca_secondo_cavo
         self.perche_spenta.setText("La casella è spenta perché manca il secondo cavo (Hi-Fi Cable). Per accenderla: "
                                    "torna al passo 2, premi «Installa Hi-Fi Cable» (e riavvia se lo chiede), poi "
-                                   "torna qui. Senza, Voice Bridge funziona lo stesso: traduce solo la tua voce."
+                                   "torna qui. Senza, Call Bridge funziona lo stesso: traduce solo la tua voce."
                                    if manca else "")
         self.perche_spenta.setVisible(manca)
         self.vai_ai_cavi.setVisible(manca)
@@ -864,19 +864,19 @@ class PaginaVideochiamata(Pagina):
 
 class PaginaFine(Pagina):
     def __init__(self):
-        super().__init__("7. Riepilogo", "Salvo le impostazioni. Voice Bridge resta in «solo locale»: niente esce dal PC.")
+        super().__init__("7. Riepilogo", "Salvo le impostazioni. Call Bridge resta in «solo locale»: niente esce dal PC.")
         self.mancanze = _nota("", AMBRA)
         self.corpo.addWidget(self.mancanze)
         self.riepilogo = _nota("", TESTO)
-        self.avvia = Casella("Avvia Voice Bridge adesso", True)
+        self.avvia = Casella("Avvia Call Bridge adesso", True)
         self.corpo.addWidget(self.riepilogo)
         self.corpo.addWidget(self.avvia)
         self.corpo.addWidget(_nota(
             "Voce clonata ElevenLabs o traduzione con Claude: si attivano dopo, in ⚙ Impostazioni, togliendo "
             "«Solo locale» nella scheda Privacy (poi Salva e riapri). Con «Solo locale» acceso l'elenco delle voci "
-            "ElevenLabs resta vuoto apposta: Voice Bridge non contatta nessun servizio esterno."))
+            "ElevenLabs resta vuoto apposta: Call Bridge non contatta nessun servizio esterno."))
         self.corpo.addWidget(_nota("Puoi rilanciare questa configurazione quando vuoi dal menu Start: "
-                                   "«Configura Voice Bridge». Tasto per parlare: Ctrl+Spazio."))
+                                   "«Configura Call Bridge». Tasto per parlare: Ctrl+Spazio."))
         self.corpo.addStretch(1)
 
     def initializePage(self):
@@ -904,8 +904,8 @@ class PaginaFine(Pagina):
             manca.append("le voci e Whisper (riconoscimento vocale): passo 5, premi Scarica")
         if manca:
             self.titolo_passo.setText("7. Quasi fatto: manca qualcosa")
-            self.mancanze.setText("Prima di usare Voice Bridge manca:\n• " + "\n• ".join(manca) +
-                                  "\nPuoi salvare adesso e finire dopo: rilancia «Configura Voice Bridge» dal menu Start.")
+            self.mancanze.setText("Prima di usare Call Bridge manca:\n• " + "\n• ".join(manca) +
+                                  "\nPuoi salvare adesso e finire dopo: rilancia «Configura Call Bridge» dal menu Start.")
         else:
             self.titolo_passo.setText("7. Fatto: tutto pronto")
             self.mancanze.setText("")
@@ -917,7 +917,7 @@ class ConfigurazioneGuidata(QWizard):
 
     def __init__(self, pc=None, dispositivi=None):
         super().__init__()
-        self.setWindowTitle("Configura Voice Bridge")
+        self.setWindowTitle("Configura Call Bridge")
         # ClassicStyle: niente intestazione bianca né freccia Aero; colori espliciti per tutta la finestra e per i
         # pulsanti disattivati (prima testo scuro su fondo scuro).
         self.setWizardStyle(QWizard.WizardStyle.ClassicStyle)

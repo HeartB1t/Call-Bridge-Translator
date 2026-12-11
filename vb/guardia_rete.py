@@ -138,7 +138,7 @@ class GuardiaRete:
         host = HOST_PROVIDER[provider]
         if self._originali and self.modalita == "solo_locale":
             self._annota(host, None, False, "elenco dalle impostazioni: modalità solo_locale")
-            raise ConnessioneBloccata(f"Voice Bridge: {host} bloccato (modalità solo_locale)")
+            raise ConnessioneBloccata(f"Call Bridge: {host} bloccato (modalità solo_locale)")
         with self._lock:
             self._provisori[host] = self._provisori.get(host, 0) + 1
         try:
@@ -172,7 +172,7 @@ class GuardiaRete:
             ok, motivo = guardia.permesso_host(nome)
             if not ok:
                 guardia._annota(nome, port, False, "DNS: " + motivo)
-                raise socket.gaierror(socket.EAI_NONAME, f"Voice Bridge: {nome} bloccato ({motivo})")
+                raise socket.gaierror(socket.EAI_NONAME, f"Call Bridge: {nome} bloccato ({motivo})")
             risultati = orig_getaddrinfo(host, port, *a, **k)
             with guardia._lock:
                 guardia._ip_risolti.update(r[4][0] for r in risultati)
@@ -185,7 +185,7 @@ class GuardiaRete:
             ok, motivo = guardia.permesso_ip(ip)
             guardia._annota(ip, porta, ok, motivo)
             if not ok:
-                raise ConnessioneBloccata(f"Voice Bridge: connessione verso {ip}:{porta} bloccata ({motivo})")
+                raise ConnessioneBloccata(f"Call Bridge: connessione verso {ip}:{porta} bloccata ({motivo})")
 
         def connect(sock, indirizzo):
             _verifica(sock, indirizzo)
@@ -210,7 +210,7 @@ class GuardiaRete:
                 ok, _ = guardia.permesso_ip(host)
             guardia._annota(host, None, ok, "via proxy: " + motivo)
             if not ok:
-                raise ConnessioneBloccata(f"Voice Bridge: richiesta via proxy verso {host} bloccata ({motivo})")
+                raise ConnessioneBloccata(f"Call Bridge: richiesta via proxy verso {host} bloccata ({motivo})")
 
         def send(sock, dati, *a):
             _verifica_richiesta(sock, dati)
@@ -241,7 +241,7 @@ class GuardiaRete:
         os.environ["no_proxy"] = "*"  # su Windows è la stessa variabile, su Linux/Mac serve anche minuscola
         trovati = [k for k in self._ambiente_proxy if k.lower() != "no_proxy"]
         if trovati:
-            log.warning("proxy disattivati per Voice Bridge: %s", ", ".join(sorted(trovati)))
+            log.warning("proxy disattivati per Call Bridge: %s", ", ".join(sorted(trovati)))
 
     def disinstalla(self) -> None:
         if self._originali:

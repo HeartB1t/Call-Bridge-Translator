@@ -1,4 +1,4 @@
-"""Voice Bridge — traduzione in tempo reale delle chiamate Zoom/Teams/Meet.
+"""Call Bridge — traduzione in tempo reale delle chiamate Zoom/Teams/Meet.
 
 Avvio:  python voice_bridge.py
 """
@@ -67,7 +67,7 @@ class Controllore(QObject):
             log.error("avvio %d non finito in %.0f s dopo Whisper: stato dei thread qui sotto", generazione,
                       TEMPO_MASSIMO_AVVIO_S)
             _scrivi_stato_thread()
-            self.ponte.errore("L'avvio si è bloccato mentre apriva microfono e cuffie. Chiudi Voice Bridge (X) e "
+            self.ponte.errore("L'avvio si è bloccato mentre apriva microfono e cuffie. Chiudi Call Bridge (X) e "
                               "riaprilo; se succede ancora, scollega e ricollega le cuffie oppure riavvia il PC.")
             self.ponte.stato("errore")
 
@@ -159,7 +159,7 @@ class Controllore(QObject):
             if motivo and motivo[-1] not in ".!?…»":
                 motivo += "."
             self.ponte.errore(f"Avvio non riuscito. {motivo} "
-                              "Per sistemarlo riapri «Configura Voice Bridge» dal menu Start.")
+                              "Per sistemarlo riapri «Configura Call Bridge» dal menu Start.")
             self.ponte.stato("errore")
 
     def _riprova(self, imp: imp_mod.Impostazioni, generazione: int) -> None:
@@ -217,7 +217,7 @@ def main() -> int:
     configura_log()
     GUARDIA.installa()  # prima di qualsiasi altra cosa: da qui in poi ogni connessione passa dalla guardia
     app = QApplication(sys.argv)
-    app.setApplicationName("Voice Bridge")
+    app.setApplicationName("Call Bridge")
     prepara_applicazione(app)
     imp = imp_mod.carica()
     ponte = PonteEventi()

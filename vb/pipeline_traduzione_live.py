@@ -1,4 +1,4 @@
-"""Il motore di Voice Bridge: due corsie in parallelo.
+"""Il motore di Call Bridge: due corsie in parallelo.
 
 Corsia "loro":  audio della call -> frasi (VAD) -> Whisper -> traduzione -> sottotitoli sulla barra.
 Corsia "mio":   push-to-talk -> Whisper -> [mascheramento] -> traduzione in streaming, frase per frase

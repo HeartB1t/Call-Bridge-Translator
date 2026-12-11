@@ -29,7 +29,7 @@ RADICE = Path(__file__).resolve().parent.parent
 
 
 def _leggi_argomenti() -> argparse.Namespace:
-    analizzatore = argparse.ArgumentParser(description="Demo dell'interfaccia in tempo reale di Voice Bridge")
+    analizzatore = argparse.ArgumentParser(description="Demo dell'interfaccia in tempo reale di Call Bridge")
     analizzatore.add_argument("--screenshot", metavar="DIR", help="salva le schermate in DIR ed esce, senza aprire finestre")
     analizzatore.add_argument("--durata", metavar="SECONDI", type=float, default=0.0,
                               help="chiude da sola la demo dal vivo dopo tanti secondi")
@@ -457,7 +457,7 @@ class Demo(QObject):
 def main() -> int:
     signal.signal(signal.SIGINT, signal.SIG_DFL)
     app = QApplication(sys.argv[:1])
-    app.setApplicationName("Voice Bridge — demo")
+    app.setApplicationName("Call Bridge — demo")
     prepara_applicazione(app)
     cartella = Path(ARGOMENTI.screenshot).resolve() if ARGOMENTI.screenshot else None
     demo = Demo(app, cartella)

@@ -1492,7 +1492,7 @@ class TestAudioETasto(ProvaFinestra):
         riga_modalita = griglia.getItemPosition(griglia.indexOf(tendina))[0]
         self.assertGreater(riga_modalita, riga_tasto)
         self.assertEqual(griglia.getItemPosition(griglia.indexOf(etichette["Modalità tasto"]))[0], riga_modalita)
-        nota = etichette["Il tasto è registrato con l'API ufficiale di Windows: Voice Bridge non vede mai gli altri tasti."]
+        nota = etichette["Il tasto è registrato con l'API ufficiale di Windows: Call Bridge non vede mai gli altri tasti."]
         self.assertEqual(nota.objectName(), "aiuto")
         self.assertGreater(griglia.getItemPosition(griglia.indexOf(nota))[0], riga_modalita)
         tra_i_due = [griglia.itemAtPosition(r, 1).widget() for r in range(riga_tasto + 1, riga_modalita)
