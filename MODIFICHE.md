@@ -1,5 +1,21 @@
 # Modifiche
 
+## 1.10.1 — 12 dicembre 2026: difetti della prova della 1.10.0 con l'interlocutrice simulata
+
+- **Contesto del traduttore separato per lingua.** Le ultime frasi dell'interlocutore facevano da contesto anche alle
+  tue: in una frase corta il modello traduceva la riga di contesto («Perfetto. Facciamo da capo…» uscito come tua
+  traduzione, e nelle trascrizioni sotto la riga «tu»). È lo stesso meccanismo dei saluti e nomi aggiunti.
+- **Traduzione rimasta nella lingua di partenza** (italiano ↔ inglese): la frase non va nella call, aspetta Invia o
+  Scarta con «la traduzione sembra ancora in Italiano».
+- **Numeri con i punti** («version 3.4.» e poi «3.2.1.»): una frase che finisce con un numero puntato aspetta il
+  pezzo dopo (0,9 s) invece di partire da sola.
+- **Eco del contesto in Whisper**: tolte dalla trascrizione dell'interlocutore le sequenze di 4+ parole copiate dalle
+  sue frasi precedenti e le ripetizioni immediate di 3+ parole («I can help you … I can help you»).
+- **Ollama spento**: messaggio chiaro una volta ogni 30 s («Ollama non risponde: avvialo dal menu Start»), niente
+  nome di eccezione, niente stato di errore appeso; riparte da solo.
+- Glossario: «console» (anche «consolle»), dashboard, agent, policy suggeriti a Whisper («console» era stata capita
+  «toilet»).
+
 ## 1.10.0 — 11 dicembre 2026: tutte le lingue di Whisper, a livelli dichiarati
 
 - **100 lingue** selezionabili (tutte quelle che Whisper riconosce), in Impostazioni › Lingue e nella configurazione

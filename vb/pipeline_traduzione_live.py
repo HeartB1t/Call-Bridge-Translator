@@ -15,9 +15,12 @@ from __future__ import annotations
 import itertools
 import logging
 import queue
+import re
 import threading
 import time
+import urllib.error
 from collections import deque
+from dataclasses import replace
 from collections.abc import Callable, Iterable, Iterator
 
 import numpy as np
@@ -52,6 +55,53 @@ _PAROLE_SOSPESE = {
 }
 
 
+_NUMERO_COI_PUNTI_IN_FONDO = re.compile(r"\d+\.\d+\.$|\b(?:version|versione|v|build|release)\s*\d+\.$", re.I)
+
+
+def togli_eco_del_contesto(testo: str, contesto: str, minimo: int = 4) -> str:
+    """Whisper a volte riscrive un pezzo del prompt (le frasi già sentite) dentro la frase nuova: «I can help you the
+    exact version number? I can help you without…». Toglie ogni sequenza di almeno `minimo` parole identica a una del
+    contesto, e una ripetizione immediata di 3+ parole («I can help you I can help you»)."""
+    parole = testo.split()
+    if not parole:
+        return testo
+    norma = lambda p: re.sub(r"[^\w]", "", p.lower())  # noqa: E731
+    gia = [norma(p) for p in contesto.split()]
+    seq = {tuple(gia[i:i + minimo]) for i in range(len(gia) - minimo + 1)} if len(gia) >= minimo else set()
+    chiavi = [norma(p) for p in parole]
+    via = [False] * len(parole)
+    for i in range(len(parole) - minimo + 1):
+        if tuple(chiavi[i:i + minimo]) in seq:
+            for j in range(i, i + minimo):
+                via[j] = True
+    if all(via):
+        return testo   # tutta la frase uguale a una già detta: la ripete davvero, si lascia
+    parole = [p for p, v in zip(parole, via) if not v]
+    chiavi = [k for k, v in zip(chiavi, via) if not v]
+    for n in range(8, 2, -1):
+        i = 0
+        while i + 2 * n <= len(parole):
+            if chiavi[i:i + n] == chiavi[i + n:i + 2 * n] and any(chiavi[i:i + n]):
+                del parole[i + n:i + 2 * n]
+                del chiavi[i + n:i + 2 * n]
+            else:
+                i += 1
+    return " ".join(parole)
+
+
+def lingua_sbagliata(frase: str, da: str, a: str) -> bool:
+    """True se la «traduzione» è rimasta nella lingua di partenza (il modello ha ripetuto o tradotto il contesto
+    al contrario). Si contano le parole grammaticali tipiche di ciascuna lingua; serve solo dove le conosciamo."""
+    if da == a or da not in _PAROLE_SOSPESE or a not in _PAROLE_SOSPESE:
+        return False
+    proprie_da = _PAROLE_SOSPESE[da] - _PAROLE_SOSPESE[a]
+    proprie_a = _PAROLE_SOSPESE[a] - _PAROLE_SOSPESE[da]
+    parole = re.findall(r"[^\W\d_]+", frase.lower())
+    n_da = sum(p in proprie_da for p in parole)
+    n_a = sum(p in proprie_a for p in parole)
+    return n_da >= 3 and n_da > 2 * n_a
+
+
 def frase_incompleta(testo: str, lingua: str) -> bool:
     """True se la trascrizione sembra tagliata a metà: parola troncata ("sp-"), puntini, nessuna punteggiatura
     finale, oppure ultima parola che non chiude mai una frase (articolo, preposizione, congiunzione…)."""
@@ -61,6 +111,9 @@ def frase_incompleta(testo: str, lingua: str) -> bool:
     if testo.endswith(("-", "...", "…", ",", ";", ":")):
         return True
     if testo[-1] not in ".?!\"'»)":
+        return True
+    if _NUMERO_COI_PUNTI_IN_FONDO.search(testo):
+        # «version 3.4.» e poi «3.2.1.»: Whisper ha chiuso dentro un numero con i punti (prova con l'interlocutrice simulata, 1.10.0)
         return True
     ultima = testo.rstrip(".?!\"'») ").rsplit(maxsplit=1)[-1].lower().strip("\"'«(")
     return ultima in _PAROLE_SOSPESE.get(lingua, set())
@@ -113,13 +166,17 @@ class PipelineVoiceBridge:
         self._pre_roll: deque = deque(maxlen=20)
         self._lock = threading.Lock()
         self.metriche: list[dict] = []
-        self._senza_voce: set[str] = set()   # lingue per cui si è già avvisato che manca la voce
+        self._senza_voce: set[str] = set()
+        self._ultimo_avviso_ollama = 0.0   # lingue per cui si è già avvisato che manca la voce
         self._lavoro_loro = self._lavoro_mio = self._sintetizzo = self._riproduco = False
         self._ultimo_avviso_saturo = -1e9
         # Le ultime frasi della call (originali, tutte e due le corsie): al traduttore come contesto, così una frase
         # corta ("Not yet, I'll do it now") si traduce sapendo di cosa si parla. Mai col mascheramento attivo:
         # il contesto non passa dal mascheratore e andrebbe al cloud in chiaro.
-        self._contesto: deque[str] = deque(maxlen=3)
+        # Contesto per il traduttore, una coda per lingua di partenza (1.10.1): mescolare le frasi dell'interlocutore e le tue
+        # faceva tradurre al modello la riga di contesto al posto della tua frase («Perfetto. Facciamo da capo…»
+        # uscito come tua traduzione), lo stesso meccanismo dei saluti e nomi aggiunti.
+        self._contesti: dict[str, deque[str]] = {}
         self._detto_loro: deque[str] = deque(maxlen=2)  # ultime frasi dell'interlocutore: contesto per Whisper
         self._sospeso: tuple | None = None  # (audio, trascrizione, t0) di una frase rimasta a metà
         # Voce della corsia "loro": solo con la modalità accesa E con voce e uscita a disposizione.
@@ -222,12 +279,13 @@ class PipelineVoiceBridge:
 
     def _flusso(self, protetto: str, da: str, a: str) -> Iterable[str]:
         """La traduzione in streaming, col contesto delle ultime frasi se il motore lo accetta."""
-        if getattr(self.traduttore, "usa_contesto", False) and not self.maschera_attiva and self._contesto:
-            return self.traduttore.traduci_stream(protetto, da, a, contesto=list(self._contesto))
+        contesto = self._contesti.get(da)
+        if getattr(self.traduttore, "usa_contesto", False) and not self.maschera_attiva and contesto:
+            return self.traduttore.traduci_stream(protetto, da, a, contesto=list(contesto))
         return self.traduttore.traduci_stream(protetto, da, a)
 
-    def _ricorda(self, originale: str) -> None:
-        self._contesto.append(originale.strip())
+    def _ricorda(self, originale: str, lingua: str) -> None:
+        self._contesti.setdefault(lingua, deque(maxlen=3)).append(originale.strip())
 
     def _traduzione_progressiva(self, testo: str, da: str, a: str) -> Iterator[str]:
         """Per i sottotitoli: il testo tradotto finora, già con i dati originali rimessi."""
@@ -292,7 +350,14 @@ class PipelineVoiceBridge:
             try:
                 self._stato_loro("riconoscimento" if definitivo else "ascolto_loro")
                 lingua = None if self.imp.rileva_lingua_auto else self.imp.lingua_interlocutore
-                tr = self.stt.trascrivi(audio, lingua, filtra_silenzio=True, contesto=" ".join(self._detto_loro))
+                contesto = " ".join(self._detto_loro)
+                tr = self.stt.trascrivi(audio, lingua, filtra_silenzio=True, contesto=contesto)
+                if tr.testo and contesto:
+                    pulito = togli_eco_del_contesto(tr.testo, contesto)
+                    if pulito != tr.testo:
+                        log.info("tolta dalla trascrizione un'eco del contesto (%d → %d caratteri)",
+                                 len(tr.testo), len(pulito))
+                        tr = replace(tr, testo=pulito)
                 if not tr.testo:
                     continue
                 if (definitivo and tr.lingua != self.imp.mia_lingua and len(audio) < UNIONE_MAX_S * FREQ
@@ -320,7 +385,7 @@ class PipelineVoiceBridge:
                 self.eventi.sottotitolo_loro(ultimo, tr.testo, False)
         self.eventi.sottotitolo_loro(ultimo, tr.testo, definitivo)
         if definitivo:
-            self._ricorda(tr.testo)
+            self._ricorda(tr.testo, tr.lingua)
             self._detto_loro.append(tr.testo.strip())
         if definitivo and self.trascrizioni:
             self.trascrizioni.scrivi("loro", tr.testo, ultimo)
@@ -434,6 +499,15 @@ class PipelineVoiceBridge:
                     if conferma:
                         tradotte.append(frase)
                         continue
+                    if lingua_sbagliata(frase, da, a):
+                        # Detta nella call sarebbe una frase nella lingua sbagliata (o quella dell'interlocutore
+                        # tradotta al contrario): aspetta il tuo Invia o Scarta.
+                        self._trattieni(frase, metrica, None, f"la traduzione sembra ancora in {nome_lingua(da)}")
+                        if not rilasciate:
+                            rilasciate = True
+                            self._rilascia(in_sospeso, tr.testo, metrica)
+                            in_sospeso = []
+                        continue
                     aggiunti = nomi_aggiunti(tr.testo, frase, self._termini_ammessi())
                     if aggiunti:
                         # La traduzione mette in bocca alla tua voce nomi che non hai detto ("Hi Anna, this is
@@ -474,7 +548,7 @@ class PipelineVoiceBridge:
                     self._trattieni(" ".join(in_sospeso), metrica, originali,
                                     f"manca nella traduzione: {', '.join(mancanti)}")
                 self.metriche.append(metrica)
-                self._ricorda(tr.testo)
+                self._ricorda(tr.testo, da)
                 if self.trascrizioni and tradotte:
                     self.trascrizioni.scrivi("tu", tr.testo, " ".join(tradotte))
             except Exception as e:  # noqa: BLE001
@@ -542,6 +616,16 @@ class PipelineVoiceBridge:
             self._forse_pronto()
 
     def _errore(self, dove: str, e: Exception) -> None:
+        indirizzo = getattr(self.traduttore, "indirizzo", None)
+        if indirizzo and isinstance(e, (urllib.error.URLError, ConnectionError, TimeoutError)):
+            # Ollama spento o bloccato (Traceback dell'11/12 sulla 1.9): un messaggio che dice cosa fare, una volta
+            # ogni 30 s, e nessuno stato «errore» che resti appeso: appena Ollama risponde si riparte da soli.
+            log.warning("traduzione non riuscita, Ollama non risponde su %s: %s", indirizzo, e)
+            if time.monotonic() - self._ultimo_avviso_ollama > 30:
+                self._ultimo_avviso_ollama = time.monotonic()
+                self.eventi.errore("Traduzione non disponibile: Ollama non risponde. Avvialo dal menu Start "
+                                   "(«Ollama»): riparte da solo appena risponde.")
+            return
         log.exception("errore nella corsia %s", dove)
         self.eventi.errore(f"{dove}: {type(e).__name__}: {e}"[:200])
         self.eventi.stato("errore")
