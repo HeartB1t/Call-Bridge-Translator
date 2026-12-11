@@ -5,7 +5,9 @@ Traduzione in tempo reale delle chiamate **Zoom, Teams e Meet**, italiano ↔ in
 - **Loro → te:** l'audio della call viene catturato in loopback, trascritto e tradotto, e compare come sottotitolo sulla barra.
 - **Tu → loro:** tieni premuto il tasto, parli in italiano, e nella call esce la tua frase in inglese attraverso il microfono virtuale VB-Cable. Nessun bot entra nella riunione.
 - **Modalità interprete (facoltativa):** oltre a leggerlo, l'interlocutore lo **senti** in italiano in cuffia, frase per frase, con la sua voce originale sotto a volume basso. Vedi [Modalità interprete](#modalità-interprete).
-- **Call miste (dalla 1.9):** con la **voce diretta** (accesa di serie) senza tasto la tua voce va nella call così com'è, per chi parla la tua lingua; col tasto si abbassa e passa la traduzione. La **voce in sottofondo** lascia la tua voce bassa sotto la traduzione. L'interruttore **IT | EN** sulla barra inverte le lingue con un clic.
+- **Call miste (dalla 1.9):** con la **voce diretta** (accesa di serie) senza tasto la tua voce va nella call così com'è, per chi parla la tua lingua; col tasto si abbassa e passa la traduzione. La **voce in sottofondo** lascia la tua voce bassa sotto la traduzione. L'interruttore **IT | EN** sulla barra inverte le lingue con un clic. Dalla 1.10 Diretta e Sottofondo sono interruttori sulla barra, spiegati dalla (i).
+- **Muto (dalla 1.10.4):** interruttore rosso sulla barra. Nella call non va niente di tuo (voce diretta, sottofondo e traduzione), mentre sottotitoli e ascolto continuano. Agisce nell'ultimo punto prima del cavo virtuale. Al riavvio riparte spento.
+- **Una barra sola (dalla 1.10.2):** il setup chiude la barra aperta prima di aggiornare, e una barra nuova sostituisce quella già aperta.
 - **Lingue (dalla 1.10):** tutte le 100 lingue di Whisper. Livello completo (voce locale + controllo cifre) per italiano, inglese, francese, tedesco, spagnolo, portoghese; voce locale per altre 52; per le restanti sottotitoli e traduzione. Le impostazioni dicono cosa manca per la coppia scelta.
 
 ## Cosa migliora rispetto a Cicada
