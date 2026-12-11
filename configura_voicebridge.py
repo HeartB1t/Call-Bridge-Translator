@@ -404,7 +404,9 @@ def installa_driver_vb(componente: str, avanza) -> str:
 
 def _nel_registro(titolo: str, *testi: str) -> None:
     """Accoda al registro di installazione (%LOCALAPPDATA%\\VoiceBridge\\installazione.log)."""
-    registro = Path(os.environ.get("LOCALAPPDATA", "")) / "VoiceBridge" / "installazione.log"
+    if not os.environ.get("LOCALAPPDATA"):
+        return   # fuori da Windows (test): mai un registro nella cartella corrente
+    registro = Path(os.environ["LOCALAPPDATA"]) / "VoiceBridge" / "installazione.log"
     try:
         registro.parent.mkdir(parents=True, exist_ok=True)
         with registro.open("a", encoding="utf-8") as f:
