@@ -250,7 +250,7 @@ class Controllore(QObject):
     def imposta_sottofondo(self, acceso: bool) -> None:
         """Interruttore sulla barra: il volume resta quello scelto in ⚙ › Audio."""
         self._sottofondo = acceso
-        volume = 20
+        volume = imp_mod.Impostazioni().volume_sottofondo
         if self.pipeline is not None:
             self.pipeline.imp.voce_sottofondo = acceso
             volume = self.pipeline.imp.volume_sottofondo

@@ -34,6 +34,18 @@ class TestNumeriEdEco(unittest.TestCase):
         self.assertEqual(togli_eco_del_contesto(contesto, contesto), contesto, "una ripetizione vera resta")
         self.assertEqual(togli_eco_del_contesto("Yes, yes, I see.", contesto), "Yes, yes, I see.")
 
+    def test_ripetizione_vera_dell_interlocutore_resta(self):
+        # Giro 3 della 1.10.3: Sarah ripeteva metà della frase prima; in 5 s di audio 20 parole sono plausibili.
+        contesto = "The logs aren't showing up in the console. Can you check the agent?"
+        frase = ("Got it. The logs aren't showing up in the console. Are you seeing any specific error messages, "
+                 "like log not found?")
+        self.assertEqual(togli_eco_del_contesto(frase, contesto, durata_s=6.0), frase)
+        # Lo stesso testo in 2 s di audio non può essere stato detto tutto: lì l'eco si toglie.
+        self.assertNotEqual(togli_eco_del_contesto(frase, contesto, durata_s=2.0), frase)
+        # La ripetizione immediata si toglie comunque.
+        self.assertEqual(togli_eco_del_contesto("I can help you I can help you now.", "", durata_s=3.0),
+                         "I can help you now.")
+
 
 class TestLinguaSbagliata(unittest.TestCase):
     def test_italiano_al_posto_dell_inglese(self):

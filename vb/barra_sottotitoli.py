@@ -416,7 +416,8 @@ TESTO_INFO = ("Muto (rosso = attivo): nella call non va niente di tuo, né la vo
               "Diretta (verde = accesa): senza tasto la tua voce va nella call così com'è. "
               "Spenta: ti sentono solo quando premi il tasto, tradotto.\n"
               "Sottofondo (verde = acceso): mentre suona la traduzione, la tua voce originale resta bassa sotto. "
-              "Il volume si regola in ⚙ › Audio.\n"
+              "Il volume si regola in ⚙ › Audio: tienilo basso, se dall'altra parte c'è un traduttore o una trascrizione "
+              "automatica anche la tua voce originale viene capita.\n"
               "IT | EN: la prima è la lingua in cui parli; clic per invertire.")
 
 

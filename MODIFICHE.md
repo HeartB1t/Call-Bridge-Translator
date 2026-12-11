@@ -1,5 +1,17 @@
 # Modifiche
 
+## 1.10.5 — 12 dicembre 2026: dal terzo giro con l'interlocutrice simulata (1.10.3)
+
+- **Filtro dell'eco meno aggressivo.** Quando l'interlocutore ripeteva davvero un pezzo della frase prima («The
+  logs aren't showing up in the console…»), il filtro lo toglieva come se fosse un'eco di Whisper e restava
+  mezza frase. Ora l'eco del contesto si toglie solo se il testo è troppo lungo per l'audio (più di 4,2 parole al
+  secondo); la ripetizione immediata («I can help you I can help you») si toglie sempre.
+- **Frasi spezzate**: un pezzo rimasto a metà aspetta il seguito 1,5 s invece di 0,9 («Can you share the IP» +
+  «address you're seeing?» uscivano come due traduzioni).
+- **Sottofondo**: volume predefinito 10 % invece di 20 % (al 20 % un traduttore automatico dall'altra parte
+  trascriveva anche la tua voce originale); nella (i) il consiglio di tenerlo basso. Chi l'aveva già impostato
+  tiene il suo valore.
+
 ## 1.10.4 — 12 dicembre 2026: Muto sulla barra
 
 - **Muto** (pillola rossa accanto a Diretta e Sottofondo): nella call non va niente di tuo, né la voce diretta né
