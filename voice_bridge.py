@@ -42,6 +42,7 @@ class Controllore(QObject):
         self.ponte = ponte
         self.pipeline = self.audio = self.tasto = None
         self._generazione = 0
+        self._lingue: tuple[str, str] | None = None
         self._avvisato_microfono = False
         # Un avvio alla volta: salvare le impostazioni mentre il primo avvio è ancora in corso ne lanciava un
         # secondo in parallelo (due Whisper sulla CPU e due aperture WASAPI insieme), e la barra restava su «Avvio…».
@@ -51,6 +52,7 @@ class Controllore(QObject):
 
     def avvia(self, imp: imp_mod.Impostazioni) -> None:
         self.ferma()
+        self._lingue = None
         self._generazione += 1
         threading.Thread(target=self._prepara, args=(imp, self._generazione), daemon=True).start()
 
@@ -101,17 +103,21 @@ class Controllore(QObject):
             orologio.start()
             log.info("apro microfono e cuffie")
             interprete = {}
+            # La tua voce dal vivo sul microfono virtuale: diretta (chi ti capisce ti sente subito) e/o in
+            # sottofondo sotto la traduzione mentre tieni premuto il tasto.
+            voce_live = {"voce_diretta": imp.voce_diretta,
+                         "sottofondo": imp.volume_sottofondo / 100 if imp.voce_sottofondo else 0.0}
             if imp.modalita_interprete:
                 # La call arriva dal secondo cavo virtuale e in cuffia suona il mixer (voce italiana + originale).
                 audio = AudioWindows(imp.microfono, imp.uscita_chiamata, imp.microfono_virtuale,
-                                     imp.cattura_loro, imp.uscita_cuffie, imp.volume_originale)
+                                     imp.cattura_loro, imp.uscita_cuffie, imp.volume_originale, **voce_live)
                 audio.on_errore = self.ponte.errore
                 interprete = {"sintesi_loro": getattr(motori, "sintesi_loro", None),
                               "sintesi_loro_riserva": getattr(motori, "sintesi_loro_riserva", None),
                               "riproduci_loro": audio.riproduci_cuffie}
                 self._scalda_voce(interprete["sintesi_loro"], imp.mia_lingua)
             else:
-                audio = AudioWindows(imp.microfono, imp.uscita_chiamata, imp.microfono_virtuale)
+                audio = AudioWindows(imp.microfono, imp.uscita_chiamata, imp.microfono_virtuale, **voce_live)
             log.info("audio aperto; preparo la pipeline")
             pipeline = PipelineVoiceBridge(
                 imp, motori.riconoscitore, motori.traduttore, motori.sintesi, audio.riproduci,
@@ -128,6 +134,8 @@ class Controllore(QObject):
             tasto.avvia()
             orologio.cancel()
             self.pipeline, self.audio, self.tasto = pipeline, audio, tasto
+            if self._lingue is not None:
+                pipeline.imp.mia_lingua, pipeline.imp.lingua_interlocutore = self._lingue
             log.info("pronto: rete %s, provider cloud %s", "solo locale" if imp.solo_locale else "cloud",
                      ", ".join(provider_cloud(motori)) or "nessuno")
             if self._avvisato_microfono:
@@ -181,8 +189,18 @@ class Controllore(QObject):
         threading.Thread(target=scalda, daemon=True, name="scalda-voce-cuffie").start()
 
     def _parla(self, premuto: bool) -> None:
+        if self.audio is not None and hasattr(self.audio, "tasto"):
+            self.audio.tasto(premuto)
         if self.pipeline:
             (self.pipeline.inizia_parlato if premuto else self.pipeline.fine_parlato)()
+
+    def imposta_lingue(self, mia: str, loro: str) -> None:
+        """IT | EN sulla barra: cambia le lingue della pipeline in corso senza ricaricare i modelli.
+        Whisper riconosce già tutte le lingue: basta cambiare quale lingua si chiede per ciascuna corsia."""
+        self._lingue = (mia, loro)   # anche se il clic arriva mentre la pipeline si sta ancora preparando
+        if self.pipeline is not None:
+            self.pipeline.imp.mia_lingua, self.pipeline.imp.lingua_interlocutore = mia, loro
+        log.info("lingue: io %s, loro %s", mia, loro)
 
     def _conferma(self, id_frase: int, invia: bool) -> None:
         if self.pipeline:
@@ -243,6 +261,8 @@ def main() -> int:
         f.show()
 
     barra.apri_impostazioni.connect(apri_impostazioni)
+    barra.lingue_scelte.connect(controllore.imposta_lingue)
+    barra.lingue_scelte.connect(lambda *_: imp_mod.salva(barra.impostazioni))
     schermo = app.primaryScreen().availableGeometry()
     barra.adjustSize()
     barra.move(schermo.center().x() - barra.width() // 2, schermo.bottom() - barra.height() - 40)

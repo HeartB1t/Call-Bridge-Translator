@@ -51,9 +51,15 @@ TENUTA = FREQ_MIXER * 35 // 100        # 350 ms: tra una frase e l'altra l'origi
 class Mixer:
     """Somma originale (attenuato) e voce tradotta. Gli ingressi arrivano da altri thread, `prossimo` da uno solo."""
 
-    def __init__(self, volume_originale: float = 0.2):
+    def __init__(self, volume_originale: float = 0.2, ducking: float = DUCKING, riposo: float = 1.0):
         self._volume = 0.0
         self.volume_originale = volume_originale
+        # Livelli dell'originale (moltiplicano il volume): `riposo` quando non parla nessuno, `ducking` sotto la
+        # voce tradotta o con `abbassa` acceso. Per le cuffie 1,0 e DUCKING; per il microfono virtuale
+        # (voce diretta, 1.9.0) li decidono le impostazioni.
+        self.ducking = min(max(float(ducking), 0.0), 1.0)
+        self.riposo = min(max(float(riposo), 0.0), 1.0)
+        self.abbassa = False
         self._originale: deque[np.ndarray] = deque()
         self._n_originale = 0
         self._voce: deque[np.ndarray] = deque()
@@ -61,9 +67,9 @@ class Mixer:
         self._riempio = True           # all'inizio e dopo un buco: si aspetta PARTENZA prima di suonare l'originale
         self._media = float(CENTRO)    # livello medio del cuscinetto, per la correzione della deriva
         self._resto = 0.0              # frazione di campione avanzata dal giro prima
-        self._abbasso = 1.0            # 1 = originale al suo volume, DUCKING = abbassato sotto la voce
+        self._abbasso = self.riposo  # 1 = originale al suo volume, DUCKING = abbassato sotto la voce
         self._tenuta = 0
-        self._guadagno = self._volume  # ultimo guadagno applicato: la trama dopo riparte da qui, senza scalini
+        self._guadagno = self._volume * self.riposo  # ultimo guadagno applicato: la trama dopo riparte da qui, senza scalini
         self._lock = threading.Lock()
         # diagnostica
         self.buttati_ms = 0            # originale scartato per restare in tempo reale
@@ -179,10 +185,10 @@ class Mixer:
             self._tenuta = TENUTA
         else:
             self._tenuta = max(0, self._tenuta - n)
-        obiettivo = DUCKING if (k or self._tenuta) else 1.0
+        obiettivo = self.ducking if (k or self._tenuta or self.abbassa) else self.riposo
         # rampa a tempo fisso, lineare dentro la trama: niente "clic" quando il volume cambia
         tempo = TEMPO_DISCESA if obiettivo < self._abbasso else TEMPO_RISALITA
-        passo = (1.0 - DUCKING) * n / (FREQ_MIXER * tempo)
+        passo = max(abs(self.riposo - self.ducking), 0.05) * n / (FREQ_MIXER * tempo)
         self._abbasso += max(-passo, min(passo, obiettivo - self._abbasso))
         inizio, self._guadagno = self._guadagno, volume * self._abbasso
         guadagno = np.linspace(inizio, self._guadagno, n, dtype=np.float32)
@@ -192,8 +198,9 @@ class Mixer:
 class MixerCuffie(threading.Thread):
     """Suona il mixer sulle cuffie, una trama da 20 ms per volta. Il ritmo lo dà WASAPI (play è bloccante)."""
 
-    def __init__(self, cuffie, mixer: Mixer, on_errore: Callable[[str], None] | None = None):
-        super().__init__(daemon=True, name="interprete-cuffie")
+    def __init__(self, cuffie, mixer: Mixer, on_errore: Callable[[str], None] | None = None,
+                 nome: str = "interprete-cuffie"):
+        super().__init__(daemon=True, name=nome)
         self.cuffie, self.mixer, self.on_errore = cuffie, mixer, on_errore
         self._ferma = threading.Event()
 

@@ -55,6 +55,12 @@ class Impostazioni:
     cattura_loro: str = CATTURA_LORO_PREDEFINITA  # capo di registrazione del SECONDO cavo virtuale
     uscita_cuffie: str = ""                        # vuoto = uscita predefinita di sistema
     volume_originale: int = 20                     # percento: la voce originale sotto la traduzione
+    # Call miste (colleghi italiani + supporto inglese), dalla 1.9.0. Voce diretta: senza tasto la tua voce passa
+    # nella call così com'è (dal microfono virtuale); col tasto premuto passa solo la traduzione.
+    voce_diretta: bool = True
+    # Voce in sottofondo: col tasto premuto e mentre suona la traduzione, la tua voce resta a volume basso.
+    voce_sottofondo: bool = False
+    volume_sottofondo: int = 20                    # percento
     # Lingue
     mia_lingua: str = "it"
     lingua_interlocutore: str = "en"
@@ -150,6 +156,10 @@ def carica() -> Impostazioni:
         imp.volume_originale = min(100, max(0, int(imp.volume_originale)))
     except (TypeError, ValueError):
         imp.volume_originale = Impostazioni().volume_originale
+    try:
+        imp.volume_sottofondo = min(50, max(5, int(imp.volume_sottofondo)))
+    except (TypeError, ValueError):
+        imp.volume_sottofondo = Impostazioni().volume_sottofondo
     return imp
 
 
