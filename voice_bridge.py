@@ -440,6 +440,53 @@ def chiudi_resoconti() -> None:
         log.warning("resoconto: processo del riassunto non avviato, si fa al prossimo avvio", exc_info=True)
 
 
+def riavvia_barra(app) -> bool:
+    """Apre una barra nuova e chiude questa. La nuova, partendo, chiede comunque alla vecchia di chiudersi
+    (istanza unica), quindi non restano mai due barre col tasto per parlare."""
+    import subprocess
+    from pathlib import Path
+    import os
+    from vb import interfaccia
+    script = Path(__file__).resolve()
+    ambiente = {k: v for k, v in os.environ.items() if k != interfaccia.VARIABILE}   # vale la lingua salvata
+    try:
+        subprocess.Popen([sys.executable, str(script)], cwd=str(script.parent), env=ambiente, stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)
+                         | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
+    except OSError:
+        log.warning("riavvio della barra non riuscito", exc_info=True)
+        return False
+    log.info("riavvio della barra per la lingua dell'interfaccia")
+    app.quit()
+    return True
+
+
+def chiedi_riavvio_se_cambia_lingua(nuove, barra, app) -> None:
+    """La lingua dell'interfaccia vale dal prossimo avvio. Prova 1.12.3: la si cambiava, si salvava e la barra
+    restava in italiano senza dire niente. Ora lo si dice nella lingua scelta, con «Riavvia ora»."""
+    from vb import interfaccia
+    nuova = interfaccia.lingua_per(getattr(nuove, "lingua_interfaccia", ""))
+    if nuova == interfaccia.lingua():
+        return
+    from PySide6.QtWidgets import QMessageBox
+    from vb.tema import FOGLIO_STILE, barra_titolo_scura
+    tr = interfaccia.t_in
+    domanda = QMessageBox(barra)
+    domanda.setStyleSheet(FOGLIO_STILE)
+    domanda.setWindowTitle("Call Bridge")
+    domanda.setText(tr(nuova, "La lingua dell'interfaccia cambia quando Call Bridge si riapre. Lo riapro adesso?"))
+    domanda.setInformativeText(tr(nuova, "Se c'è una call in corso, la traduzione si ferma per qualche secondo."))
+    ora = domanda.addButton(tr(nuova, "Riavvia ora"), QMessageBox.ButtonRole.AcceptRole)
+    domanda.addButton(tr(nuova, "Più tardi"), QMessageBox.ButtonRole.RejectRole)
+    domanda.setDefaultButton(ora)
+    domanda.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, True)
+    barra_titolo_scura(domanda)
+    domanda.exec()
+    if domanda.clickedButton() is ora:
+        riavvia_barra(app)
+
+
 def main() -> int:
     from vb.certificati import usa_certificati_di_sistema
     usa_certificati_di_sistema()
@@ -478,6 +525,7 @@ def main() -> int:
         f = FinestraImpostazioni(barra.impostazioni, barra)
         f.salvate.connect(barra.applica)
         f.salvate.connect(controllore.avvia)
+        f.salvate.connect(lambda nuove: chiedi_riavvio_se_cambia_lingua(nuove, barra, app))
         f.finished.connect(lambda _: finestra.update(aperta=None))
         finestra["aperta"] = f
         f.setModal(False)

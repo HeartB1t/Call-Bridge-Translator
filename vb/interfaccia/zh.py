@@ -730,4 +730,8 @@ TESTI = {
     "ElevenLabs rifiuta la chiave: inseriscila di nuovo in Impostazioni, Voce, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "ElevenLabs 拒绝了密钥：请在“设置 > 声音”中重新输入，然后重启 Call Bridge。在此之前使用本地声音。",
     "ElevenLabs: crediti finiti o troppe richieste. Per questa frase uso la voce locale.": "ElevenLabs：额度已用完或请求过多。这句话使用本地声音。",
     "Senza consenso la voce clonata è spenta: «Voce in uscita» torna alla voce locale (Piper). Rimetti la spunta per riaverla.": "没有同意，克隆声音会关闭：“输出语音”恢复为本地声音（Piper）。重新勾选即可恢复。",
+    "La lingua dell'interfaccia cambia quando Call Bridge si riapre. Lo riapro adesso?": "界面语言会在 Call Bridge 重新打开后生效。现在重新打开吗？",
+    "Se c'è una call in corso, la traduzione si ferma per qualche secondo.": "如果正在通话，翻译会暂停几秒钟。",
+    "Riavvia ora": "立即重启",
+    "Più tardi": "稍后",
 }

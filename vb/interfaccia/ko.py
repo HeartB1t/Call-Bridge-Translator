@@ -730,4 +730,8 @@ TESTI = {
     "ElevenLabs rifiuta la chiave: inseriscila di nuovo in Impostazioni, Voce, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "ElevenLabs가 키를 거부합니다. 설정, 목소리에서 다시 입력한 뒤 Call Bridge를 다시 시작하세요. 그동안은 로컬 목소리로 말합니다.",
     "ElevenLabs: crediti finiti o troppe richieste. Per questa frase uso la voce locale.": "ElevenLabs: 크레딧이 소진되었거나 요청이 너무 많습니다. 이 문장은 로컬 목소리로 말합니다.",
     "Senza consenso la voce clonata è spenta: «Voce in uscita» torna alla voce locale (Piper). Rimetti la spunta per riaverla.": "동의가 없으면 복제 목소리가 꺼지고 ‘출력 음성’은(는) 로컬 목소리(Piper)로 돌아갑니다. 다시 체크하면 되돌릴 수 있습니다.",
+    "La lingua dell'interfaccia cambia quando Call Bridge si riapre. Lo riapro adesso?": "인터페이스 언어는 Call Bridge를 다시 열면 바뀝니다. 지금 다시 열까요?",
+    "Se c'è una call in corso, la traduzione si ferma per qualche secondo.": "통화 중이면 번역이 몇 초 동안 멈춥니다.",
+    "Riavvia ora": "지금 다시 시작",
+    "Più tardi": "나중에",
 }

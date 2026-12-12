@@ -730,4 +730,8 @@ TESTI = {
     "ElevenLabs rifiuta la chiave: inseriscila di nuovo in Impostazioni, Voce, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "ElevenLabs menolak kunci: masukkan lagi di Pengaturan, Suara, lalu mulai ulang Call Bridge. Sementara itu saya bicara dengan suara lokal.",
     "ElevenLabs: crediti finiti o troppe richieste. Per questa frase uso la voce locale.": "ElevenLabs: kredit habis atau terlalu banyak permintaan. Untuk kalimat ini saya pakai suara lokal.",
     "Senza consenso la voce clonata è spenta: «Voce in uscita» torna alla voce locale (Piper). Rimetti la spunta per riaverla.": "Tanpa persetujuan suara kloning mati: “Suara keluaran” kembali ke suara lokal (Piper). Centang lagi untuk mengembalikannya.",
+    "La lingua dell'interfaccia cambia quando Call Bridge si riapre. Lo riapro adesso?": "Bahasa antarmuka berubah saat Call Bridge dibuka ulang. Buka ulang sekarang?",
+    "Se c'è una call in corso, la traduzione si ferma per qualche secondo.": "Jika ada panggilan berlangsung, terjemahan berhenti beberapa detik.",
+    "Riavvia ora": "Mulai ulang sekarang",
+    "Più tardi": "Nanti",
 }

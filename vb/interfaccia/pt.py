@@ -730,4 +730,8 @@ TESTI = {
     "ElevenLabs rifiuta la chiave: inseriscila di nuovo in Impostazioni, Voce, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "O ElevenLabs recusa a chave: insira-a de novo em Configurações, Voz, depois reinicie o Call Bridge. Enquanto isso, falo com a voz local.",
     "ElevenLabs: crediti finiti o troppe richieste. Per questa frase uso la voce locale.": "ElevenLabs: créditos esgotados ou pedidos demais. Para esta frase uso a voz local.",
     "Senza consenso la voce clonata è spenta: «Voce in uscita» torna alla voce locale (Piper). Rimetti la spunta per riaverla.": "Sem consentimento a voz clonada fica desligada: “Voz de saída” volta à voz local (Piper). Marque de novo para recuperá-la.",
+    "La lingua dell'interfaccia cambia quando Call Bridge si riapre. Lo riapro adesso?": "O idioma da interface muda quando o Call Bridge reabre. Reabrir agora?",
+    "Se c'è una call in corso, la traduzione si ferma per qualche secondo.": "Se houver uma chamada em andamento, a tradução para por alguns segundos.",
+    "Riavvia ora": "Reiniciar agora",
+    "Più tardi": "Mais tarde",
 }

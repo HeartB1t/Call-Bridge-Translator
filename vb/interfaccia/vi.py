@@ -730,4 +730,8 @@ TESTI = {
     "ElevenLabs rifiuta la chiave: inseriscila di nuovo in Impostazioni, Voce, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "ElevenLabs từ chối khóa: nhập lại trong Cài đặt, Giọng nói, rồi khởi động lại Call Bridge. Trong lúc đó tôi nói bằng giọng cục bộ.",
     "ElevenLabs: crediti finiti o troppe richieste. Per questa frase uso la voce locale.": "ElevenLabs: hết tín dụng hoặc quá nhiều yêu cầu. Với câu này tôi dùng giọng cục bộ.",
     "Senza consenso la voce clonata è spenta: «Voce in uscita» torna alla voce locale (Piper). Rimetti la spunta per riaverla.": "Không có sự đồng ý thì giọng nhân bản bị tắt: «Giọng đầu ra» quay về giọng cục bộ (Piper). Đánh dấu lại để dùng lại.",
+    "La lingua dell'interfaccia cambia quando Call Bridge si riapre. Lo riapro adesso?": "Ngôn ngữ giao diện sẽ đổi khi Call Bridge mở lại. Mở lại ngay bây giờ?",
+    "Se c'è una call in corso, la traduzione si ferma per qualche secondo.": "Nếu đang có cuộc gọi, bản dịch sẽ dừng vài giây.",
+    "Riavvia ora": "Khởi động lại ngay",
+    "Più tardi": "Để sau",
 }

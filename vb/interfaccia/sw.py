@@ -730,4 +730,8 @@ TESTI = {
     "ElevenLabs rifiuta la chiave: inseriscila di nuovo in Impostazioni, Voce, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "ElevenLabs inakataa ufunguo: uweke tena katika Mipangilio, Sauti, kisha anzisha upya Call Bridge. Kwa sasa nazungumza kwa sauti ya ndani.",
     "ElevenLabs: crediti finiti o troppe richieste. Per questa frase uso la voce locale.": "ElevenLabs: salio limeisha au maombi ni mengi mno. Kwa sentensi hii natumia sauti ya ndani.",
     "Senza consenso la voce clonata è spenta: «Voce in uscita» torna alla voce locale (Piper). Rimetti la spunta per riaverla.": "Bila ridhaa sauti iliyoigwa imezimwa: «Sauti ya kutoa» inarudi kwenye sauti ya ndani (Piper). Weka alama tena kuirudisha.",
+    "La lingua dell'interfaccia cambia quando Call Bridge si riapre. Lo riapro adesso?": "Lugha ya kiolesura hubadilika Call Bridge ikifunguliwa upya. Niifungue upya sasa?",
+    "Se c'è una call in corso, la traduzione si ferma per qualche secondo.": "Kama kuna simu inaendelea, tafsiri itasimama kwa sekunde chache.",
+    "Riavvia ora": "Anzisha upya sasa",
+    "Più tardi": "Baadaye",
 }

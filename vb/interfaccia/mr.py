@@ -730,4 +730,8 @@ TESTI = {
     "ElevenLabs rifiuta la chiave: inseriscila di nuovo in Impostazioni, Voce, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "ElevenLabs की नाकारते: सेटिंग्ज, आवाज मध्ये ती पुन्हा टाका, मग Call Bridge पुन्हा सुरू करा. तोपर्यंत स्थानिक आवाजात बोलतो.",
     "ElevenLabs: crediti finiti o troppe richieste. Per questa frase uso la voce locale.": "ElevenLabs: क्रेडिट संपले किंवा खूप विनंत्या. या वाक्यासाठी स्थानिक आवाज वापरतो.",
     "Senza consenso la voce clonata è spenta: «Voce in uscita» torna alla voce locale (Piper). Rimetti la spunta per riaverla.": "संमतीशिवाय क्लोन आवाज बंद आहे: «आउटपुट आवाज» स्थानिक आवाजावर (Piper) परत जातो. परत मिळवण्यासाठी पुन्हा निवडा.",
+    "La lingua dell'interfaccia cambia quando Call Bridge si riapre. Lo riapro adesso?": "Call Bridge पुन्हा उघडल्यावर इंटरफेसची भाषा बदलते. आत्ता पुन्हा उघडू का?",
+    "Se c'è una call in corso, la traduzione si ferma per qualche secondo.": "कॉल सुरू असल्यास भाषांतर काही सेकंद थांबेल.",
+    "Riavvia ora": "आत्ता पुन्हा सुरू करा",
+    "Più tardi": "नंतर",
 }

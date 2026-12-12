@@ -730,4 +730,8 @@ TESTI = {
     "ElevenLabs rifiuta la chiave: inseriscila di nuovo in Impostazioni, Voce, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "ElevenLabs anahtarı reddediyor: Ayarlar, Ses bölümüne yeniden girin, sonra Call Bridge'i yeniden başlatın. O zamana kadar yerel sesle konuşuyorum.",
     "ElevenLabs: crediti finiti o troppe richieste. Per questa frase uso la voce locale.": "ElevenLabs: kredi bitti ya da çok fazla istek var. Bu cümle için yerel sesi kullanıyorum.",
     "Senza consenso la voce clonata è spenta: «Voce in uscita» torna alla voce locale (Piper). Rimetti la spunta per riaverla.": "Onay olmadan klonlanmış ses kapalı: «Çıkış sesi» yerel sese (Piper) döner. Geri almak için yeniden işaretleyin.",
+    "La lingua dell'interfaccia cambia quando Call Bridge si riapre. Lo riapro adesso?": "Arayüz dili Call Bridge yeniden açıldığında değişir. Şimdi yeniden açayım mı?",
+    "Se c'è una call in corso, la traduzione si ferma per qualche secondo.": "Bir görüşme sürüyorsa çeviri birkaç saniye durur.",
+    "Riavvia ora": "Şimdi yeniden başlat",
+    "Più tardi": "Daha sonra",
 }

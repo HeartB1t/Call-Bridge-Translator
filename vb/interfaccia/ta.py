@@ -730,4 +730,8 @@ TESTI = {
     "ElevenLabs rifiuta la chiave: inseriscila di nuovo in Impostazioni, Voce, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "ElevenLabs விசையை நிராகரிக்கிறது: அமைப்புகள், குரலில் மீண்டும் உள்ளிட்டு Call Bridge-ஐ மீண்டும் தொடங்கவும். அதுவரை உள்ளூர் குரலில் பேசுகிறேன்.",
     "ElevenLabs: crediti finiti o troppe richieste. Per questa frase uso la voce locale.": "ElevenLabs: கிரெடிட் தீர்ந்தது அல்லது கோரிக்கைகள் அதிகம். இந்த வாக்கியத்திற்கு உள்ளூர் குரலைப் பயன்படுத்துகிறேன்.",
     "Senza consenso la voce clonata è spenta: «Voce in uscita» torna alla voce locale (Piper). Rimetti la spunta per riaverla.": "ஒப்புதல் இல்லாமல் நகல் குரல் அணைக்கப்படும்: «வெளியீட்டுக் குரல்» உள்ளூர் குரலுக்கு (Piper) திரும்பும். மீண்டும் பெற மீண்டும் தேர்ந்தெடுக்கவும்.",
+    "La lingua dell'interfaccia cambia quando Call Bridge si riapre. Lo riapro adesso?": "Call Bridge மீண்டும் திறக்கும்போது இடைமுக மொழி மாறும். இப்போதே மீண்டும் திறக்கவா?",
+    "Se c'è una call in corso, la traduzione si ferma per qualche secondo.": "அழைப்பு நடந்துகொண்டிருந்தால், மொழிபெயர்ப்பு சில நொடிகள் நிற்கும்.",
+    "Riavvia ora": "இப்போதே மீண்டும் தொடங்கு",
+    "Più tardi": "பிறகு",
 }

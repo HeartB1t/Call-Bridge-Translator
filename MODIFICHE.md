@@ -1,5 +1,12 @@
 # Modifiche
 
+## 1.12.4 (in lavorazione)
+
+- Cambiare la lingua dell'interfaccia e salvare non cambiava niente: la lingua si legge solo quando Call Bridge
+  parte, e il Salva riavvia la traduzione, non il programma. Ora, se la lingua è diversa, compare un messaggio
+  già nella lingua scelta con «Riavvia ora» (riapre la barra in pochi secondi) e «Più tardi». Chi aggiorna da una
+  versione senza lingue resta in italiano finché non ne sceglie un'altra.
+
 ## 1.12.3, 12 dicembre 2026: dalla prova della 1.12.2 sul portatile
 
 - Il ragionamento di qwen3:4b cominciava in un modo nuovo («We are translating from English to Italian…») ed è

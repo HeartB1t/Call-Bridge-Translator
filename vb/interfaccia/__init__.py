@@ -134,6 +134,23 @@ def lingua() -> str:
     return _lingua
 
 
+def lingua_per(preferita: str) -> str:
+    """La lingua che userebbe un avvio con `preferita` nelle impostazioni ("" = come Windows)."""
+    if sys.platform != "win32":
+        return scegli(preferita or "it", "")
+    return scegli(preferita, lingua_di_windows())
+
+
+def t_in(codice: str, testo: str, /, **valori) -> str:
+    """Il testo in una lingua precisa, non in quella di questo processo: per dire nella lingua appena scelta che
+    serve riavviare (prova 1.12.3: si cambiava lingua e non succedeva niente)."""
+    tradotto = carica_testi(codice).get(testo, testo)
+    try:
+        return tradotto.format(**valori) if valori else tradotto
+    except (KeyError, IndexError, ValueError):
+        return testo.format(**valori) if valori else testo
+
+
 def da_destra() -> bool:
     return lingua() in DA_DESTRA
 
