@@ -32,8 +32,10 @@ Leiste, erklärt über die Schaltfläche (i).
 - **Standardmäßig lokal.** Spracherkennung, Übersetzung und Stimme laufen auf Ihrem PC. Nichts verlässt ihn, bis
   Sie selbst einen Cloud-Dienst (Claude für die Übersetzung, ElevenLabs für die Stimme) mit Ihrem eigenen Schlüssel
   einschalten.
-- Mit eingeschaltetem Cloud-Dienst werden IP-Adressen, Hostnamen, Benutzernamen, E-Mail-Adressen, Hashes und Pfade
+- Mit eingeschalteter Claude-Übersetzung werden IP-Adressen, Hostnamen, Benutzernamen, E-Mail-Adressen, Hashes und Pfade
   vor dem Senden maskiert und nach der Übersetzung wieder eingesetzt.
+- **Die ElevenLabs-Stimme erhält den Text unmaskiert**, weil sie die echten Werte aussprechen muss. Nicht für
+  Gespräche mit vertraulichen Daten verwenden.
 - Schlüssel liegen in der Windows-Anmeldeinformationsverwaltung. Transkripte sind standardmäßig aus. Das Protokoll
   enthält Zustände und Fehler, nie das Gesagte.
 - Heruntergeladene Modelle, Stimmen und Installationsprogramme werden über festgelegte SHA-256-Fingerabdrücke oder

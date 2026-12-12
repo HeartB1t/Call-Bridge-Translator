@@ -31,8 +31,10 @@ barre, expliqués par le bouton (i).
 - **Local par défaut.** La reconnaissance, la traduction et la voix tournent sur votre PC. Rien ne sort tant que
   vous n'activez pas vous-même un service cloud (Claude pour la traduction, ElevenLabs pour la voix) avec votre
   propre clé.
-- Avec un service cloud activé, adresses IP, noms d'hôte, noms d'utilisateur, e-mails, hachages et chemins sont
+- Avec la traduction Claude activée, adresses IP, noms d'hôte, noms d'utilisateur, e-mails, hachages et chemins sont
   masqués avant l'envoi et rétablis après la traduction.
+- **La voix ElevenLabs reçoit le texte en clair**, car elle doit prononcer les vraies valeurs. Ne l'utilisez pas
+  pour des appels contenant des données confidentielles.
 - Les clés sont stockées dans le Gestionnaire d'informations d'identification de Windows. Les transcriptions sont
   désactivées par défaut. Le journal contient des états et des erreurs, jamais ce qui a été dit.
 - Les modèles, voix et installateurs téléchargés sont vérifiés par des empreintes SHA-256 fixées ou des signatures
