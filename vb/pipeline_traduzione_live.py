@@ -194,6 +194,11 @@ class PipelineVoiceBridge:
         self._id = itertools.count(1)
         self._registro = False
         self._buffer_mio: list[np.ndarray] = []
+        # Con la cancellazione dell'eco il microfono arriva in ritardo fisso (il filtro aspetta l'audio delle casse):
+        # al rilascio del tasto si raccoglie ancora questo tanto, se no si perderebbe la fine della frase.
+        self.ritardo_mio_s = 0.0
+        self._coda_dopo_tasto = 0          # campioni ancora da raccogliere dopo il rilascio
+        self._chiusura: threading.Timer | None = None
         self._pre_roll: deque = deque(maxlen=20)
         self._lock = threading.Lock()
         self.metriche: list[dict] = []
@@ -241,11 +246,20 @@ class PipelineVoiceBridge:
 
     def audio_mio(self, blocco: np.ndarray) -> None:
         self.eventi.livello_audio("mio", _rms(blocco))
+        chiudi = False
         with self._lock:
-            (self._buffer_mio if self._registro else self._pre_roll).append(blocco)
+            if self._coda_dopo_tasto > 0:
+                self._buffer_mio.append(blocco)
+                self._coda_dopo_tasto -= len(blocco)
+                chiudi = self._coda_dopo_tasto <= 0
+            else:
+                (self._buffer_mio if self._registro else self._pre_roll).append(blocco)
+        if chiudi:
+            self._consegna_frase_mia()
 
     # ---- push-to-talk ----
     def inizia_parlato(self) -> None:
+        self._consegna_frase_mia()     # la frase di prima stava ancora raccogliendo la coda: va consegnata così
         with self._lock:
             if self._registro:
                 return
@@ -265,6 +279,24 @@ class PipelineVoiceBridge:
             if not self._registro:
                 return
             self._registro = False
+            coda = int(self.ritardo_mio_s * FREQ)
+            if coda > 0:
+                self._coda_dopo_tasto = coda
+                # Se il microfono smettesse di arrivare, la frase parte lo stesso.
+                self._chiusura = threading.Timer(self.ritardo_mio_s + 1.0, self._consegna_frase_mia)
+                self._chiusura.daemon = True
+                self._chiusura.start()
+                return
+        self._consegna_frase_mia(rilasciato=True)
+
+    def _consegna_frase_mia(self, rilasciato: bool = False) -> None:
+        with self._lock:
+            if not rilasciato and self._coda_dopo_tasto <= 0 and self._chiusura is None:
+                return     # niente in sospeso
+            if self._chiusura is not None:
+                self._chiusura.cancel()
+                self._chiusura = None
+            self._coda_dopo_tasto = 0
             audio = np.concatenate(self._buffer_mio) if self._buffer_mio else np.zeros(0, np.float32)
             self._buffer_mio = []
         self._q_mio.put((time.monotonic(), audio))
@@ -283,7 +315,7 @@ class PipelineVoiceBridge:
 
     # ---- stato condiviso dalle due corsie ----
     def _mio_impegnato(self) -> bool:
-        return (self._registro or self._lavoro_mio or self._sintetizzo or self._riproduco
+        return (self._registro or self._coda_dopo_tasto > 0 or self._lavoro_mio or self._sintetizzo or self._riproduco
                 or not self._q_mio.empty() or not self._q_sintesi.empty() or not self._q_audio.empty())
 
     def _stato_loro(self, fase: str) -> None:
@@ -296,6 +328,11 @@ class PipelineVoiceBridge:
             self.eventi.stato("pronto")
 
     def chiudi(self) -> None:
+        with self._lock:
+            if self._chiusura is not None:
+                self._chiusura.cancel()
+                self._chiusura = None
+            self._coda_dopo_tasto = 0
         for q in (self._q_loro, self._q_mio, self._q_sintesi):
             q.put(_FINE)
         for q in (self._q_audio, self._q_voce_loro):

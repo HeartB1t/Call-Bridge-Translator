@@ -1696,6 +1696,7 @@ class TestSalvataggio(ProvaFinestra):
         f.volume_originale.setValue(35)
         f.voce_diretta.setChecked(True)
         f.voce_sottofondo.setChecked(True)
+        f.cancella_eco.setChecked(True)
         f.volume_sottofondo.setValue(30)
         f.mia_lingua.scegli("fr")
         f.lingua_interlocutore.scegli("de")
@@ -1722,7 +1723,7 @@ class TestSalvataggio(ProvaFinestra):
             microfono="Microfono di prova", uscita_chiamata="Altoparlanti di prova",
             microfono_virtuale="Altoparlanti di prova", tasto_parla="Ctrl+Alt+P", modalita_tasto="alterna",
             modalita_interprete=True, cattura_loro="Microfono di prova", uscita_cuffie="Altoparlanti di prova",
-            volume_originale=35, voce_diretta=True, voce_sottofondo=True, volume_sottofondo=30,
+            volume_originale=35, voce_diretta=True, voce_sottofondo=True, volume_sottofondo=30, cancella_eco=True,
             mia_lingua="fr", lingua_interlocutore="de", rileva_lingua_auto=False,
             modello_whisper="small", whisper_su_gpu=False, motore_traduzione="claude", modello_ollama="gemma3:12b",
             indirizzo_ollama="http://192.168.1.20:11434", usa_glossario=False,

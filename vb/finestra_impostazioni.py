@@ -660,7 +660,8 @@ class FinestraImpostazioni(QDialog):
         pagina = _Pagina()
         pagina.campo("Il mio microfono", self.microfono)
         pagina.campo("Audio della chiamata", self.uscita_chiamata)
-        pagina.nota("Il dispositivo da cui senti Zoom o Teams: viene catturato in loopback (WASAPI).")
+        # Nota diventata suggerimento (1.12): la pagina deve restare senza barra di scorrimento.
+        self.uscita_chiamata.setToolTip("Il dispositivo da cui senti Zoom o Teams: viene catturato in loopback (WASAPI).")
         pagina.campo("Microfono virtuale", self.microfono_virtuale)
         pagina.nota("In Zoom o Teams scegli come microfono «CABLE Output»: lì arriva la tua voce tradotta.")
         self.avviso_cavo = pagina.nota("", "avviso")
@@ -686,6 +687,11 @@ class FinestraImpostazioni(QDialog):
         pagina.intera(self.voce_diretta)
         pagina.intera(self.voce_sottofondo)
         pagina.campo("Volume del sottofondo", self._con_valore(self.volume_sottofondo, "{} %"))
+        self.cancella_eco = Casella("Cancellazione dell'eco: uso le casse, non le cuffie", self._imp.cancella_eco)
+        self.cancella_eco.setToolTip("Con le casse il microfono risente la call: tenendo premuto il tasto mentre "
+                                     "l'altro parla, la sua voce verrebbe tradotta come se fosse tua. Questo filtro "
+                                     "la toglie. Con le cuffie non serve: lascialo spento (aggiunge 0,15 s).")
+        pagina.intera(self.cancella_eco)
         return pagina.chiudi()
 
     def _tab_interprete(self) -> QWidget:
@@ -1435,6 +1441,7 @@ class FinestraImpostazioni(QDialog):
             voce_diretta=self.voce_diretta.isChecked(),
             voce_sottofondo=self.voce_sottofondo.isChecked(),
             volume_sottofondo=self.volume_sottofondo.value(),
+            cancella_eco=self.cancella_eco.isChecked(),
             mia_lingua=self.mia_lingua.currentData(),
             lingua_interlocutore=self.lingua_interlocutore.currentData(),
             rileva_lingua_auto=self.rileva_lingua_auto.isChecked(),

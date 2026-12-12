@@ -122,7 +122,8 @@ class Controllore(QObject):
             # La tua voce dal vivo sul microfono virtuale: diretta (chi ti capisce ti sente subito) e/o in
             # sottofondo sotto la traduzione mentre tieni premuto il tasto.
             voce_live = {"voce_diretta": imp.voce_diretta,
-                         "sottofondo": imp.volume_sottofondo / 100 if imp.voce_sottofondo else 0.0}
+                         "sottofondo": imp.volume_sottofondo / 100 if imp.voce_sottofondo else 0.0,
+                         "cancella_eco": imp.cancella_eco}
             if imp.modalita_interprete:
                 # La call arriva dal secondo cavo virtuale e in cuffia suona il mixer (voce italiana + originale).
                 audio = aperti["audio"] = AudioWindows(
@@ -148,6 +149,8 @@ class Controllore(QObject):
                 imp, motori.riconoscitore, motori.traduttore, motori.sintesi, audio.riproduci,
                 mascheratore=motori.mascheratore, eventi=self.ponte, sintesi_riserva=motori.sintesi_riserva,
                 sottotitoli_parziali=motori.riconoscitore.dispositivo == "cuda", **interprete)
+            ritardo = getattr(audio, "ritardo_mio_s", 0.0)
+            pipeline.ritardo_mio_s = ritardo if isinstance(ritardo, (int, float)) else 0.0
             if generazione != self._generazione:
                 orologio.cancel()
                 self._rilascia(aperti)

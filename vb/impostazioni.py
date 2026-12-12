@@ -59,6 +59,9 @@ class Impostazioni:
     # Muto ricordato: una barra riaperta (menu Start, aggiornamento, riavvio dopo le impostazioni) riparte col Muto
     # com'era. Prima della 1.12 ripartiva sempre senza, con la Diretta accesa: la voce andava subito nella call.
     muto: bool = False
+    # Cancellazione dell'eco sul microfono, per chi usa le casse invece delle cuffie: toglie la voce della call
+    # che il microfono risente, prima di Whisper. Spenta di serie (con le cuffie non serve e aggiunge 0,15 s).
+    cancella_eco: bool = False
     # Voce in sottofondo: col tasto premuto e mentre suona la traduzione, la tua voce resta a volume basso.
     voce_sottofondo: bool = False
     volume_sottofondo: int = 10                    # percento (1.10.5: da 20, al 20 % l'altra parte la trascriveva)

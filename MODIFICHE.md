@@ -18,6 +18,18 @@
   scaricato, verificato ed eseguito in una cartella che può toccare solo l'amministratore. Resta da fare verso la
   2.0: setup firmato e programma in `Program Files`.
 
+### Cancellazione dell'eco (per chi usa le casse)
+- Nuova opzione in Impostazioni › Audio, spenta di serie: «Cancellazione dell'eco: uso le casse, non le cuffie».
+  Con le casse il microfono risente la call e, tenendo premuto il tasto mentre l'altro parla, la sua voce veniva
+  tradotta come tua. Un filtro adattivo (NLMS a blocchi in frequenza, 256 ms di eco) impara come l'audio della call
+  arriva al microfono e lo toglie prima di Whisper; un secondo stadio abbassa il residuo dove domina l'eco. Mentre
+  parli anche tu il filtro non impara. Riferimento: la call catturata in loopback; in modalità interprete l'uscita
+  delle cuffie in loopback (lì suona anche la voce tradotta).
+- Il microfono verso Whisper arriva 0,15 s più tardi (il filtro aspetta l'audio delle casse): al rilascio del tasto
+  la frase raccoglie quella coda prima di partire, così la fine non si perde.
+- Prove simulate: eco tolta di 30-40 dB; con orologi di casse e microfono diversi di 20 parti per milione circa
+  25 dB; la tua voce passa intatta quando parlate in due. Non ancora provata con casse vere.
+
 ### Dispositivi audio
 - Dopo l'installazione di VB-Cable o Hi-Fi Cable, se Windows ha reso predefinito il cavo, la configurazione rimette
   l'uscita e l'ingresso di prima (non se l'utente aveva scelto lui un cavo).

@@ -18,6 +18,7 @@ from collections.abc import Callable
 
 import numpy as np
 
+from .cancellazione_eco import CancellatoreEco
 from .interprete_cuffie import FREQ_MIXER, MUTO, Mixer, MixerCuffie, problemi_instradamento
 from .segmentatore_vad import FREQ
 from .sintesi_vocale_motori import ricampiona
@@ -202,7 +203,7 @@ class AudioWindows:
 
     def __init__(self, nome_microfono: str, nome_uscita_chiamata: str, nome_microfono_virtuale: str,
                  nome_cattura_loro: str | None = None, nome_cuffie: str = "", volume_originale: int = 20,
-                 voce_diretta: bool = False, sottofondo: float = 0.0):
+                 voce_diretta: bool = False, sottofondo: float = 0.0, cancella_eco: bool = False):
         sc = _sc()
         self.interprete = nome_cattura_loro is not None
         self.on_errore: Callable[[str], None] | None = None
@@ -241,6 +242,19 @@ class AudioWindows:
             self.loopback = sc.get_microphone(id=str(uscita.name), include_loopback=True)
             if self.virtuale is not None and self.virtuale.name == uscita.name:
                 raise RuntimeError("Il microfono virtuale non può coincidere con l'uscita della chiamata (eco)")
+        # Cancellazione dell'eco (per chi usa le casse): il riferimento è quello che suonano davvero le casse.
+        # Senza interprete è la call stessa (il loopback che già catturiamo); con l'interprete in cuffia suona il
+        # mixer (originale + voce tradotta), quindi si cattura in loopback l'uscita delle cuffie.
+        self.eco: CancellatoreEco | None = None
+        self._riferimento_eco = None
+        if cancella_eco:
+            self.eco = CancellatoreEco()
+            if self.interprete:
+                try:
+                    self._riferimento_eco = sc.get_microphone(id=str(self.cuffie.name), include_loopback=True)
+                except Exception:  # noqa: BLE001 - senza riferimento il filtro non può lavorare: si parte senza
+                    log.exception("cancellazione dell'eco: loopback delle cuffie non disponibile, la spengo")
+                    self.eco = None
         self._thread: list[_Registratore] = []
         self._lock_riproduzione = threading.Lock()
         # Microfono virtuale come mixer (dalla 1.9.0; dalla 1.10 sempre, così la voce diretta si accende e spegne
@@ -251,8 +265,26 @@ class AudioWindows:
         if self.virtuale is not None:
             self.mixer_cavo = Mixer(1.0, ducking=sottofondo, riposo=1.0 if voce_diretta else 0.0)
 
+    @property
+    def ritardo_mio_s(self) -> float:
+        """Di quanto arriva in ritardo il microfono (la cancellazione dell'eco aspetta l'audio delle casse)."""
+        return self.eco.ritardo_s if self.eco is not None else 0.0
+
     def avvia(self, on_loro: Callable[[np.ndarray], None], on_mio: Callable[[np.ndarray], None]) -> None:
         dal_microfono = None
+        eco = self.eco
+        if eco is not None:
+            per_whisper = on_mio
+
+            def on_mio(blocco: np.ndarray) -> None:
+                per_whisper(eco.elabora(blocco))
+
+            if not self.interprete:
+                alla_pipeline = on_loro
+
+                def on_loro(blocco: np.ndarray) -> None:
+                    eco.riferimento(blocco)
+                    alla_pipeline(blocco)
         if self.mixer_cavo is not None:
             self._cavo_thread = MixerCuffie(self.virtuale, self.mixer_cavo, self._errore_cuffie, nome="microfono-virtuale",
                                            verso_call=True)
@@ -265,6 +297,11 @@ class AudioWindows:
         else:
             loro = _Registratore(self.loopback, on_loro, "loopback")
         self._thread = [loro, _Registratore(self.microfono, on_mio, "microfono", on_grezzo=dal_microfono)]
+        if eco is not None and self._riferimento_eco is not None:
+            self._thread.append(_Registratore(self._riferimento_eco, eco.riferimento, "eco-casse"))
+        if eco is not None:
+            log.info("cancellazione dell'eco accesa (riferimento: %s)", "cuffie in loopback" if self.interprete
+                     else "la call")
         for t in self._thread:
             t.start()
 
