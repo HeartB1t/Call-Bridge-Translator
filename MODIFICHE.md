@@ -1,5 +1,17 @@
 # Modifiche
 
+## 1.12.5 (in lavorazione): PC con scheda video da 4 GB
+
+- I tempi della corsia «loro» partono da quando la frase è finita, non da quando il programma la prende in mano.
+  Sul portatile il registro diceva 3,5 s quando erano 6: la frase aspettava dietro la trascrizione provvisoria.
+- Una traduzione provvisoria non parte, o si ferma, se intanto è arrivata la frase finita.
+- Nuova impostazione «Sottotitoli provvisori» (Lingue): Automatici, Sempre accesi, Spenti. Automatici = accesi con
+  almeno 8 GB di memoria video, come prima sulle schede grandi; spenti sotto, dove facevano solo aspettare.
+- Nuova impostazione «Precisione di Whisper» (Motori): Automatica, Piena, Compressa. Automatica = compressa sotto
+  i 6 GB. Le schede da 4 GB passano a large-v3-turbo compresso: sul portatile errori di riconoscimento dal 28 al
+  16 %, sigle giuste, voce 2,8 s invece di 2,5.
+- L'avviso sulla memoria video non consiglia mai modelli più grandi di quelli scelti.
+
 ## 1.12.4, 12 dicembre 2026: dalla prova della 1.12.3
 
 - La lingua dell'interfaccia cambia subito: scegli nella tendina e barra e Impostazioni sono già nella lingua nuova

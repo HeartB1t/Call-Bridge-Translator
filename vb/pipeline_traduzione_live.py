@@ -275,8 +275,11 @@ class PipelineVoiceBridge:
         # Resoconto della call (vb.resoconto_call): vive nel processo, non nella catena, che riparte a ogni salvataggio.
         self.resoconto = resoconto
         self.vad = SegmentatoreVAD(
-            lambda a: (self._attivita(), self._q_loro.put(("finale", a))),
-            on_parziale=(lambda a: (self._attivita(), self._q_loro.put(("parziale", a))))
+            # Con l'audio va in coda l'ora in cui il VAD ha chiuso la frase: i tempi partono da lì, non da quando il
+            # lavoratore la prende (prova 1.12.3 sul portatile: dietro un parziale la frase aspettava 2-3 s in coda
+            # e il registro diceva 3,5 s quando erano 6).
+            lambda a: (self._attivita(), self._q_loro.put(("finale", a, time.monotonic()))),
+            on_parziale=(lambda a: (self._attivita(), self._q_loro.put(("parziale", a, time.monotonic()))))
             if sottotitoli_parziali else None)
         self._thread = [threading.Thread(target=f, daemon=True, name=f.__name__)
                         for f in (self._lavora_loro, self._lavora_mio, self._lavora_sintesi, self._lavora_riproduzione)]
@@ -470,7 +473,7 @@ class PipelineVoiceBridge:
 
     def _lavora_loro(self) -> None:
         while (voce := self._prossimo_loro()) is not _FINE:
-            tipo, audio = voce
+            tipo, audio, *quando = voce
             if tipo == "da_solo":
                 _, tr, t0 = self._sospeso
                 self._sospeso = None
@@ -499,7 +502,8 @@ class PipelineVoiceBridge:
             self._lavoro_loro = True
             # I tempi partono dalla fine vera della frase: il VAD la chiude dopo la pausa di silenzio (0,45 s), che
             # chi ascolta sta già aspettando. Prova 1.11.97: senza, la barra segnava circa mezzo secondo in meno.
-            t0 = time.monotonic() - (self.vad.pausa_f * FINESTRA / FREQ if definitivo else 0.0)
+            fine_frase = quando[0] if quando else time.monotonic()
+            t0 = fine_frase - (self.vad.pausa_f * FINESTRA / FREQ if definitivo else 0.0)
             tr = None
             try:
                 self._stato_loro("riconoscimento" if definitivo else "ascolto_loro")
@@ -574,8 +578,12 @@ class PipelineVoiceBridge:
         if definitivo and self.voce_loro_attiva:
             ultimo = self._traduci_e_di_loro(tr.testo, tr.lingua, t0)
         else:  # i parziali cambiano a ogni giro: si leggono, non si dicono
+            if not definitivo and not self._q_loro.empty():
+                return   # è già arrivato altro audio (di solito il finale): la provvisoria lo farebbe solo aspettare
             mostrato = ""
             for ultimo in self._traduzione_progressiva(tr.testo, tr.lingua, self.imp.mia_lingua):
+                if not definitivo and not self._q_loro.empty():
+                    break   # smette di tradurre la provvisoria appena arriva il finale
                 if self._provvisoria_sicura(tr.testo, tr.lingua, ultimo):
                     mostrato = ultimo
                     self.eventi.sottotitolo_loro(ultimo, tr.testo, False)

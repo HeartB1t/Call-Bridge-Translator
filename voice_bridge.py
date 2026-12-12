@@ -179,7 +179,7 @@ class Controllore(QObject):
             pipeline = aperti["pipeline"] = PipelineVoiceBridge(
                 imp, motori.riconoscitore, motori.traduttore, motori.sintesi, audio.riproduci,
                 mascheratore=motori.mascheratore, eventi=self.ponte, sintesi_riserva=motori.sintesi_riserva,
-                sottotitoli_parziali=motori.riconoscitore.dispositivo == "cuda",
+                sottotitoli_parziali=_sottotitoli_provvisori(imp, motori.riconoscitore.dispositivo == "cuda"),
                 resoconto=self._prepara_resoconto(imp, motori), **interprete)
             pipeline.correttore_modello = correttore
             ritardo = getattr(audio, "ritardo_mio_s", 0.0)
@@ -387,13 +387,23 @@ class Controllore(QObject):
 _PC = None
 
 
+def _sottotitoli_provvisori(imp, whisper_su_cuda: bool) -> bool:
+    try:
+        from vb.configurazione_iniziale import questo_pc, sottotitoli_provvisori
+        acceso = sottotitoli_provvisori(imp.sottotitoli_provvisori, questo_pc(), whisper_su_cuda)
+    except Exception:  # noqa: BLE001 - senza informazioni sulla scheda: come prima della 1.12.4
+        acceso = whisper_su_cuda
+    log.info("sottotitoli provvisori: %s (%s)", "accesi" if acceso else "spenti", imp.sottotitoli_provvisori)
+    return acceso
+
+
 def _avviso_memoria_video(imp) -> str:
     """Modelli troppo grandi per la scheda video di questo PC? (Una lettura di nvidia-smi per processo.)"""
     global _PC
     try:
-        from vb.configurazione_iniziale import avviso_memoria_video, rileva_pc
+        from vb.configurazione_iniziale import avviso_memoria_video, questo_pc
         if _PC is None:
-            _PC = rileva_pc()
+            _PC = questo_pc()
             log.info("scheda video: %s, %.1f GB", _PC.gpu or "nessuna NVIDIA", _PC.vram_gb)
         return avviso_memoria_video(imp, _PC)
     except Exception:  # noqa: BLE001 - è solo un consiglio

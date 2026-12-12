@@ -61,8 +61,11 @@ def assicura_voce(lingua: str, avvisi: list[str], avanzamento=None) -> str:
 def costruisci(imp: Impostazioni, avanzamento=None, scarica_voci: bool = False) -> Motori:
     avvisi: list[str] = []
     glossario = Glossario.da_file(imp_mod.percorso_glossario()) if imp.usa_glossario else Glossario()
+    from .configurazione_iniziale import precisione_whisper, questo_pc
+    precisione = precisione_whisper(imp.whisper_precisione, questo_pc()) if imp.whisper_su_gpu else "float16"
     riconoscitore = RiconoscitoreWhisper(imp.modello_whisper, imp.whisper_su_gpu, glossario,
-                                         risolvi_modello=lambda nome: assicura_whisper(nome, GUARDIA))
+                                         risolvi_modello=lambda nome: assicura_whisper(nome, GUARDIA),
+                                         precisione=precisione)
     termini = glossario.per_traduttore()
     mascheratore = MascheratoreDati(glossario.riservati, da_non_mascherare=glossario.termini)
 

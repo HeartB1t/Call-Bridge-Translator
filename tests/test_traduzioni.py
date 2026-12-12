@@ -290,7 +290,7 @@ class TestProfiliDiProva(unittest.TestCase):
         standard = collaudo.impostazioni_profilo("standard", salvate, pc=ProfiloPC("GTX 1650 Ti", 4.0, 16))
         # i modelli che la configurazione sceglie per questa scheda, le voci installate su questo PC
         self.assertEqual((standard.modello_whisper, standard.whisper_su_gpu, standard.modello_ollama),
-                         ("small", True, MODELLO_4B))
+                         ("large-v3-turbo", True, MODELLO_4B))
         self.assertEqual(standard.voce_piper_it, "C:/voci/it.onnx")
         self.assertEqual((standard.microfono, standard.microfono_virtuale, standard.lingua_interlocutore),
                          ("Jabra", "CABLE Input", "de"))

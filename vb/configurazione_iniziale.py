@@ -97,6 +97,41 @@ def rileva_pc() -> ProfiloPC:
     return ProfiloPC(gpu, vram, _ram_gb())
 
 
+_QUESTO_PC: ProfiloPC | None = None
+
+
+def questo_pc() -> ProfiloPC:
+    """rileva_pc() una volta per processo (nvidia-smi costa qualche decimo di secondo a ogni riavvio della catena)."""
+    global _QUESTO_PC
+    if _QUESTO_PC is None:
+        try:
+            _QUESTO_PC = rileva_pc()
+        except Exception:  # noqa: BLE001 - senza informazioni si resta sulle scelte di sempre
+            _QUESTO_PC = ProfiloPC("", 0.0, 0.0)
+    return _QUESTO_PC
+
+
+VRAM_PER_WHISPER_PIENO = 6.0
+VRAM_PER_PROVVISORI = 8.0
+
+
+def precisione_whisper(scelta: str, pc: ProfiloPC) -> str:
+    """compute_type di faster-whisper sulla GPU. «auto»: compresso sotto 6 GB di memoria video."""
+    if scelta in ("float16", "int8_float16"):
+        return scelta
+    return "int8_float16" if pc.gpu and 0 < pc.vram_gb < VRAM_PER_WHISPER_PIENO else "float16"
+
+
+def sottotitoli_provvisori(scelta: str, pc: ProfiloPC, whisper_su_cuda: bool) -> bool:
+    """«auto»: accesi solo con Whisper sulla scheda video e almeno 8 GB (sulla 3090 come prima). Sotto, la
+    trascrizione provvisoria occupava la scheda e la frase finita aspettava dietro (prova 1.12.3, 4 GB)."""
+    if scelta == "si":
+        return True
+    if scelta == "no":
+        return False
+    return whisper_su_cuda and pc.vram_gb >= VRAM_PER_PROVVISORI
+
+
 @dataclass(frozen=True)
 class SceltaMotori:
     modello_whisper: str
@@ -119,11 +154,17 @@ VIDEO_OLLAMA = {"qwen3:0.6b": 0.8, "qwen3:1.7b": 1.6, "qwen3:4b": 3.4, MODELLO_4
 MARGINE_VIDEO_GB = 0.5   # schermo, browser e la call stessa usano un po' di memoria video
 
 
+# Whisper compresso (int8_float16): misurato sul portatile da 4 GB, large-v3-turbo + qwen3:4b-instruct = 3,6 GB in tutto.
+FATTORE_WHISPER_COMPRESSO = 0.55
+
+
 def memoria_video_necessaria(modello_whisper: str, whisper_su_gpu: bool, modello_ollama: str,
-                             ollama_locale: bool = True) -> float:
+                             ollama_locale: bool = True, compresso: bool = False) -> float:
     """GB di memoria video che servono a Whisper (se è sulla scheda) e al modello Ollama (sempre sulla scheda, se
     c'è: Ollama la usa da solo)."""
     totale = VIDEO_WHISPER.get(modello_whisper, 1.8) if whisper_su_gpu else 0.0
+    if compresso:
+        totale *= FATTORE_WHISPER_COMPRESSO
     if ollama_locale:
         totale += VIDEO_OLLAMA.get(modello_ollama.lower(), 5.6)
     return totale
@@ -146,8 +187,14 @@ def avviso_memoria_video(imp, pc: ProfiloPC) -> str:
         return ""
     locale = getattr(imp, "motore_traduzione", "ollama") == "ollama"
     modello_ollama = modello_dopo_il_controllo(imp.modello_ollama)
-    serve = memoria_video_necessaria(imp.modello_whisper, imp.whisper_su_gpu, modello_ollama, locale)
+    compresso = precisione_whisper(getattr(imp, "whisper_precisione", "auto"), pc) == "int8_float16"
+    serve = memoria_video_necessaria(imp.modello_whisper, imp.whisper_su_gpu, modello_ollama, locale, compresso)
     consiglio = scegli_motori(pc)
+    serve_consiglio = memoria_video_necessaria(consiglio.modello_whisper, consiglio.whisper_su_gpu,
+                                               consiglio.modello_ollama, locale, compresso)
+    if serve <= serve_consiglio:
+        # Quello che si consiglierebbe non occupa meno: l'avviso direbbe «troppo grande, prendi più grande».
+        return ""
     if serve + MARGINE_VIDEO_GB <= pc.vram_gb or (
             (imp.modello_whisper, imp.whisper_su_gpu) == (consiglio.modello_whisper, consiglio.whisper_su_gpu)
             and (not locale or modello_ollama.lower() == consiglio.modello_ollama.lower())):
@@ -172,8 +219,10 @@ def scegli_motori(pc: ProfiloPC) -> SceltaMotori:
         # 4B resta comunque per un terzo sul processore (ollama ps: 34 % CPU, 66 % GPU) anche con Whisper sul
         # processore. Whisper small sulla scheda non cambia quella divisione e porta la voce da 4,0 a 2,5 s
         # (mediana su 20 frasi). Quindi tutti e due sulla scheda.
-        return SceltaMotori("small", True, MODELLO_4B,
-                            _t('{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video. Il modello non ci sta tutto: una parte gira sul processore.', gpu=pc.gpu, vram_gb=pc.vram_gb),
+        # 1.12.4: large-v3-turbo compresso (int8_float16, precisione «auto») al posto di small. Banco sul portatile:
+        # 3,6 GB in tutto col modello 4B, riconoscimento sbagliato dal 28 al 16 %, sigle giuste; voce 2,8 s invece di 2,5.
+        return SceltaMotori("large-v3-turbo", True, MODELLO_4B,
+                            _t('{gpu} con {vram_gb:g} GB: Whisper large-v3-turbo compresso e il modello di traduzione 4B sulla scheda video.', gpu=pc.gpu, vram_gb=pc.vram_gb),
                             _t("Con poca memoria video il riconoscimento è un po' meno preciso dei PC più grandi."))
     if pc.gpu and pc.vram_gb >= 2.5:
         return SceltaMotori("small", False, "qwen3:1.7b",

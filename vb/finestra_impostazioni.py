@@ -790,6 +790,7 @@ class FinestraImpostazioni(QDialog):
         self.lingua_interlocutore = Tendina(elenco, self._imp.lingua_interlocutore)
         self.rileva_lingua_auto = Casella(_t("Rileva automaticamente la lingua di chi parla"), self._imp.rileva_lingua_auto)
         self.lingua_interfaccia = Tendina(scelte_lingua_interfaccia(), self._imp.lingua_interfaccia)
+        self.sottotitoli_provvisori = Tendina(imp_mod.SOTTOTITOLI_PROVVISORI, self._imp.sottotitoli_provvisori)
 
         pagina = _Pagina()
         pagina.campo(_t("La mia lingua"), self.mia_lingua)
@@ -802,6 +803,10 @@ class FinestraImpostazioni(QDialog):
         pagina.stacco()
         pagina.intera(self.rileva_lingua_auto)
         pagina.stacco()
+        pagina.campo(_t("Sottotitoli provvisori"), self.sottotitoli_provvisori)
+        pagina.nota(_t("Accesi vedi la frase mentre l'altro parla, ma con una scheda piccola quella finita arriva più "
+                    "tardi. Spenti la vedi solo a frase finita, prima."))
+        pagina.stacco()
         pagina.campo(_t("Lingua dell'interfaccia"), self.lingua_interfaccia)
         pagina.nota(_t("Menu, pulsanti e messaggi di Call Bridge. Non cambia le lingue della call. "
                        "Si vede subito: Salva la tiene, Annulla torna a quella di prima."), "aiuto")
@@ -810,6 +815,7 @@ class FinestraImpostazioni(QDialog):
     def _tab_motori(self) -> QWidget:
         self.modello_whisper = Tendina(imp_mod.MODELLI_WHISPER, self._imp.modello_whisper)
         self.whisper_su_gpu = Casella(_t("Usa la GPU NVIDIA (CUDA) se presente"), self._imp.whisper_su_gpu)
+        self.whisper_precisione = Tendina(imp_mod.PRECISIONI_WHISPER, self._imp.whisper_precisione)
         self.motore_traduzione = Tendina(imp_mod.MOTORI_TRADUZIONE, self._imp.motore_traduzione)
         self.modello_ollama = TendinaModelli(self._imp.modello_ollama)
         self.pulsante_aggiorna_modelli = QPushButton(self.TESTO_CERCA)
@@ -833,9 +839,13 @@ class FinestraImpostazioni(QDialog):
 
         pagina = _Pagina()
         pagina.campo(_t("Riconoscimento vocale"), self.modello_whisper)
-        pagina.nota(_t("Modello Whisper: più è grande, più è preciso e lento. Senza scheda video o con 4 GB resta su "
-                    "small; con 6 GB o più va bene large-v3-turbo."))
+        self.modello_whisper.setToolTip(_t("Modello Whisper: più è grande, più è preciso e lento. Senza scheda video "
+                                        "resta su small; con una scheda da 4 GB o più va bene large-v3-turbo."))
         pagina.campo("", self.whisper_su_gpu)
+        pagina.campo(_t("Precisione di Whisper"), self.whisper_precisione)
+        # La scheda Motori è piena: la spiegazione sta nel suggerimento (passandoci sopra col mouse).
+        self.whisper_precisione.setToolTip(_t("Compressa usa circa metà della memoria video e sbaglia quasi come la "
+                                           "piena. Automatica la sceglie sotto i 6 GB."))
         pagina.stacco()
         pagina.campo(_t("Traduzione"), self.motore_traduzione)
         self.avviso_cloud = self._nota_cloud(pagina)
@@ -1691,6 +1701,8 @@ class FinestraImpostazioni(QDialog):
             rileva_lingua_auto=self.rileva_lingua_auto.isChecked(),
             modello_whisper=self.modello_whisper.currentData(),
             whisper_su_gpu=self.whisper_su_gpu.isChecked(),
+            whisper_precisione=self.whisper_precisione.currentData(),
+            sottotitoli_provvisori=self.sottotitoli_provvisori.currentData(),
             motore_traduzione=self.motore_traduzione.currentData(),
             modello_ollama=self.modello_ollama.text().strip() or predefinite.modello_ollama,
             indirizzo_ollama=self.indirizzo_ollama.text().strip() or predefinite.indirizzo_ollama,

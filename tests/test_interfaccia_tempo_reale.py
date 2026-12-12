@@ -1745,6 +1745,8 @@ class TestSalvataggio(ProvaFinestra):
         f.lingua_interfaccia.scegli("de")
         f.modello_whisper.scegli("small")
         f.whisper_su_gpu.setChecked(False)
+        f.whisper_precisione.scegli("int8_float16")
+        f.sottotitoli_provvisori.scegli("no")
         f.motore_traduzione.scegli("claude")
         f.modello_ollama.setText("  gemma3:12b ")
         f.indirizzo_ollama.setText("http://192.168.1.20:11434")
@@ -1772,7 +1774,8 @@ class TestSalvataggio(ProvaFinestra):
             modalita_interprete=True, cattura_loro="Microfono di prova", uscita_cuffie="Altoparlanti di prova",
             volume_originale=35, voce_diretta=True, voce_sottofondo=True, volume_sottofondo=30, cancella_eco=True, cattura_programma=True, programma_call="zoom",
             mia_lingua="fr", lingua_interlocutore="de", rileva_lingua_auto=False,
-            modello_whisper="small", whisper_su_gpu=False, motore_traduzione="claude", modello_ollama="gemma3:12b",
+            modello_whisper="small", whisper_su_gpu=False, whisper_precisione="int8_float16", sottotitoli_provvisori="no",
+            motore_traduzione="claude", modello_ollama="gemma3:12b",
             indirizzo_ollama="http://192.168.1.20:11434", usa_glossario=False,
             motore_voce="clone_cloud", voce_piper_en=r"C:\voci\en_US-ryan-high.onnx",
             voce_piper_it=r"C:\voci\it_IT-paola-medium.onnx", voce_elevenlabs="VoceMario123", campione_voce="",

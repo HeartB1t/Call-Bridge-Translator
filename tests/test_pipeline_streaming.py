@@ -551,7 +551,7 @@ class TestWhisperSuGpu(unittest.TestCase):
             altro = rw.RiconoscitoreWhisper("small", usa_gpu=True)
             altro.carica()
             self.assertEqual(len(creati), 2, "modello cambiato nelle impostazioni: se ne carica uno nuovo")
-            self.assertEqual(list(rw._CARICATO), [("small", True)], "e il vecchio non resta in memoria")
+            self.assertEqual(list(rw._CARICATO), [("small", True, "float16")], "e il vecchio non resta in memoria")
 
     def test_gpu_che_fallisce_alla_prima_trascrizione(self):
         with self.assertLogs("voicebridge.whisper", "WARNING"):

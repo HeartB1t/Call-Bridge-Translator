@@ -126,14 +126,15 @@ def scartare_segmento(s) -> bool:
 # Il modello caricato resta in memoria tra un riavvio della catena e l'altro (salvataggio delle impostazioni,
 # cambio cavo/programma). Prova 1.11.95: a ogni riavvio si caricava un Whisper nuovo mentre il vecchio era ancora
 # vivo, +1,3 GB di memoria privata e qualche secondo di avvio. Se ne tiene uno solo: (nome, gpu) -> (modello, disp.).
-_CARICATO: dict[tuple[str, bool], tuple[object, str, threading.Lock]] = {}
+_CARICATO: dict[tuple[str, bool, str], tuple[object, str, threading.Lock]] = {}
 _LOCK_CARICATO = threading.Lock()
 
 
 class RiconoscitoreWhisper:
     def __init__(self, modello: str = "large-v3-turbo", usa_gpu: bool = True, glossario: Glossario | None = None,
-                 risolvi_modello=None):
+                 risolvi_modello=None, precisione: str = "float16"):
         self.nome_modello = modello
+        self.precisione = precisione   # compute_type sulla GPU: «float16» o «int8_float16» (schede piccole)
         self.risolvi_modello = risolvi_modello or (lambda nome: nome)
         self.usa_gpu = usa_gpu
         self.glossario = glossario or Glossario()
@@ -144,12 +145,15 @@ class RiconoscitoreWhisper:
     @property
     def gia_in_memoria(self) -> bool:
         """Il modello è già caricato (da questa catena o da una precedente): niente avviso «Carico Whisper»."""
-        return self._modello is not None or (self.nome_modello, bool(self.usa_gpu)) in _CARICATO
+        return self._modello is not None or self._chiave() in _CARICATO
+
+    def _chiave(self) -> tuple[str, bool, str]:
+        return self.nome_modello, bool(self.usa_gpu), self.precisione
 
     def carica(self) -> None:
         if self._modello is not None:
             return
-        chiave = (self.nome_modello, bool(self.usa_gpu))
+        chiave = self._chiave()
         with _LOCK_CARICATO:
             if chiave in _CARICATO:
                 # Anche il lock: due catene vicine (la nuova parte prima che la vecchia chiuda) non lo usano insieme.
@@ -164,7 +168,8 @@ class RiconoscitoreWhisper:
         if self.usa_gpu and cuda_disponibile():
             percorso = self.risolvi_modello(self.nome_modello)  # fuori dal try: un modello alterato deve fermare tutto
             try:
-                modello = WhisperModel(percorso, device="cuda", compute_type="float16")
+                modello = WhisperModel(percorso, device="cuda", compute_type=self.precisione)
+                log.info("Whisper %s sulla GPU in %s", self.nome_modello, self.precisione)
                 # Prova vera sulla GPU: cuBLAS/cuDNN si caricano solo alla prima inferenza, quindi un modello
                 # "caricato su cuda" non basta a dire che la GPU funziona. Mezzo secondo di silenzio.
                 list(modello.transcribe(np.zeros(8000, dtype=np.float32), language="en", beam_size=1,

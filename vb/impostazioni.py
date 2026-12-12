@@ -88,6 +88,25 @@ def _testi_elementi_barra():
 
 NASCOSTI_DI_SERIE = ("diretta", "sottofondo", "modo", "resoconto")
 
+PRECISIONI_WHISPER: dict[str, str] = {}
+SOTTOTITOLI_PROVVISORI: dict[str, str] = {}
+
+
+@testi_fissi(globals())
+def _testi_precisioni_whisper():
+    # Testi fissi ritradotti a ogni cambio della lingua dell'interfaccia (vb/interfaccia.testi_fissi).
+    PRECISIONI_WHISPER = {
+        "auto": _t("Automatica (secondo la scheda video)"),
+        "float16": _t("Piena (più memoria video)"),
+        "int8_float16": _t("Compressa (meno memoria video)"),
+    }
+    SOTTOTITOLI_PROVVISORI = {
+        "auto": _t("Automatici (accesi con almeno 8 GB di memoria video)"),
+        "si": _t("Sempre accesi"),
+        "no": _t("Spenti"),
+    }
+    return {"PRECISIONI_WHISPER": PRECISIONI_WHISPER, "SOTTOTITOLI_PROVVISORI": SOTTOTITOLI_PROVVISORI}
+
 
 @dataclass
 class Impostazioni:
@@ -128,6 +147,12 @@ class Impostazioni:
     # Motori
     modello_whisper: str = "large-v3-turbo"
     whisper_su_gpu: bool = True
+    # 1.12.4: «auto» = compresso (int8_float16) sotto 6 GB di memoria video, pieno (float16) sopra. Prova sul
+    # portatile da 4 GB: large-v3-turbo compresso sta accanto al modello 4B, riconoscimento sbagliato dal 28 al 16 %.
+    whisper_precisione: str = "auto"
+    # Sottotitoli provvisori mentre l'altro parla. «auto» = accesi con almeno 8 GB di memoria video: sotto, la
+    # trascrizione provvisoria occupa la scheda e la frase finita aspetta (prova 1.12.3: 6 s invece di 4).
+    sottotitoli_provvisori: str = "auto"
     motore_traduzione: str = "ollama"
     modello_ollama: str = "qwen3:8b"
     indirizzo_ollama: str = "http://127.0.0.1:11434"
@@ -256,6 +281,10 @@ def carica() -> Impostazioni:
         imp.lingua_interfaccia = "it"   # chi aggiorna aveva tutto in italiano e lo ritrova così
     if imp.lingua_interfaccia not in ("", *LINGUE_INTERFACCIA):
         imp.lingua_interfaccia = ""
+    if imp.whisper_precisione not in PRECISIONI_WHISPER:
+        imp.whisper_precisione = "auto"
+    if imp.sottotitoli_provvisori not in SOTTOTITOLI_PROVVISORI:
+        imp.sottotitoli_provvisori = "auto"
     if imp.motore_voce not in MOTORI_VOCE:
         imp.motore_voce = "piper"
     if not isinstance(imp.voci_piper, dict):
