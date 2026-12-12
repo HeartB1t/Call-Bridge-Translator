@@ -12,6 +12,9 @@
   testo esce mascherato. Se riparte una call, il riassunto aspetta per non rallentare le traduzioni.
 - Barra chiusa: il riassunto lo fa subito un processo a parte senza finestre (solo Ollama); se non riesce resta
   segnato nel file e si fa al prossimo avvio. Cancellazione automatica dopo 30 giorni (7, 90, un anno o mai).
+- Sulla barra, in basso a sinistra (la testata è piena): «resoconto spento», «resoconto acceso» oppure «registro la
+  call (N frasi)» col pallino rosso. Un clic lo accende o lo spegne senza riavviare; «apri» apre l'ultimo resoconto.
+- Testi del resoconto e istruzioni del riassunto senza tratti lunghi né simboli decorativi.
 - Idea ispirata agli appunti delle riunioni di Cicada (solo l'idea; il loro riassunto passa dal cloud).
 
 ### Sicurezza (revisione del 12 dicembre)

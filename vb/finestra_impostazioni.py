@@ -869,6 +869,11 @@ class FinestraImpostazioni(QDialog):
             self.giorni_resoconti.addItem(f"dopo {self._imp.giorni_resoconti} giorni", self._imp.giorni_resoconti)
             indice = self.giorni_resoconti.count() - 1
         self.giorni_resoconti.setCurrentIndex(indice)
+        # Il resoconto si accende e spegne anche dalla barra: con questa finestra aperta la casella la segue
+        # (salvando non deve tornare come all'apertura, come per il Muto).
+        segnale = getattr(self.parent(), "resoconto_scelto", None)
+        if segnale is not None:
+            segnale.connect(self.resoconto_call.setChecked)
         self.pulsante_resoconti = QPushButton("Apri cartella resoconti")
         self.pulsante_resoconti.clicked.connect(self._apri_resoconti)
 

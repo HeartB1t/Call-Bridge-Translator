@@ -729,6 +729,75 @@ class RigaAvviso(QWidget):
         p.drawPoint(QPointF(0.0, centro_punto))
 
 
+class PulsanteResoconto(QAbstractButton):
+    """Resoconto della call, nel margine in basso a sinistra (la testata è piena): un clic lo accende o lo spegne.
+    Pallino grigio = spento, verde = acceso in attesa di una call, rosso = sta registrando la call in corso."""
+
+    ALTEZZA = 14
+
+    def __init__(self, parent: QWidget | None = None):
+        super().__init__(parent)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self._carattere = carattere(9)
+        self.acceso = False
+        self.frasi: int | None = None     # None = nessuna call in corso
+        self.imposta(False, None)
+
+    def imposta(self, acceso: bool, frasi: int | None) -> None:
+        self.acceso, self.frasi = bool(acceso), (frasi if acceso else None)
+        if not self.acceso:
+            testo, suggerimento = "resoconto spento", ("Resoconto della call spento. Clic per accenderlo: un file per "
+                                                       "call con chi ha parlato, quando, cosa ha detto e un riassunto.")
+        elif self.frasi is None:
+            testo, suggerimento = "resoconto acceso", ("Resoconto acceso: parte alla prima frase della call. "
+                                                       "Clic per spegnerlo.")
+        else:
+            testo = f"registro la call ({self.frasi} {'frase' if self.frasi == 1 else 'frasi'})"
+            suggerimento = ("Sto scrivendo il resoconto di questa call; il riassunto si fa a call finita (10 minuti "
+                            "senza frasi o barra chiusa). Clic per fermarlo: la call si chiude e si riassume.")
+        if testo != self.text():
+            self.setText(testo)
+            self.setToolTip(suggerimento)
+            self.setAccessibleName(testo)
+            self.setFixedSize(self.sizeHint())
+            self.update()
+
+    def sizeHint(self) -> QSize:
+        return QSize(QFontMetrics(self._carattere).horizontalAdvance(self.text()) + 12, self.ALTEZZA)
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        tinta = QColor(ROSSO if self.frasi is not None else VERDE if self.acceso else GRIGIO)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(tinta if self.acceso else colore(GRIGIO, 0.55))
+        p.drawEllipse(QRectF(1, self.height() / 2 - 3, 6, 6))
+        p.setFont(self._carattere)
+        p.setPen(colore(TESTO if self.frasi is not None else GRIGIO, 0.9 if self.underMouse() else 0.6))
+        p.drawText(QRectF(12, 0, self.width() - 12, self.height()),
+                   Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, self.text())
+
+
+class PulsanteApriResoconto(PulsanteResoconto):
+    """«apri», accanto: apre l'ultimo resoconto (o la cartella, se non ce n'è ancora uno)."""
+
+    def __init__(self, parent: QWidget | None = None):
+        QAbstractButton.__init__(self, parent)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self._carattere = carattere(9)
+        self.setText("apri")
+        self.setToolTip("Apri l'ultimo resoconto (o la cartella dei resoconti)")
+        self.setFixedSize(QSize(QFontMetrics(self._carattere).horizontalAdvance("apri") + 4, self.ALTEZZA))
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        p.setFont(self._carattere)
+        p.setPen(colore(TESTO if self.underMouse() else GRIGIO, 0.9 if self.underMouse() else 0.6))
+        p.drawText(QRectF(self.rect()), Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, "apri")
+
+
 class BarraSottotitoli(QWidget):
     apri_impostazioni = Signal()
     parla_premuto = Signal(bool)
@@ -736,6 +805,7 @@ class BarraSottotitoli(QWidget):
     voce_diretta_scelta = Signal(bool)
     sottofondo_scelto = Signal(bool)
     muto_scelto = Signal(bool)
+    resoconto_scelto = Signal(bool)
 
     LARGHEZZA = 760
     RAGGIO = 16
@@ -823,6 +893,15 @@ class BarraSottotitoli(QWidget):
         self.pannello_trattenute.decisa.connect(self._frase_decisa)
         self.riga_avviso = RigaAvviso()
         self.riga_avviso.sparita.connect(self._pianifica_altezza)
+        # Resoconto della call: nel margine in basso a sinistra, di fronte alla versione (in basso a destra).
+        self.pulsante_resoconto = PulsanteResoconto(self)
+        self.pulsante_resoconto.clicked.connect(self.alterna_resoconto)
+        self.pulsante_apri_resoconto = PulsanteApriResoconto(self)
+        self.pulsante_apri_resoconto.clicked.connect(self.apri_ultimo_resoconto)
+        self._orologio_resoconto = QTimer(self)
+        self._orologio_resoconto.setInterval(2000)
+        self._orologio_resoconto.timeout.connect(self.aggiorna_resoconto)
+        self._orologio_resoconto.start()
 
         testata = QHBoxLayout()
         testata.setSpacing(0)
@@ -922,6 +1001,7 @@ class BarraSottotitoli(QWidget):
         self.pulsante_sottofondo.imposta(imp.voce_sottofondo)
         self._mostra_muto(imp.muto)
         self._aggiorna_in_call()
+        self.aggiorna_resoconto()
 
         if imp.solo_locale:
             self.distintivo_modo.imposta("solo locale", VERDE)
@@ -1184,6 +1264,39 @@ class BarraSottotitoli(QWidget):
         self._imp = replace(self._imp, muto=muto)
         self._mostra_muto(muto)
         self.muto_scelto.emit(muto)
+
+    def alterna_resoconto(self) -> None:
+        acceso = not self._imp.resoconto_call
+        self._imp = replace(self._imp, resoconto_call=acceso)
+        self.resoconto_scelto.emit(acceso)
+        self.aggiorna_resoconto()
+
+    def aggiorna_resoconto(self) -> None:
+        """Stato del resoconto nel margine: chiesto al registro del processo ogni 2 s (e dopo ogni clic)."""
+        from .resoconto_call import registro_se_aperto
+        registro = registro_se_aperto()
+        call = registro.call if registro is not None else None
+        self.pulsante_resoconto.imposta(self._imp.resoconto_call,
+                                        len(call.righe) if call is not None and self._imp.resoconto_call else None)
+        self.pulsante_apri_resoconto.setVisible(self._imp.resoconto_call)
+        self._posiziona_resoconto()
+
+    def _posiziona_resoconto(self) -> None:
+        y = self.height() - PulsanteResoconto.ALTEZZA - 1
+        x = self.RAGGIO + 2
+        self.pulsante_resoconto.move(x, y)
+        self.pulsante_apri_resoconto.move(x + self.pulsante_resoconto.width() + 4, y)
+
+    def apri_ultimo_resoconto(self) -> None:
+        from PySide6.QtCore import QUrl
+        from PySide6.QtGui import QDesktopServices
+
+        from .resoconto_call import ultimo_resoconto
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(ultimo_resoconto())))
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        self._posiziona_resoconto()
 
     def _mostra_muto(self, muto: bool) -> None:
         self.pulsante_muto.imposta(muto)

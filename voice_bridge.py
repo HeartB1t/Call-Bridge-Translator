@@ -44,6 +44,7 @@ class Controllore(QObject):
         super().__init__()
         self.ponte = ponte
         self.pipeline = self.audio = self.tasto = None
+        self._motori = None   # quelli della catena in corso: servono al riassunto se accendi il resoconto dalla barra
         self._generazione = 0
         self._lingue: tuple[str, str] | None = None
         self._voce_diretta: bool | None = None
@@ -104,6 +105,7 @@ class Controllore(QObject):
             self.ponte.stato("spento")
             GUARDIA.configura(True, imp.indirizzo_ollama)  # chiuso finché i motori non sono decisi
             motori = costruisci(imp, avanzamento=self.ponte.avviso, scarica_voci=True)
+            self._motori = motori
             GUARDIA.configura(imp.solo_locale, imp.indirizzo_ollama, provider_cloud(motori))
             for a in motori.avvisi:
                 self.ponte.avviso(a)
@@ -312,6 +314,19 @@ class Controllore(QObject):
             self.audio.imposta_sottofondo(volume / 100 if acceso else 0.0)
         log.info("voce in sottofondo %s", "accesa" if acceso else "spenta")
 
+    def imposta_resoconto(self, acceso: bool) -> None:
+        """Dalla barra: il resoconto si accende o si spegne sulla catena in corso, senza riavviarla.
+        Spento a call in corso: quella call si chiude e si riassume."""
+        pipeline, motori = self.pipeline, self._motori
+        if pipeline is None or motori is None:
+            if not acceso:
+                self._prepara_resoconto(imp_mod.Impostazioni(resoconto_call=False), None)
+            log.info("resoconto %s (vale dal prossimo avvio della catena)", "acceso" if acceso else "spento")
+            return
+        pipeline.imp.resoconto_call = acceso
+        pipeline.resoconto = self._prepara_resoconto(pipeline.imp, motori)
+        log.info("resoconto %s", "acceso" if acceso else "spento")
+
     @staticmethod
     def imposta_muto(attivo: bool) -> None:
         """Muto dalla barra: un solo interruttore per tutto il processo, nell'ultimo punto prima del cavo
@@ -450,6 +465,8 @@ def main() -> int:
     barra.sottofondo_scelto.connect(lambda *_: imp_mod.salva(barra.impostazioni))
     barra.muto_scelto.connect(controllore.imposta_muto)
     barra.muto_scelto.connect(lambda *_: imp_mod.salva(barra.impostazioni))
+    barra.resoconto_scelto.connect(controllore.imposta_resoconto)
+    barra.resoconto_scelto.connect(lambda *_: imp_mod.salva(barra.impostazioni))
     schermo = app.primaryScreen().availableGeometry()
     barra.adjustSize()
     barra.move(schermo.center().x() - barra.width() // 2, schermo.bottom() - barra.height() - 40)
