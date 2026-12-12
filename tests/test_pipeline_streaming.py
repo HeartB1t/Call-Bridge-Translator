@@ -188,7 +188,7 @@ class TestPipeline(unittest.TestCase):
         id_frase, frase, dettaglio = avvisi[0]
         self.assertEqual(frase, "I blocked 200 IPs. Now I'm checking the logs.")
         self.assertIn("«Ho bloccato 200 IP. Ora controllo i log.»", dettaglio)
-        self.assertNotIn("ATTENZIONE", dettaglio)
+        self.assertNotIn("Attenzione", dettaglio)
         p.conferma_frase(id_frase, True)
         self.assertTrue(attendi(lambda: len(self.riprodotte) == 1))
 
@@ -197,7 +197,7 @@ class TestPipeline(unittest.TestCase):
                             conferma_cifre_capite=True)
         parla(p)
         self.assertTrue(attendi(lambda: self.reg.di("avviso_cifre")))
-        self.assertIn("ATTENZIONE", self.reg.di("avviso_cifre")[0][2])
+        self.assertIn("Attenzione", self.reg.di("avviso_cifre")[0][2])
 
     def test_conferma_non_ferma_le_frasi_senza_cifre(self):
         p = self.costruisci(STTFinto("Va bene, procedi."), TraduttoreFinto("Okay, go ahead."), conferma_cifre_capite=True)

@@ -92,7 +92,7 @@ def dettaglio_cifre() -> str:
 
         return confronta("Ti mando il report entro le 15.", "it", MIA_PROMESSA_SBAGLIATA, "en").dettaglio
     except Exception:  # noqa: BLE001 - la demo deve girare anche senza il resto del motore
-        return "nell'originale: 15:00 — nella traduzione: 17:00"
+        return "nell'originale: 15:00; nella traduzione: 17:00"
 
 
 def inviluppo_parlato(t: float, fase: float, caso: random.Random) -> float:
@@ -457,7 +457,7 @@ class Demo(QObject):
 def main() -> int:
     signal.signal(signal.SIGINT, signal.SIG_DFL)
     app = QApplication(sys.argv[:1])
-    app.setApplicationName("Call Bridge — demo")
+    app.setApplicationName("Call Bridge, demo")
     prepara_applicazione(app)
     cartella = Path(ARGOMENTI.screenshot).resolve() if ARGOMENTI.screenshot else None
     demo = Demo(app, cartella)

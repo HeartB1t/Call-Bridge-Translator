@@ -1,4 +1,4 @@
-# Glossario Call Bridge — una voce per riga. Modificalo dall'ingranaggio › Motori › Apri glossario.
+# Glossario Call Bridge, una voce per riga. Modificalo dall'ingranaggio › Motori › Apri glossario.
 #
 #   Termine                    -> non va tradotto e viene suggerito a Whisper
 #   Termine = variante, altra  -> le varianti sentite male vengono corrette in "Termine"

@@ -1,4 +1,4 @@
-# Call Bridge — guida tecnica (italiano)
+# Call Bridge, guida tecnica (italiano)
 
 Traduzione in tempo reale delle chiamate **Zoom, Teams e Meet**, italiano ↔ inglese, con una barra minimale sempre in primo piano.
 

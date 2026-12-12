@@ -50,7 +50,7 @@ in the language lists: check the sentences, especially days, numbers and dates.
 
 - Windows 10 or 11, 64-bit.
 - An NVIDIA graphics card is recommended (about 1 s per sentence). Without one it works on the processor, slower
-  (about 2–4 s per sentence).
+  (about 2-4 s per sentence).
 - Headphones (a loudspeaker would feed the translation back into the call).
 - An Internet connection during installation only.
 

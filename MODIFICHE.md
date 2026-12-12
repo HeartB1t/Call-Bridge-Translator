@@ -1,6 +1,6 @@
 # Modifiche
 
-## 1.12.0 — 12 dicembre 2026: correzioni dalla prova 1.11.0, revisione di sicurezza, migliorie (in lavorazione)
+## 1.12.0, 12 dicembre 2026: correzioni dalla prova 1.11.0, revisione di sicurezza, migliorie (in lavorazione)
 
 ### Sicurezza (revisione del 12 dicembre)
 - **A2, termini riservati:** le istruzioni mandate a Claude non contengono più i termini `!riservati` del
@@ -84,7 +84,7 @@
 - Chi aveva salvato il volume del sottofondo al 20 % lo ritrova al 20 %: il predefinito 10 % vale per chi non l'ha mai
   cambiato (scelta voluta, non si toccano le impostazioni salvate).
 
-## 1.11.0 — 12 dicembre 2026: anche i nomi interni diventano Call Bridge
+## 1.11.0, 12 dicembre 2026: anche i nomi interni diventano Call Bridge
 
 Dalla 1.8.0 il nome visibile era Call Bridge, ma cartelle, chiavi e regola del firewall restavano «VoiceBridge»
 per non perdere niente negli aggiornamenti. Ora passano a «CallBridge», con lo spostamento automatico:
@@ -110,7 +110,7 @@ pacchetto Python `vb`, i nomi dei file `.py` e dei logger (non si vedono e cambi
 Anche: pulizia per un eventuale repository pubblico (niente nomi di persone o fornitori dell'ambiente di prova) e
 README in 9 lingue; la guida tecnica è in `docs/GUIDA-TECNICA.md`.
 
-## 1.10.6 — 12 dicembre 2026: Muto a scorrimento, indicatore che non inganna
+## 1.10.6, 12 dicembre 2026: Muto a scorrimento, indicatore che non inganna
 
 - **Muto a scorrimento**: «Muto» con un interruttore a pomello (scuro e pomello a sinistra = spento; rosso e
   pomello a destra = attivo), animato.
@@ -121,7 +121,7 @@ README in 9 lingue; la guida tecnica è in `docs/GUIDA-TECNICA.md`.
 - **Log della chiusura della catena**: ogni riavvio (anche dopo «Salva» nelle impostazioni) scrive «chiudo la
   catena in corso» e una riga per parte chiusa; un errore nel chiudere una parte non impedisce di chiudere le altre.
 
-## 1.10.5 — 12 dicembre 2026: dal terzo giro con l'interlocutrice simulata (1.10.3)
+## 1.10.5, 12 dicembre 2026: dal terzo giro con l'interlocutrice simulata (1.10.3)
 
 - **Filtro dell'eco meno aggressivo.** Quando l'interlocutore ripeteva davvero un pezzo della frase prima («The
   logs aren't showing up in the console…»), il filtro lo toglieva come se fosse un'eco di Whisper e restava
@@ -133,7 +133,7 @@ README in 9 lingue; la guida tecnica è in `docs/GUIDA-TECNICA.md`.
   trascriveva anche la tua voce originale); nella (i) il consiglio di tenerlo basso. Chi l'aveva già impostato
   tiene il suo valore.
 
-## 1.10.4 — 12 dicembre 2026: Muto sulla barra
+## 1.10.4, 12 dicembre 2026: Muto sulla barra
 
 - **Muto** (pillola rossa accanto a Diretta e Sottofondo): nella call non va niente di tuo, né la voce diretta né
   il sottofondo né la traduzione col tasto. Sottotitoli, ascolto dell'interlocutore e voce in cuffia continuano.
@@ -142,7 +142,7 @@ README in 9 lingue; la guida tecnica è in `docs/GUIDA-TECNICA.md`.
   clic). Non viene salvato: al riavvio si riparte senza muto. Spiegato nella (i).
 - Pillole della testata più strette per far stare il nuovo pulsante.
 
-## 1.10.3 — 12 dicembre 2026: un avvio non riuscito non lascia niente aperto
+## 1.10.3, 12 dicembre 2026: un avvio non riuscito non lascia niente aperto
 
 - **Difetto serio della 1.10.1 (privacy).** Se l'avvio falliva sul tasto per parlare (occupato da un'altra barra),
   microfono, cavo virtuale e pipeline restavano aperti; il tentativo successivo ne apriva altri nello stesso
@@ -153,7 +153,7 @@ README in 9 lingue; la guida tecnica è in `docs/GUIDA-TECNICA.md`.
   - prima di diventare «pronta» una catena nuova chiude quella vecchia, se ce n'è ancora una.
 - La 1.10.2 (non distribuita) è compresa qui.
 
-## 1.10.2 — 12 dicembre 2026: installazione sopra una barra aperta, trascrizioni complete
+## 1.10.2, 12 dicembre 2026: installazione sopra una barra aperta, trascrizioni complete
 
 - **Una barra sola.** Con la barra della versione precedente ancora aperta, la nuova non riusciva a prendere il tasto
   per parlare («Ctrl+Space è già usata da un altro programma»): Windows lo concede a un solo programma. Ora:
@@ -166,7 +166,7 @@ README in 9 lingue; la guida tecnica è in `docs/GUIDA-TECNICA.md`.
 - **Diagnosi**: righe nel log (senza testo) quando una frase dell'interlocutore resta a metà o parte da sola.
 - Messaggio dei buchi di cattura: non parla più di «VM» (suggerisce driver o cuffie USB/wireless).
 
-## 1.10.1 — 12 dicembre 2026: difetti della prova della 1.10.0 con l'interlocutrice simulata
+## 1.10.1, 12 dicembre 2026: difetti della prova della 1.10.0 con l'interlocutrice simulata
 
 - **Contesto del traduttore separato per lingua.** Le ultime frasi dell'interlocutore facevano da contesto anche alle
   tue: in una frase corta il modello traduceva la riga di contesto («Perfetto. Facciamo da capo…» uscito come tua
@@ -182,7 +182,7 @@ README in 9 lingue; la guida tecnica è in `docs/GUIDA-TECNICA.md`.
 - Glossario: «console» (anche «consolle»), dashboard, agent, policy suggeriti a Whisper («console» era stata capita
   «toilet»).
 
-## 1.10.0 — 11 dicembre 2026: tutte le lingue di Whisper, a livelli dichiarati
+## 1.10.0, 11 dicembre 2026: tutte le lingue di Whisper, a livelli dichiarati
 
 - **100 lingue** selezionabili (tutte quelle che Whisper riconosce), in Impostazioni › Lingue e nella configurazione
   guidata (passo 5, «Io parlo / Loro parlano»). Ogni coppia dice cosa funziona davvero (vb/lingue.py):
@@ -208,14 +208,14 @@ README in 9 lingue; la guida tecnica è in `docs/GUIDA-TECNICA.md`.
     parlare è quello salvato, non sempre «Ctrl+Spazio»;
   - setup: chi aveva l'icona sul desktop (anche «Voice Bridge») trova la casella già spuntata.
 
-## 1.9.0 — 11 dicembre 2026: voce diretta, voce in sottofondo, interruttore delle lingue
+## 1.9.0, 11 dicembre 2026: voce diretta, voce in sottofondo, interruttore delle lingue
 
 Per le call miste (colleghi che parlano la tua lingua + interlocutori stranieri).
 
 - **Voce diretta** (Impostazioni › Audio, accesa di serie): senza tasto la tua voce va nella call così com'è, dal
   microfono virtuale. Col tasto premuto si abbassa (rampa da 0,15 s, niente clic) e passa la voce tradotta; torna su
   quando la traduzione ha finito di parlare.
-- **Voce in sottofondo** (spenta di serie, volume 5–50 %, predefinito 20 %): mentre parla la traduzione la tua voce
+- **Voce in sottofondo** (spenta di serie, volume 5-50 %, predefinito 20 %): mentre parla la traduzione la tua voce
   resta bassa sotto, come un interprete in TV. Funziona anche senza voce diretta (allora a riposo non passa niente).
 - Come funziona: con una delle due opzioni il microfono virtuale diventa un flusso continuo a 48 kHz, fatto dallo
   stesso mixer dell'interprete in cuffia (cuscinetto con correzione della deriva tra microfono e cavo): la tua voce
@@ -225,7 +225,7 @@ Per le call miste (colleghi che parlano la tua lingua + interlocutori stranieri)
   Con le altre coppie mostra le loro sigle (es. «FR | DE»).
 - Nota: se la finestra Impostazioni era già aperta prima del clic, salvandola si torna alle lingue che mostra.
 
-## 1.8.0 — 11 dicembre 2026: il prodotto si chiama Call Bridge
+## 1.8.0, 11 dicembre 2026: il prodotto si chiama Call Bridge
 
 - Nome nuovo ovunque lo vede l'utente: barra, finestre, configurazione guidata, messaggi, setup
   (`CallBridge-Setup-<versione>.exe`), menu Start, desktop, Programmi installati, README.
@@ -235,7 +235,7 @@ Per le call miste (colleghi che parlano la tua lingua + interlocutori stranieri)
   installati (stessa chiave, nome mostrato aggiornato), nomi dei file .py.
 - Il setup toglie i collegamenti col nome vecchio (menu Start «Voice Bridge» e icona sul desktop).
 
-## 1.7.11 — 4 dicembre 2026 (la 1.7.10 non toglieva la vecchia regola del firewall)
+## 1.7.11, 4 dicembre 2026 (la 1.7.10 non toglieva la vecchia regola del firewall)
 
 - La rimozione della regola «solo locale» di un'installazione precedente ora è il **primo passo** di
   installa_dipendenze.ps1 (prima del passo CUDA), con elevazione esplicita (Windows chiede il permesso) e una riga
@@ -245,7 +245,7 @@ Per le call miste (colleghi che parlano la tua lingua + interlocutori stranieri)
 - Configurazione, librerie CUDA: se pip è bloccato dal firewall, la regola si toglie da lì (Windows chiede il
   permesso) e si riprova da solo; se il permesso non viene dato, messaggio chiaro.
 
-## 1.7.10 — 4 dicembre 2026 (prova della 1.7.9 sul PC vero)
+## 1.7.10, 4 dicembre 2026 (prova della 1.7.9 sul PC vero)
 
 - **Regola del firewall «solo locale»** (causa di CUDA non installato: pip fermato da «WinError 10051 rete non
   raggiungibile»):
@@ -258,7 +258,7 @@ Per le call miste (colleghi che parlano la tua lingua + interlocutori stranieri)
 - Librerie CUDA dalla configurazione: il testo di pip va nel registro di installazione, a video un messaggio
   semplice; un secondo tentativo automatico (non con il firewall, dove non servirebbe); punto prima di «Senza».
 
-## 1.7.9 — 4 dicembre 2026 (prova della 1.7.8 sul PC vero)
+## 1.7.9, 4 dicembre 2026 (prova della 1.7.8 sul PC vero)
 
 - **Mai più pagine web dalla configurazione**: se l'installazione di un cavo non riesce, il pulsante è «Riprova»
   (riscarica, riverifica la firma, reinstalla) al posto di «Apri il sito di VB-Audio». Se Ollama manca, «Installa
@@ -280,7 +280,7 @@ Per le call miste (colleghi che parlano la tua lingua + interlocutori stranieri)
   nel thread che apre l'audio; una riga nel registro a ogni passo dopo Whisper; dopo 60 s senza «pronto» la barra
   mostra un errore chiaro e il registro riceve lo stato di tutti i thread.
 
-## 1.7.8 — 4 dicembre 2026 (prova della 1.7.6 nella Sandbox con microfono)
+## 1.7.8, 4 dicembre 2026 (prova della 1.7.6 nella Sandbox con microfono)
 
 - **Sessione remota o Windows Sandbox**: lì Windows mostra solo «Audio remoto» e i cavi virtuali non compaiono mai,
   neanche dopo il riavvio (verificato: i driver sono installati e OK, ma non diventano dispositivi audio). La
@@ -298,7 +298,7 @@ Per le call miste (colleghi che parlano la tua lingua + interlocutori stranieri)
   1.7.7 riapriva anche a 3700 kB/s).
 - Testi di aiuto sul secondo cavo: rimandano alla configurazione, non al sito.
 
-## 1.7.7 — 4 dicembre 2026 (Whisper a 50 kB/s per 23 minuti nella prova della 1.7.6)
+## 1.7.7, 4 dicembre 2026 (Whisper a 50 kB/s per 23 minuti nella prova della 1.7.6)
 
 - **Scaricamento più reattivo** (dalle misure della 1.7.6 sul PC: riaperture utili, ma decise tardi): velocità
   come media mobile sugli ultimi 5 s (mostrata e usata per decidere; niente più stime come «124 min»), decisione
@@ -312,7 +312,7 @@ Per le call miste (colleghi che parlano la tua lingua + interlocutori stranieri)
 - Scaricamento a più connessioni in parallelo: non aggiunto; la riapertura sul nodo lento basta nelle misure.
 - `scarica_voci_piper.py` in console scrive "..." invece di "…" (usciva come "�").
 
-## 1.7.6 — 4 dicembre 2026 (voce italiana a 31 kB/s nella prova della 1.7.5)
+## 1.7.6, 4 dicembre 2026 (voce italiana a 31 kB/s nella prova della 1.7.5)
 
 - Causa (misurata dal PC): le voci arrivano dal CDN di Hugging Face, e a volte la connessione capita su un nodo
   lentissimo; dallo stesso PC, con lo stesso codice, la stessa voce arriva in 5-18 s.
@@ -322,7 +322,7 @@ Per le call miste (colleghi che parlano la tua lingua + interlocutori stranieri)
 - Seconda fonte per gli stessi file: non aggiunta. Sarebbe un altro sito da ammettere nella rete; le riaperture
   bastano se il problema è il nodo del CDN.
 
-## 1.7.5 — 4 dicembre 2026 (passo 5 fermo 13 minuti nella prova della 1.7.3)
+## 1.7.5, 4 dicembre 2026 (passo 5 fermo 13 minuti nella prova della 1.7.3)
 
 - **Voci Piper con uno scaricatore proprio** (`vb/scaricamento.py`) al posto di `piper.download_voices`, che
   usava urlopen senza tempo massimo e scriveva subito il file finale: ora 30 s senza dati = nuovo tentativo che
@@ -337,7 +337,7 @@ Per le call miste (colleghi che parlano la tua lingua + interlocutori stranieri)
   finché il microfono compare, poi dice «Microfono trovato: traduzione pronta».
 - **Mai nomi di eccezioni o codici esadecimali a video**: il dettaglio va nel registro, a video il messaggio.
 
-## 1.7.4 — 4 dicembre 2026 (icona)
+## 1.7.4, 4 dicembre 2026 (icona)
 
 - **Icona di Voice Bridge** (scelta tra tre proposte: cuffie arancione e blu con due frecce opposte, le
   due direzioni della traduzione) su setup, disinstallatore, «App installate», collegamenti del menu Start e del
@@ -347,7 +347,7 @@ Per le call miste (colleghi che parlano la tua lingua + interlocutori stranieri)
   alla sua dimensione vera (16-256 px). Nel pacchetto del setup l'icona è l'unico file non di testo ammesso, e
   il controllo verifica che sia davvero un'icona.
 
-## 1.7.3 — 4 dicembre 2026 (giro completo della 1.7.2 in Windows Sandbox)
+## 1.7.3, 4 dicembre 2026 (giro completo della 1.7.2 in Windows Sandbox)
 
 - **Cavi, un solo messaggio coerente**: dopo l'installatore la configurazione ricontrolla per 12 secondi se
   Windows mostra davvero il cavo. Se c'è: «✓ installato e pronto» e la riga in alto diventa ✓. Se no: «driver
@@ -378,7 +378,7 @@ Per le call miste (colleghi che parlano la tua lingua + interlocutori stranieri)
   «Spento / Traduzione non attiva» senza motivo; se l'avvio fallisce, il motivo in parole semplici e
   «riapri Configura Voice Bridge dal menu Start».
 
-## 1.7.2 — 4 dicembre 2026 (correzioni dalla seconda e terza prova del setup in Windows Sandbox)
+## 1.7.2, 4 dicembre 2026 (correzioni dalla seconda e terza prova del setup in Windows Sandbox)
 
 - **Setup fermo a circa il 90% dopo Ollama**: `Start-Process -Wait` in Windows PowerShell 5.1 aspetta anche i
   processi figli, e l'installatore di Ollama alla fine apre l'app Ollama, che resta accesa. Ora si aspetta solo
@@ -398,7 +398,7 @@ Per le call miste (colleghi che parlano la tua lingua + interlocutori stranieri)
   - il sito non si apre più da solo: in caso di errore la finestra dice il motivo e offre un pulsante
     «Apri il sito di VB-Audio» come ultima risorsa.
 
-## 1.7.1 — 4 dicembre 2026 (correzioni dalla prima prova del setup in Windows Sandbox)
+## 1.7.1, 4 dicembre 2026 (correzioni dalla prima prova del setup in Windows Sandbox)
 
 - **Il setup si fermava al passo 1/4** con "Expand-Archive … the module could not be loaded": lo zip di Python e
   quello dei driver ora si estraggono con le classi .NET (`System.IO.Compression.ZipFile`), e l'impronta SHA-256 si
@@ -412,7 +412,7 @@ Per le call miste (colleghi che parlano la tua lingua + interlocutori stranieri)
 - **pip e avvisi**: in Windows PowerShell 5.1 una riga di avviso di pip su stderr fermava l'installazione; ora conta
   solo il codice di uscita.
 
-## 1.7 — 3 dicembre 2026 (setup.exe pulito, compilato nel cloud)
+## 1.7, 3 dicembre 2026 (setup.exe pulito, compilato nel cloud)
 
 Richiesta: un setup installabile senza chiavi, password, trascrizioni private né riferimenti all'ambiente di prova.
 
@@ -439,7 +439,7 @@ mette la sua chiave (salvata nel Credential Manager di Windows). Vedi `LEGGIMI-P
 - chiusura: niente più "Signal source has been deleted";
 - ElevenLabs: connessione tenuta aperta e scaldata all'avvio, la prima frase non paga più l'apertura.
 
-## 1.7 (beta) — 3 dicembre 2026 (setup.exe con configurazione guidata)
+## 1.7 (beta), 3 dicembre 2026 (setup.exe con configurazione guidata)
 
 Richiesta: un setup.exe che configuri passo per passo tutto, anche per altri utenti, con o senza scheda video.
 
@@ -495,7 +495,7 @@ Richiesta: un setup.exe che configuri passo per passo tutto, anche per altri ute
 - Test: 439 con `python -m unittest` (nuovi: setup, configurazione, unione delle frasi, errori ElevenLabs).
   **Il setup non è ancora stato compilato né provato su Windows.**
 
-## 1.6.1 — 3 dicembre 2026 (dalla misura della 1.6 sulla RTX 3090)
+## 1.6.1, 3 dicembre 2026 (dalla misura della 1.6 sulla RTX 3090)
 
 Misura sul PC del collaudo (`traduzioni --ripeti 3`, 72 traduzioni): 1.5 OK 31 / KO 9; 1.6 OK 38 / KO 3, mediana 125 ms.
 Restavano: "Sounds good" -> "Suona bene" (3/3), e con gli esempi "la stessa hash", "sta reportando",
@@ -512,7 +512,7 @@ Restavano: "Sounds good" -> "Suona bene" (3/3), e con gli esempi "la stessa hash
 - Collaudo: e04, e11, e15 hanno le nuove forme vietate o attese.
 - Test: 403 (con `python -m unittest`).
 
-## 1.6 — 3 dicembre 2026 (traduzioni migliori + elenco voci ElevenLabs)
+## 1.6, 3 dicembre 2026 (traduzioni migliori + elenco voci ElevenLabs)
 
 Contiene tutto il 1.5.1 qui sotto (traduzioni) e in più:
 
@@ -532,7 +532,7 @@ Contiene tutto il 1.5.1 qui sotto (traduzioni) e in più:
   strana, account senza voci, voce salvata che non è più nell'account.
 - Test: 400 (16 nuovi in `tests/test_voci_elevenlabs.py`, con un server HTTP locale: mai ElevenLabs vero).
 
-## 1.5.1 — 3 dicembre 2026 (dalla prova dal vivo della 1.5: traduzioni migliori)
+## 1.5.1, 3 dicembre 2026 (dalla prova dal vivo della 1.5: traduzioni migliori)
 
 Prova dal vivo il 3/12 (RTX 3090, qwen3:8b, solo locale): funziona nei due versi, ~1 s di ritardo, zero
 connessioni esterne. Italiano -> inglese tutto corretto. Gli errori erano nell'inglese -> italiano che si sente in cuffia:
@@ -568,7 +568,7 @@ connessioni esterne. Italiano -> inglese tutto corretto. Gli errori erano nell'i
   solo B1 e di spegnere A1, altrimenti l'inglese arriva in cuffia anche direttamente.
 - Test: 384 (19 nuovi: Voicemeeter, Hi-Fi Cable predefinito, prompt, contesto, rifinitura, comando traduzioni).
 
-## 1.5 — 1 dicembre 2026 (modalità interprete: l'interlocutore lo senti in italiano)
+## 1.5, 1 dicembre 2026 (modalità interprete: l'interlocutore lo senti in italiano)
 
 Spenta di default: con la casella non spuntata niente cambia rispetto alla 1.4.
 
@@ -615,7 +615,7 @@ Spenta di default: con la casella non spuntata niente cambia rispetto alla 1.4.
   20 ms senza buchi, ritardo reale dell'originale, deriva vera tra cavo e cuffie, livello della voce Piper rispetto
   all'originale.
 
-## 1.4 — 1 dicembre 2026 (dalla misura su una voce vera)
+## 1.4, 1 dicembre 2026 (dalla misura su una voce vera)
 
 Latenza p90 sulla voce vera: 390 ms.
 
@@ -641,7 +641,7 @@ Latenza p90 sulla voce vera: 390 ms.
   confrontabili con quelli precedenti.
 - Test: 276 (16 nuovi).
 
-## 1.3.1 — 1 dicembre 2026 (verifiche della 1.3 sulla RTX 3090)
+## 1.3.1, 1 dicembre 2026 (verifiche della 1.3 sulla RTX 3090)
 
 Sul PC con GPU: ritorno alla CPU verificato, primo token della prima frase in 191 ms con il precarico.
 
@@ -659,7 +659,7 @@ Sul PC con GPU: ritorno alla CPU verificato, primo token della prima frase in 19
 - **`collaudo misura` precarica Ollama** come l'app, mentre carica Whisper, e stampa il tempo del precarico.
 - Test: 260 (4 nuovi: layout del formato, maschera dei canali, strada originale e strada Jabra dentro un soundcard finto).
 
-## 1.3 — 1 dicembre 2026 (dal collaudo su Windows nativo, RTX 3090)
+## 1.3, 1 dicembre 2026 (dal collaudo su Windows nativo, RTX 3090)
 
 Risultati della 1.2 sul PC con GPU: 250 test ok (2 saltati), `controlla --whisper` 14/14, cifre 37/37 con 0/30 falsi
 allarmi, latenza (voce Piper, 3 ripetizioni) mediana 359 ms e p90 422 ms.
@@ -682,7 +682,7 @@ allarmi, latenza (voce Piper, 3 ripetizioni) mediana 359 ms e p90 422 ms.
   (`%LOCALAPPDATA%\Packages\Claude_…\LocalCache`). Voci Piper e modelli scaricati da lì non si vedono da un terminale normale.
 - Test: 256 (6 nuovi: GPU che fallisce alla prima trascrizione, PATH delle DLL, precarico Ollama acceso e spento, orari "9 e 30").
 
-## 1.2 — 1 dicembre 2026 (dal primo collaudo su Windows 10, VM VirtualBox)
+## 1.2, 1 dicembre 2026 (dal primo collaudo su Windows 10, VM VirtualBox)
 
 Il collaudo sul PC Windows: 217 test, 4 falliti, 1 errore. Riprodotti tutti su Linux togliendo i caratteri a Qt
 e simulando l'ambiente di Windows.
@@ -728,7 +728,7 @@ e simulando l'ambiente di Windows.
 **Test**: 250 (33 nuovi: guardia con ambiente "come Windows", finestra su schermo piccolo e grande, tendina dei
 modelli, frasi fantasma, VAD, cattura audio con sorgente finta). Linux: 249 ok, 1 saltato. Atteso su Windows: 248 ok, 2 saltati (campione Cicada, test DPAPI solo-Linux).
 
-## 1.1 — 1 dicembre 2026
+## 1.1, 1 dicembre 2026
 
 - Cifra o data **omessa** nella traduzione: la frase viene trattenuta invece di essere detta (prima solo un avviso dopo).
 - Ordinali inglesi ("March 4th", "December second"), "il primo dicembre", 13-19 a parole, "9 e mezza", "le 3 del pomeriggio".

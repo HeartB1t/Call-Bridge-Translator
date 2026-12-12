@@ -270,7 +270,7 @@ def comando_registra(args) -> int:
         if args.solo and r["id"] not in args.solo:
             continue
         while True:
-            input(f"[{r['id']}] «{r['italiano']}»  — INVIO per iniziare ")
+            input(f"[{r['id']}] «{r['italiano']}»  (INVIO per iniziare) ")
             blocchi, ferma = [], threading.Event()
 
             def registra():

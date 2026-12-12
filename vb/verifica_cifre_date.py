@@ -171,7 +171,7 @@ class EsitoVerifica:
             parti.append("nell'originale: " + ", ".join(self.mancanti))
         if self.aggiunti:
             parti.append("nella traduzione: " + ", ".join(self.aggiunti))
-        return " — ".join(parti)
+        return "; ".join(parti)
 
 
 def _numero(testo: str, lingua: str) -> float | None:

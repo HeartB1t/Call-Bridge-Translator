@@ -735,7 +735,7 @@ class PipelineVoiceBridge:
                     self._q_sintesi.put((frase, metrica))
                 if conferma and tradotte:
                     esito = confronta(tr.testo, da, " ".join(tradotte), a)
-                    problema = f" — ATTENZIONE {esito.dettaglio}" if not esito.ok else ""
+                    problema = f". Attenzione, {esito.dettaglio}" if not esito.ok else ""
                     self._trattieni(" ".join(tradotte), metrica, originali,
                                     f"Whisper ha capito «{tr.testo}»{problema}")
                 if in_sospeso:
@@ -760,7 +760,7 @@ class PipelineVoiceBridge:
 
     def _trattieni(self, frase: str, metrica: dict, originali: list[str] | None, dettaglio: str) -> None:
         if originali is not None:
-            dettaglio = f"nell'originale: {', '.join(originali) or 'nessuna cifra'} — {dettaglio}"
+            dettaglio = f"nell'originale: {', '.join(originali) or 'nessuna cifra'}; {dettaglio}"
         self._mostra_trattenuta(frase, metrica, self._originale_turno, dettaglio)
 
     def _mostra_trattenuta(self, frase: str, metrica: dict, originale: str, dettaglio: str) -> None:

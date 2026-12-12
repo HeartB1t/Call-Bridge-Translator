@@ -16,15 +16,15 @@ LINGUE = _elenco_lingue()   # le 100 lingue di Whisper; livelli e limiti in vb/l
 MODELLI_WHISPER = ["small", "medium", "large-v3-turbo", "large-v3"]
 
 MOTORI_TRADUZIONE = {
-    "ollama": "Locale — Ollama (nessun dato esce dal PC)",
-    "claude": "Cloud — Claude API (Haiku 5.5)",
+    "ollama": "Ollama in locale (nessun dato esce dal PC)",
+    "claude": "Claude API in cloud (Haiku 5.5)",
 }
 
 MOTORI_VOCE = {
-    "piper": "Voce neurale locale — Piper (veloce)",
+    "piper": "Piper, voce neurale locale (veloce)",
     "sistema": "Voce di Windows (riserva)",
-    "clone_locale": "Mia voce — clone locale (GPU, in arrivo)",
-    "clone_cloud": "Mia voce — clone cloud (ElevenLabs)",
+    "clone_locale": "Mia voce, clone locale (GPU, in arrivo)",
+    "clone_cloud": "Mia voce, clone cloud (ElevenLabs)",
 }
 
 MODALITA_TASTO = {

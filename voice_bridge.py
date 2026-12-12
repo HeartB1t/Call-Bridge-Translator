@@ -1,4 +1,4 @@
-"""Call Bridge — traduzione in tempo reale delle chiamate Zoom/Teams/Meet.
+"""Call Bridge: traduzione in tempo reale delle chiamate Zoom/Teams/Meet.
 
 Avvio:  python voice_bridge.py
 """

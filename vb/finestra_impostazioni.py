@@ -586,7 +586,7 @@ class FinestraImpostazioni(QDialog):
 
     def __init__(self, imp: Impostazioni, parent: QWidget | None = None):
         super().__init__(parent)
-        self.setWindowTitle("Impostazioni — Call Bridge")
+        self.setWindowTitle("Impostazioni di Call Bridge")
         self.setStyleSheet(FOGLIO_STILE)
         self.setMinimumWidth(680)
         self._imp = imp
@@ -668,7 +668,7 @@ class FinestraImpostazioni(QDialog):
         self.avviso_cavo = pagina.nota("", "avviso")
         pagina.campo("Tasto per parlare", self.tasto_parla)
         self.avviso_tasto = pagina.nota(
-            "Combinazione non supportata: serve un solo tasto (lettera, numero, F1–F24, Spazio…), "
+            "Combinazione non supportata: serve un solo tasto (lettera, numero, F1-F24, Spazio…), "
             "anche insieme a Ctrl, Alt, Maiusc o Win.", "avviso")
         pagina.campo("Modalità tasto", self.modalita_tasto)
         pagina.nota("Il tasto è registrato con l'API ufficiale di Windows: Call Bridge non vede mai gli altri tasti.")
@@ -813,7 +813,7 @@ class FinestraImpostazioni(QDialog):
                                            "Voce Piper per l'italiano", "Voci Piper (*.onnx)", voci)
         self.stato_campione = QLabel()
         self.pulsante_campione = QPushButton("Scegli file…")
-        self.pulsante_campione.setToolTip("File WAV di 10–30 secondi della tua voce")
+        self.pulsante_campione.setToolTip("File WAV di 10-30 secondi della tua voce")
         self.pulsante_campione.clicked.connect(self._scegli_campione)
         self.pulsante_elimina_campione = QPushButton("Elimina campione")
         self.pulsante_elimina_campione.clicked.connect(self._elimina_campione)

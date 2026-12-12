@@ -1,5 +1,5 @@
 <#
-  Call Bridge — regole del firewall di Windows (barriera esterna, oltre alla guardia di rete interna).
+  Call Bridge: regole del firewall di Windows (barriera esterna, oltre alla guardia di rete interna).
 
   Uso (PowerShell come amministratore, dalla cartella del progetto):
     .\regole_firewall_voicebridge.ps1 -Modalita Locale     # Python di Call Bridge può parlare solo con 127.0.0.1 / ::1

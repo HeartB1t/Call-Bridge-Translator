@@ -51,7 +51,7 @@ frases, sobretudo dias, números e datas.
 
 - Windows 10 ou 11, 64 bits.
 - Recomenda-se uma placa de vídeo NVIDIA (cerca de 1 s por frase). Sem ela funciona no processador, mais devagar
-  (cerca de 2–4 s por frase).
+  (cerca de 2-4 s por frase).
 - Fones de ouvido (com alto-falantes a tradução voltaria para a chamada).
 - Conexão à Internet apenas durante a instalação.
 

@@ -2,7 +2,7 @@
 
 Elenco delle idee da verificare in sviluppo. Nessuna è nel setup finché non supera la prova sul PC vero.
 
-## 1. Modalità interprete senza secondo cavo (process loopback di WASAPI) — priorità ALTA
+## 1. Modalità interprete senza secondo cavo (process loopback di WASAPI) (priorità ALTA)
 
 Idea emersa il 4/12/2026 nel confronto con Cicada.
 
@@ -27,17 +27,17 @@ Idea emersa il 4/12/2026 nel confronto con Cicada.
         accettare il doppio audio.
 - **Esito atteso:** se funziona, Hi-Fi Cable diventa facoltativo (ripiego per Windows vecchi).
 
-## 2. Ripristinare microfono e casse predefiniti dopo VB-Cable — priorità media
+## 2. Ripristinare microfono e casse predefiniti dopo VB-Cable (priorità media)
 
 Installandosi, VB-Cable può diventare il dispositivo predefinito di Windows (già visto: uscita predefinita su
 CABLE). Salvare i predefiniti prima dell'installazione del driver e rimetterli dopo.
 
-## 3. Aggiornamento automatico con verifica delle impronte — priorità bassa
+## 3. Aggiornamento automatico con verifica delle impronte (priorità bassa)
 
 Controllo di una nuova versione, scaricamento del setup e verifica SHA-256 (e firma, quando il setup sarà
 firmato) prima di proporlo. Mai installare senza conferma.
 
-## 4. README: Cicada — priorità bassa
+## 4. README: Cicada (priorità bassa)
 
 - [ ] Aggiungere una riga «Ispirato a Cicada (wquguru/cicada, Apache-2.0)».
 - [ ] Correggere la tabella «Cosa migliora rispetto a Cicada», che non descrive più il Cicada attuale (vedi

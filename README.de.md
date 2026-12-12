@@ -55,7 +55,7 @@ markiert: Sätze prüfen, besonders Wochentage, Zahlen und Daten.
 
 - Windows 10 oder 11, 64 Bit.
 - Eine NVIDIA-Grafikkarte wird empfohlen (etwa 1 s pro Satz). Ohne läuft es auf dem Prozessor, langsamer (etwa
-  2–4 s pro Satz).
+  2-4 s pro Satz).
 - Kopfhörer (über Lautsprecher würde die Übersetzung in den Anruf zurücklaufen).
 - Internetverbindung nur während der Installation.
 

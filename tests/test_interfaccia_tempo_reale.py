@@ -531,11 +531,11 @@ class TestBarraFrasiTrattenute(ProvaBarra):
         QTest.mouseClick(pulsante, Qt.MouseButton.LeftButton)
 
     def test_la_frase_trattenuta_compare_in_ambra_con_i_due_pulsanti(self):
-        self.ponte.avviso_cifre(7, "I'll send you the report by 5 PM.", "nell'originale: 15:00 — nella traduzione: 17:00")
+        self.ponte.avviso_cifre(7, "I'll send you the report by 5 PM.", "nell'originale: 15:00; nella traduzione: 17:00")
         self.assesta()
         self.assertTrue(self.pannello.isVisible())
         self.assertEqual(self.pannello.riga_frase.text(), "I'll send you the report by 5 PM.")
-        self.assertEqual(self.pannello.riga_motivo.text(), "nell'originale: 15:00 — nella traduzione: 17:00")
+        self.assertEqual(self.pannello.riga_motivo.text(), "nell'originale: 15:00; nella traduzione: 17:00")
         self.assertEqual(self.pannello.pulsante_invia.text(), "Invia")
         self.assertEqual(self.pannello.pulsante_scarta.text(), "Scarta")
         self.assertTrue(self.pannello.pulsante_invia.isVisible() and self.pannello.pulsante_scarta.isVisible())

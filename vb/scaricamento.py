@@ -434,7 +434,7 @@ def osserva_cartella(cartella: Path, etichetta: str, mb_attesi: int | None, avan
         totale = mb_attesi * 1_000_000 if mb_attesi else None
         testo = testo_avanzamento(etichetta, fatto, totale, velocita)
         if adesso - ultimo_cambio > ferma_dopo:
-            testo += f" — nessun dato da {int(adesso - ultimo_cambio)} s: la rete sembra ferma, sto riprovando"
+            testo += f". Nessun dato da {int(adesso - ultimo_cambio)} s, la rete sembra ferma: sto riprovando"
         avanzamento(testo, min(fatto / totale, 0.99) if totale else None)
 
 
