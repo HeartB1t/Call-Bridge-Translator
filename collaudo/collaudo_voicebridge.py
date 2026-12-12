@@ -7,6 +7,12 @@ Copia la cartella `collaudo` DENTRO la cartella di voicebridge (accanto a voice_
     python collaudo\\collaudo_voicebridge.py registra            # registri le 20 frasi col tuo microfono (una volta)
     python collaudo\\collaudo_voicebridge.py misura              # latenza + trascrizione + traduzione con i motori veri
     python collaudo\\collaudo_voicebridge.py valuta FILE.csv     # dopo aver scritto OK/KO nella colonna giudizio
+    python collaudo\\collaudo_voicebridge.py confronta A.csv B.csv  # due profili a confronto (tempi, frasi corrette)
+
+Ogni versione si prova in DUE profili, con risultati separati:
+    misura --profilo salvate     # le tue impostazioni (per esempio la voce clonata in cloud)
+    misura --profilo standard    # chi installa da zero: tutto locale, Piper, nessuna chiave (dispositivi audio
+                                 # presi dai tuoi; le tue impostazioni salvate non vengono toccate)
 
 Cosa misura `misura`: dal rilascio del tasto (fine frase) all'istante in cui il primo audio tradotto viene
 consegnato alla riproduzione. È la stessa misura del badge sulla barra (metrica "primo_audio" della pipeline).
@@ -334,11 +340,33 @@ def _audio_frase(r: dict, sorgente: str, imp) -> tuple[np.ndarray | None, str]:
     return None, "nessun audio"
 
 
+# Cosa resta delle impostazioni salvate nel profilo «standard»: solo i dispositivi audio e le lingue (cambiano da PC
+# a PC e da call a call). Tutto il resto torna come per chi installa da zero.
+CAMPI_DEL_PC = ("microfono", "uscita_chiamata", "microfono_virtuale", "cattura_loro", "uscita_cuffie",
+                "modalita_interprete", "tasto_parla", "mia_lingua", "lingua_interlocutore", "indirizzo_ollama")
+
+
+def impostazioni_profilo(profilo: str, salvate=None):
+    """Le impostazioni del profilo di prova. «standard» = predefinite di chi installa (solo locale, Ollama, Piper,
+    nessuna chiave usata) con i dispositivi di questo PC. Non salva mai niente su disco."""
+    salvate = salvate if salvate is not None else imp_mod.carica()
+    if profilo == "salvate":
+        return salvate
+    if profilo != "standard":
+        raise ValueError(profilo)
+    imp = Impostazioni()
+    for campo in CAMPI_DEL_PC:
+        setattr(imp, campo, getattr(salvate, campo))
+    return imp
+
+
 def comando_misura(args) -> int:
     from vb.fabbrica_motori import costruisci, provider_cloud
     from vb.guardia_rete import GUARDIA
 
-    imp = imp_mod.carica()
+    profilo = getattr(args, "profilo", "salvate")
+    imp = impostazioni_profilo(profilo)
+    print(f"Profilo: {profilo}")
     imp.salva_trascrizioni = False  # il collaudo non scrive trascrizioni su disco
     # La conferma manuale delle cifre fermerebbe metà delle frasi: qui si misura la catena automatica.
     imp.conferma_cifre_capite = False
@@ -423,6 +451,7 @@ def comando_misura(args) -> int:
             if w > 0.15:
                 problemi.append(f"trascrizione imprecisa (WER {w:.0%})")
             righe.append({
+                "profilo": profilo, "voce": type(motori.sintesi).__name__,
                 "giro": giro + 1, "id": r["id"], "audio": origine,
                 "italiano_letto": r["italiano"], "trascrizione": stt.ultimo, "wer": f"{w:.2f}",
                 "traduzione": traduzione, "riferimento_en": r["inglese_riferimento"],
@@ -438,7 +467,7 @@ def comando_misura(args) -> int:
                   f"  WER {w:.0%}  «{traduzione}»" + (f"  ⚠ {'; '.join(problemi)}" if problemi else ""))
     p.chiudi()
 
-    out = QUI / f"risultati_{dt.datetime.now():%Y%m%d_%H%M}.csv"
+    out = QUI / f"risultati_{profilo}_{dt.datetime.now():%Y%m%d_%H%M}.csv"
     scrivi_csv(out, righe)
     _riepilogo(righe)
     rete = GUARDIA.riepilogo()
@@ -477,6 +506,17 @@ def _riepilogo(righe: list[dict]) -> None:
               f"{'SUPERATO' if quota >= OBIETTIVO_CORRETTE else 'NON SUPERATO'}")
         if len(giudicate) < len(righe):
             print(f"  (mancano {len(righe) - len(giudicate)} giudizi)")
+
+
+def comando_confronta(args) -> int:
+    """Due CSV di `misura` (di solito profilo salvate e standard) uno accanto all'altro."""
+    for nome in (args.a, args.b):
+        righe = leggi_csv(Path(nome))
+        profili = sorted({r.get("profilo", "?") for r in righe})
+        voci = sorted({r.get("voce", "?") for r in righe})
+        print(f"\n######## {Path(nome).name}  profilo {', '.join(profili)}  voce {', '.join(voci)}")
+        _riepilogo(righe)
+    return 0
 
 
 def comando_valuta(args) -> int:
@@ -706,6 +746,11 @@ def main() -> int:
     m.add_argument("--ripeti", type=int, default=1, help="giri sul set (per statistiche più stabili)")
     m.add_argument("--solo", nargs="*", help="solo questi id")
     m.add_argument("--suona", action="store_true", help="manda davvero la voce su VB-Cable")
+    m.add_argument("--profilo", choices=("salvate", "standard"), default="salvate",
+                   help="salvate = le tue impostazioni; standard = come chi installa da zero (locale, Piper)")
+    cf = sub.add_parser("confronta", help="riepilogo di due CSV di misura (due profili) uno dopo l'altro")
+    cf.add_argument("a")
+    cf.add_argument("b")
     t = sub.add_parser("traduzioni", help="frasi di prova nel traduttore vero: errori noti, frasi giuste, tempi")
     t.add_argument("--senza-esempi", action="store_true", help="senza gli esempi nel prompt, per confronto")
     t.add_argument("--modello", help="un altro modello Ollama solo per questa prova, es. qwen3:14b")
@@ -715,7 +760,7 @@ def main() -> int:
     v.add_argument("file")
     args = ap.parse_args()
     return {"controlla": comando_controlla, "cifre": comando_cifre, "registra": comando_registra,
-            "misura": comando_misura, "valuta": comando_valuta,
+            "misura": comando_misura, "valuta": comando_valuta, "confronta": comando_confronta,
             "traduzioni": comando_traduzioni}[args.comando](args)
 
 

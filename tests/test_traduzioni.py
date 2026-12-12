@@ -272,3 +272,22 @@ class TestRifinituraFrancese(unittest.TestCase):
                   "Les dépenses."):
             self.assertEqual(rifinisci(t, "fr"), t)
         self.assertEqual(rifinisci("Le sauvegardes", "es"), "Le sauvegardes", "solo in francese")
+
+
+class TestProfiliDiProva(unittest.TestCase):
+    """Ogni versione si prova in due profili: le impostazioni salvate e quelle di chi installa da zero."""
+
+    def test_standard_tiene_solo_i_dispositivi(self):
+        import importlib
+        from vb.impostazioni import Impostazioni
+        collaudo = importlib.import_module("collaudo_voicebridge")
+        salvate = Impostazioni(microfono="Jabra", microfono_virtuale="CABLE Input", motore_voce="clone_cloud",
+                               solo_locale=False, voce_elevenlabs="id-voce", mia_lingua="it",
+                               lingua_interlocutore="de")
+        standard = collaudo.impostazioni_profilo("standard", salvate)
+        self.assertEqual((standard.microfono, standard.microfono_virtuale, standard.lingua_interlocutore),
+                         ("Jabra", "CABLE Input", "de"))
+        self.assertEqual((standard.motore_voce, standard.solo_locale, standard.voce_elevenlabs),
+                         (Impostazioni().motore_voce, True, ""))
+        self.assertIs(collaudo.impostazioni_profilo("salvate", salvate), salvate)
+        self.assertEqual(salvate.motore_voce, "clone_cloud", "le impostazioni salvate non cambiano")

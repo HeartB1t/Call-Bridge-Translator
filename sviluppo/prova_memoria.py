@@ -10,7 +10,8 @@ oggetti Python restavano fermi: la crescita è nativa. Questo script separa i so
 
 - registra: un lettore WASAPI come quello di Call Bridge (48 kHz, blocchi da 50 ms, ricampionato a 16 kHz).
 - suona: silenzio sul dispositivo, a trame da 20 ms, come il mixer verso il cavo.
-- whisper: il modello caricato su CUDA e fermo, poi una trascrizione di silenzio ogni 5 s.
+- whisper: il modello caricato su CUDA, poi una trascrizione ogni 5 s di audio lungo da 1 a 8 s (lunghezze diverse,
+  come le frasi vere: la prova 1.11.99 cresceva di circa 2,4 MB per frase con 90 frasi in 15 minuti).
 - barra: la barra con i misuratori che si muovono, senza audio.
 
 Ogni 30 s stampa memoria privata e working set; alla fine la pendenza in MB al minuto. Una parte con pendenza vicina
@@ -71,8 +72,11 @@ def whisper(_: str, ferma: threading.Event) -> None:
     stt = RiconoscitoreWhisper(imp.modello_whisper)
     stt.carica()
     print(f"Whisper caricato su {stt.dispositivo}", flush=True)
+    caso = np.random.default_rng(1)
     while not ferma.wait(5.0):
-        stt.trascrivi(np.zeros(16000, np.float32), lingua="it")
+        secondi = float(caso.uniform(1.0, 8.0))
+        audio = (caso.standard_normal(int(16000 * secondi)) * 0.02).astype(np.float32)
+        stt.trascrivi(audio, lingua="it")
 
 
 def _barra_principale(minuti: float) -> None:
