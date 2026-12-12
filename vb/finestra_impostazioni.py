@@ -1018,6 +1018,17 @@ class FinestraImpostazioni(QDialog):
         self.dimensione_testo.valueChanged.connect(self._anteprima_aspetto)
         self.mostra_originale.toggled.connect(self._anteprima_aspetto)
         self.mostra_tempi.toggled.connect(self._anteprima_aspetto)
+        # Comandi della barra: una casella per comando, in due colonne. Spenta = nascosto, la funzione resta.
+        self.caselle_barra: dict[str, Casella] = {}
+        griglia_barra = QWidget()
+        griglia = QGridLayout(griglia_barra)
+        griglia.setContentsMargins(0, 0, 0, 0)
+        griglia.setHorizontalSpacing(18)
+        for i, (chiave, nome) in enumerate(imp_mod.ELEMENTI_BARRA.items()):
+            casella = Casella(nome, chiave not in self._imp.barra_nascosti)
+            casella.toggled.connect(self._anteprima_aspetto)
+            self.caselle_barra[chiave] = casella
+            griglia.addWidget(casella, i // 2, i % 2)
 
         pagina = _Pagina()
         pagina.campo("Opacità della barra", self._con_valore(self.opacita, "{} %"))
@@ -1028,12 +1039,21 @@ class FinestraImpostazioni(QDialog):
         pagina.intera(self.mostra_tempi)
         pagina.nota("Secondi dalla fine della frase al sottotitolo tradotto (chi parla nella call) o alla tua voce "
                     "tradotta nella call. Ambra sopra i 3 secondi; passa il mouse per il dettaglio.", sotto="casella")
+        pagina.sezione("Mostra sulla barra")
+        pagina.intera(griglia_barra)
+        pagina.nota("Un comando nascosto continua a funzionare com'è impostato. Il livello «tu» resta sempre: verde "
+                    "se la tua voce va nella call, barrato col Muto. Le Impostazioni si aprono anche col tasto destro "
+                    "sulla barra.")
         return pagina.chiudi()
+
+    def _nascosti_scelti(self) -> list[str]:
+        return [k for k, c in self.caselle_barra.items() if not c.isChecked()]
 
     def _anteprima_aspetto(self) -> None:
         self.anteprima_aspetto.emit(replace(
             self._imp, opacita=self.opacita.value(), dimensione_testo=self.dimensione_testo.value(),
-            mostra_originale=self.mostra_originale.isChecked(), mostra_tempi=self.mostra_tempi.isChecked()))
+            mostra_originale=self.mostra_originale.isChecked(), mostra_tempi=self.mostra_tempi.isChecked(),
+            barra_nascosti=self._nascosti_scelti()))
 
     # ---- pezzi riusati dalle schede
 
@@ -1534,6 +1554,7 @@ class FinestraImpostazioni(QDialog):
             giorni_resoconti=int(self.giorni_resoconti.currentData()),
             nascondi_in_condivisione=self.nascondi_in_condivisione.isChecked(),
             mostra_tempi=self.mostra_tempi.isChecked(),
+            barra_nascosti=self._nascosti_scelti(),
             opacita=self.opacita.value(),
             dimensione_testo=self.dimensione_testo.value(),
             mostra_originale=self.mostra_originale.isChecked(),

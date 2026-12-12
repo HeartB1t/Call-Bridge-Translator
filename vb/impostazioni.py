@@ -37,6 +37,24 @@ MODELLO_CLAUDE = "claude-haiku-5-5"
 CATTURA_LORO_PREDEFINITA = "Hi-Fi Cable Output (VB-Audio Hi-Fi Cable)"
 
 
+# Comandi della barra che si possono nascondere (Impostazioni > Aspetto). La fase, il livello «tu» (dice se la tua
+# voce va nella call o se c'è il Muto) e la chiusura restano sempre.
+ELEMENTI_BARRA = {
+    "lingue": "Lingue della call (IT | EN)",
+    "muto": "Muto",
+    "diretta": "Diretta",
+    "sottofondo": "Sottofondo",
+    "info": "Spiegazione dei comandi (i)",
+    "modo": "Locale o cloud",
+    "misuratori": "Livello di chi parla nella call",
+    "parla": "Pulsante per parlare",
+    "impostazioni": "Pulsante delle Impostazioni",
+    "resoconto": "Resoconto della call",
+    "versione": "Versione",
+}
+NASCOSTI_DI_SERIE = ("diretta", "sottofondo", "modo", "resoconto")
+
+
 @dataclass
 class Impostazioni:
     # Audio
@@ -104,6 +122,9 @@ class Impostazioni:
     # Tempi di risposta sulla barra (fine della frase → sottotitolo tradotto o voce nella call). Spenti di serie per
     # chi installa; chi aggiorna da una versione che li mostrava sempre li ritrova accesi.
     mostra_tempi: bool = False
+    # Comandi della barra che l'utente ha scelto di non vedere (chiavi di ELEMENTI_BARRA). Nascondere un comando non
+    # cambia la sua funzione. Chi aggiorna li vede tutti, come prima; chi installa parte dall'insieme essenziale.
+    barra_nascosti: list = field(default_factory=lambda: list(NASCOSTI_DI_SERIE))
     opacita: int = 88
     dimensione_testo: int = 15
     mostra_originale: bool = True
@@ -190,6 +211,11 @@ def carica() -> Impostazioni:
                        "finché non lo spegni.")
     if isinstance(dati, dict) and "mostra_tempi" not in dati:
         imp.mostra_tempi = True
+    if isinstance(dati, dict) and "barra_nascosti" not in dati:
+        imp.barra_nascosti = []    # chi aggiorna ritrova la barra com'era, con tutti i comandi
+    if not isinstance(imp.barra_nascosti, list):
+        imp.barra_nascosti = list(NASCOSTI_DI_SERIE)
+    imp.barra_nascosti = [k for k in imp.barra_nascosti if k in ELEMENTI_BARRA]
     if imp.motore_voce not in MOTORI_VOCE:
         imp.motore_voce = "piper"
     if not isinstance(imp.voci_piper, dict):

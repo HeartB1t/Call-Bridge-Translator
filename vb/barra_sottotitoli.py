@@ -9,6 +9,7 @@ import sys
 from dataclasses import replace
 
 from PySide6.QtCore import (
+    QRect,
     QEasingCurve, QElapsedTimer, QPoint, QPointF, QRectF, QSize, Qt, QTimer, QVariantAnimation, Signal, Slot,
 )
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPainterPath, QPalette, QPen
@@ -528,6 +529,21 @@ class PulsanteInfo(QAbstractButton):
         p.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, "i")
 
 
+class PulsanteInfoPiccola(PulsanteInfo):
+    """La (i) piccola, nel margine in basso della barra (accanto alla versione)."""
+    LATO = 13
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        tinta = colore(GRIGIO, 0.95 if self.underMouse() else 0.55)
+        p.setPen(QPen(tinta, 1.0))
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        p.drawEllipse(QRectF(self.rect()).adjusted(1, 1, -1, -1))
+        p.setFont(carattere(8, QFont.Weight.Bold))
+        p.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, "i")
+
+
 class PannelloFrasiTrattenute(QWidget):
     """Frasi ferme perché le cifre non tornano: una alla volta, in ordine di arrivo, finché non si decide."""
 
@@ -806,6 +822,7 @@ class BarraSottotitoli(QWidget):
     sottofondo_scelto = Signal(bool)
     muto_scelto = Signal(bool)
     resoconto_scelto = Signal(bool)
+    comandi_cambiati = Signal()   # comandi visibili cambiati dalla barra (menu): le impostazioni vanno salvate
 
     LARGHEZZA = 760
     RAGGIO = 16
@@ -870,6 +887,7 @@ class BarraSottotitoli(QWidget):
         self.pulsante_muto.imposta(False)
         self.pulsante_muto.clicked.connect(self.alterna_muto)
         self.pulsante_info = PulsanteInfo()
+        self._info_margine = PulsanteInfoPiccola(self)   # la (i) nel margine in basso (POSIZIONE_INFO = "margine")
         self.distintivo_modo = Distintivo()
         self.distintivo_latenza = Distintivo()
         self.distintivo_latenza.hide()
@@ -903,22 +921,23 @@ class BarraSottotitoli(QWidget):
         self._orologio_resoconto.timeout.connect(self.aggiorna_resoconto)
         self._orologio_resoconto.start()
 
-        testata = QHBoxLayout()
-        testata.setSpacing(0)
-        for elemento in (self.punto_fase, 8, self.etichetta_fase, 12, self.etichetta_lingue,
-                         self.pulsante_lingue, 6, self.pulsante_muto, 4, self.pulsante_voce, 4,
-                         self.pulsante_sottofondo, 2,
-                         self.pulsante_info, 6,
-                         self.distintivo_modo, 6, self.distintivo_latenza, None,
-                         self._etichetta_canale("loro"), 4, self.misuratore_loro, 8,
-                         self.etichetta_tu, 4, self.misuratore_mio, 8,
-                         self.pulsante_parla, 6, self.pulsante_impostazioni, 6, self.pulsante_chiudi):
-            if elemento is None:
-                testata.addStretch(1)
-            elif isinstance(elemento, int):
-                testata.addSpacing(elemento)
-            else:
-                testata.addWidget(elemento)
+        # La testata: (elemento, spazio dopo, chiave per nasconderlo dalle Impostazioni o None se resta sempre).
+        # None al posto dell'elemento = lo spazio elastico. Si ricompone a ogni applica(): un comando nascosto non
+        # lascia buchi.
+        self._etichetta_loro = self._etichetta_canale("loro")
+        self._elementi_testata = [
+            (self.punto_fase, 8, None), (self.etichetta_fase, 12, None),
+            (self.pulsante_lingue, 6, "lingue"), (self.pulsante_muto, 4, "muto"), (self.pulsante_voce, 4, "diretta"),
+            (self.pulsante_sottofondo, 2, "sottofondo"), (self.pulsante_info, 6, "info"),
+            (self.distintivo_modo, 6, "modo"), (self.distintivo_latenza, 0, None), (None, 0, None),
+            (self._etichetta_loro, 4, "misuratori"), (self.misuratore_loro, 8, "misuratori"),
+            (self.etichetta_tu, 4, None), (self.misuratore_mio, 8, None),
+            (self.pulsante_parla, 6, "parla"), (self.pulsante_impostazioni, 6, "impostazioni"),
+            (self.pulsante_chiudi, 0, None),
+        ]
+        self.testata = QHBoxLayout()
+        self.testata.setSpacing(0)
+        self._componi_testata()
 
         # Il contenuto ha sempre la sua altezza piena; la finestra gli scorre sopra mentre cambia altezza,
         # così durante l'animazione niente viene schiacciato.
@@ -926,7 +945,7 @@ class BarraSottotitoli(QWidget):
         self._colonna = QVBoxLayout(self._contenuto)
         self._colonna.setContentsMargins(18, 12, 18, 14)
         self._colonna.setSpacing(0)
-        self._colonna.addLayout(testata)
+        self._colonna.addLayout(self.testata)
         self._colonna.addSpacing(8)
         for riga in (self.riga_loro, self.riga_originale, self.riga_mia, self.pannello_trattenute, self.riga_avviso):
             self._colonna.addWidget(riga)
@@ -976,6 +995,71 @@ class BarraSottotitoli(QWidget):
         _tingi(etichetta, colore(GRIGIO, 0.9))
         return etichetta
 
+    # ---- comandi visibili (Impostazioni > Aspetto > Mostra sulla barra)
+
+    # Dove sta la (i) con la spiegazione dei comandi: "testata" (in mezzo ai comandi, come fino alla 1.11),
+    # "margine" (in basso a destra, accanto alla versione) o "menu" (solo nel menu del tasto destro).
+    POSIZIONE_INFO = "margine"
+
+    def mostrato(self, chiave: str | None) -> bool:
+        """Il comando `chiave` si vede? Nasconderlo non cambia mai la sua funzione. «locale/cloud» resta visibile
+        quando il testo esce dal PC: va sempre detto."""
+        if chiave is None:
+            return True
+        if chiave == "info" and self.POSIZIONE_INFO != "testata":
+            return False
+        if chiave == "modo" and self._imp.cloud_attivo:
+            return True
+        if chiave == "resoconto" and self._imp.resoconto_call:
+            return True
+        return chiave not in (self._imp.barra_nascosti or [])
+
+    def _componi_testata(self) -> None:
+        while self.testata.count():
+            self.testata.takeAt(0)
+        for elemento, spazio, chiave in self._elementi_testata:
+            if elemento is None:
+                self.testata.addStretch(1)
+                continue
+            visibile = self.mostrato(chiave)
+            if visibile:
+                self.testata.addWidget(elemento)
+                if spazio:
+                    self.testata.addSpacing(spazio)
+            # Dopo addWidget: il layout può nascondere un elemento rimesso dentro mentre la barra è aperta.
+            if elemento is not self.distintivo_latenza:   # quella la governano i tempi
+                elemento.setVisible(visibile)
+        self._posiziona_info()
+
+    def _posiziona_info(self) -> None:
+        if self.POSIZIONE_INFO != "margine":
+            self._info_margine.hide()
+            return
+        info = self._info_margine
+        info.setVisible("info" not in (self._imp.barra_nascosti or []))
+        larghezza_versione = (QFontMetrics(self._carattere_versione).horizontalAdvance(self.testo_versione())
+                              if self.mostrato("versione") else 0)
+        info.move(self.width() - self.RAGGIO - 4 - larghezza_versione - 6 - info.width(),
+                  self.height() - info.height() - 1)
+        info.raise_()
+
+    def contextMenuEvent(self, e):
+        """Tasto destro sulla barra: si arriva sempre alle Impostazioni, anche col pulsante nascosto."""
+        from PySide6.QtWidgets import QMenu
+        menu = QMenu(self)
+        menu.addAction("Impostazioni", self.apri_impostazioni.emit)
+        menu.addAction("Come funzionano i comandi", lambda: QToolTip.showText(
+            e.globalPos(), TESTO_INFO, self, QRect(), 12000))
+        if self._imp.barra_nascosti:
+            menu.addAction("Mostra tutti i comandi", self.mostra_tutti_i_comandi)
+        menu.addSeparator()
+        menu.addAction("Chiudi Call Bridge", self.close)
+        menu.exec(e.globalPos())
+
+    def mostra_tutti_i_comandi(self) -> None:
+        self.applica(replace(self._imp, barra_nascosti=[]))
+        self.comandi_cambiati.emit()
+
     # ---- impostazioni
 
     @Slot(object)
@@ -1002,6 +1086,7 @@ class BarraSottotitoli(QWidget):
         self._mostra_muto(imp.muto)
         self._aggiorna_in_call()
         self.aggiorna_resoconto()
+        self._componi_testata()
 
         if imp.solo_locale:
             self.distintivo_modo.imposta("solo locale", VERDE)
@@ -1297,6 +1382,7 @@ class BarraSottotitoli(QWidget):
     def resizeEvent(self, e):
         super().resizeEvent(e)
         self._posiziona_resoconto()
+        self._posiziona_info()
 
     def _mostra_muto(self, muto: bool) -> None:
         self.pulsante_muto.imposta(muto)
@@ -1451,6 +1537,8 @@ class BarraSottotitoli(QWidget):
         p.setPen(QPen(colore("#FFFFFF", 0.07), 1))
         p.setBrush(colore(SFONDO, self._opacita))
         p.drawRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), self.RAGGIO, self.RAGGIO)
+        if not self.mostrato("versione"):
+            return
         p.setFont(self._carattere_versione)
         p.setPen(colore(GRIGIO, 0.55))
         p.drawText(QRectF(self.rect()).adjusted(0, 0, -self.RAGGIO - 4, -1),

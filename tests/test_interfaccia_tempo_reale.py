@@ -1763,6 +1763,8 @@ class TestSalvataggio(ProvaFinestra):
         f.dimensione_testo.setValue(21)
         f.mostra_originale.setChecked(False)
         f.mostra_tempi.setChecked(True)
+        for chiave, casella in f.caselle_barra.items():   # tutti visibili tranne il Muto
+            casella.setChecked(chiave != "muto")
         return Impostazioni(
             microfono="Microfono di prova", uscita_chiamata="Altoparlanti di prova",
             microfono_virtuale="Altoparlanti di prova", tasto_parla="Ctrl+Alt+P", modalita_tasto="alterna",
@@ -1777,7 +1779,7 @@ class TestSalvataggio(ProvaFinestra):
             conferma_cifre_capite=True,
             salva_trascrizioni=True, resoconto_call=True, giorni_resoconti=90,
             nascondi_in_condivisione=False, opacita=64, dimensione_testo=21,
-            mostra_originale=False, mostra_tempi=True)
+            mostra_originale=False, mostra_tempi=True, barra_nascosti=["muto"])
 
     def test_senza_modifiche_si_salvano_le_impostazioni_di_partenza(self):
         f = self.apri()

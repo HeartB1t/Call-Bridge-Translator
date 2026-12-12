@@ -488,6 +488,7 @@ def main() -> int:
     barra.muto_scelto.connect(lambda *_: imp_mod.salva(barra.impostazioni))
     barra.resoconto_scelto.connect(controllore.imposta_resoconto)
     barra.resoconto_scelto.connect(lambda *_: imp_mod.salva(barra.impostazioni))
+    barra.comandi_cambiati.connect(lambda: imp_mod.salva(barra.impostazioni))
     schermo = app.primaryScreen().availableGeometry()
     barra.adjustSize()
     barra.move(schermo.center().x() - barra.width() // 2, schermo.bottom() - barra.height() - 40)
