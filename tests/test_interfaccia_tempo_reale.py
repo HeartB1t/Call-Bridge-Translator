@@ -1586,6 +1586,15 @@ class TestFinestraAccantoAllaBarra(ProvaInterfaccia):
         self.assertLess(finestra.frameGeometry().bottom(), barra.frameGeometry().top())
         self.assertTrue(schermo.contains(finestra.frameGeometry()))
 
+    def test_la_barra_che_cresce_non_copre_il_salva(self):
+        """Prova 1.11.97: le schede delle frasi trattenute allungavano la barra sopra il pulsante Salva."""
+        schermo = QApplication.primaryScreen().availableGeometry()
+        barra, finestra = self._apri_dalla_barra(schermo.bottom() - 160)
+        geo = barra.geometry()
+        barra.setGeometry(geo.x(), geo.y() - 120, geo.width(), geo.height() + 120)   # cresce verso l'alto
+        QApplication.processEvents()
+        self.assertFalse(finestra.frameGeometry().intersects(barra.frameGeometry()), "la barra copre la finestra")
+
     def test_si_apre_sotto_la_barra_quando_sopra_non_c_e_posto(self):
         schermo = QApplication.primaryScreen().availableGeometry()
         barra, finestra = self._apri_dalla_barra(schermo.top() + 30)

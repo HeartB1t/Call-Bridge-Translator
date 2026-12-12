@@ -29,8 +29,17 @@ class TestCatalogo(unittest.TestCase):
             self.assertEqual(lingue.livello(codice).chiave, "completo", codice)
 
     def test_livelli_onesti(self):
-        self.assertEqual(lingue.livello("ja").chiave, "voce")
-        self.assertIn("controllo cifre e date", lingue.livello("ja").mancano)
+        self.assertEqual(lingue.livello("ko").chiave, "voce")
+        self.assertIn("controllo cifre e date", lingue.livello("ko").mancano)
+        self.assertEqual(lingue.livello("ja").chiave, "sottotitoli", "senza pyopenjtalk niente voce giapponese")
+
+    def test_sperimentali_sotto_soglia_o_non_misurate(self):
+        for c in ("it", "en", "fr", "de", "es"):
+            self.assertFalse(lingue.sperimentale(c), c)
+        for c in ("pt", "zh", "ja", "ko"):
+            self.assertTrue(lingue.sperimentale(c), c)
+        self.assertEqual(lingue.nome_in_elenco("pt"), "Portoghese (sperimentale)")
+        self.assertIn("Sperimentale: Portoghese", lingue.descrivi_coppia("it", "pt"))
         self.assertEqual(lingue.livello("haw").chiave, "sottotitoli")
         self.assertEqual(set(lingue.livello("haw").mancano), {"voce locale", "controllo cifre e date"})
 
@@ -46,7 +55,7 @@ class TestCatalogo(unittest.TestCase):
         testo = lingue.descrivi_coppia("it", "haw")
         self.assertIn("nessuna voce locale per Hawaiano", testo)
         self.assertIn("Controllo di cifre e date spento", testo)
-        self.assertIn("non ancora misurata per Hawaiano", testo)
+        self.assertIn("Sperimentale: Hawaiano", testo)
         self.assertNotIn("Controllo", lingue.descrivi_coppia("fr", "de"))
 
     def test_istruzioni_al_traduttore_col_nome_inglese(self):

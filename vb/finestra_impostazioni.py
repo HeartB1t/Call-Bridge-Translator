@@ -27,7 +27,7 @@ from . import impostazioni as imp_mod
 from . import protezione_dpapi
 from .chiavi_api_sicure import SERVIZI, imposta_chiave, leggi_chiave, oscura
 from .impostazioni import Impostazioni
-from .lingue import descrivi_coppia
+from .lingue import descrivi_coppia, elenco_con_livello
 from .guardia_rete import GUARDIA
 from .interprete_cuffie import problemi_instradamento
 from .sintesi_vocale_motori import CATEGORIE_VOCI, ErroreElevenLabs, VoceElevenLabs, voci_elevenlabs
@@ -736,8 +736,9 @@ class FinestraImpostazioni(QDialog):
         return pagina.chiudi()
 
     def _tab_lingue(self) -> QWidget:
-        self.mia_lingua = Tendina(imp_mod.LINGUE, self._imp.mia_lingua)
-        self.lingua_interlocutore = Tendina(imp_mod.LINGUE, self._imp.lingua_interlocutore)
+        elenco = elenco_con_livello()   # «Portoghese (sperimentale)»: sotto 9 frasi giuste su 10, o non misurata
+        self.mia_lingua = Tendina(elenco, self._imp.mia_lingua)
+        self.lingua_interlocutore = Tendina(elenco, self._imp.lingua_interlocutore)
         self.rileva_lingua_auto = Casella("Rileva automaticamente la lingua di chi parla", self._imp.rileva_lingua_auto)
 
         pagina = _Pagina()
@@ -1520,6 +1521,16 @@ class FinestraImpostazioni(QDialog):
             # (se lo schermo la permette), poi ci si accosta alla barra, accorciandosi solo se manca spazio.
             self._cresci_se_serve()
             self._accosta_alla_barra()
+            if self.parentWidget() is not None:
+                self.parentWidget().installEventFilter(self)
+
+    def eventFilter(self, oggetto, evento):
+        # La barra cresce (schede delle frasi trattenute, avvisi) e sta sempre in primo piano: se arriva a coprire
+        # questa finestra, la si riaccosta. Prova 1.11.97: copriva il pulsante Salva.
+        if (oggetto is self.parentWidget() and evento.type() in (QEvent.Type.Resize, QEvent.Type.Move)
+                and self.isVisible() and self.frameGeometry().intersects(oggetto.frameGeometry())):
+            self._accosta_alla_barra()
+        return super().eventFilter(oggetto, evento)
 
     def _accosta_alla_barra(self) -> None:
         """Si apre sopra la barra (o sotto, se sopra non c'è posto) invece che davanti: la barra resta visibile."""

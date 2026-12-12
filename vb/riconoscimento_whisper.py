@@ -141,6 +141,11 @@ class RiconoscitoreWhisper:
         self._lock = threading.Lock()
         self.dispositivo = ""
 
+    @property
+    def gia_in_memoria(self) -> bool:
+        """Il modello è già caricato (da questa catena o da una precedente): niente avviso «Carico Whisper»."""
+        return self._modello is not None or (self.nome_modello, bool(self.usa_gpu)) in _CARICATO
+
     def carica(self) -> None:
         if self._modello is not None:
             return

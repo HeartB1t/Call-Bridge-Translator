@@ -94,7 +94,7 @@ class Controllore(QObject):
         try:
             self.ponte.stato("spento")
             GUARDIA.configura(True, imp.indirizzo_ollama)  # chiuso finché i motori non sono decisi
-            motori = costruisci(imp)
+            motori = costruisci(imp, avanzamento=self.ponte.avviso, scarica_voci=True)
             GUARDIA.configura(imp.solo_locale, imp.indirizzo_ollama, provider_cloud(motori))
             for a in motori.avvisi:
                 self.ponte.avviso(a)
@@ -104,7 +104,9 @@ class Controllore(QObject):
             connetti_voce = getattr(motori.sintesi, "precarica", None)
             if connetti_voce:  # voce cloud: connessione aperta ora (la guardia è già configurata), non alla 1a frase
                 threading.Thread(target=connetti_voce, daemon=True, name="precarica-voce").start()
-            self.ponte.avviso(f"Carico Whisper {imp.modello_whisper} (la prima volta lo scarica)…")
+            if getattr(motori.riconoscitore, "gia_in_memoria", False) is not True:
+                # Prova 1.11.97: compariva anche al riavvio della catena, con Whisper già caricato.
+                self.ponte.avviso(f"Carico Whisper {imp.modello_whisper} (la prima volta lo scarica)…")
             motori.riconoscitore.carica()
             log.info("Whisper pronto su %s", motori.riconoscitore.dispositivo)
             if generazione != self._generazione:

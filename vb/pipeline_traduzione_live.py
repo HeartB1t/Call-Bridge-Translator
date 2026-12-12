@@ -27,7 +27,7 @@ import numpy as np
 
 from .impostazioni import Impostazioni
 from .mascheramento_dati_sensibili import MascheratoreDati
-from .segmentatore_vad import FREQ, SegmentatoreVAD
+from .segmentatore_vad import FINESTRA, FREQ, SegmentatoreVAD
 from .sintesi_vocale_motori import VoceAssente
 from .traduzione_motori import frasi_in_streaming, nome_lingua, nomi_aggiunti, rifinisci
 from .registro_trascrizioni import RegistroTrascrizioni
@@ -332,6 +332,8 @@ class PipelineVoiceBridge:
         voce = self._in_attesa.pop(id_frase, None)
         if voce and invia:
             frase, metrica, originale = voce
+            # Il tempo d'attesa del tuo clic non è ritardo del programma (prova 1.11.97: «175,2 s» sulla barra).
+            metrica = {**metrica, "primo_audio": None}
             self.eventi.frase_mia(frase, "")
             self._q_sintesi.put((frase, metrica))
             # Dalla prova della 1.10.0: le frasi mandate con Invia non finivano nelle trascrizioni.
@@ -455,7 +457,9 @@ class PipelineVoiceBridge:
                 if definitivo:
                     self._sospeso = None
             self._lavoro_loro = True
-            t0 = time.monotonic()
+            # I tempi partono dalla fine vera della frase: il VAD la chiude dopo la pausa di silenzio (0,45 s), che
+            # chi ascolta sta già aspettando. Prova 1.11.97: senza, la barra segnava circa mezzo secondo in meno.
+            t0 = time.monotonic() - (self.vad.pausa_f * FINESTRA / FREQ if definitivo else 0.0)
             tr = None
             try:
                 self._stato_loro("riconoscimento" if definitivo else "ascolto_loro")
@@ -683,7 +687,7 @@ class PipelineVoiceBridge:
                             self._rilascia(in_sospeso, tr.testo, metrica)
                             in_sospeso = []
                         continue
-                    aggiunti = nomi_aggiunti(tr.testo, frase, self._termini_ammessi())
+                    aggiunti = nomi_aggiunti(tr.testo, frase, self._termini_ammessi(), a)
                     if aggiunti:
                         # La traduzione mette in bocca alla tua voce nomi che non hai detto ("Hi Anna, this is
                         # Mark"): come per una cifra sbagliata, la frase aspetta il tuo Invia o Scarta.

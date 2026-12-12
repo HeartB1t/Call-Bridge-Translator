@@ -58,7 +58,8 @@ VOCI_PIPER: dict[str, str] = {
     "id": "id_ID-news_tts-medium",
     "is": "is_IS-bui-medium",
     "it": "it_IT-paola-medium",
-    "ja": "ja_JP-hi_fi_captain-medium",
+    # "ja": "ja_JP-hi_fi_captain-medium" tolta: richiede pyopenjtalk, che non è nel pacchetto (prova 1.11.97:
+    # «No module named 'pyopenjtalk'»). Il giapponese resta coi sottotitoli.
     "ka": "ka_GE-natia-medium",
     "kk": "kk_KZ-issai-high",
     "kn": "kn_IN-google-medium",

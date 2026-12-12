@@ -40,9 +40,11 @@ spiegati dal pulsante (i).
 ## Lingue
 
 Tutte le 100 lingue che Whisper riconosce, a livelli dichiarati: **completo** (voce locale e controllo di numeri
-e date) per italiano, inglese, francese, tedesco, spagnolo e portoghese; **voce locale** per altre 52;
+e date) per italiano, inglese, francese, tedesco, spagnolo e portoghese; **voce locale** per altre 51;
 **sottotitoli e traduzione** per le restanti. Le impostazioni dicono cosa manca per la coppia scelta. La qualità
-delle traduzioni fuori da italiano ↔ inglese non è ancora stata misurata.
+della traduzione è misurata per italiano, inglese, francese, tedesco e spagnolo (almeno 9 frasi giuste su 10,
+cifre e date comprese). Tutte le altre lingue, portoghese e cinese compresi, sono segnate **sperimentali**
+negli elenchi: controlla le frasi, soprattutto giorni, cifre e date.
 
 ## Requisiti
 

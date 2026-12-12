@@ -45,8 +45,11 @@ Leiste, erklärt über die Schaltfläche (i).
 
 Alle 100 Sprachen, die Whisper erkennt, mit angegebenen Stufen: **vollständig** (lokale Stimme und Prüfung von
 Zahlen und Datumsangaben) für Italienisch, Englisch, Französisch, Deutsch, Spanisch und Portugiesisch; **lokale
-Stimme** für 52 weitere; **Untertitel und Übersetzung** für die übrigen. Die Einstellungen zeigen, was für das
-gewählte Sprachpaar fehlt. Die Übersetzungsqualität außerhalb von Italienisch ↔ Englisch wurde noch nicht gemessen.
+Stimme** für 51 weitere; **Untertitel und Übersetzung** für die übrigen. Die Einstellungen zeigen, was für das
+gewählte Sprachpaar fehlt. Die Übersetzungsqualität ist für Italienisch,
+Englisch, Französisch, Deutsch und Spanisch gemessen (mindestens 9 von 10 Sätzen richtig, Zahlen und Daten
+inbegriffen). Alle anderen Sprachen, auch Portugiesisch und Chinesisch, sind in den Listen als **experimentell**
+markiert: Sätze prüfen, besonders Wochentage, Zahlen und Daten.
 
 ## Voraussetzungen
 

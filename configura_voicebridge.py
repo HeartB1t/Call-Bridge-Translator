@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (
     QWidget, QWizard, QWizardPage,
 )
 
+from vb.lingue import elenco_con_livello
 from vb import cavi_in_attesa
 from vb import impostazioni as imp_mod
 from vb.configurazione_iniziale import (
@@ -771,7 +772,7 @@ class PaginaModelli(Pagina):
                          "inglese) e il modello Whisper. Ogni file viene registrato con la sua impronta SHA-256.")
         self.mia_lingua, self.lingua_loro = QComboBox(), QComboBox()
         for tendina in (self.mia_lingua, self.lingua_loro):
-            for codice, nome in imp_mod.LINGUE.items():
+            for codice, nome in elenco_con_livello().items():   # «… (sperimentale)» sotto soglia o non misurate
                 tendina.addItem(nome, codice)
             tendina.setMaxVisibleItems(16)
         riga = QHBoxLayout()

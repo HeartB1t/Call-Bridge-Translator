@@ -24,7 +24,8 @@ def istruzioni_interprete(da: str, a: str, termini: str = "") -> str:
         "This is live speech in a work call of a cybersecurity team (SOC, EDR, IT support, tickets): "
         "translate the meaning the way a native speaker would say it, natural and spoken, same register; "
         "never word by word.",
-        "Courtesy formulas and short replies have fixed equivalents: use them (see the examples).",
+        "Courtesy formulas and short replies have fixed equivalents: use them (see the examples). Goodbyes are "
+        "goodbyes: \"Grazie, a domani\" means \"Thanks, see you tomorrow\", never \"thanks for tomorrow\".",
         "Keep the grammatical person and number of the speaker: \"Let me check\" is first person singular. "
         "Keep singular and plural exactly as said (\"the last week\" is one week).",
         "Output ONLY the translation of the text after \"Translate:\", no quotes, no notes, no explanations. "
@@ -75,6 +76,7 @@ ESEMPI: dict[tuple[str, str], list[tuple[str, str, str]]] = {
         ("", "Allego i log al ticket.", "I'm attaching the logs to the ticket."),
         ("Hai aggiornato la policy?", "Sì, l'ho fatto stamattina.", "Yes, I did it this morning."),
         ("Can you hear me?", "Sì, ti sento.", "Yes, I can hear you."),
+        ("", "Grazie, a domani.", "Thanks, see you tomorrow."),
     ],
 }
 
@@ -199,17 +201,24 @@ _SEMPRE_MAIUSCOLE = {
 }
 
 
-def nomi_aggiunti(originale: str, traduzione: str, ammessi: Iterable[str] = ()) -> list[str]:
+# Lingue in cui la maiuscola non segnala un nome proprio: in tedesco (e lussemburghese) ogni sostantivo è maiuscolo;
+# le scritture senza maiuscole non hanno niente da guardare. Prova 1.11.97: 10 frasi tedesche su 10 trattenute.
+_MAIUSCOLE_NON_NOMI = frozenset({"de", "lb"})
+
+
+def nomi_aggiunti(originale: str, traduzione: str, ammessi: Iterable[str] = (), lingua: str = "") -> list[str]:
     """Nomi propri nella traduzione che nell'originale non ci sono ("Hi Anna, this is Mark" da "Ciao, sì").
     Si guardano le parole con l'iniziale maiuscola che non aprono una frase; le sigle tutte maiuscole, i giorni,
     i mesi e i termini del glossario (`ammessi`) non contano. Serve a non far dire alla tua voce cose non dette."""
+    if lingua[:2].lower() in _MAIUSCOLE_NON_NOMI:
+        return []
     fonte = originale.lower()
     ammessi_bassi = {a.strip().lower() for a in ammessi if a.strip()}
     trovati = []
     for m in _PAROLA_MAIUSCOLA.finditer(traduzione):
         parola = m.group(1).rstrip("'’-")
         prima = traduzione[:m.start()].rstrip()
-        if not prima or prima[-1] in ".?!:\"«(":
+        if not prima or prima[-1] in ".?!:\"«(¿¡“":
             continue  # inizio di frase: la maiuscola è d'obbligo
         bassa = parola.lower()
         if (len(parola) < 2 or parola.isupper() or bassa in _SEMPRE_MAIUSCOLE or bassa in ammessi_bassi
@@ -386,6 +395,17 @@ def _senza_pensieri(pezzi: Iterable[str]) -> Iterator[str]:
         yield buffer
 
 
+# Uno o due cifre col punto subito prima della fine «trovata»: in tedesco (e in altre lingue) è un ordinale.
+_ORDINALE_COL_PUNTO = re.compile(r"(?<![\d.,])\b\d{1,2}\.[\"'”»)]*$")
+def _e_un_mese(dopo: str) -> bool:
+    from .verifica_cifre_date import _CALENDARIO_LINGUA, _MESI
+    parola = re.match(r"[^\W\d_]+", dopo)
+    if not parola:
+        return False
+    p = parola.group(0).lower()
+    return p in _MESI or any(p in mesi for _, mesi in _CALENDARIO_LINGUA.values())
+
+
 _FINE_FRASE = re.compile(r"(?<=[.!?…;])[\"'”»)]*\s+(?=[\[\"'“«(]?[A-Z0-9À-Ý¿¡])")
 
 
@@ -397,6 +417,8 @@ def frasi_in_streaming(pezzi: Iterable[str], minimo: int = 12) -> Iterator[str]:
         while True:
             m = None
             for cand in _FINE_FRASE.finditer(buffer):
+                if _ORDINALE_COL_PUNTO.search(buffer, 0, cand.start()) and _e_un_mese(buffer[cand.end():]):
+                    continue   # «den 12. März»: ordinale tedesco col mese, non fine frase (prova 1.11.97)
                 if cand.start() >= minimo:
                     m = cand
                     break

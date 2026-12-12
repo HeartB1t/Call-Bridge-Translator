@@ -44,8 +44,11 @@ barre, expliqués par le bouton (i).
 
 Les 100 langues reconnues par Whisper, avec des niveaux annoncés : **complet** (voix locale et contrôle des
 nombres et des dates) pour l'italien, l'anglais, le français, l'allemand, l'espagnol et le portugais ; **voix
-locale** pour 52 autres ; **sous-titres et traduction** pour les autres. Les réglages indiquent ce qui manque pour
-la paire choisie. La qualité de traduction en dehors de l'italien ↔ anglais n'a pas encore été mesurée.
+locale** pour 51 autres ; **sous-titres et traduction** pour les autres. Les réglages indiquent ce qui manque pour
+la paire choisie. La qualité de traduction est mesurée pour l'italien,
+l'anglais, le français, l'allemand et l'espagnol (au moins 9 phrases justes sur 10, chiffres et dates compris).
+Toutes les autres langues, portugais et chinois compris, sont marquées **expérimentales** dans les listes :
+vérifiez les phrases, surtout les jours, chiffres et dates.
 
 ## Configuration requise
 

@@ -119,3 +119,42 @@ class TestFabbrica(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestVoceScaricataPerLaLingua(unittest.TestCase):
+    """Prova 1.11.97: it->fr senza voce francese, nella call non usciva niente."""
+
+    def test_scarica_la_voce_della_lingua_della_call(self):
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        from vb import impostazioni as imp_mod
+        with tempfile.TemporaryDirectory() as d:
+            cartella = Path(d)
+            onnx = cartella / "voci" / "fr_FR-siwis-medium.onnx"
+
+            def scarica(voce, dove):
+                onnx.parent.mkdir(parents=True, exist_ok=True)
+                onnx.write_bytes(b"x")
+                onnx.with_name(onnx.name + ".json").write_text("{}")
+                return onnx
+
+            with mock.patch.object(imp_mod, "cartella_dati", return_value=cartella), \
+                    mock.patch.object(imp_mod, "percorso_file", return_value=cartella / "impostazioni.json"), \
+                    mock.patch("vb.scaricamento.scarica_voce_piper", side_effect=scarica) as finto, \
+                    mock.patch("vb.scaricamento.voce_piper_per", return_value="fr_FR-siwis-medium"):
+                avvisi: list[str] = []
+                percorso = fabbrica_motori.assicura_voce("fr", avvisi)
+                self.assertEqual(percorso, str(onnx))
+                self.assertEqual(avvisi, [])
+                finto.assert_called_once()
+                self.assertEqual(imp_mod.carica().voci_piper["fr"], str(onnx), "salvata per le volte dopo")
+
+    def test_lingua_senza_voce_niente_scaricamento(self):
+        from unittest import mock
+        with mock.patch("vb.scaricamento.voce_piper_per", return_value=None):
+            self.assertEqual(fabbrica_motori.assicura_voce("ja", []), "")
+
+    def test_giapponese_senza_voce_locale(self):
+        from vb.scaricamento import voce_piper_per
+        self.assertIsNone(voce_piper_per("ja"), "serve pyopenjtalk, che non c'è")

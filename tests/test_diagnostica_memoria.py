@@ -11,9 +11,12 @@ class TestDiagnosticaMemoria(unittest.TestCase):
     def test_numeri_e_tipi_cresciuti(self):
         s = Sorveglianza()
         self.assertIn("memoria: working set", s.misura())
-        self.tenuti = [Sorveglianza() for _ in range(500)]   # oggetti che "crescono"
+        class OggettoCheCresce:
+            pass
+
+        self.tenuti = [OggettoCheCresce() for _ in range(20000)]   # più di tutto il resto
         riga = s.misura()
-        self.assertIn("Sorveglianza +500", riga)
+        self.assertIn("OggettoCheCresce +20000", riga)
         self.assertIn("dall'avvio", riga)
 
     def test_memoria_letta(self):

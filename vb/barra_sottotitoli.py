@@ -954,11 +954,24 @@ class BarraSottotitoli(QWidget):
             self._cronometro.start()
             self._orologio_misuratori.start()
 
+    def _dipingi_fase(self) -> None:
+        fase = self._fase
+        if fase in ("sintesi", "riproduzione") and self.pulsante_muto.acceso:
+            # Prova 1.11.97: col Muto la barra diceva «Nella call» ma nella call non usciva niente.
+            self.punto_fase.imposta_tinta(ROSSO)
+            self.etichetta_fase.setText("Muto")
+            self.etichetta_fase.setToolTip("La frase tradotta è pronta, ma col Muto nella call non esce niente.")
+            return
+        self._aggiorna_suggerimento_fase()
+        self.punto_fase.imposta_tinta(_TINTE_FASE.get(fase, ACCENTO if fase in ETICHETTE_FASE else GRIGIO))
+        self.etichetta_fase.setText(ETICHETTE_FASE.get(fase, fase.replace("_", " ").capitalize()))
+
     def _aggiorna_in_call(self) -> None:
         """Cosa esce adesso verso la call (1.12). Il «niente» lo dice già il Muto (rosso); gli altri due stati in
         verde, senza allargare la testata: la fase diventa «Nella call» mentre suona la tua frase tradotta, e «tu»
         accanto al tuo microfono è verde quando la tua voce dal vivo passa (Diretta accesa, tasto non premuto)."""
         muto = self.pulsante_muto.acceso
+        self._dipingi_fase()
         dal_vivo = (not muto and self._imp.voce_diretta
                     and self._fase not in ("spento", "errore", "registrazione", "riproduzione"))
         if muto:
@@ -979,8 +992,7 @@ class BarraSottotitoli(QWidget):
     @Slot(str)
     def imposta_fase(self, fase: str) -> None:
         precedente, self._fase = self._fase, fase
-        self.punto_fase.imposta_tinta(_TINTE_FASE.get(fase, ACCENTO if fase in ETICHETTE_FASE else GRIGIO))
-        self.etichetta_fase.setText(ETICHETTE_FASE.get(fase, fase.replace("_", " ").capitalize()))
+        self._dipingi_fase()
         if fase == "registrazione" and precedente != "registrazione":
             # Nuovo turno: l'anteprima del turno prima resta, ma attenuata, finché non arriva la prima frase nuova.
             self._frasi_mie_superate = bool(self._frasi_mie)

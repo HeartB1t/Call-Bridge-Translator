@@ -245,7 +245,7 @@ class TestAvvioSenzaBlocchi(unittest.TestCase):
                 super().__init__(*a, **kw)
                 aperti.append(threading.current_thread().name)
 
-        for p in (mock.patch("vb.fabbrica_motori.costruisci", side_effect=lambda imp: next(costruiti)),
+        for p in (mock.patch("vb.fabbrica_motori.costruisci", side_effect=lambda imp, **_: next(costruiti)),
                   mock.patch("vb.cattura_audio_windows.AudioWindows", AudioContato),
                   mock.patch("vb.tasto_windows_registerhotkey.crea_tasto", Tasto)):
             p.start()
@@ -298,7 +298,7 @@ class TestAvvioFallitoRilasciaTutto(unittest.TestCase):
                                sintesi_riserva=None, mascheratore=None, avvisi=[])
 
     def avvia(self, audio_cls, tasto_cls):
-        for p in (mock.patch("vb.fabbrica_motori.costruisci", side_effect=lambda imp: self.motori()),
+        for p in (mock.patch("vb.fabbrica_motori.costruisci", side_effect=lambda imp, **_: self.motori()),
                   mock.patch("vb.cattura_audio_windows.AudioWindows", audio_cls),
                   mock.patch("vb.tasto_windows_registerhotkey.crea_tasto", tasto_cls)):
             p.start()
@@ -364,7 +364,7 @@ class TestRiavvioDopoImpostazioni(unittest.TestCase):
             def ferma(self):
                 fermati.append(self)
 
-        motori = lambda imp: SimpleNamespace(riconoscitore=STT(), traduttore=Traduttore(),  # noqa: E731
+        motori = lambda imp, **_: SimpleNamespace(riconoscitore=STT(), traduttore=Traduttore(),  # noqa: E731
                                              sintesi=Sintesi(), sintesi_riserva=None, mascheratore=None, avvisi=[])
         for p in (mock.patch("vb.fabbrica_motori.costruisci", side_effect=motori),
                   mock.patch("vb.cattura_audio_windows.AudioWindows", AudioContato),

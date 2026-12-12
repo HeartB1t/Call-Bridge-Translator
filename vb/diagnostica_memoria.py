@@ -35,13 +35,19 @@ def memoria_processo() -> tuple[float, float]:
 
             c = Contatori()
             c.cb = ctypes.sizeof(c)
-            psapi = ctypes.WinDLL("psapi")
-            kernel32 = ctypes.WinDLL("kernel32")
+            kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+            # Prova 1.11.97: senza argtypes lo pseudo-handle -1 (restituito come intero a 64 bit) non passava e la
+            # riga diceva sempre 0 MB. K32GetProcessMemoryInfo è in kernel32 da Windows 7.
             kernel32.GetCurrentProcess.restype = wintypes.HANDLE
-            if psapi.GetProcessMemoryInfo(kernel32.GetCurrentProcess(), ctypes.byref(c), c.cb):
+            kernel32.GetCurrentProcess.argtypes = []
+            leggi = kernel32.K32GetProcessMemoryInfo
+            leggi.argtypes = [wintypes.HANDLE, ctypes.POINTER(Contatori), wintypes.DWORD]
+            leggi.restype = wintypes.BOOL
+            if leggi(kernel32.GetCurrentProcess(), ctypes.byref(c), c.cb):
                 return c.WorkingSetSize / 2**20, c.PrivateUsage / 2**20
+            log.debug("K32GetProcessMemoryInfo non riuscita: errore %d", ctypes.get_last_error())
         except Exception:  # noqa: BLE001
-            pass
+            log.debug("memoria del processo non leggibile", exc_info=True)
         return 0.0, 0.0
     try:
         import os
@@ -70,8 +76,11 @@ class Sorveglianza:
             diff = (tipi - self._tipi_prima).most_common(4)
             cresciuti = ", ".join(f"{nome} +{n}" for nome, n in diff) or "nessuno"
         self._tipi_prima = tipi
-        riga = (f"memoria: working set {ws:.0f} MB, privata {privata:.0f} MB "
-                f"(dall'avvio {privata - self._inizio[1]:+.0f} MB), oggetti Python {sum(tipi.values())}")
+        if ws or privata:
+            riga = (f"memoria: working set {ws:.0f} MB, privata {privata:.0f} MB "
+                    f"(dall'avvio {privata - self._inizio[1]:+.0f} MB), oggetti Python {sum(tipi.values())}")
+        else:
+            riga = f"memoria: non leggibile da Windows, oggetti Python {sum(tipi.values())}"
         if cresciuti:
             riga += f", cresciuti: {cresciuti}"
         return riga

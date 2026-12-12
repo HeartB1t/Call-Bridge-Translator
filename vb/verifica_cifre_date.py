@@ -17,7 +17,8 @@ _PAROLE_NUMERO = {
     "en": {"zero": 0, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
            "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13,
            "fourteen": 14, "fifteen": 15, "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19, "twenty": 20, "thirty": 30,
-           "forty": 40, "fifty": 50, "hundred": 100, "thousand": 1000},
+           "forty": 40, "fifty": 50, "hundred": 100, "thousand": 1000,
+           "twice": 2, "thrice": 3},   # «due volte» -> «twice» (prova 1.11.97: trattenuta per «manca 2»)
     # 1.10: francese, tedesco, spagnolo, portoghese (numeri composti col trattino: vedi _COMPOSTI)
     "fr": {"zéro": 0, "deux": 2, "trois": 3, "quatre": 4, "cinq": 5, "six": 6, "sept": 7, "huit": 8,
            "dix": 10, "onze": 11, "douze": 12, "treize": 13, "quatorze": 14, "quinze": 15, "seize": 16,
@@ -25,7 +26,7 @@ _PAROLE_NUMERO = {
     "de": {"zwei": 2, "zwo": 2, "drei": 3, "vier": 4, "fünf": 5, "sechs": 6, "sieben": 7, "acht": 8,
            "neun": 9, "zehn": 10, "elf": 11, "zwölf": 12, "dreizehn": 13, "vierzehn": 14, "fünfzehn": 15,
            "sechzehn": 16, "siebzehn": 17, "achtzehn": 18, "neunzehn": 19, "zwanzig": 20, "dreißig": 30,
-           "vierzig": 40, "fünfzig": 50, "hundert": 100, "tausend": 1000},
+           "vierzig": 40, "fünfzig": 50, "hundert": 100, "tausend": 1000, "zweimal": 2, "dreimal": 3},
     "es": {"cero": 0, "dos": 2, "tres": 3, "cuatro": 4, "cinco": 5, "seis": 6, "siete": 7, "ocho": 8,
            "nueve": 9, "diez": 10, "once": 11, "doce": 12, "trece": 13, "catorce": 14, "quince": 15,
            "dieciséis": 16, "dieciseis": 16, "diecisiete": 17, "dieciocho": 18, "diecinueve": 19, "veinte": 20,
@@ -93,12 +94,14 @@ _CALENDARIO_LINGUA = {
 }
 _FEIRA = re.compile(r"\b(segunda|terça|terca|quarta|quinta|sexta)(?:-|\s)feira\b", re.I)
 _FEIRA_GIORNO = {"segunda": 1, "terça": 2, "terca": 2, "quarta": 3, "quinta": 4, "sexta": 5}
-_ORA_H = re.compile(r"\b([01]?\d|2[0-3])\s?h(?:\s?([0-5]\d))?(?![\w])", re.I)   # 15h, 15h30, 15 h 30
+_ORA_H = re.compile(r"\b([01]?\d|2[0-3])\s?h(?:\s?([0-5]\d))?(?:\s?min)?(?![\w])", re.I)   # 15h, 15h30, 15 h 30
 _ORD_CIFRA_FR = re.compile(r"\b(\d{1,2})(?:er|re|e|ème|eme)\b", re.I)
 _NUMERO = re.compile(r"(?<![\w\[])(\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d+)?)(?:\s?(%|percento|per cent|percent))?(?![\w\]])")
 _ORARIO = re.compile(r"\b(\d{1,2})[:.](\d{2})(?:\s*(a\.?m\.?|p\.?m\.?))?(?!\d|\.\d)", re.I)
 _ORA_AMPM = re.compile(r"\b(\d{1,2})\s*(a\.?m\.?|p\.?m\.?)(?!\w)", re.I)
 _ORA_IT = re.compile(r"\b(?:alle|le|ore|dalle|entro le|verso le)\s+(\d{1,2})(?!\d|[:.,]\d)", re.I)
+_MIGLIAIA_SPAZIO = re.compile(r"(?<![\d.,])(\d{1,3})[ \u00a0\u202f](\d{3})(?![\d])")
+_MIGLIAIA_SPAZIO_STRETTO = re.compile(r"(?<![\d.,])(\d{1,3})[\u00a0\u202f](\d{3})(?![\d])")
 _SEGNAPOSTO = re.compile(r"\[[A-Z]+\d+\]")
 _MESI_RX = "|".join(sorted(_MESI, key=len, reverse=True))
 _ORD_RX = "|".join(sorted(_ORDINALI_EN, key=len, reverse=True))
@@ -173,6 +176,8 @@ def estrai(testo: str, lingua: str) -> tuple[Counter, Counter, Counter]:
     """Restituisce (orari 'HH:MM', numeri, giorni/mesi) trovati nel testo."""
     lingua = lingua[:2].lower()
     testo = _ordinali_in_cifre(_SEGNAPOSTO.sub(" ", testo), lingua)
+    # Migliaia separate da uno spazio: «45 000» (francese; spazio sottile ovunque). Prova 1.11.97: letto «45, 0».
+    testo = (_MIGLIAIA_SPAZIO if lingua == "fr" else _MIGLIAIA_SPAZIO_STRETTO).sub(r"\1\2", testo)
     orari: Counter = Counter()
     numeri: Counter = Counter()
     calendario: Counter = Counter()

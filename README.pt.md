@@ -41,9 +41,11 @@ sua voz real fica baixa por baixo da tradução) e **Mudo**. Todos são interrup
 ## Idiomas
 
 Os 100 idiomas reconhecidos pelo Whisper, em níveis declarados: **completo** (voz local e verificação de números
-e datas) para italiano, inglês, francês, alemão, espanhol e português; **voz local** para mais 52; **legendas e
-tradução** para os demais. As configurações dizem o que falta para o par escolhido. A qualidade da tradução fora
-de italiano ↔ inglês ainda não foi medida.
+e datas) para italiano, inglês, francês, alemão, espanhol e português; **voz local** para mais 51; **legendas e
+tradução** para os demais. As configurações dizem o que falta para o par escolhido. A qualidade da tradução foi
+medida para italiano, inglês, francês, alemão e espanhol (pelo menos 9 frases certas em 10, com números e datas).
+Todos os outros idiomas, incluindo português e chinês, aparecem como **experimentais** nas listas: confira as
+frases, sobretudo dias, números e datas.
 
 ## Requisitos
 

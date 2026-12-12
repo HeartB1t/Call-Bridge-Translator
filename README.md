@@ -40,9 +40,11 @@ switches on the bar, explained by the (i) button.
 ## Languages
 
 All 100 languages recognised by Whisper, at declared levels: **full** (local voice and number/date checks) for
-Italian, English, French, German, Spanish and Portuguese; **local voice** for 52 more; **subtitles and
+Italian, English, French, German, Spanish and Portuguese; **local voice** for 51 more; **subtitles and
 translation** for the rest. The settings tell you what is missing for the pair you choose. Translation quality
-outside Italian ↔ English has not been measured yet.
+has been measured for Italian, English, French, German and Spanish (at least 9 correct sentences out of 10,
+numbers and dates included). Every other language, Portuguese and Chinese included, is marked **experimental**
+in the language lists: check the sentences, especially days, numbers and dates.
 
 ## Requirements
 

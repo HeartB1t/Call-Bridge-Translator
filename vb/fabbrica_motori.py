@@ -29,7 +29,35 @@ class Motori:
     sintesi_loro_riserva: object | None = None
 
 
-def costruisci(imp: Impostazioni) -> Motori:
+def assicura_voce(lingua: str, avvisi: list[str], avanzamento=None) -> str:
+    """Scarica (una volta) la voce Piper della lingua, con impronte fissate, e la salva nelle impostazioni.
+    Restituisce il percorso del .onnx, o "" se per quella lingua non c'è una voce o lo scaricamento non riesce."""
+    from dataclasses import replace
+
+    from .scaricamento import scarica_voce_piper, voce_piper_per
+    voce = voce_piper_per(lingua)
+    if not voce:
+        return ""
+    cartella = imp_mod.cartella_dati() / "voci"
+    try:
+        cartella.mkdir(parents=True, exist_ok=True)
+        if avanzamento:
+            avanzamento(f"Scarico la voce per {lingua} (una volta sola)…")
+        with GUARDIA.consenti_download():
+            onnx = scarica_voce_piper(voce, cartella)
+        problemi = verifica_file_singoli([onnx, onnx.with_name(onnx.name + ".json")], cartella)
+        if problemi:
+            avvisi.append(f"Voce Piper {lingua} rifiutata, file alterati: {'; '.join(problemi)}")
+            return ""
+    except Exception as e:  # noqa: BLE001 - senza rete si resta coi sottotitoli, con un avviso chiaro
+        avvisi.append(f"Voce per {lingua} non scaricata ({type(e).__name__}): la traduzione resta nei sottotitoli")
+        return ""
+    salvate = imp_mod.carica()
+    imp_mod.salva(replace(salvate, voci_piper={**(salvate.voci_piper or {}), lingua: str(onnx)}))
+    return str(onnx)
+
+
+def costruisci(imp: Impostazioni, avanzamento=None, scarica_voci: bool = False) -> Motori:
     avvisi: list[str] = []
     glossario = Glossario.da_file(imp_mod.percorso_glossario()) if imp.usa_glossario else Glossario()
     riconoscitore = RiconoscitoreWhisper(imp.modello_whisper, imp.whisper_su_gpu, glossario,
@@ -48,6 +76,15 @@ def costruisci(imp: Impostazioni) -> Motori:
             traduttore = TraduttoreClaude(chiave, termini=glossario.per_traduttore(cloud=True))
 
     voci = imp.percorsi_voci()
+    # La voce locale della lingua in cui parli nella call (e di quella in cuffia, con l'interprete): se manca e se ne
+    # conosce una con le impronte fissate, la si scarica adesso. Prova 1.11.97: it->fr senza voce francese
+    # ricadeva sulla voce di Windows, che il francese non l'ha: nella call non usciva niente.
+    servono = [imp.lingua_interlocutore] + ([imp.mia_lingua] if imp.modalita_interprete else [])
+    for lingua in dict.fromkeys(servono):
+        if scarica_voci and not voci.get(lingua) and imp.motore_voce != "sistema":
+            percorso = assicura_voce(lingua, avvisi, avanzamento)
+            if percorso:
+                voci[lingua] = percorso
     for lingua, percorso in list(voci.items()):
         if percorso:
             onnx = Path(percorso)
@@ -84,7 +121,8 @@ def costruisci(imp: Impostazioni) -> Motori:
                 except RuntimeError as e:
                     avvisi.append(str(e))
     if sintesi is piper and not piper.disponibile(imp.lingua_interlocutore):
-        avvisi.append("Voce Piper non installata: esegui scarica_voci_piper.py. Intanto uso la voce di Windows")
+        avvisi.append(f"Nessuna voce Piper per {imp_mod.LINGUE.get(imp.lingua_interlocutore, imp.lingua_interlocutore)}: "
+                      "provo con la voce di Windows; se non ce l'ha, la traduzione resta nei sottotitoli")
         sintesi, riserva = SintesiSistema(), None
     sintesi_loro = riserva_loro = None
     if imp.modalita_interprete:
@@ -95,8 +133,8 @@ def costruisci(imp: Impostazioni) -> Motori:
         if piper_loro.disponibile(imp.mia_lingua):
             sintesi_loro, riserva_loro = piper_loro, SintesiSistema()
         else:
-            avvisi.append(f"Modalità interprete: voce Piper «{imp.mia_lingua}» non installata (scarica_voci_piper.py). "
-                          "In cuffia uso intanto la voce di Windows")
+            avvisi.append(f"Modalità interprete: nessuna voce locale per «{imp.mia_lingua}»: "
+                          "in cuffia uso la voce di Windows")
             sintesi_loro = SintesiSistema()
     return Motori(riconoscitore, traduttore, sintesi, riserva, mascheratore, avvisi, sintesi_loro, riserva_loro)
 

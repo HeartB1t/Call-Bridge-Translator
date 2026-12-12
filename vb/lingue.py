@@ -59,8 +59,11 @@ _NOMI: dict[str, tuple[str, str]] = {
 # non sa leggere, «trois serveurs» -> «three servers» sembrerebbe un 3 aggiunto e la frase verrebbe fermata.
 LINGUE_CIFRE = frozenset({"it", "en", "fr", "de", "es", "pt"})
 
-# Lingue in cui le traduzioni sono state misurate (72 prove, 0 errori dalla 1.6.1).
-LINGUE_MISURATE = frozenset({"it", "en"})
+# Lingue in cui la traduzione è stata misurata e regge (almeno 9 frasi su 10 corrette, cifre e date giuste):
+# it/en dalla 1.6.1 (72 prove); francese, tedesco e spagnolo nella prova multilingua della 1.11.97. Tutte le altre
+# sono «sperimentali»: non misurate, oppure misurate sotto la soglia (portoghese 7/10: «sexta-feira» -> «sabato»;
+# cinese circa 7/10).
+LINGUE_MISURATE = frozenset({"it", "en", "fr", "de", "es"})
 
 PRIME = ("it", "en", "fr", "de", "es", "pt")   # in cima agli elenchi: le lingue a livello completo
 
@@ -91,6 +94,19 @@ def ha_voce_locale(codice: str) -> bool:
     return voce_piper_per(codice) is not None
 
 
+def sperimentale(codice: str) -> bool:
+    return codice not in LINGUE_MISURATE
+
+
+def nome_in_elenco(codice: str) -> str:
+    """Il nome come compare negli elenchi delle lingue: «Portoghese (sperimentale)»."""
+    return nome(codice) + (" (sperimentale)" if sperimentale(codice) else "")
+
+
+def elenco_con_livello() -> dict[str, str]:
+    return {c: nome_in_elenco(c) for c in elenco()}
+
+
 def livello(codice: str) -> Livello:
     voce, cifre = ha_voce_locale(codice), codice in LINGUE_CIFRE
     mancano = tuple(m for m, c in (("voce locale", voce), ("controllo cifre e date", cifre)) if not c)
@@ -116,8 +132,8 @@ def descrivi_coppia(mia: str, loro: str) -> str:
     if not cifre_verificabili(mia, loro):
         righe.append("Controllo di cifre e date spento per questa coppia: sa leggere i numeri solo in "
                      + ", ".join(nome(c) for c in PRIME) + ".")
-    non_misurate = [nome(c) for c in (mia, loro) if c not in LINGUE_MISURATE]
+    non_misurate = [nome(c) for c in (mia, loro) if sperimentale(c)]
     if non_misurate:
-        righe.append(f"Qualità della traduzione non ancora misurata per {', '.join(non_misurate)}: "
-                     "controlla le prime frasi.")
+        righe.append(f"Sperimentale: {', '.join(non_misurate)}. La traduzione non è stata misurata o non ha "
+                     "raggiunto 9 frasi giuste su 10: controlla le frasi, soprattutto giorni, cifre e date.")
     return "\n".join(righe) if righe else "Livello completo: voce locale e controllo di cifre e date."
