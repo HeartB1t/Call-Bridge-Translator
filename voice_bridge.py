@@ -123,7 +123,8 @@ class Controllore(QObject):
             # sottofondo sotto la traduzione mentre tieni premuto il tasto.
             voce_live = {"voce_diretta": imp.voce_diretta,
                          "sottofondo": imp.volume_sottofondo / 100 if imp.voce_sottofondo else 0.0,
-                         "cancella_eco": imp.cancella_eco}
+                         "cancella_eco": imp.cancella_eco,
+                         "cattura_programma": imp.cattura_programma, "programma_call": imp.programma_call}
             if imp.modalita_interprete:
                 # La call arriva dal secondo cavo virtuale e in cuffia suona il mixer (voce italiana + originale).
                 audio = aperti["audio"] = AudioWindows(
@@ -140,6 +141,8 @@ class Controllore(QObject):
             log.info("audio aperto; preparo la pipeline")
             virtuale = getattr(getattr(audio, "virtuale", None), "name", "")
             avvisi_importanti = list(imp_mod.avvisi_caricamento())
+            avvisi_audio = getattr(audio, "avvisi", [])
+            avvisi_importanti += avvisi_audio if isinstance(avvisi_audio, list) else []
             if virtuale:
                 from vb.dispositivi_predefiniti import avviso_cavo_predefinito
                 avviso = avviso_cavo_predefinito(virtuale)

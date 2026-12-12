@@ -638,6 +638,7 @@ class FinestraImpostazioni(QDialog):
         self.microfono_virtuale.currentIndexChanged.connect(self._aggiorna_avvisi)
         self.modalita_interprete.toggled.connect(self._aggiorna_avvisi)
         self.cattura_loro.currentIndexChanged.connect(self._aggiorna_avvisi)
+        self.fonte_call.currentIndexChanged.connect(self._aggiorna_avvisi)
         self.uscita_cuffie.currentIndexChanged.connect(self._aggiorna_avvisi)
         self.uscita_chiamata.currentIndexChanged.connect(self._aggiorna_avvisi)
         self.mia_lingua.currentIndexChanged.connect(self._aggiorna_avvisi)
@@ -705,6 +706,16 @@ class FinestraImpostazioni(QDialog):
         self.volume_originale = QSlider(Qt.Orientation.Horizontal)
         self.volume_originale.setRange(0, 100)
         self.volume_originale.setValue(self._imp.volume_originale)
+        from .cattura_processo import NOMI_PROGRAMMI
+        self.fonte_call = Tendina({"cavo": "Dal secondo cavo virtuale (come sempre)",
+                                   "programma": "Dal programma della call, senza cavo (nuovo)"},
+                                  "programma" if self._imp.cattura_programma else "cavo")
+        self.programma_call = Tendina(NOMI_PROGRAMMI, self._imp.programma_call)
+        self.fonte_call.setToolTip("«Dal programma»: Call Bridge ascolta solo Zoom, Teams o il programma scelto, "
+                                   "senza Hi-Fi Cable. In Zoom l'altoparlante resta le tue cuffie: l'originale lo "
+                                   "suona Zoom, abbassato al volume dell'originale. Vale anche senza interprete "
+                                   "(i sottotitoli non sentono più gli altri suoni del PC). Serve Windows 10 2004 o "
+                                   "più recente; se non va, Call Bridge torna al cavo da solo.")
 
 
         pagina = _Pagina()
@@ -713,6 +724,8 @@ class FinestraImpostazioni(QDialog):
                     "l'originale sotto a volume basso. Serve un secondo cavo virtuale (VB-Audio Hi-Fi Cable, gratuito, "
                     "oppure VB-Cable A+B): in Zoom o Teams l'altoparlante diventa «Hi-Fi Cable Input», così la call la senti solo attraverso Call Bridge. "
                     "«Audio della chiamata» (scheda Audio) non si usa più.", sotto="casella")
+        pagina.campo("Prendo la call", self.fonte_call)
+        pagina.campo("Programma della call", self.programma_call)
         pagina.campo("Audio della call (2° cavo)", self.cattura_loro)
         pagina.nota("Il capo di registrazione del secondo cavo: «Hi-Fi Cable Output» (con A+B «CABLE-A Output»).")
         pagina.campo("Le mie cuffie", self.uscita_cuffie)
@@ -1132,11 +1145,15 @@ class FinestraImpostazioni(QDialog):
         self.avviso_cavo.setText(testo_cavo)
         self.avviso_cavo.setVisible(bool(testo_cavo))
         interprete = self.modalita_interprete.isChecked()
-        for campo in (self.cattura_loro, self.uscita_cuffie, self.volume_originale):
+        dal_programma = self.fonte_call.currentData() == "programma"
+        for campo in (self.uscita_cuffie, self.volume_originale):
             campo.setEnabled(interprete)
-        cattura = self.cattura_loro.currentData() or ""
+        self.cattura_loro.setEnabled(interprete and not dal_programma)
+        self.programma_call.setEnabled(dal_programma)
+        cattura = "" if dal_programma else (self.cattura_loro.currentData() or "")
         testo_interprete = "\n".join(problemi_instradamento(
-            cattura, cattura in self._ingressi_presenti, virtuale or "", self.uscita_cuffie.currentData() or "",
+            cattura, dal_programma or cattura in self._ingressi_presenti, virtuale or "",
+            self.uscita_cuffie.currentData() or "",
         )) if interprete else ""
         self.avviso_interprete.setText(testo_interprete)
         self.avviso_interprete.setVisible(bool(testo_interprete))
@@ -1442,6 +1459,8 @@ class FinestraImpostazioni(QDialog):
             voce_sottofondo=self.voce_sottofondo.isChecked(),
             volume_sottofondo=self.volume_sottofondo.value(),
             cancella_eco=self.cancella_eco.isChecked(),
+            cattura_programma=self.fonte_call.currentData() == "programma",
+            programma_call=self.programma_call.currentData() or "",
             mia_lingua=self.mia_lingua.currentData(),
             lingua_interlocutore=self.lingua_interlocutore.currentData(),
             rileva_lingua_auto=self.rileva_lingua_auto.isChecked(),

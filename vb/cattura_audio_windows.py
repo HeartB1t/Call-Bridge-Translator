@@ -19,6 +19,8 @@ from collections.abc import Callable
 import numpy as np
 
 from .cancellazione_eco import CancellatoreEco
+from .cattura_processo import CATTURA_DOPO_IL_VOLUME, VOLUME_MINIMO, SorgenteProgramma, VolumeProgramma
+from .cattura_processo import supportata as cattura_supportata
 from .interprete_cuffie import FREQ_MIXER, MUTO, Mixer, MixerCuffie, problemi_instradamento
 from .segmentatore_vad import FREQ
 from .sintesi_vocale_motori import ricampiona
@@ -212,9 +214,25 @@ class AudioWindows:
 
     def __init__(self, nome_microfono: str, nome_uscita_chiamata: str, nome_microfono_virtuale: str,
                  nome_cattura_loro: str | None = None, nome_cuffie: str = "", volume_originale: int = 20,
-                 voce_diretta: bool = False, sottofondo: float = 0.0, cancella_eco: bool = False):
+                 voce_diretta: bool = False, sottofondo: float = 0.0, cancella_eco: bool = False,
+                 cattura_programma: bool = False, programma_call: str = "",
+                 supporto: Callable[[], bool] | None = None):
         sc = _sc()
         self.interprete = nome_cattura_loro is not None
+        # Cattura dal programma della call (1.12, a scelta): al posto del secondo cavo (interprete) o del loopback
+        # dell'intera uscita. Se Windows non la supporta si resta come prima, e lo si dice.
+        self.avvisi: list[str] = []
+        self.programma: SorgenteProgramma | None = None
+        self._volume_programma: VolumeProgramma | None = None
+        if cattura_programma:
+            if (supporto or cattura_supportata)():
+                self.programma = SorgenteProgramma(programma_call)
+            else:
+                log.warning("cattura per programma non supportata da questo Windows: resto sul %s",
+                            "secondo cavo" if self.interprete else "loopback dell'uscita")
+                self.avvisi.append("Questo Windows non sa catturare l'audio di un solo programma (serve Windows 10 "
+                                   "2004 o più recente): uso " + ("il secondo cavo, come prima." if self.interprete
+                                                                   else "tutto l'audio dell'uscita, come prima."))
         self.on_errore: Callable[[str], None] | None = None
         self.mixer: Mixer | None = None
         self._cuffie_thread: MixerCuffie | None = None
@@ -233,22 +251,46 @@ class AudioWindows:
         if self.senza_cavo:
             log.warning("microfono virtuale %r non trovato: parto senza voce nella call", nome_microfono_virtuale)
         if self.interprete:
-            # Niente ripiego sul microfono predefinito: tradurrebbe la tua voce al posto della call.
-            self.loopback = _trova(sc.all_microphones(), nome_cattura_loro)
             self.cuffie = _trova(sc.all_speakers(), nome_cuffie)
             if self.cuffie is None:
                 if nome_cuffie:
                     log.warning("cuffie impostate non trovate: uso l'uscita predefinita di sistema")
                 self.cuffie = sc.default_speaker()
-            problemi = problemi_instradamento(
-                self.loopback.name if self.loopback is not None else nome_cattura_loro, self.loopback is not None,
-                self.virtuale.name if self.virtuale is not None else "", self.cuffie.name)
+            if self.programma is not None:
+                # La call la suona il suo programma direttamente in cuffia (in Zoom: altoparlante = le cuffie);
+                # Call Bridge abbassa solo quel programma al volume dell'originale e mette sopra la traduzione.
+                self.loopback = self.programma
+                self._volume_programma = VolumeProgramma()
+                livello = volume_originale / 100
+                if CATTURA_DOPO_IL_VOLUME:
+                    # La cattura sente Zoom già abbassato: si compensa, e a zero non si scende mai.
+                    livello = max(livello, VOLUME_MINIMO)
+                    self.programma.guadagno = 1.0 / livello
+
+                def abbassa(processo, volume=self._volume_programma):
+                    n = volume.imposta(processo.pid, livello)
+                    log.info("volume di %s nel mixer di Windows al %d %% (%d sessioni)", processo.nome,
+                             round(livello * 100), n)
+
+                self.programma.on_agganciato = abbassa
+                self.programma.on_staccato = self._volume_programma.rimetti
+                self.programma.on_ancora = lambda processo, volume=self._volume_programma: volume.imposta(
+                    processo.pid, livello)
+                problemi = [p for p in problemi_instradamento(
+                    "", True, self.virtuale.name if self.virtuale is not None else "", self.cuffie.name)]
+            else:
+                # Niente ripiego sul microfono predefinito: tradurrebbe la tua voce al posto della call.
+                self.loopback = _trova(sc.all_microphones(), nome_cattura_loro)
+                problemi = problemi_instradamento(
+                    self.loopback.name if self.loopback is not None else nome_cattura_loro, self.loopback is not None,
+                    self.virtuale.name if self.virtuale is not None else "", self.cuffie.name)
             if problemi:
                 raise RuntimeError("Modalità interprete: " + problemi[0])
             self.mixer = Mixer(volume_originale / 100)
         else:
             uscita = _trova(sc.all_speakers(), nome_uscita_chiamata) or sc.default_speaker()
-            self.loopback = sc.get_microphone(id=str(uscita.name), include_loopback=True)
+            self.loopback = (self.programma if self.programma is not None
+                             else sc.get_microphone(id=str(uscita.name), include_loopback=True))
             if self.virtuale is not None and self.virtuale.name == uscita.name:
                 raise RuntimeError("Il microfono virtuale non può coincidere con l'uscita della chiamata (eco)")
         # Cancellazione dell'eco (per chi usa le casse): il riferimento è quello che suonano davvero le casse.
@@ -302,9 +344,14 @@ class AudioWindows:
         if self.interprete:
             self._cuffie_thread = MixerCuffie(self.cuffie, self.mixer, self._errore_cuffie)
             self._cuffie_thread.start()
-            loro = _Registratore(self.loopback, on_loro, "call-dal-cavo", on_grezzo=self.mixer.aggiungi_originale)
+            if self.programma is not None:
+                # L'originale in cuffia lo suona già il programma della call: nel mixer solo la traduzione.
+                loro = _Registratore(self.loopback, on_loro, "call-dal-programma")
+            else:
+                loro = _Registratore(self.loopback, on_loro, "call-dal-cavo", on_grezzo=self.mixer.aggiungi_originale)
         else:
-            loro = _Registratore(self.loopback, on_loro, "loopback")
+            loro = _Registratore(self.loopback, on_loro,
+                                 "call-dal-programma" if self.programma is not None else "loopback")
         self._thread = [loro, _Registratore(self.microfono, on_mio, "microfono", on_grezzo=dal_microfono)]
         if eco is not None and self._riferimento_eco is not None:
             self._thread.append(_Registratore(self._riferimento_eco, eco.riferimento, "eco-casse"))

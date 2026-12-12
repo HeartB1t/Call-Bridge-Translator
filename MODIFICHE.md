@@ -18,6 +18,17 @@
   scaricato, verificato ed eseguito in una cartella che può toccare solo l'amministratore. Resta da fare verso la
   2.0: setup firmato e programma in `Program Files`.
 
+### Audio della call dal suo programma, senza secondo cavo (a scelta)
+- Impostazioni › Interprete › «Prendo la call»: dal secondo cavo (di serie, come sempre) oppure dal programma
+  della call (Zoom, Teams, Webex, WhatsApp, Discord, Slack, Skype, o il browser per Meet; «Automatico» prende il
+  primo aperto). Usa la cattura per processo di Windows 10 2004 / Windows 11, senza driver né amministratore.
+- Con l'interprete: in Zoom l'altoparlante resta le cuffie; Call Bridge abbassa solo Zoom nel mixer di Windows al
+  volume dell'originale (minimo 5 %) e lo rimette com'era all'uscita, anche dopo una chiusura sbagliata.
+- Senza interprete: i sottotitoli sentono solo la call, non notifiche o video del PC.
+- Se il programma non è aperto la cattura aspetta e lo aggancia appena parte; se Windows non la supporta, Call
+  Bridge resta sul cavo (o sull'uscita intera) e lo dice sulla barra.
+- Non ancora provata su Windows: la prova è in `sviluppo/prova_cattura_processo.py`.
+
 ### Cancellazione dell'eco (per chi usa le casse)
 - Nuova opzione in Impostazioni › Audio, spenta di serie: «Cancellazione dell'eco: uso le casse, non le cuffie».
   Con le casse il microfono risente la call e, tenendo premuto il tasto mentre l'altro parla, la sua voce veniva

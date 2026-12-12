@@ -62,6 +62,10 @@ class Impostazioni:
     # Cancellazione dell'eco sul microfono, per chi usa le casse invece delle cuffie: toglie la voce della call
     # che il microfono risente, prima di Whisper. Spenta di serie (con le cuffie non serve e aggiunge 0,15 s).
     cancella_eco: bool = False
+    # Audio della call dal suo programma (Zoom, Teams…) invece che dal secondo cavo o dall'intera uscita (1.12, a
+    # scelta; di serie il cavo, già provato). programma_call: chiave di vb.cattura_processo.PROGRAMMI_CALL, "" = auto.
+    cattura_programma: bool = False
+    programma_call: str = ""
     # Voce in sottofondo: col tasto premuto e mentre suona la traduzione, la tua voce resta a volume basso.
     voce_sottofondo: bool = False
     volume_sottofondo: int = 10                    # percento (1.10.5: da 20, al 20 % l'altra parte la trascriveva)
@@ -185,6 +189,9 @@ def carica() -> Impostazioni:
     for campo in ("mia_lingua", "lingua_interlocutore"):
         if getattr(imp, campo) not in LINGUE:
             setattr(imp, campo, getattr(Impostazioni(), campo))
+    from .cattura_processo import PROGRAMMI_CALL
+    if imp.programma_call not in PROGRAMMI_CALL:
+        imp.programma_call = ""
     if imp.modalita_tasto not in MODALITA_TASTO:
         imp.modalita_tasto = "tieni"
     try:
