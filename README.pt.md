@@ -29,8 +29,10 @@ sua voz real fica baixa por baixo da tradução) e **Mudo**. Todos são interrup
 
 - **Local por padrão.** O reconhecimento, a tradução e a voz rodam no seu PC. Nada sai dele a menos que você
   mesmo ative um serviço em nuvem (Claude para a tradução, ElevenLabs para a voz) com a sua própria chave.
-- Com um serviço em nuvem ativo, endereços IP, nomes de host, usuários, e-mails, hashes e caminhos são mascarados
+- Com a tradução do Claude ativa, endereços IP, nomes de host, usuários, e-mails, hashes e caminhos são mascarados
   antes do envio e restaurados depois da tradução.
+- **A voz ElevenLabs recebe o texto sem máscara**, porque precisa dizer os valores reais. Não a use em chamadas
+  com dados confidenciais.
 - As chaves ficam no Gerenciador de Credenciais do Windows. As transcrições vêm desativadas. O registro contém
   estados e erros, nunca o que foi dito.
 - Modelos, vozes e instaladores baixados são verificados com impressões digitais SHA-256 fixas ou assinaturas

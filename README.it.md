@@ -29,8 +29,10 @@ spiegati dal pulsante (i).
 
 - **Locale di serie.** Riconoscimento, traduzione e voce girano sul tuo PC. Non esce niente finché non accendi tu
   un servizio cloud (Claude per la traduzione, ElevenLabs per la voce) con la tua chiave.
-- Con un servizio cloud acceso, indirizzi IP, nomi di host, utenti, email, hash e percorsi vengono mascherati
+- Con la traduzione Claude accesa, indirizzi IP, nomi di host, utenti, email, hash e percorsi vengono mascherati
   prima dell'invio e rimessi dopo la traduzione.
+- **La voce ElevenLabs riceve il testo in chiaro**, perché deve pronunciare i valori veri. Non usarla in call con
+  dati riservati.
 - Le chiavi stanno nel Credential Manager di Windows. Le trascrizioni sono spente di serie. Il log contiene stati
   ed errori, mai quello che è stato detto.
 - Modelli, voci e installatori scaricati vengono verificati con impronte SHA-256 fissate o firme digitali.
