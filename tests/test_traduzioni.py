@@ -290,7 +290,7 @@ class TestProfiliDiProva(unittest.TestCase):
         standard = collaudo.impostazioni_profilo("standard", salvate, pc=ProfiloPC("GTX 1650 Ti", 4.0, 16))
         # i modelli che la configurazione sceglie per questa scheda, le voci installate su questo PC
         self.assertEqual((standard.modello_whisper, standard.whisper_su_gpu, standard.modello_ollama),
-                         ("small", False, MODELLO_4B))
+                         ("small", True, MODELLO_4B))
         self.assertEqual(standard.voce_piper_it, "C:/voci/it.onnx")
         self.assertEqual((standard.microfono, standard.microfono_virtuale, standard.lingua_interlocutore),
                          ("Jabra", "CABLE Input", "de"))
@@ -341,7 +341,7 @@ class TestMemoriaVideo(unittest.TestCase):
         self.assertIn("qwen3:4b", avviso)
         self.assertEqual(avviso_memoria_video(imp, ProfiloPC("", 0, 16)), "", "senza NVIDIA niente avviso")
         # la scelta della configurazione iniziale sta sempre nella scheda che l'ha scelta
-        # 4 GB: Whisper e 4B insieme non ci stanno (per questo la scelta mette Whisper sul processore)
+        # 4 GB con un modello diverso da quello scelto per la scheda: avviso
         tutto_su_gpu = Impostazioni(modello_whisper="small", whisper_su_gpu=True, modello_ollama="qwen3:4b")
         self.assertIn("ne ha 4", avviso_memoria_video(tutto_su_gpu, ProfiloPC("GTX 1650 Ti", 4.0, 16)))
         for gb in (2.5, 3, 3.9, 4, 6, 8, 10, 12, 16, 24):

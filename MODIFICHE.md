@@ -1,5 +1,21 @@
 # Modifiche
 
+## 1.12.2 (in lavorazione): dalla prova finale della 1.12.1 sul portatile
+
+- Chi aggiorna con «qwen3:4b» nelle impostazioni non deve più riaprire la configurazione: all'avvio la barra fa
+  una traduzione di prova e, se il modello ragiona invece di tradurre, scarica e usa da solo la versione instruct
+  (lo stesso se lo scopre durante la call). Lo dice sulla barra e lo salva nelle impostazioni.
+- Le frasi del modello invece della traduzione («I don't understand.», «I'm sorry…», «(No translation provided…)»)
+  non finiscono più nella call. Se nella frase da tradurre c'è davvero «non capisco» o «scusa», passano.
+- Schede da 4 GB: anche Whisper small va sulla scheda video. Il banco ha misurato la voce a 2,5 s invece di 4 s,
+  e il modello di traduzione restava diviso allo stesso modo. Nessun avviso di memoria con la scelta della
+  configurazione.
+- Istruzioni per Zoom, Teams e Impostazioni: il cavo si chiama «… (VB-Audio Hi-Fi Cable)», che vale in ogni lingua
+  di Windows (in italiano è «Altoparlanti (VB-Audio Hi-Fi Cable)», non «Hi-Fi Cable Input»).
+- Il collaudo scrive registrazioni e risultati in %LOCALAPPDATA%\CallBridge\collaudo, non nella cartella del
+  programma.
+- Il registro del setup non dice più «si apre la configurazione guidata» quando si aggiorna.
+
 ## 1.12.1, 12 dicembre 2026: dalla prima installazione sul portatile
 
 ### Traduzione che ragionava invece di tradurre (difetto grave)

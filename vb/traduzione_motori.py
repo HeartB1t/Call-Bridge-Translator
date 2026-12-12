@@ -375,6 +375,25 @@ _INIZIO_RAGIONAMENTO = re.compile(
     r"</think>|let'?s tackle|we are given|\b(?:i|we) (?:need|have|should|must) to translate|translation request|"
     r"the user (?:wants|is asking|asked|would like|has asked) me|let me (?:start|begin) by|"
     r"okay, let me (?:think|start|begin|analy)|the (?:sentence|text|phrase) to translate|in the context (?:provided|given)", re.I)
+class RispostaDiServizio(RuntimeError):
+    """Il modello risponde con una frase sua invece di tradurre: «I don't understand.», «I'm sorry…»,
+    «(No translation provided as the input appears to be a garbled…)». Prova finale 1.12.1 sul portatile: con un
+    riconoscimento storpiato queste frasi finivano nella call."""
+
+
+_RISPOSTA_DI_SERVIZIO = re.compile(
+    r"^[\s(\[\"'“«]*(?:no translation|translation not|i'?m sorry|sorry, (?:i|but)|i (?:do not|don'?t) understand|"
+    r"i (?:cannot|can'?t|am unable to) (?:translate|understand|help)|the (?:input|text|sentence) (?:appears|seems|is)|"
+    r"(?:could|can) you (?:please )?(?:provide|clarify|repeat|rephrase)|please provide)", re.I)
+# Parole che dicono «non capisco / scusa» nella frase da tradurre: allora «I don't understand» è la traduzione giusta.
+_NON_CAPISCO = re.compile(r"capi|scus|dispiac|compren|entend|entiend|versteh|entschuldig|desol|perd[oó]n|"
+                          r"sorry|understand|n[aã]o sei|non so", re.I)
+
+
+def _risposta_di_servizio(testo: str, inizio: str) -> bool:
+    return bool(_RISPOSTA_DI_SERVIZIO.search(inizio)) and not _NON_CAPISCO.search(testo)
+
+
 # Quanti caratteri si tengono da parte prima di far partire la traduzione: bastano per riconoscere l'inizio di
 # un ragionamento e sono meno di una frase (la voce parte comunque a frase finita).
 TRATTIENI_INIZIO = 60
@@ -464,13 +483,17 @@ class TraduttoreOllama:
             if len(inizio) < TRATTIENI_INIZIO:
                 continue
             controllato = True
-            if _ragionamento_al_posto_della_traduzione(testo, inizio):
-                raise ModelloCheRagiona(self.modello)
+            self._verifica_inizio(testo, inizio)
             yield inizio
         if not controllato and inizio:
-            if _ragionamento_al_posto_della_traduzione(testo, inizio):
-                raise ModelloCheRagiona(self.modello)
+            self._verifica_inizio(testo, inizio)
             yield inizio
+
+    def _verifica_inizio(self, testo: str, inizio: str) -> None:
+        if _ragionamento_al_posto_della_traduzione(testo, inizio):
+            raise ModelloCheRagiona(self.modello)
+        if _risposta_di_servizio(testo, inizio):
+            raise RispostaDiServizio(f"risposta del modello invece della traduzione: {inizio[:60]!r}")
 
     senza_think = False
 

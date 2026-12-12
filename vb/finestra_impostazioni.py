@@ -734,12 +734,12 @@ class FinestraImpostazioni(QDialog):
         pagina.intera(self.modalita_interprete)
         pagina.nota(_t("Una voce nella tua lingua (Piper, sempre locale) ti dice la traduzione frase per frase, con "
                     "l'originale sotto a volume basso. Serve un secondo cavo virtuale (VB-Audio Hi-Fi Cable, gratuito, "
-                    "oppure VB-Cable A+B): in Zoom o Teams l'altoparlante diventa «Hi-Fi Cable Input», così la call la senti solo attraverso Call Bridge. "
+                    "oppure VB-Cable A+B): in Zoom o Teams l'altoparlante diventa «… (VB-Audio Hi-Fi Cable)», così la call la senti solo attraverso Call Bridge. "
                     "«Audio della chiamata» (scheda Audio) non si usa più."), sotto="casella")
         pagina.campo(_t("Prendo la call"), self.fonte_call)
         pagina.campo(_t("Programma della call"), self.programma_call)
         pagina.campo(_t("Audio della call (2° cavo)"), self.cattura_loro)
-        pagina.nota(_t("Il capo di registrazione del secondo cavo: «Hi-Fi Cable Output» (con A+B «CABLE-A Output»)."))
+        pagina.nota(_t("Il capo di registrazione del secondo cavo: «… (VB-Audio Hi-Fi Cable)» (con A+B «… (VB-Audio Cable A)»)."))
         pagina.campo(_t("Le mie cuffie"), self.uscita_cuffie)
         pagina.nota(_t("Dove senti la voce tradotta e l'originale. Mai un cavo virtuale."))
         pagina.campo(_t("Volume dell'originale"), self._con_valore(self.volume_originale, "{} %"))

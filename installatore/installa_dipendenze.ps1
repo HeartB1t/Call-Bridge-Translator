@@ -103,7 +103,8 @@ try {
         Get-Process -Name "ollama app", "ollama" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
         Scrivi "  Ollama installato. Il modello di traduzione si scarica nella configurazione guidata." "Green"
     }
-    Scrivi "=== Componenti pronti. Ora si apre la configurazione guidata. ===" "Green"
+    # Aggiornando la configurazione guidata non si riapre (prova finale 1.12.1: il registro diceva il contrario).
+    Scrivi "=== Componenti pronti. ===" "Green"
     exit 0
 } catch {
     Scrivi "ERRORE: $($_.Exception.Message)" "Red"

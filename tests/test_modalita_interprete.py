@@ -417,14 +417,14 @@ class TestProblemiInstradamento(unittest.TestCase):
     def test_secondo_cavo_assente(self):
         p = problemi_instradamento(CAVO_A_REC, False, CAVO, CUFFIE)
         self.assertEqual(len(p), 1)
-        for pezzo in ("Hi-Fi Cable", "gratuito", "passo 2", "Hi-Fi Cable Input", "Hi-Fi Cable Output", "altoparlante"):
+        for pezzo in ("Hi-Fi Cable", "gratuito", "passo 2", "altoparlante"):
             self.assertIn(pezzo, p[0])
 
     def test_cattura_dal_capo_del_microfono_virtuale(self):
         p = problemi_instradamento(CAVO_REC, True, CAVO, CUFFIE)
         self.assertEqual(len(p), 1)
         self.assertIn("eco", p[0])
-        self.assertIn("Hi-Fi Cable Input", p[0])
+        self.assertIn("VB-Audio Hi-Fi Cable", p[0])
 
     def test_cuffie_su_un_cavo(self):
         nella_call = problemi_instradamento(CAVO_A_REC, True, CAVO, CAVO)
@@ -589,7 +589,7 @@ class TestAudioWindows(unittest.TestCase):
         with self.assertRaises(RuntimeError) as e:
             ca.AudioWindows("", "", CAVO, CAVO_A_REC, CUFFIE)
         testo = str(e.exception)
-        for pezzo in ("Modalità interprete", "Hi-Fi Cable", "altoparlante", "Hi-Fi Cable Input", "Hi-Fi Cable Output"):
+        for pezzo in ("Modalità interprete", "Hi-Fi Cable", "altoparlante", "VB-Audio Hi-Fi Cable"):
             self.assertIn(pezzo, testo)
 
     def test_cattura_non_impostata_non_ripiega_sul_microfono(self):

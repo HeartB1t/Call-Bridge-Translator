@@ -111,8 +111,15 @@ class Controllore(QObject):
             for a in motori.avvisi:
                 self.ponte.avviso(a)
             precarica = getattr(motori.traduttore, "precarica", None)
+            correttore = None
             if precarica:  # Ollama carica il modello mentre noi carichiamo Whisper: i due tempi si sovrappongono
-                threading.Thread(target=precarica, daemon=True, name="precarica-ollama").start()
+                from vb.modello_senza_ragionamento import CorrettoreModello
+                correttore = CorrettoreModello(motori.traduttore, self.ponte.avviso_importante)
+
+                def precarica_e_prova():
+                    precarica()
+                    correttore.controlla_all_avvio()   # chi aggiorna con «qwen3:4b» passa da solo al modello giusto
+                threading.Thread(target=precarica_e_prova, daemon=True, name="precarica-ollama").start()
             connetti_voce = getattr(motori.sintesi, "precarica", None)
             if connetti_voce:  # voce cloud: connessione aperta ora (la guardia è già configurata), non alla 1a frase
                 threading.Thread(target=connetti_voce, daemon=True, name="precarica-voce").start()
@@ -174,6 +181,7 @@ class Controllore(QObject):
                 mascheratore=motori.mascheratore, eventi=self.ponte, sintesi_riserva=motori.sintesi_riserva,
                 sottotitoli_parziali=motori.riconoscitore.dispositivo == "cuda",
                 resoconto=self._prepara_resoconto(imp, motori), **interprete)
+            pipeline.correttore_modello = correttore
             ritardo = getattr(audio, "ritardo_mio_s", 0.0)
             pipeline.ritardo_mio_s = ritardo if isinstance(ritardo, (int, float)) else 0.0
             if generazione != self._generazione:

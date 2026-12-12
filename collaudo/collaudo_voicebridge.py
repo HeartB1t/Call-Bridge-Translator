@@ -27,6 +27,7 @@ import argparse
 import csv
 import datetime as dt
 import platform
+import os
 import re
 import statistics
 import sys
@@ -53,7 +54,17 @@ except ImportError as e:  # noqa: F841
 FRASI = QUI / "frasi_prova_it_en.csv"
 CASI_CIFRE = QUI / "casi_cifre.csv"
 FRASI_TRADUZIONI = QUI / "frasi_traduzioni.csv"
-REGISTRAZIONI = QUI / "registrazioni"
+
+
+def _cartella_risultati() -> Path:
+    """Dove scrivere registrazioni e risultati. Prova finale 1.12.1: i CSV finivano in Programs\\CallBridge\\collaudo,
+    la cartella del programma, che un aggiornamento sostituisce. Su Windows vanno nei dati dell'utente."""
+    locale = os.environ.get("LOCALAPPDATA", "") if os.name == "nt" else ""
+    return Path(locale) / "CallBridge" / "collaudo" if locale else QUI
+
+
+RISULTATI = _cartella_risultati()
+REGISTRAZIONI = RISULTATI / "registrazioni"
 OBIETTIVO_LATENZA_MS = 2500
 OBIETTIVO_CORRETTE = 0.90
 BLOCCO = FREQ // 20  # 50 ms, come la cattura vera
@@ -249,7 +260,8 @@ def comando_cifre(args) -> int:
     print(f"\nIntercettati prima della voce: {intercettati}/{len(casi)} = {quota:.0%}  "
           f"(obiettivo 100%: {'SUPERATO' if quota == 1 else 'NON SUPERATO'})")
     print(f"Falsi allarmi su traduzioni giuste: {falsi}/{len(controlli)}")
-    out = QUI / f"esito_cifre_{dt.datetime.now():%Y%m%d_%H%M}.csv"
+    out = RISULTATI / f"esito_cifre_{dt.datetime.now():%Y%m%d_%H%M}.csv"
+    RISULTATI.mkdir(parents=True, exist_ok=True)
     scrivi_csv(out, righe)
     print(f"Dettaglio: {out}")
     return 0 if quota == 1 else 1
@@ -265,7 +277,7 @@ def comando_registra(args) -> int:
                sc.default_microphone())
     print(f"Microfono: {mic.name}\nPer ogni frase: INVIO per iniziare, leggi ad alta voce, INVIO per finire.\n"
           f"Parla come in una call vera. 'r' + INVIO dopo una registrazione per rifarla.\n")
-    REGISTRAZIONI.mkdir(exist_ok=True)
+    REGISTRAZIONI.mkdir(parents=True, exist_ok=True)
     for r in leggi_csv(FRASI):
         if args.solo and r["id"] not in args.solo:
             continue
@@ -486,7 +498,8 @@ def comando_misura(args) -> int:
     p.chiudi()
 
     etichetta = profilo + (f"_{modello.replace(':', '-').replace('/', '-')}" if modello else "")
-    out = QUI / f"risultati_{etichetta}_{dt.datetime.now():%Y%m%d_%H%M}.csv"
+    out = RISULTATI / f"risultati_{etichetta}_{dt.datetime.now():%Y%m%d_%H%M}.csv"
+    RISULTATI.mkdir(parents=True, exist_ok=True)
     scrivi_csv(out, righe)
     _riepilogo(righe)
     rete = GUARDIA.riepilogo()
@@ -743,7 +756,8 @@ def comando_traduzioni(args) -> int:
     if n:
         print(f"Primo pezzo: mediana {statistics.median(primi):.0f} ms   Totale: mediana {statistics.median(totali):.0f} ms, "
               f"p90 {sorted(totali)[max(0, int(0.9 * n) - 1)]:.0f} ms")
-    uscita_csv = QUI / f"traduzioni_{dt.datetime.now():%Y%m%d_%H%M}{'_senza_esempi' if args.senza_esempi else ''}.csv"
+    uscita_csv = RISULTATI / f"traduzioni_{dt.datetime.now():%Y%m%d_%H%M}{'_senza_esempi' if args.senza_esempi else ''}.csv"
+    RISULTATI.mkdir(parents=True, exist_ok=True)
     with open(uscita_csv, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(f, fieldnames=list(esiti[0]) if esiti else ["id"], delimiter=";")
         w.writeheader()

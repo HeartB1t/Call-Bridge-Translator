@@ -86,11 +86,73 @@ class TestBarraDiceCosaFare(unittest.TestCase):
         from vb.pipeline_traduzione_live import PipelineVoiceBridge
         finta = mock.Mock()
         finta._ultimo_avviso_ollama = -1000.0
+        finta.correttore_modello = None
         PipelineVoiceBridge._errore(finta, "ascolto", ModelloCheRagiona("qwen3:4b"))
         messaggio = finta.eventi.errore.call_args[0][0]
         self.assertIn("qwen3:4b", messaggio)
         self.assertIn(MODELLO_SENZA_RAGIONAMENTO, messaggio)
         finta.eventi.stato.assert_not_called()
+
+
+
+class TestCorrettoreModello(unittest.TestCase):
+    """Prova finale 1.12.1: chi aggiorna dalla 1.12.0 resta con «qwen3:4b» finché non riapre la configurazione."""
+
+    def crea(self, installati):
+        from vb.modello_senza_ragionamento import CorrettoreModello
+        self.avvisi, self.scaricati, self.salvate = [], [], []
+        from vb.impostazioni import Impostazioni
+        self.traduttore = TraduttoreOllama("qwen3:4b")
+        self.traduttore.precarica = lambda *a, **k: True
+        return CorrettoreModello(
+            self.traduttore, self.avvisi.append,
+            carica_impostazioni=lambda: Impostazioni(modello_ollama="qwen3:4b"),
+            salva_impostazioni=self.salvate.append,
+            scarica=lambda indirizzo, modello, av, timeout=0: self.scaricati.append(modello),
+            elenca=lambda indirizzo, timeout: installati)
+
+    def test_scarica_e_passa_al_modello_instruct(self):
+        c = self.crea(["qwen3:4b"])
+        self.assertTrue(c.ragiona("qwen3:4b", subito=True))
+        self.assertEqual(self.scaricati, [MODELLO_SENZA_RAGIONAMENTO])
+        self.assertEqual(self.traduttore.modello, MODELLO_SENZA_RAGIONAMENTO)
+        self.assertEqual(self.salvate[0].modello_ollama, MODELLO_SENZA_RAGIONAMENTO)
+        self.assertEqual(len(self.avvisi), 2)
+        self.assertFalse(c.ragiona("qwen3:4b", subito=True), "una volta sola")
+
+    def test_gia_installato_niente_scaricamento(self):
+        c = self.crea(["qwen3:4b", MODELLO_SENZA_RAGIONAMENTO])
+        c.ragiona("qwen3:4b", subito=True)
+        self.assertEqual(self.scaricati, [])
+        self.assertEqual(self.traduttore.modello, MODELLO_SENZA_RAGIONAMENTO)
+
+    def test_controllo_all_avvio_solo_coi_modelli_sospetti(self):
+        from vb.modello_senza_ragionamento import da_controllare
+        self.assertTrue(da_controllare("qwen3:4b"))
+        self.assertTrue(da_controllare("qwen3:4b-thinking-2507-q4_K_M"))
+        self.assertFalse(da_controllare("qwen3:8b"))
+        self.assertFalse(da_controllare(MODELLO_SENZA_RAGIONAMENTO))
+        c = self.crea([])
+        with _finto_ollama(["Okay, let's tackle this translation request. The user wants me to translate it."]):
+            c.controlla_all_avvio()
+        self.assertEqual(self.traduttore.modello, MODELLO_SENZA_RAGIONAMENTO)
+
+
+class TestRispostaDiServizio(unittest.TestCase):
+    def traduci(self, risposta, testo):
+        with _finto_ollama([risposta]):
+            return "".join(TraduttoreOllama(MODELLO_SENZA_RAGIONAMENTO).traduci_stream(testo, "it", "en"))
+
+    def test_frasi_del_modello_scartate(self):
+        from vb.traduzione_motori import RispostaDiServizio
+        for risposta in ("I don't understand.", "I'm sorry, I don't understand that.",
+                         "(No translation provided as the input appears to be a garbled sentence.)"):
+            with self.subTest(risposta=risposta), self.assertRaises(RispostaDiServizio):
+                self.traduci(risposta, "Manda il mio IOC sulla VM")
+
+    def test_non_capisco_vero_passa(self):
+        self.assertEqual(self.traduci("I don't understand.", "Non capisco."), "I don't understand.")
+        self.assertEqual(self.traduci("Sorry, I'm late.", "Scusa, sono in ritardo."), "Sorry, I'm late.")
 
 
 if __name__ == "__main__":

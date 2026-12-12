@@ -314,7 +314,7 @@ def stesso_cavo(a: str, b: str) -> bool:
 
 
 COME_SI_FA = (_t("Installa Hi-Fi Cable (gratuito) da «Configura Call Bridge» (menu Start, passo 2), in Zoom/Teams "
-              "imposta l'altoparlante su «Hi-Fi Cable Input» e in ⚙ › Interprete scegli «Hi-Fi Cable Output» "
+              "imposta l'altoparlante su «… (VB-Audio Hi-Fi Cable)» e in ⚙ › Interprete scegli «… (VB-Audio Hi-Fi Cable)» "
               "come audio della call."))
 
 

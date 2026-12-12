@@ -136,9 +136,12 @@ def avviso_memoria_video(imp, pc: ProfiloPC) -> str:
         return ""
     locale = getattr(imp, "motore_traduzione", "ollama") == "ollama"
     serve = memoria_video_necessaria(imp.modello_whisper, imp.whisper_su_gpu, imp.modello_ollama, locale)
-    if serve + MARGINE_VIDEO_GB <= pc.vram_gb:
-        return ""
     consiglio = scegli_motori(pc)
+    if serve + MARGINE_VIDEO_GB <= pc.vram_gb or (
+            (imp.modello_whisper, imp.whisper_su_gpu) == (consiglio.modello_whisper, consiglio.whisper_su_gpu)
+            and (not locale or imp.modello_ollama.lower() == consiglio.modello_ollama.lower())):
+        # Quello che la configurazione sceglie per questa scheda è già il meglio che ci sta: nessun avviso.
+        return ""
     gb = lambda v: f"{v:.1f}".rstrip("0").rstrip(".").replace(".", ",")  # noqa: E731 - 7,4 / 6
     modelli = f"Whisper {imp.modello_whisper}" + (f", {imp.modello_ollama}" if locale else "")
     return (_t('I modelli scelti ({modelli}) chiedono circa {gb} GB di memoria video, ma la {gpu} ne ha {gb2}: le frasi arriveranno più lente. Per questo PC conviene Whisper {modello_whisper} e {modello_ollama} (Impostazioni).', modelli=modelli, gb=gb(serve), gpu=pc.gpu, gb2=gb(pc.vram_gb), modello_whisper=consiglio.modello_whisper, modello_ollama=consiglio.modello_ollama))
@@ -154,11 +157,12 @@ def scegli_motori(pc: ProfiloPC) -> SceltaMotori:
         return SceltaMotori("large-v3-turbo", True, MODELLO_4B,
                             _t("{gpu} con {vram_gb:g} GB: riconoscimento preciso sulla scheda video e modello di traduzione 4B, che ci sta accanto (circa 5 GB occupati). Il modello 8B traduce un po' meglio ma qui non ci starebbe insieme a Whisper.", gpu=pc.gpu, vram_gb=pc.vram_gb))
     if pc.gpu and pc.vram_gb >= 3.9:
-        # 4 GB (portatili con GTX 1650, RTX 3050 4 GB): Whisper e il modello 4B insieme non ci stanno, e Ollama
-        # sposterebbe una parte del modello sul processore. Il traduttore è quello che rallenta di più: lui resta
-        # tutto sulla scheda, Whisper small va sul processore (int8, mezzo secondo in più a frase).
-        return SceltaMotori("small", False, MODELLO_4B,
-                            _t('{gpu} con {vram_gb:g} GB: il modello di traduzione 4B tutto sulla scheda video, Whisper small sul processore.', gpu=pc.gpu, vram_gb=pc.vram_gb),
+        # 4 GB (portatili con GTX 1650, RTX 3050 4 GB). Prova finale 1.12.1 sul portatile (GTX 1650 Ti): il modello
+        # 4B resta comunque per un terzo sul processore (ollama ps: 34 % CPU, 66 % GPU) anche con Whisper sul
+        # processore. Whisper small sulla scheda non cambia quella divisione e porta la voce da 4,0 a 2,5 s
+        # (mediana su 20 frasi). Quindi tutti e due sulla scheda.
+        return SceltaMotori("small", True, MODELLO_4B,
+                            _t('{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video. Il modello non ci sta tutto: una parte gira sul processore.', gpu=pc.gpu, vram_gb=pc.vram_gb),
                             _t("Con poca memoria video il riconoscimento è un po' meno preciso dei PC più grandi."))
     if pc.gpu and pc.vram_gb >= 2.5:
         return SceltaMotori("small", False, "qwen3:1.7b",

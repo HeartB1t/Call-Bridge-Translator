@@ -51,8 +51,8 @@ class TestProfiloPC(unittest.TestCase):
     def test_profili(self):
         casi = [(ProfiloPC("RTX 3090", 24, 32), ("large-v3-turbo", True, "qwen3:8b")),
                 (ProfiloPC("RTX 3060", 8, 16), ("large-v3-turbo", True, MODELLO_4B)),
-                (ProfiloPC("GTX 1650 Ti", 4, 16), ("small", False, MODELLO_4B)),
-                (ProfiloPC("GTX 1650", 3.9, 16), ("small", False, MODELLO_4B)),
+                (ProfiloPC("GTX 1650 Ti", 4, 16), ("small", True, MODELLO_4B)),
+                (ProfiloPC("GTX 1650", 3.9, 16), ("small", True, MODELLO_4B)),
                 (ProfiloPC("MX450", 2.9, 16), ("small", False, "qwen3:1.7b")),
                 (ProfiloPC("", 0, 16), ("small", False, MODELLO_4B)),
                 (ProfiloPC("", 0, 8), ("small", False, "qwen3:1.7b")),

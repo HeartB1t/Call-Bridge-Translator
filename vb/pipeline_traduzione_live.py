@@ -893,11 +893,18 @@ class PipelineVoiceBridge:
         return False
 
     def _errore(self, dove: str, e: Exception) -> None:
-        from .traduzione_motori import ModelloCheRagiona
+        from .traduzione_motori import ModelloCheRagiona, RispostaDiServizio
+        if isinstance(e, RispostaDiServizio):
+            # «I don't understand.», «(No translation provided…)»: frasi del modello, non della persona. Non escono.
+            log.warning("traduzione scartata: %s", e)
+            return
         if isinstance(e, ModelloCheRagiona):
             # La frase non esce (meglio niente che un ragionamento in inglese nella call), la barra resta pronta e
-            # dice cosa fare, al massimo ogni 30 s.
+            # dice cosa fare, al massimo ogni 30 s. Se si può, si passa da soli al modello giusto.
             log.warning("traduzione scartata: %s", e)
+            correttore = getattr(self, "correttore_modello", None)
+            if correttore is not None and correttore.ragiona(e.modello):
+                return
             if time.monotonic() - self._ultimo_avviso_ollama > 30:
                 self._ultimo_avviso_ollama = time.monotonic()
                 self.eventi.errore(_t("Il modello {modello} scrive il suo ragionamento invece della traduzione. In Impostazioni, Traduzione scegli {consigliato}, oppure riapri Configura Call Bridge.", modello=e.modello, consigliato=MODELLO_SENZA_RAGIONAMENTO))

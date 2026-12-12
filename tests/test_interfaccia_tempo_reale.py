@@ -1672,7 +1672,7 @@ class TestSchedaInterprete(ProvaFinestra):
         f = self.apri_con(Impostazioni(modalita_interprete=True), secondo_cavo=False)
         self.assertEqual(f.cattura_loro.currentText(), f"{self.CAVO_A_REC} (non trovato)")
         self.assertFalse(f.avviso_interprete.isHidden())
-        for pezzo in ("Hi-Fi Cable", "gratuito", "Hi-Fi Cable Input", "altoparlante"):
+        for pezzo in ("Hi-Fi Cable", "gratuito", "VB-Audio Hi-Fi Cable", "altoparlante"):
             self.assertIn(pezzo, f.avviso_interprete.text())
         f.modalita_interprete.setChecked(False)
         self.assertTrue(f.avviso_interprete.isHidden(), "spenta la modalità l'avviso non serve più")
