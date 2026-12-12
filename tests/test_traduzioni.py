@@ -334,7 +334,10 @@ class TestMemoriaVideo(unittest.TestCase):
         self.assertIn("qwen3:4b", avviso)
         self.assertEqual(avviso_memoria_video(imp, ProfiloPC("", 0, 16)), "", "senza NVIDIA niente avviso")
         # la scelta della configurazione iniziale sta sempre nella scheda che l'ha scelta
-        for gb in (4, 6, 8, 10, 12, 16, 24):
+        # 4 GB: Whisper e 4B insieme non ci stanno (per questo la scelta mette Whisper sul processore)
+        tutto_su_gpu = Impostazioni(modello_whisper="small", whisper_su_gpu=True, modello_ollama="qwen3:4b")
+        self.assertIn("ne ha 4", avviso_memoria_video(tutto_su_gpu, ProfiloPC("GTX 1650 Ti", 4.0, 16)))
+        for gb in (2.5, 3, 3.9, 4, 6, 8, 10, 12, 16, 24):
             scelta = scegli_motori(ProfiloPC("GPU", float(gb), 16))
             s = Impostazioni(modello_whisper=scelta.modello_whisper, whisper_su_gpu=scelta.whisper_su_gpu,
                              modello_ollama=scelta.modello_ollama)
