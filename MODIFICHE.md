@@ -1,5 +1,17 @@
 # Modifiche
 
+## 1.12.6, 12 dicembre 2026: modelli verificati e schede da 4 GB
+
+- Modelli di traduzione verificati: prima di tradurre Call Bridge confronta il modello di Ollama con quello
+  ufficiale (impronta, stampo delle frasi, nessuna istruzione nascosta, parametri). Se non combacia non lo usa, la
+  barra lo dice in rosso e la configurazione offre «Riscarica». Un modello scelto da te funziona con un avviso
+  «non verificato». I modelli cloud di Ollama non si usano: il testo uscirebbe dal PC.
+- Schede da 4 GB: di serie torna Whisper small, più veloce. La configurazione lo dice in un riquadro ben visibile,
+  con le alternative: large-v3-turbo (più preciso, circa 2 s più lento) o la traduzione cloud.
+- Salva non ferma più la call se cambi solo la lingua dell'interfaccia o l'aspetto.
+- All'avvio Ollama legge già istruzioni ed esempi: la prima frase non aspetta.
+- Voci indonesiana e turca: aggiornate le impronte delle versioni nuove pubblicate dall'autore.
+
 ## 1.12.5, 12 dicembre 2026: PC con scheda video da 4 GB
 
 - I tempi della corsia «loro» partono da quando la frase è finita, non da quando il programma la prende in mano.
