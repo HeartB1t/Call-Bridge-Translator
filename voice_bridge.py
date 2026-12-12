@@ -358,6 +358,8 @@ def main() -> int:
     from vb.certificati import usa_certificati_di_sistema
     usa_certificati_di_sistema()
     configura_log()
+    from vb.versione import versione
+    log.info("Call Bridge %s", versione())
     GUARDIA.installa()  # prima di qualsiasi altra cosa: da qui in poi ogni connessione passa dalla guardia
     from vb.diagnostica_memoria import Sorveglianza
     Sorveglianza().avvia()   # una riga ogni 5 minuti nel registro: memoria del processo, per le prove lunghe

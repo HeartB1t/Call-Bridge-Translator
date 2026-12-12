@@ -1,6 +1,6 @@
 """Prepara la cartella da mettere nel setup e controlla che non contenga niente di personale o segreto.
 
-    python installatore/crea_pacchetto.py <cartella_di_uscita>
+    python installatore/crea_pacchetto.py <cartella_di_uscita> [versione]
 
 Solo i file dell'ELENCO entrano (elenco chiuso: un file nuovo non finisce nel setup per sbaglio). Poi ogni file
 viene controllato: chiavi API, password, percorsi personali, indirizzi email, nomi dei collaudi, riferimenti a
@@ -125,7 +125,22 @@ def controlla_cartella(cartella: Path, bloccate: dict[str, str] | None = None) -
     return problemi
 
 
-def crea(uscita: Path) -> list[tuple[str, str, int]]:
+_SCHEMA_VERSIONE = re.compile(r"^\d+\.\d+(?:\.\d+){0,2}$")
+
+
+def scrivi_versione(uscita: Path, versione: str) -> None:
+    """La versione del setup dentro vb/versione.py del pacchetto (la barra la mostra)."""
+    if not _SCHEMA_VERSIONE.fullmatch(versione):
+        raise SystemExit(f"versione non valida: {versione!r}")
+    file = uscita / "vb" / "versione.py"
+    testo = file.read_text(encoding="utf-8")
+    nuovo = testo.replace('VERSIONE = "sviluppo"', f'VERSIONE = "{versione}"', 1)
+    if nuovo == testo:
+        raise SystemExit("vb/versione.py: riga VERSIONE non trovata")
+    file.write_text(nuovo, encoding="utf-8")
+
+
+def crea(uscita: Path, versione: str = "") -> list[tuple[str, str, int]]:
     if uscita.exists():
         shutil.rmtree(uscita)
     righe = []
@@ -137,6 +152,8 @@ def crea(uscita: Path) -> list[tuple[str, str, int]]:
         if sorgente.suffix == ".ps1" and not dati.startswith(b"\xef\xbb\xbf"):
             dati = b"\xef\xbb\xbf" + dati
         destinazione.write_bytes(dati)
+    if versione:
+        scrivi_versione(uscita, versione)
     problemi = controlla_cartella(uscita)
     if problemi:
         shutil.rmtree(uscita)
@@ -148,11 +165,11 @@ def crea(uscita: Path) -> list[tuple[str, str, int]]:
 
 
 def main() -> int:
-    if len(sys.argv) != 2:
+    if len(sys.argv) not in (2, 3):
         print(__doc__)
         return 2
     uscita = Path(sys.argv[1]).resolve()
-    righe = crea(uscita)
+    righe = crea(uscita, sys.argv[2] if len(sys.argv) == 3 else "")
     print(f"Pacchetto pulito: {len(righe)} file in {uscita}")
     for nome, impronta, dimensione in righe:
         print(f"  {impronta[:16]}  {dimensione:>8}  {nome}")

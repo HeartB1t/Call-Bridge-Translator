@@ -7,7 +7,7 @@ USCITA="$(realpath -m "${2:-setup}")"
 QUI="$(cd "$(dirname "$0")" && pwd)"
 LAVORO="$(mktemp -d)"
 trap 'rm -rf "$LAVORO"' EXIT
-python3 "$QUI/crea_pacchetto.py" "$LAVORO/pacchetto"
+python3 "$QUI/crea_pacchetto.py" "$LAVORO/pacchetto" "$VERSIONE"
 mkdir -p "$USCITA"
 # Windows vuole la versione del file in 4 numeri: 1.7 -> 1.7.0.0, 1.7.1 -> 1.7.1.0
 QUATTRO="$(echo "$VERSIONE.0.0.0" | cut -d. -f1-4)"

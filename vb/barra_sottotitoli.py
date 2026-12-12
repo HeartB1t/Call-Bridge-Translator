@@ -754,6 +754,11 @@ class BarraSottotitoli(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_QuitOnClose)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.setWindowTitle("Call Bridge")
+        # Versione in uso, scritta in piccolo nell'angolo in basso a destra (per capire subito quale
+        # versione gira). Sta nel margine sotto l'ultima riga: la testata è piena (760 px) e non si allarga niente.
+        from .versione import versione
+        self.versione = versione()
+        self._carattere_versione = carattere(9)
         self.setStyleSheet(STILE_SUGGERIMENTO)
         self.setFixedWidth(self.LARGHEZZA)
 
@@ -1333,6 +1338,13 @@ class BarraSottotitoli(QWidget):
         p.setPen(QPen(colore("#FFFFFF", 0.07), 1))
         p.setBrush(colore(SFONDO, self._opacita))
         p.drawRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), self.RAGGIO, self.RAGGIO)
+        p.setFont(self._carattere_versione)
+        p.setPen(colore(GRIGIO, 0.55))
+        p.drawText(QRectF(self.rect()).adjusted(0, 0, -self.RAGGIO - 4, -1),
+                   Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignBottom, self.testo_versione())
+
+    def testo_versione(self) -> str:
+        return self.versione if self.versione == "sviluppo" else f"v{self.versione}"
 
     def mousePressEvent(self, e):
         if e.button() == Qt.MouseButton.LeftButton:
