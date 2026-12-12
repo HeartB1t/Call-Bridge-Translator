@@ -98,6 +98,9 @@ class Impostazioni:
     salva_trascrizioni: bool = False
     nascondi_in_condivisione: bool = True
     # Aspetto
+    # Tempi di risposta sulla barra (fine della frase → sottotitolo tradotto o voce nella call). Spenti di serie per
+    # chi installa; chi aggiorna da una versione che li mostrava sempre li ritrova accesi.
+    mostra_tempi: bool = False
     opacita: int = 88
     dimensione_testo: int = 15
     mostra_originale: bool = True
@@ -182,6 +185,8 @@ def carica() -> Impostazioni:
         imp.muto = True
         _AVVISI.append("Dopo l'aggiornamento Call Bridge è ripartito col Muto acceso: nella call non esce niente "
                        "finché non lo spegni.")
+    if isinstance(dati, dict) and "mostra_tempi" not in dati:
+        imp.mostra_tempi = True
     if imp.motore_voce not in MOTORI_VOCE:
         imp.motore_voce = "piper"
     if not isinstance(imp.voci_piper, dict):

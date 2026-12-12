@@ -328,6 +328,8 @@ def main() -> int:
     usa_certificati_di_sistema()
     configura_log()
     GUARDIA.installa()  # prima di qualsiasi altra cosa: da qui in poi ogni connessione passa dalla guardia
+    from vb.diagnostica_memoria import Sorveglianza
+    Sorveglianza().avvia()   # una riga ogni 5 minuti nel registro: memoria del processo, per le prove lunghe
     app = QApplication(sys.argv)
     app.setApplicationName("Call Bridge")
     prepara_applicazione(app)

@@ -65,9 +65,13 @@ class TestUnione(unittest.TestCase):
         time.sleep(0.3)
         p._q_loro.put(("finale", np.full(FREQ, 0.05, np.float32)))
         self.assertTrue(attendi(lambda: self.definitivi()))
-        self.assertEqual(trad.ricevuto, ["Tell me about the problem you're having."])
+        # 1.12: il pezzo in sospeso ha già la sua traduzione provvisoria nel sottotitolo; la definitiva è unita.
+        self.assertEqual(trad.ricevuto, ["Tell me about", "Tell me about the problem you're having."])
         self.assertEqual(self.definitivi()[0][0], "Parlami del problema che hai.")
         self.assertAlmostEqual(stt.chiamate[-1][0], 2.15, places=2)  # i due pezzi + 0,15 s di stacco
+        tempi = self.reg.di("latenza")
+        self.assertEqual(len(tempi), 1, "un tempo per frase definitiva, non per la provvisoria")
+        self.assertIn("sottotitolo", tempi[0][0])
 
     def test_pezzo_solo_se_non_riprende(self):
         stt = STTAPezzi("Tell me about", "")
@@ -78,8 +82,38 @@ class TestUnione(unittest.TestCase):
             p._q_loro.put(("finale", np.full(FREQ, 0.05, np.float32)))
             self.assertTrue(attendi(lambda: self.definitivi()))
         self.assertGreaterEqual(time.monotonic() - inizio, 0.2)
-        self.assertEqual(trad.ricevuto, ["Tell me about"])
+        self.assertEqual(trad.ricevuto, ["Tell me about", "Tell me about"], "provvisoria, poi definitiva")
         self.assertEqual(len(stt.chiamate), 1, "il pezzo da solo non si ritrascrive")
+
+    def test_parlato_continuo_le_frasi_finite_partono_subito(self):
+        """Prova 1.11.95 (TED senza pause): le frasi complete non aspettano la coda tagliata dal VAD."""
+        class STTTesti:
+            def __init__(self, testi):
+                self.testi, self.chiamate = list(testi), []
+
+            def trascrivi(self, audio, lingua=None, **opzioni):
+                self.chiamate.append(len(audio) / FREQ)
+                return Trascrizione(self.testi.pop(0), "en")
+
+        stt = STTTesti(["The agent crashed twice. Then we tried to reinstall the", "package and it worked."])
+        trad = TraduttoreFinto(lambda t: f"<{t}>")
+        p = self.costruisci(stt, trad)
+        p._q_loro.put(("finale", np.full(6 * FREQ, 0.05, np.float32)))
+        self.assertTrue(attendi(lambda: self.definitivi()))
+        self.assertEqual(trad.ricevuto[0], "The agent crashed twice.", "la frase finita parte subito")
+        p._q_loro.put(("finale", np.full(3 * FREQ, 0.05, np.float32)))
+        self.assertTrue(attendi(lambda: len(self.definitivi()) == 2))
+        self.assertEqual(trad.ricevuto[-1], "Then we tried to reinstall the package and it worked.")
+        self.assertEqual(stt.chiamate, [6.0, 3.0], "la coda non si fa riascoltare a Whisper")
+
+    def test_pezzo_lungo_si_tiene_come_testo(self):
+        stt = STTAPezzi("So what we need to check is whether the", "")
+        stt.intera = "x"
+        trad = TraduttoreFinto(lambda t: f"<{t}>")
+        p = self.costruisci(stt, trad)
+        p._q_loro.put(("finale", np.full(7 * FREQ, 0.05, np.float32)))
+        self.assertTrue(attendi(lambda: p._sospeso is not None))
+        self.assertIsNone(p._sospeso[0], "oltre 6 s di audio si tiene solo il testo")
 
     def test_frase_completa_non_aspetta(self):
         stt = STTAPezzi("Sounds good.", "")
@@ -144,3 +178,30 @@ class TestRifinitura(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestProvvisorieSicure(unittest.TestCase):
+    """Prova 1.11.95: una provvisoria ha mostrato «mercoledì» per «Tuesday» per mezzo secondo."""
+
+    def costruisci(self, traduzione):
+        self.reg = Registro()
+        p = PipelineVoiceBridge(Impostazioni(), STTAPezzi("", ""), TraduttoreFinto(traduzione), SintesiFinta(),
+                                lambda a, s: None, eventi=self.reg)
+        self.addCleanup(p.chiudi)
+        return p
+
+    def test_giorno_inventato_nella_provvisoria_non_si_mostra(self):
+        p = self.costruisci("Ci vediamo mercoledì alle 10.")
+        p._elabora_loro(Trascrizione("See you on Tuesday at 10", "en"), False, time.monotonic())
+        mostrati = [a[0] for a in self.reg.di("sottotitolo_loro")]
+        self.assertFalse(any("mercoledì" in m for m in mostrati), mostrati)
+
+    def test_provvisoria_giusta_si_mostra(self):
+        p = self.costruisci("Ci vediamo martedì alle 10.")
+        p._elabora_loro(Trascrizione("See you on Tuesday at 10", "en"), False, time.monotonic())
+        self.assertEqual(self.reg.di("sottotitolo_loro")[-1][0], "Ci vediamo martedì alle 10.")
+
+    def test_la_definitiva_si_mostra_sempre(self):
+        p = self.costruisci("Ci vediamo mercoledì.")
+        p._elabora_loro(Trascrizione("See you on Tuesday", "en"), True, time.monotonic())
+        self.assertEqual(self.reg.di("sottotitolo_loro")[-1][:3:2], ("Ci vediamo mercoledì.", True))

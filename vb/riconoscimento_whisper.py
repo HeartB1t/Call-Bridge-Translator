@@ -123,6 +123,13 @@ def scartare_segmento(s) -> bool:
     return s.avg_logprob < -1.5  # fiducia bassissima: meglio niente sottotitolo che uno inventato
 
 
+# Il modello caricato resta in memoria tra un riavvio della catena e l'altro (salvataggio delle impostazioni,
+# cambio cavo/programma). Prova 1.11.95: a ogni riavvio si caricava un Whisper nuovo mentre il vecchio era ancora
+# vivo, +1,3 GB di memoria privata e qualche secondo di avvio. Se ne tiene uno solo: (nome, gpu) -> (modello, disp.).
+_CARICATO: dict[tuple[str, bool], tuple[object, str, threading.Lock]] = {}
+_LOCK_CARICATO = threading.Lock()
+
+
 class RiconoscitoreWhisper:
     def __init__(self, modello: str = "large-v3-turbo", usa_gpu: bool = True, glossario: Glossario | None = None,
                  risolvi_modello=None):
@@ -137,6 +144,17 @@ class RiconoscitoreWhisper:
     def carica(self) -> None:
         if self._modello is not None:
             return
+        chiave = (self.nome_modello, bool(self.usa_gpu))
+        with _LOCK_CARICATO:
+            if chiave in _CARICATO:
+                # Anche il lock: due catene vicine (la nuova parte prima che la vecchia chiuda) non lo usano insieme.
+                self._modello, self.dispositivo, self._lock = _CARICATO[chiave]
+                return
+            _CARICATO.clear()          # un altro modello (impostazioni cambiate): il vecchio si libera
+            self._carica_nuovo()
+            _CARICATO[chiave] = (self._modello, self.dispositivo, self._lock)
+
+    def _carica_nuovo(self) -> None:
         from faster_whisper import WhisperModel
         if self.usa_gpu and cuda_disponibile():
             percorso = self.risolvi_modello(self.nome_modello)  # fuori dal try: un modello alterato deve fermare tutto

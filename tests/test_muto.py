@@ -58,8 +58,8 @@ class TestMuto(unittest.TestCase):
         return mixer, cavo, t
 
     def test_col_muto_nel_cavo_non_va_niente(self):
+        MUTO.set()   # prima di far partire il flusso: altrimenti la rampa può cadere dopo la prima trama (test instabile)
         mixer, cavo, t = self._flusso(verso_call=True)
-        MUTO.set()
         voce = np.full(48000 // 2, 0.5, np.float32)
         self.assertTrue(mixer.aggiungi_voce(voce))
         mixer.aggiungi_originale(np.full(4800, 0.5, np.float32))
@@ -70,7 +70,7 @@ class TestMuto(unittest.TestCase):
         time.sleep(0.05)
         t.ferma()
         t.join(1)
-        dopo_la_rampa = cavo.uscita[1:]
+        dopo_la_rampa = cavo.uscita
         self.assertTrue(dopo_la_rampa)
         self.assertEqual(max(float(np.abs(x).max()) for x in dopo_la_rampa), 0.0)
 

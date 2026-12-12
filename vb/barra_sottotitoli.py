@@ -36,7 +36,8 @@ _TINTE_FASE = {"pronto": VERDE, "riproduzione": VERDE, "errore": ROSSO, "spento"
 ETICHETTE_LATENZA = {
     "riconoscimento": "Riconoscimento",
     "prima_frase": "Prima frase tradotta",
-    "primo_audio": "Primo audio",
+    "primo_audio": "Tua voce tradotta nella call",
+    "sottotitolo": "Sottotitolo tradotto",
 }
 SOGLIA_LATENZA_LENTA_MS = 3000
 
@@ -791,6 +792,7 @@ class BarraSottotitoli(QWidget):
         self.distintivo_modo = Distintivo()
         self.distintivo_latenza = Distintivo()
         self.distintivo_latenza.hide()
+        self._ultimi_tempi: dict[str, dict[str, float]] = {}   # per corsia ("loro"/"tu"): gli ultimi tempi misurati
         self.misuratore_loro = MisuratoreLivello(TESTO)
         self.misuratore_mio = MisuratoreLivello(ACCENTO)
         self.etichetta_tu = self._etichetta_canale("tu")
@@ -927,6 +929,7 @@ class BarraSottotitoli(QWidget):
         self.pulsante_parla.setToolTip(f"Tieni premuto per parlare (oppure {imp.tasto_parla})")
 
         self._escludi_da_cattura(imp.nascondi_in_condivisione)
+        self.distintivo_latenza.setVisible(imp.mostra_tempi and bool(self._ultimi_tempi))
         self._dipingi_sottotitolo()
         self._dipingi_frase_mia()
         self.update()
@@ -1055,14 +1058,19 @@ class BarraSottotitoli(QWidget):
                  if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)}
         if not tempi:
             return
-        principale = next((tempi[k] for k in ("primo_audio", "prima_frase", "riconoscimento") if k in tempi),
-                          max(tempi.values()))
+        principale = next((tempi[k] for k in ("primo_audio", "sottotitolo", "prima_frase", "riconoscimento")
+                           if k in tempi), max(tempi.values()))
+        self._ultimi_tempi["loro" if "sottotitolo" in tempi else "tu"] = tempi
         lenta = principale > SOGLIA_LATENZA_LENTA_MS
         self.distintivo_latenza.imposta(formatta_latenza(principale), AMBRA if lenta else GRIGIO, campione="0,0 s")
-        self.distintivo_latenza.setToolTip("\n".join(
-            f"{ETICHETTE_LATENZA.get(k, k.replace('_', ' ').capitalize())}: {formatta_latenza(v)}"
-            for k, v in tempi.items()))
-        self.distintivo_latenza.show()
+        righe = []
+        for corsia, titolo in (("loro", "Chi parla nella call"), ("tu", "Tu")):
+            if corsia in self._ultimi_tempi:
+                righe.append(titolo + ":")
+                righe += [f"  {ETICHETTE_LATENZA.get(k, k.replace('_', ' ').capitalize())}: {formatta_latenza(v)}"
+                          for k, v in self._ultimi_tempi[corsia].items()]
+        self.distintivo_latenza.setToolTip("\n".join(righe))
+        self.distintivo_latenza.setVisible(self._imp.mostra_tempi)
 
     # ---- disegno dei testi
 

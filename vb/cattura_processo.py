@@ -307,6 +307,12 @@ def supportata() -> bool:
 
 # ---------------------------------------------------------------------------------------------------------------
 
+# Quanto si aspetta un pacchetto in ritardo prima di dare silenzio (Windows ne manda uno ogni 10 ms circa).
+MARGINE_PACCHETTI_S = 0.03
+# Dopo un blocco lungo (programma che si riaggancia, PC lento) non si recupera più di così in silenzio di fila.
+MAX_INDIETRO_S = 0.2
+
+
 class _Lettore:
     """Il `recorder` di SorgenteProgramma. `record(n)` torna sempre n trame, al ritmo del tempo reale: se il
     programma non c'è o tace (Windows non manda pacchetti) dà silenzio, così il resto della catena non si ferma."""
@@ -366,9 +372,15 @@ class _Lettore:
             self.s.errori += 1
 
     def record(self, numframes: int) -> np.ndarray:
+        # Orologio del flusso: l'istante (tempo reale) a cui corrisponde la fine dell'audio già consegnato. Quando
+        # il programma tace Windows non manda pacchetti: il silenzio va dato AL RITMO DEL TEMPO REALE. Prova 1.11.95:
+        # prima ogni blocco da 50 ms di silenzio arrivava dopo 150 ms, il silenzio scorreva a un terzo della velocità
+        # e il VAD riconosceva la fine della frase con circa 1,3 s di ritardo rispetto al cavo.
         dovuto = numframes / self.freq
-        inizio = time.monotonic()
-        self._orologio = self._orologio or inizio
+        adesso = time.monotonic()
+        if self._orologio is None or self._orologio < adesso - MAX_INDIETRO_S:
+            self._orologio = adesso if self._orologio is None else adesso - MAX_INDIETRO_S
+        scadenza = self._orologio + dovuto + MARGINE_PACCHETTI_S
         while self._in_coda < numframes:
             adesso = time.monotonic()
             if self._client is None or adesso >= self._prossima_ricerca:
@@ -383,13 +395,13 @@ class _Lettore:
                     self._stacca()
             if self._in_coda >= numframes:
                 break
-            # Niente pacchetti: passato il tempo di questo blocco (più un margine) si dà silenzio.
-            if adesso - inizio > dovuto + 0.1:
+            if adesso >= scadenza:
                 manca = numframes - self._in_coda
                 self._coda.append(np.zeros((manca, self.s.canali), np.float32))
                 self._in_coda += manca
                 break
             time.sleep(0.005)
+        self._orologio += dovuto
         blocco = self._prendi(numframes)
         return blocco * self.s.guadagno if self.s.guadagno != 1.0 else blocco
 
@@ -449,8 +461,10 @@ class VolumeProgramma:
     si riparte da quel valore (e non da quello già abbassato)."""
 
     def __init__(self, ricordo=None, sessioni=None):
-        self._toccati: dict[int, tuple[object, float]] = {}
-        self._iniziale: dict[str, float] | None = None   # il ricordo com'era prima di questa sessione di Call Bridge
+        # Per sessione audio (identificatore di istanza, stabile finché la sessione vive): l'oggetto COM più recente
+        # e il volume di prima. Prova 1.11.95: la chiave era id() dell'oggetto, nuovo a ogni enumerazione (ogni 2 s):
+        # l'elenco cresceva e alla fine si rimetteva il volume già abbassato.
+        self._toccati: dict[str, tuple[object, float]] = {}
         self._ricordo = ricordo
         self._sessioni = sessioni or _sessioni_audio
 
@@ -483,41 +497,65 @@ class VolumeProgramma:
             log.warning("volume del programma: ricordo non scritto: %s", e)
 
     def imposta(self, pid_radice: int, livello: float, elenco: list[Processo] | None = None) -> int:
-        """Abbassa le sessioni audio del processo e dei suoi figli. Torna quante ne ha toccate."""
+        """Abbassa le sessioni audio del processo e dei suoi figli. Torna quante ne ha toccate.
+        Il volume «di prima» di ogni sessione si legge una volta sola: dal ricordo su file se c'è (Call Bridge si
+        era chiuso male lasciandolo basso), se no dal mixer prima di toccarlo."""
         elenco = processi() if elenco is None else elenco
         famiglia = _famiglia(pid_radice, elenco)
-        nomi = {p.pid: p.nome for p in elenco}
-        if self._iniziale is None:
-            self._iniziale = self._leggi_ricordo()
         ricordo = self._leggi_ricordo()
+        cambiato = False
         toccate = 0
         try:
-            for pid, volume in self._sessioni():
+            for pid, identificatore, istanza, volume in self._sessioni():
                 if pid not in famiglia:
                     continue
-                chiave = id(volume)
-                if chiave not in self._toccati:
-                    nome = nomi.get(pid, str(pid))
-                    prima = self._iniziale.get(nome, float(volume.GetMasterVolume()))
-                    self._toccati[chiave] = (volume, prima)
-                    ricordo.setdefault(nome, prima)
-                    self._scrivi_ricordo(ricordo)
+                if istanza in self._toccati:
+                    prima = self._toccati[istanza][1]
+                else:
+                    prima = ricordo.get(identificatore, float(volume.GetMasterVolume()))
+                    if identificatore not in ricordo:
+                        ricordo[identificatore] = prima
+                        cambiato = True
+                self._toccati[istanza] = (volume, prima)     # l'oggetto più recente sostituisce il vecchio
                 volume.SetMasterVolume(float(min(max(livello, 0.0), 1.0)), None)
                 toccate += 1
         except Exception as e:  # noqa: BLE001 - solo comodità: se non riesce, l'originale resta al suo volume
             log.warning("volume del programma della call non impostato: %s", e)
+        if cambiato:
+            self._scrivi_ricordo(ricordo)
         return toccate
 
     def rimetti(self) -> None:
+        rimessi = 0
         for volume, prima in self._toccati.values():
             try:
                 volume.SetMasterVolume(prima, None)
-            except Exception:  # noqa: BLE001 - sessione già chiusa: Windows tiene il volume per programma
+                rimessi += 1
+            except Exception:  # noqa: BLE001 - sessione già chiusa: la ripresa dal ricordo copre il resto
                 pass
         if self._toccati:
+            log.info("volume del programma della call rimesso com'era (%d sessioni)", rimessi)
             self._scrivi_ricordo({})
         self._toccati.clear()
-        self._iniziale = None
+
+    def ripristina_dal_ricordo(self) -> int:
+        """All'avvio, se un ricordo è rimasto (Call Bridge chiuso male o spento il PC con la call abbassata): rimette
+        i volumi di prima alle sessioni che ci sono adesso e cancella il ricordo."""
+        ricordo = self._leggi_ricordo()
+        if not ricordo:
+            return 0
+        rimessi = 0
+        try:
+            for _, identificatore, _, volume in self._sessioni():
+                if identificatore in ricordo:
+                    volume.SetMasterVolume(ricordo[identificatore], None)
+                    rimessi += 1
+        except Exception as e:  # noqa: BLE001
+            log.warning("volume del programma della call: ripristino dal ricordo non riuscito: %s", e)
+            return rimessi
+        log.info("volume del programma della call rimesso dal ricordo (%d sessioni)", rimessi)
+        self._scrivi_ricordo({})
+        return rimessi
 
 
 def _famiglia(radice: int, elenco: list[Processo]) -> set[int]:
@@ -534,8 +572,21 @@ def _famiglia(radice: int, elenco: list[Processo]) -> set[int]:
     return visti
 
 
+def _testo_com(puntatore) -> str:
+    """Una stringa LPWSTR allocata da COM: la si copia e la si libera."""
+    import ctypes
+    if not puntatore:
+        return ""
+    try:
+        return ctypes.wstring_at(puntatore)
+    finally:
+        ctypes.windll.ole32.CoTaskMemFree(ctypes.c_void_p(puntatore))
+
+
 def _sessioni_audio():
-    """(pid, ISimpleAudioVolume) di ogni sessione audio sull'uscita predefinita e sulle altre uscite attive."""
+    """(pid, identificatore, istanza, ISimpleAudioVolume) di ogni sessione audio sulle uscite attive.
+    L'identificatore resta uguale per lo stesso programma anche dopo un riavvio (serve al ricordo su file);
+    l'istanza distingue le sessioni aperte adesso."""
     import ctypes
     from ctypes import POINTER, c_float, c_int, c_void_p, wintypes
 
@@ -608,7 +659,10 @@ def _sessioni_audio():
         for j in range(sessioni.GetCount()):
             s = sessioni.GetSession(j)
             try:
-                pid = int(s.QueryInterface(IAudioSessionControl2).GetProcessId())
-                yield pid, s.QueryInterface(ISimpleAudioVolume)
+                controllo = s.QueryInterface(IAudioSessionControl2)
+                pid = int(controllo.GetProcessId())
+                identificatore = _testo_com(controllo.GetSessionIdentifier())
+                istanza = _testo_com(controllo.GetSessionInstanceIdentifier())
+                yield pid, identificatore, istanza, s.QueryInterface(ISimpleAudioVolume)
             except Exception:  # noqa: BLE001 - sessione di sistema o già chiusa
                 continue

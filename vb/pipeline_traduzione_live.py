@@ -38,10 +38,17 @@ from .verifica_cifre_date import confronta, valori
 log = logging.getLogger("voicebridge.pipeline")
 _FINE = object()
 MAX_FRASI_VOCE_LORO = 8  # frasi dell'interlocutore in attesa di sintesi: oltre, si saltano (restano i sottotitoli)
-ATTESA_UNIONE = 1.5      # s: un pezzo di frase rimasto a metà aspetta tanto che l'interlocutore riprenda a parlare
+# s: un pezzo di frase rimasto a metà aspetta tanto che l'interlocutore riprenda a parlare. 1.12: da 1,5 a 1,0
+# (prova 1.11.95: era il secondo e mezzo fermo prima di «Traduco…»); intanto il sottotitolo mostra già l'italiano.
+ATTESA_UNIONE = 1.0
                          # (1.10.5: da 0,9; nel giro 3 le pause a metà frase di 1-1,5 s spezzavano le domande)
 ATTESA_UNIONE_MAX = 8.0  # s: anche se continua a parlare, oltre questo il pezzo va da solo
 UNIONE_MAX_S = 12.0      # s di audio: oltre, due pezzi uniti non si tengono più in sospeso
+# 1.12 (parlato continuo, prova 1.11.95: «frase a metà (5-12 s)»): un pezzo in sospeso si riascolta insieme al
+# seguente solo se è corto; più lungo, si tiene solo il TESTO della coda e lo si unisce alla trascrizione dopo.
+UNIONE_AUDIO_MAX_S = 6.0
+CODA_MAX_PAROLE = 40     # una coda senza fine frase più lunga di così si traduce comunque
+_FINE_FRASE = re.compile(r"""(?<!\d\.\d)[.?!…]["'»)]*\s+(?=\S)""")
 
 # Parole con cui una frase non finisce: se Whisper chiude lì, la pausa era a metà frase ("Tell me about" | "the problem").
 _PAROLE_SOSPESE = {
@@ -115,6 +122,16 @@ def lingua_sbagliata(frase: str, da: str, a: str) -> bool:
     n_da = sum(p in proprie_da for p in parole)
     n_a = sum(p in proprie_a for p in parole)
     return n_da >= 3 and n_da > 2 * n_a
+
+
+def dividi_coda(testo: str) -> tuple[str, str]:
+    """(frasi complete, coda): la coda è quello che viene dopo l'ultimo punto, punto di domanda o esclamativo.
+    «It crashed. Then we tried the» → («It crashed.», «Then we tried the»)."""
+    fini = list(_FINE_FRASE.finditer(testo))
+    if not fini:
+        return "", testo.strip()
+    i = fini[-1].end()
+    return testo[:i].strip(), testo[i:].strip()
 
 
 def frase_incompleta(testo: str, lingua: str) -> bool:
@@ -200,6 +217,7 @@ class PipelineVoiceBridge:
         # Con la cancellazione dell'eco il microfono arriva in ritardo fisso (il filtro aspetta l'audio delle casse):
         # al rilascio del tasto si raccoglie ancora questo tanto, se no si perderebbe la fine della frase.
         self.ritardo_mio_s = 0.0
+        self._sospeso_da: float | None = None
         self._chiudendo = False
         self._coda_dopo_tasto = 0          # campioni ancora da raccogliere dopo il rilascio
         self._chiusura: threading.Timer | None = None
@@ -392,7 +410,8 @@ class PipelineVoiceBridge:
         riprenda: se entro ATTESA_UNIONE non riprende a parlare, il pezzo si traduce da solo."""
         if self._sospeso is None:
             return self._q_loro.get()
-        inizio = time.monotonic()
+        # L'attesa conta da quando il pezzo è stato messo in sospeso, non da dopo la traduzione provvisoria.
+        inizio = self._sospeso_da or time.monotonic()
         while True:
             try:
                 return self._q_loro.get(timeout=0.1)
@@ -419,9 +438,15 @@ class PipelineVoiceBridge:
             definitivo = tipo == "finale"
             if not definitivo and not self._q_loro.empty():
                 continue  # c'è già audio più nuovo: inutile trascrivere il parziale vecchio
+            testo_prima = ""
             if self._sospeso is not None:
-                # La pausa era a metà frase: Whisper riascolta le due parti insieme e capisce la frase intera.
-                audio = np.concatenate([self._sospeso[0], np.zeros(int(0.15 * FREQ), np.float32), audio])
+                if self._sospeso[0] is not None:
+                    # La pausa era a metà frase: Whisper riascolta le due parti insieme e capisce la frase intera.
+                    audio = np.concatenate([self._sospeso[0], np.zeros(int(0.15 * FREQ), np.float32), audio])
+                else:
+                    # Coda lunga o parlato continuo: si tiene il testo già capito e si unisce a quello nuovo, senza
+                    # far riascoltare a Whisper 10 secondi di audio (era la causa dei ritardi col parlato continuo).
+                    testo_prima = self._sospeso[1].testo
                 if definitivo:
                     self._sospeso = None
             self._lavoro_loro = True
@@ -438,13 +463,30 @@ class PipelineVoiceBridge:
                         log.info("tolta dalla trascrizione un'eco del contesto (%d → %d caratteri)",
                                  len(tr.testo), len(pulito))
                         tr = replace(tr, testo=pulito)
+                if testo_prima:
+                    tr = replace(tr, testo=f"{testo_prima} {tr.testo}".strip())
                 if not tr.testo:
                     continue
                 if (definitivo and tr.lingua != self.imp.mia_lingua and len(audio) < UNIONE_MAX_S * FREQ
-                        and frase_incompleta(tr.testo, tr.lingua)):
-                    self._sospeso = (audio, tr, t0)
-                    log.info("loro: frase a metà (%.1f s), aspetto il resto", len(audio) / FREQ)
-                    self.eventi.sottotitolo_loro("", tr.testo, False)  # si vede l'originale mentre si aspetta il resto
+                        and frase_incompleta(tr.testo, tr.lingua) and len(tr.testo.split()) <= CODA_MAX_PAROLE):
+                    completo, coda = dividi_coda(tr.testo)
+                    if completo and coda:
+                        # Parlato continuo: le frasi già finite si traducono SUBITO, aspetta solo la coda.
+                        log.info("loro: %d parole complete subito, aspetto la coda (%d parole)",
+                                 len(completo.split()), len(coda.split()))
+                        self._sospeso = (None, replace(tr, testo=coda), t0)
+                        self._sospeso_da = time.monotonic()
+                        self._elabora_loro_o_riprova(replace(tr, testo=completo), True, t0)
+                        continue
+                    corto = len(audio) < UNIONE_AUDIO_MAX_S * FREQ and not testo_prima
+                    self._sospeso = (audio if corto else None, tr, t0)
+                    self._sospeso_da = time.monotonic()
+                    log.info("loro: frase a metà (%.1f s), aspetto il resto%s", len(audio) / FREQ,
+                             "" if corto else " (tengo il testo)")
+                    # Mentre si aspetta il resto, il sottotitolo mostra già la traduzione provvisoria (prima si vedeva
+                    # solo l'inglese per un secondo e mezzo). La voce e la traduzione definitiva aspettano il resto.
+                    self.eventi.sottotitolo_loro("", tr.testo, False)
+                    self._elabora_loro_o_riprova(tr, False, t0)
                     continue
                 self._elabora_loro_o_riprova(tr, definitivo, t0)
             except Exception as e:  # noqa: BLE001
@@ -481,14 +523,32 @@ class PipelineVoiceBridge:
         if definitivo and self.voce_loro_attiva:
             ultimo = self._traduci_e_di_loro(tr.testo, tr.lingua, t0)
         else:  # i parziali cambiano a ogni giro: si leggono, non si dicono
+            mostrato = ""
             for ultimo in self._traduzione_progressiva(tr.testo, tr.lingua, self.imp.mia_lingua):
-                self.eventi.sottotitolo_loro(ultimo, tr.testo, False)
+                if self._provvisoria_sicura(tr.testo, tr.lingua, ultimo):
+                    mostrato = ultimo
+                    self.eventi.sottotitolo_loro(ultimo, tr.testo, False)
+            if not definitivo:
+                ultimo = mostrato
+        if not ultimo and not definitivo:
+            return     # nessuna provvisoria affidabile: resta l'originale già mostrato
         self.eventi.sottotitolo_loro(ultimo, tr.testo, definitivo)
         if definitivo:
+            # Da quando la frase è finita (per un pezzo rimasto solo: compresa l'attesa del resto) al sottotitolo tradotto.
+            self.eventi.latenza({"sottotitolo": _ms(t0)})
             self._ricorda(tr.testo, tr.lingua, "loro")
             self._detto_loro.append(tr.testo.strip())
         if definitivo and self.trascrizioni:
             self.trascrizioni.scrivi("loro", tr.testo, ultimo)
+
+    def _provvisoria_sicura(self, originale: str, da: str, traduzione: str) -> bool:
+        """Una traduzione provvisoria (sottotitolo che cambierà) con una cifra, un orario o un giorno che
+        nell'originale non c'è non si mostra. Prova 1.11.95: per mezzo secondo «mercoledì» al posto di «Tuesday»;
+        con date e cifre anche un attimo di testo sbagliato è un rischio. La definitiva si mostra sempre."""
+        a = self.imp.mia_lingua
+        if not (self.imp.verifica_cifre and cifre_verificabili(da, a)):
+            return True
+        return not confronta(originale, da, traduzione, a, solo_aggiunti=True).aggiunti
 
     def _traduci_e_di_loro(self, testo: str, da: str, t0: float) -> str:
         """Modalità interprete: una sola traduzione in streaming alimenta insieme i sottotitoli (a ogni pezzo) e la
@@ -650,6 +710,7 @@ class PipelineVoiceBridge:
                     self._trattieni(" ".join(in_sospeso), metrica, originali,
                                     f"manca nella traduzione: {', '.join(mancanti)}")
                 self.metriche.append(metrica)
+                del self.metriche[:-200]      # una call di ore non deve accumularle tutte
                 self._ricorda(tr.testo, da, "mio")
                 if self.trascrizioni and tradotte:
                     self.trascrizioni.scrivi("tu", tr.testo, " ".join(tradotte))

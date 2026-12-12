@@ -705,13 +705,33 @@ class TestBarraAvvisiELatenza(ProvaBarra):
         self.assertEqual(formatta_latenza(12349), "12,3 s")
         self.assertEqual(formatta_latenza(0), "0,0 s")
 
+    def test_tempi_spenti_non_si_vedono_ma_si_ricordano(self):
+        distintivo = self.barra.distintivo_latenza
+        self.barra.applica(replace(self.IMPOSTAZIONI, mostra_tempi=False))
+        self.ponte.latenza({"sottotitolo": 1700})
+        self.assertTrue(distintivo.isHidden())
+        self.barra.applica(replace(self.IMPOSTAZIONI, mostra_tempi=True))
+        self.assertFalse(distintivo.isHidden(), "accesi dalle Impostazioni: compare subito l'ultimo tempo")
+        self.assertEqual(distintivo.testo(), "1,7 s")
+
+    def test_tempi_delle_due_corsie_nel_suggerimento(self):
+        distintivo = self.barra.distintivo_latenza
+        self.barra.applica(replace(self.IMPOSTAZIONI, mostra_tempi=True))
+        self.ponte.latenza({"sottotitolo": 1900})
+        self.ponte.latenza({"riconoscimento": 400, "primo_audio": 1500})
+        self.assertEqual(distintivo.testo(), "1,5 s")
+        self.assertEqual(distintivo.toolTip(), "Chi parla nella call:\n  Sottotitolo tradotto: 1,9 s\n"
+                                               "Tu:\n  Riconoscimento: 0,4 s\n  Tua voce tradotta nella call: 1,5 s")
+
     def test_distintivo_della_latenza(self):
         distintivo = self.barra.distintivo_latenza
+        self.barra.applica(replace(self.IMPOSTAZIONI, mostra_tempi=True))
         self.ponte.latenza({"riconoscimento": 420, "prima_frase": 1150, "primo_audio": 1800})
         self.assertFalse(distintivo.isHidden())
         self.assertEqual(distintivo.testo(), "1,8 s")
         self.assertEqual(distintivo.tinta(), GRIGIO)
-        self.assertEqual(distintivo.toolTip(), "Riconoscimento: 0,4 s\nPrima frase tradotta: 1,2 s\nPrimo audio: 1,8 s")
+        self.assertEqual(distintivo.toolTip(), "Tu:\n  Riconoscimento: 0,4 s\n  Prima frase tradotta: 1,2 s\n"
+                                               "  Tua voce tradotta nella call: 1,8 s")
 
         self.ponte.latenza({"riconoscimento": 380, "prima_frase": 1100})
         self.assertEqual(distintivo.testo(), "1,1 s")
@@ -1721,6 +1741,7 @@ class TestSalvataggio(ProvaFinestra):
         f.opacita.setValue(64)
         f.dimensione_testo.setValue(21)
         f.mostra_originale.setChecked(False)
+        f.mostra_tempi.setChecked(True)
         return Impostazioni(
             microfono="Microfono di prova", uscita_chiamata="Altoparlanti di prova",
             microfono_virtuale="Altoparlanti di prova", tasto_parla="Ctrl+Alt+P", modalita_tasto="alterna",
@@ -1734,7 +1755,7 @@ class TestSalvataggio(ProvaFinestra):
             consenso_clonazione=True, solo_locale=False, maschera_dati_sensibili=False, verifica_cifre=False,
             conferma_cifre_capite=True,
             salva_trascrizioni=True, nascondi_in_condivisione=False, opacita=64, dimensione_testo=21,
-            mostra_originale=False)
+            mostra_originale=False, mostra_tempi=True)
 
     def test_senza_modifiche_si_salvano_le_impostazioni_di_partenza(self):
         f = self.apri()
@@ -2147,6 +2168,13 @@ class TestMutoRicordato(ProvaFinestra):
         self.assertEqual(len(avvisi), 1)
         self.assertIn("Muto acceso", avvisi[0])
         self.assertEqual(imp_mod.avvisi_caricamento(), [], "l'avviso si dà una volta sola")
+
+    def test_tempi_sulla_barra_accesi_per_chi_aggiorna_spenti_per_chi_installa(self):
+        self.assertFalse(imp_mod.Impostazioni().mostra_tempi)
+        imp_mod.percorso_file().write_text('{"voce_diretta": false}', encoding="utf-8")
+        self.assertTrue(imp_mod.carica().mostra_tempi, "prima della 1.12 la barra li mostrava sempre")
+        imp_mod.percorso_file().write_text('{"mostra_tempi": false}', encoding="utf-8")
+        self.assertFalse(imp_mod.carica().mostra_tempi)
 
     def test_senza_diretta_o_col_muto_salvato_non_cambia_niente(self):
         imp_mod.avvisi_caricamento()

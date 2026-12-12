@@ -82,6 +82,23 @@ class TestLettore(unittest.TestCase):
         self.assertGreater(durata, 0.04, "non deve girare a vuoto")
         self.assertLess(durata, 0.5)
 
+    def test_il_silenzio_scorre_in_tempo_reale(self):
+        """Prova 1.11.95: ogni 50 ms di silenzio arrivavano dopo 150 ms; il VAD chiudeva la frase 1,3 s dopo il cavo."""
+        class Tace(ClientFinto):
+            def leggi(self):
+                letti = super().leggi()
+                return letti if time.monotonic() - self._t < 0.3 else []   # parla 0,3 s, poi Windows non manda niente
+
+        s = SorgenteProgramma("zoom", trova=lambda _: P(300, 1, "zoom.exe"), apri=lambda pid, f: Tace(pid, f))
+        with s.recorder(48000) as r:
+            t0 = time.monotonic()
+            letti = np.concatenate([r.record(2400) for _ in range(30)])   # 1,5 s di audio
+            durata = time.monotonic() - t0
+        self.assertGreater(float(letti[:9600].max()), 0.4, "prima il parlato")
+        self.assertEqual(float(np.abs(letti[-24000:]).max()), 0.0, "poi silenzio")
+        self.assertLess(durata, 1.5 + 0.25, "1,5 s di audio in circa 1,5 s, non tre volte tanto")
+        self.assertGreater(durata, 1.3)
+
     def test_aggancia_quando_si_apre_e_si_stacca_quando_si_chiude(self):
         stato = {"aperto": False}
         aperti = []
@@ -152,7 +169,8 @@ class TestVolumeProgramma(unittest.TestCase):
         self.addCleanup(self.cartella.cleanup)
         self.ricordo = Path(self.cartella.name) / "volume.json"
         self.zoom, self.figlio, self.altro = VolumeFinto(1.0), VolumeFinto(0.8), VolumeFinto(0.7)
-        self.sessioni = lambda: iter([(300, self.zoom), (301, self.figlio), (500, self.altro)])
+        self.sessioni = lambda: iter([(300, "zoom", "zoom#1", self.zoom), (301, "zoom-figlio", "zoom#2", self.figlio),
+                                      (500, "spotify", "spotify#1", self.altro)])
 
     def test_abbassa_solo_il_programma_e_lo_rimette(self):
         v = VolumeProgramma(self.ricordo, self.sessioni)
@@ -165,11 +183,43 @@ class TestVolumeProgramma(unittest.TestCase):
 
     def test_dopo_una_chiusura_sbagliata_si_rimette_il_volume_vero(self):
         VolumeProgramma(self.ricordo, self.sessioni).imposta(300, 0.2, self.ELENCO)   # e poi Call Bridge si chiude male
-        self.assertEqual(json.loads(self.ricordo.read_text())["zoom.exe"], 1.0)
+        self.assertEqual(json.loads(self.ricordo.read_text())["zoom"], 1.0)
         v = VolumeProgramma(self.ricordo, self.sessioni)
         v.imposta(300, 0.2, self.ELENCO)
         v.rimetti()
         self.assertEqual(self.zoom.livello, 1.0, "non 0,2: il volume di prima della chiusura sbagliata")
+
+    def test_oggetti_nuovi_a_ogni_ricerca(self):
+        # Come Windows: ogni enumerazione dà oggetti COM nuovi per la stessa sessione (prova 1.11.95).
+        mixer = {"zoom#1": 1.0, "spotify#1": 0.7}
+
+        class Involucro:
+            def __init__(self, istanza):
+                self.istanza = istanza
+
+            def GetMasterVolume(self):  # noqa: N802
+                return mixer[self.istanza]
+
+            def SetMasterVolume(self, livello, contesto):  # noqa: N802
+                mixer[self.istanza] = livello
+
+        def sessioni():
+            return iter([(300, "zoom", "zoom#1", Involucro("zoom#1")), (500, "spotify", "spotify#1", Involucro("spotify#1"))])
+
+        v = VolumeProgramma(self.ricordo, sessioni)
+        for _ in range(5):                       # la ricerca ogni 2 s rimette il volume basso
+            v.imposta(300, 0.2, self.ELENCO)
+        self.assertEqual(len(v._toccati), 1, "una sessione sola, non una per ricerca")
+        v.rimetti()
+        self.assertEqual(mixer, {"zoom#1": 1.0, "spotify#1": 0.7})
+
+    def test_ripristino_all_avvio_dal_ricordo(self):
+        VolumeProgramma(self.ricordo, self.sessioni).imposta(300, 0.2, self.ELENCO)   # crash con Zoom basso
+        self.assertEqual(self.zoom.livello, 0.2)
+        self.assertEqual(VolumeProgramma(self.ricordo, self.sessioni).ripristina_dal_ricordo(), 2)
+        self.assertEqual((self.zoom.livello, self.figlio.livello, self.altro.livello), (1.0, 0.8, 0.7))
+        self.assertFalse(self.ricordo.exists())
+        self.assertEqual(VolumeProgramma(self.ricordo, self.sessioni).ripristina_dal_ricordo(), 0)
 
     def test_errore_di_windows_non_rompe(self):
         def rotte():

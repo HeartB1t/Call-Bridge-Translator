@@ -529,10 +529,29 @@ class TestWhisperSuGpu(unittest.TestCase):
         from vb import riconoscimento_whisper as rw
         modulo, creati = self.finto_whisper(gpu_rotta)
         with mock.patch.dict(sys.modules, {"faster_whisper": modulo}), \
-                mock.patch.object(rw, "cuda_disponibile", return_value=True):
+                mock.patch.object(rw, "cuda_disponibile", return_value=True), mock.patch.dict(rw._CARICATO, clear=True):
             r = rw.RiconoscitoreWhisper("large-v3-turbo", usa_gpu=True)
             r.carica()
         return r, creati
+
+    def test_riavvio_della_catena_riusa_il_modello(self):
+        """Prova 1.11.95: ogni riavvio caricava un Whisper nuovo (+1,3 GB) mentre il vecchio era ancora vivo."""
+        from unittest import mock
+        from vb import riconoscimento_whisper as rw
+        modulo, creati = self.finto_whisper(False)
+        with mock.patch.dict(sys.modules, {"faster_whisper": modulo}), \
+                mock.patch.object(rw, "cuda_disponibile", return_value=True), mock.patch.dict(rw._CARICATO, clear=True):
+            primo = rw.RiconoscitoreWhisper("large-v3-turbo", usa_gpu=True)
+            primo.carica()
+            secondo = rw.RiconoscitoreWhisper("large-v3-turbo", usa_gpu=True)
+            secondo.carica()
+            self.assertIs(secondo._modello, primo._modello)
+            self.assertIs(secondo._lock, primo._lock)
+            self.assertEqual(len(creati), 1)
+            altro = rw.RiconoscitoreWhisper("small", usa_gpu=True)
+            altro.carica()
+            self.assertEqual(len(creati), 2, "modello cambiato nelle impostazioni: se ne carica uno nuovo")
+            self.assertEqual(list(rw._CARICATO), [("small", True)], "e il vecchio non resta in memoria")
 
     def test_gpu_che_fallisce_alla_prima_trascrizione(self):
         with self.assertLogs("voicebridge.whisper", "WARNING"):

@@ -255,7 +255,8 @@ class MixerCuffie(threading.Thread):
         try:
             # buffer da 60 ms: abbastanza per non avere buchi, poco per non ritardare l'originale
             with self.cuffie.player(samplerate=FREQ_MIXER, blocksize=FREQ_MIXER * 6 // 100) as player:
-                muto = False
+                # Partendo già col Muto (salvato) la prima trama non deve fare la rampa da pieno volume.
+                muto = self.verso_call and MUTO.is_set()
                 while not self._ferma.is_set():
                     trama, muto = self._trama(muto)
                     player.play(trama)

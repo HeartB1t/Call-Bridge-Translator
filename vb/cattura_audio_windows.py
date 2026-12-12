@@ -293,6 +293,9 @@ class AudioWindows:
                              else sc.get_microphone(id=str(uscita.name), include_loopback=True))
             if self.virtuale is not None and self.virtuale.name == uscita.name:
                 raise RuntimeError("Il microfono virtuale non può coincidere con l'uscita della chiamata (eco)")
+        if self._volume_programma is None and sys.platform == "win32":
+            # Una volta precedente si era chiusa male con la call abbassata nel mixer: la si rimette com'era.
+            VolumeProgramma().ripristina_dal_ricordo()
         # Cancellazione dell'eco (per chi usa le casse): il riferimento è quello che suonano davvero le casse.
         # Senza interprete è la call stessa (il loopback che già catturiamo); con l'interprete in cuffia suona il
         # mixer (originale + voce tradotta), quindi si cattura in loopback l'uscita delle cuffie.

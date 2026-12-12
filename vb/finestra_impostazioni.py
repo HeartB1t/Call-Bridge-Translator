@@ -976,22 +976,28 @@ class FinestraImpostazioni(QDialog):
         self.dimensione_testo.setRange(11, 28)
         self.dimensione_testo.setValue(self._imp.dimensione_testo)
         self.mostra_originale = Casella("Mostra anche la frase originale sotto la traduzione", self._imp.mostra_originale)
+        self.mostra_tempi = Casella("Mostra i tempi di risposta sulla barra", self._imp.mostra_tempi)
 
         self.opacita.valueChanged.connect(self._anteprima_aspetto)
         self.dimensione_testo.valueChanged.connect(self._anteprima_aspetto)
         self.mostra_originale.toggled.connect(self._anteprima_aspetto)
+        self.mostra_tempi.toggled.connect(self._anteprima_aspetto)
 
         pagina = _Pagina()
         pagina.campo("Opacità della barra", self._con_valore(self.opacita, "{} %"))
         pagina.campo("Dimensione del testo", self._con_valore(self.dimensione_testo, "{} px"))
         pagina.stacco()
         pagina.intera(self.mostra_originale)
+        pagina.stacco()
+        pagina.intera(self.mostra_tempi)
+        pagina.nota("Secondi dalla fine della frase al sottotitolo tradotto (chi parla nella call) o alla tua voce "
+                    "tradotta nella call. Ambra sopra i 3 secondi; passa il mouse per il dettaglio.", sotto="casella")
         return pagina.chiudi()
 
     def _anteprima_aspetto(self) -> None:
         self.anteprima_aspetto.emit(replace(
             self._imp, opacita=self.opacita.value(), dimensione_testo=self.dimensione_testo.value(),
-            mostra_originale=self.mostra_originale.isChecked()))
+            mostra_originale=self.mostra_originale.isChecked(), mostra_tempi=self.mostra_tempi.isChecked()))
 
     # ---- pezzi riusati dalle schede
 
@@ -1483,6 +1489,7 @@ class FinestraImpostazioni(QDialog):
             conferma_cifre_capite=self.conferma_cifre_capite.isChecked(),
             salva_trascrizioni=self.salva_trascrizioni.isChecked(),
             nascondi_in_condivisione=self.nascondi_in_condivisione.isChecked(),
+            mostra_tempi=self.mostra_tempi.isChecked(),
             opacita=self.opacita.value(),
             dimensione_testo=self.dimensione_testo.value(),
             mostra_originale=self.mostra_originale.isChecked(),
