@@ -92,6 +92,25 @@ _CALENDARIO_LINGUA = {
            {"janeiro": 1, "fevereiro": 2, "março": 3, "marco": 3, "abril": 4, "maio": 5, "junho": 6, "julho": 7,
             "setembro": 9, "outubro": 10, "novembro": 11, "dezembro": 12}),
 }
+# Tedesco: il giorno si attacca ad altre parole («montags» = di lunedì, «Montagmorgen», «dienstagabends»). Prova
+# 1.11.98: «montags» non era riconosciuto e la frase restava trattenuta con «manca lunedì».
+_CODE_GIORNO_DE = ("", "s", "morgen", "morgens", "vormittag", "vormittags", "mittag", "mittags", "nachmittag",
+                   "nachmittags", "abend", "abends", "nacht", "nachts")
+
+
+def _giorno(parola: str, giorni_lingua: dict[str, int], lingua: str) -> int | None:
+    """Il giorno della settimana (1-7) che `parola` nomina, anche in forma avverbiale o al plurale; None se no."""
+    if parola in giorni_lingua or parola in _GIORNI:
+        return giorni_lingua.get(parola) or _GIORNI[parola]
+    if lingua == "de":
+        for nome, n in giorni_lingua.items():
+            if parola.startswith(nome) and parola[len(nome):] in _CODE_GIORNO_DE:
+                return n
+    if parola.endswith("s") and parola[:-1] in _GIORNI and parola[:-1].endswith("day"):   # «on Mondays»
+        return _GIORNI[parola[:-1]]
+    return None
+
+
 _FEIRA = re.compile(r"\b(segunda|terça|terca|quarta|quinta|sexta)(?:-|\s)feira\b", re.I)
 _FEIRA_GIORNO = {"segunda": 1, "terça": 2, "terca": 2, "quarta": 3, "quinta": 4, "sexta": 5}
 _ORA_H = re.compile(r"\b([01]?\d|2[0-3])\s?h(?:\s?([0-5]\d))?(?:\s?min)?(?![\w])", re.I)   # 15h, 15h30, 15 h 30
@@ -218,8 +237,8 @@ def estrai(testo: str, lingua: str) -> tuple[Counter, Counter, Counter]:
     for parola in re.findall(r"[^\W\d_]+", consumato.lower()):
         if parola in _ORE_PAROLA:
             orari[ora(_ORE_PAROLA[parola])] += 1
-        elif parola in giorni_lingua or parola in _GIORNI:
-            calendario[f"giorno{giorni_lingua.get(parola) or _GIORNI[parola]}"] += 1
+        elif (giorno := _giorno(parola, giorni_lingua, lingua)) is not None:
+            calendario[f"giorno{giorno}"] += 1
         elif parola in mesi_lingua:
             calendario[f"mese{mesi_lingua[parola]}"] += 1
         elif parola in _MESI and not (parola == "may" and lingua != "en"):

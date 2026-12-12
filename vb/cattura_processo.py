@@ -64,10 +64,15 @@ class Processo:
     nome: str        # in minuscolo
 
 
-def processi() -> list[Processo]:
-    """Elenco dei processi (Toolhelp32: niente psutil, niente amministratore). Vuoto fuori da Windows."""
-    if sys.platform != "win32":
-        return []
+_TOOLHELP = None
+
+
+def _toolhelp():
+    """kernel32 e la struttura di Toolhelp32, create una volta sola. Prima si ricreavano a ogni ricerca (ogni
+    RICERCA_S): ctypes tiene per sempre ogni POINTER(classe nuova), quindi la memoria cresceva piano ma sempre."""
+    global _TOOLHELP
+    if _TOOLHELP is not None:
+        return _TOOLHELP
     import ctypes
     from ctypes import wintypes
 
@@ -84,6 +89,18 @@ def processi() -> list[Processo]:
     k32.Process32FirstW.argtypes = [wintypes.HANDLE, ctypes.POINTER(PROCESSENTRY32W)]
     k32.Process32NextW.argtypes = [wintypes.HANDLE, ctypes.POINTER(PROCESSENTRY32W)]
     k32.CloseHandle.argtypes = [wintypes.HANDLE]
+    _TOOLHELP = (k32, PROCESSENTRY32W)
+    return _TOOLHELP
+
+
+def processi() -> list[Processo]:
+    """Elenco dei processi (Toolhelp32: niente psutil, niente amministratore). Vuoto fuori da Windows."""
+    if sys.platform != "win32":
+        return []
+    import ctypes
+    from ctypes import wintypes
+
+    k32, PROCESSENTRY32W = _toolhelp()
     istantanea = k32.CreateToolhelp32Snapshot(0x00000002, 0)   # TH32CS_SNAPPROCESS
     if istantanea in (None, wintypes.HANDLE(-1).value):
         return []
@@ -583,15 +600,21 @@ def _testo_com(puntatore) -> str:
         ctypes.windll.ole32.CoTaskMemFree(ctypes.c_void_p(puntatore))
 
 
-def _sessioni_audio():
-    """(pid, identificatore, istanza, ISimpleAudioVolume) di ogni sessione audio sulle uscite attive.
-    L'identificatore resta uguale per lo stesso programma anche dopo un riavvio (serve al ricordo su file);
-    l'istanza distingue le sessioni aperte adesso."""
+_SESSIONI = None
+
+
+def _interfacce_sessioni() -> dict:
+    """Le interfacce COM del mixer, definite una volta sola. Prima si definivano a ogni chiamata di
+    _sessioni_audio, cioè ogni RICERCA_S in modalità programma: ogni classe COM nuova resta in memoria per sempre
+    (comtypes e ctypes la tengono in cache), e la memoria del processo cresceva di continuo."""
+    global _SESSIONI
+    if _SESSIONI is not None:
+        return _SESSIONI
+
     import ctypes
     from ctypes import POINTER, c_float, c_int, c_void_p, wintypes
 
-    import comtypes
-    from comtypes import CLSCTX_ALL, COMMETHOD, GUID, HRESULT, IUnknown
+    from comtypes import COMMETHOD, GUID, HRESULT, IUnknown
 
     class ISimpleAudioVolume(IUnknown):
         _iid_ = GUID("{87CE5498-68D6-44E5-9215-6DA47EF883D8}")
@@ -648,6 +671,23 @@ def _sessioni_audio():
                       (["out"], POINTER(POINTER(IMMDeviceCollection)), "c")),
         ]
 
+    _SESSIONI = {"ISimpleAudioVolume": ISimpleAudioVolume, "IAudioSessionControl2": IAudioSessionControl2,
+                 "IAudioSessionManager2": IAudioSessionManager2, "IMMDeviceEnumerator": IMMDeviceEnumerator}
+    return _SESSIONI
+
+
+def _sessioni_audio():
+    """(pid, identificatore, istanza, ISimpleAudioVolume) di ogni sessione audio sulle uscite attive.
+    L'identificatore resta uguale per lo stesso programma anche dopo un riavvio (serve al ricordo su file);
+    l'istanza distingue le sessioni aperte adesso."""
+    import ctypes
+
+    import comtypes
+    from comtypes import CLSCTX_ALL, GUID
+
+    c = _interfacce_sessioni()
+    ISimpleAudioVolume, IAudioSessionControl2 = c["ISimpleAudioVolume"], c["IAudioSessionControl2"]
+    IAudioSessionManager2, IMMDeviceEnumerator = c["IAudioSessionManager2"], c["IMMDeviceEnumerator"]
     enumeratore = comtypes.CoCreateInstance(GUID("{BCDE0395-E52F-467C-8E3D-C4579291692E}"), IMMDeviceEnumerator,
                                             CLSCTX_ALL)
     uscite = enumeratore.EnumAudioEndpoints(0, 0x1)   # eRender, DEVICE_STATE_ACTIVE

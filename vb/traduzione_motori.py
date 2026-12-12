@@ -229,8 +229,25 @@ def nomi_aggiunti(originale: str, traduzione: str, ammessi: Iterable[str] = (), 
     return trovati
 
 
+# Francese: qwen3:8b mette spesso l'articolo singolare davanti a un plurale (prova multilingua 1.11.98: «Le
+# sauvegardes», «Le dépenses»). Si corregge solo «le/la» davanti a una parola in -es senza accento (i singolari così
+# sono rarissimi: «le progrès», «le palmarès» hanno l'accento) e non dopo un soggetto o «ne», dove «le» è un
+# pronome davanti a un verbo («tu le manges»).
+_FR_ARTICOLO_PLURALE = re.compile(
+    r"(?<![\w'’])(?i:(?<!\bje )(?<!\btu )(?<!\bil )(?<!\bon )(?<!\bne )(?<!\bme )(?<!\bte )(?<!\bse ))"
+    r"([Ll])[ea] ([a-zàâçéèêëîïôûùœ]{3,}es)\b")
+
+
+def rifinisci_francese(testo: str) -> str:
+    return _FR_ARTICOLO_PLURALE.sub(lambda m: m.group(1) + "es " + m.group(2), testo)
+
+
 def rifinisci(testo: str, lingua: str) -> str:
-    return rifinisci_italiano(testo) if lingua == "it" else testo
+    if lingua == "it":
+        return rifinisci_italiano(testo)
+    if lingua == "fr":
+        return rifinisci_francese(testo)
+    return testo
 
 
 class ModelloOllama(NamedTuple):

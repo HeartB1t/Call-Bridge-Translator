@@ -134,6 +134,35 @@ class TestIntegrazione(unittest.TestCase):
         self.assertTrue(attendi(lambda: len(audio.suonate) == 2))
         self.assertTrue(attendi(lambda: self.barra.fase == "pronto"))
 
+    def _frase_trattenuta(self):
+        self.ctrl.pipeline.imp.conferma_cifre_capite = False
+        self.ctrl.tasto.on_cambio(True)
+        for _ in range(10):
+            Audio.istanze[-1].on_mio(np.full(1600, 0.05, np.float32))
+        self.ctrl.tasto.on_cambio(False)
+        pannello = self.barra.pannello_trattenute
+        self.assertTrue(attendi(lambda: pannello.in_attesa()))
+        return pannello
+
+    def test_salvare_le_impostazioni_non_perde_la_frase_in_attesa(self):
+        """Prova 1.11.98: con una scheda di conferma aperta, salvare le Impostazioni la faceva sparire e la frase
+        non era né mandata né scartata."""
+        pannello = self._frase_trattenuta()
+        vecchia = self.ctrl.pipeline
+        self.ctrl.avvia(Impostazioni())
+        self.assertTrue(attendi(lambda: self.ctrl.pipeline not in (None, vecchia) and pannello.in_attesa()))
+        audio = Audio.istanze[-1]
+        self.ponte.conferma_frase.emit(pannello.in_attesa()[0], True)
+        self.assertTrue(attendi(lambda: len(audio.suonate) == 1), "Invia sulla catena nuova la manda nella call")
+
+    def test_lingue_cambiate_la_frase_in_attesa_si_scarta_e_lo_dice(self):
+        pannello = self._frase_trattenuta()
+        vecchia = self.ctrl.pipeline
+        self.ctrl.avvia(Impostazioni(lingua_interlocutore="fr"))
+        self.assertTrue(attendi(lambda: self.ctrl.pipeline not in (None, vecchia) and self.barra.fase == "pronto"))
+        self.assertTrue(attendi(lambda: "Hai cambiato lingua" in self.barra.riga_avviso.testo.text()))
+        self.assertEqual(pannello.in_attesa(), [])
+
     def test_conferma_cifre_capite_tutto_aspetta_invia(self):
         self.assertFalse(Impostazioni().conferma_cifre_capite, "spenta di default")
         self.ctrl.pipeline.imp.conferma_cifre_capite = True

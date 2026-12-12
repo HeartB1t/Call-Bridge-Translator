@@ -256,3 +256,19 @@ class TestComandoTraduzioni(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestRifinituraFrancese(unittest.TestCase):
+    """Prova multilingua 1.11.98: «Le sauvegardes», «Le dépenses» (articolo singolare davanti a un plurale)."""
+
+    def test_articolo_plurale(self):
+        from vb.traduzione_motori import rifinisci
+        self.assertEqual(rifinisci("Le sauvegardes sont prêtes.", "fr"), "Les sauvegardes sont prêtes.")
+        self.assertEqual(rifinisci("Vérifiez le dépenses.", "fr"), "Vérifiez les dépenses.")
+
+    def test_resta_com_e(self):
+        from vb.traduzione_motori import rifinisci
+        for t in ("Tu le manges.", "Le temps presse.", "Le serveur est prêt.", "La machine.", "Je ne le donnes pas.",
+                  "Les dépenses."):
+            self.assertEqual(rifinisci(t, "fr"), t)
+        self.assertEqual(rifinisci("Le sauvegardes", "es"), "Le sauvegardes", "solo in francese")

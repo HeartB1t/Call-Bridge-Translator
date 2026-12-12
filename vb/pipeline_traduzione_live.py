@@ -187,6 +187,20 @@ def _rms(blocco: np.ndarray) -> float:
     return float(np.sqrt(np.mean(blocco * blocco))) if len(blocco) else 0.0
 
 
+LENTA_MS = 3000   # oltre, la riga dei tempi nel registro diventa un avviso (per trovare le punte nelle prove)
+
+
+def _registra_tempi(corsia: str, tempi: dict) -> None:
+    """Una riga per frase nel registro, solo numeri (mai il testo): prova 1.11.97, una punta di 5,5 s al cambio di
+    modalità non si poteva attribuire a nessuna parte."""
+    numeri = {k: v for k, v in tempi.items() if isinstance(v, (int, float))}
+    if not numeri:
+        return
+    totale = max(numeri.values())
+    (log.warning if totale >= LENTA_MS else log.info)(
+        "tempi %s: %s", corsia, ", ".join(f"{k} {v:.0f} ms" for k, v in numeri.items()))
+
+
 def _ms(t0: float) -> int:
     return int((time.monotonic() - t0) * 1000)
 
@@ -213,7 +227,8 @@ class PipelineVoiceBridge:
         self._q_mio: queue.Queue = queue.Queue()
         self._q_sintesi: queue.Queue = queue.Queue()
         self._q_audio: queue.Queue = queue.Queue(maxsize=3)
-        self._in_attesa: dict[int, tuple[str, dict, str]] = {}   # frase, metrica, originale (per le trascrizioni)
+        # frase, metrica, originale (per le trascrizioni), motivo mostrato sulla scheda
+        self._in_attesa: dict[int, tuple[str, dict, str, str]] = {}
         self._originale_turno = ""
         self._id = itertools.count(1)
         self._registro = False
@@ -331,7 +346,7 @@ class PipelineVoiceBridge:
     def conferma_frase(self, id_frase: int, invia: bool) -> None:
         voce = self._in_attesa.pop(id_frase, None)
         if voce and invia:
-            frase, metrica, originale = voce
+            frase, metrica, originale, _ = voce
             # Il tempo d'attesa del tuo clic non è ritardo del programma (prova 1.11.97: «175,2 s» sulla barra).
             metrica = {**metrica, "primo_audio": None}
             self.eventi.frase_mia(frase, "")
@@ -550,6 +565,7 @@ class PipelineVoiceBridge:
             if self._riconoscimento_loro_ms is not None:
                 tempi = {"riconoscimento": self._riconoscimento_loro_ms, **tempi}
             self.eventi.latenza(tempi)
+            _registra_tempi("loro", tempi)
             self._ricorda(tr.testo, tr.lingua, "loro")
             self._detto_loro.append(tr.testo.strip())
         if definitivo and self.trascrizioni:
@@ -743,11 +759,24 @@ class PipelineVoiceBridge:
                 self._forse_pronto()
 
     def _trattieni(self, frase: str, metrica: dict, originali: list[str] | None, dettaglio: str) -> None:
-        i = next(self._id)
-        self._in_attesa[i] = (frase, metrica, self._originale_turno)
         if originali is not None:
             dettaglio = f"nell'originale: {', '.join(originali) or 'nessuna cifra'} — {dettaglio}"
+        self._mostra_trattenuta(frase, metrica, self._originale_turno, dettaglio)
+
+    def _mostra_trattenuta(self, frase: str, metrica: dict, originale: str, dettaglio: str) -> None:
+        i = next(self._id)
+        self._in_attesa[i] = (frase, metrica, originale, dettaglio)
         self.eventi.avviso_cifre(i, frase, dettaglio)
+
+    def trattenute(self) -> list[tuple[str, dict, str, str]]:
+        """Le frasi che aspettano Invia/Scarta, per passarle alla catena nuova dopo un riavvio."""
+        return list(self._in_attesa.values())
+
+    def riprendi_trattenute(self, voci: list[tuple[str, dict, str, str]]) -> None:
+        """Prova 1.11.98: salvando le Impostazioni con una scheda di conferma aperta la scheda spariva e la frase
+        non era né mandata né scartata. Ora la catena nuova la rimostra, con un numero suo."""
+        for frase, metrica, originale, dettaglio in voci:
+            self._mostra_trattenuta(frase, metrica, originale, dettaglio)
 
     def _termini_ammessi(self) -> list[str]:
         termini = getattr(self.traduttore, "termini", "") or ""
@@ -810,7 +839,9 @@ class PipelineVoiceBridge:
             audio, sr, metrica = voce
             if "primo_audio" not in metrica:
                 metrica["primo_audio"] = _ms(metrica["t0"])
-                self.eventi.latenza({k: v for k, v in metrica.items() if k not in ("t0", "lingua")})
+                tempi = {k: v for k, v in metrica.items() if k not in ("t0", "lingua")}
+                self.eventi.latenza(tempi)
+                _registra_tempi("tu", tempi)
             self.eventi.stato("riproduzione")
             self._riproduco = True
             try:

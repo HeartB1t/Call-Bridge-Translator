@@ -340,3 +340,23 @@ class TestModelliOllama(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestGiorniAvverbiali(unittest.TestCase):
+    """Prova 1.11.98: «montags» (= di lunedì) non era un giorno e la frase restava trattenuta con «manca lunedì»."""
+
+    def test_tedesco_montags_e_composti(self):
+        for de in ("Wir treffen uns montags um 10 Uhr.", "Wir treffen uns Montagmorgen um 10 Uhr.",
+                   "Wir treffen uns am Montag um 10 Uhr."):
+            esito = confronta(de, "de", "Ci vediamo il lunedì alle 10.", "it")
+            self.assertTrue(esito.ok, (de, esito.dettaglio))
+
+    def test_tedesco_giorno_diverso_resta_un_errore(self):
+        self.assertFalse(confronta("Wir treffen uns dienstags.", "de", "Ci vediamo il lunedì.", "it").ok)
+
+    def test_inglese_plurale(self):
+        self.assertTrue(confronta("Ci vediamo il lunedì.", "it", "We meet on Mondays.", "en").ok)
+
+    def test_parole_simili_non_sono_giorni(self):
+        # «montage» non è «montag» + coda tedesca
+        self.assertTrue(confronta("Das Montage-Team kommt.", "de", "Arriva la squadra di montaggio.", "it").ok)

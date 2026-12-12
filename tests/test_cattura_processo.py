@@ -278,3 +278,15 @@ class TestCollegamento(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestDefinizioniComUnaVolta(unittest.TestCase):
+    """Prova 1.11.98: in modalità programma la memoria cresceva perché le classi COM e ctypes si ridefinivano a ogni
+    ricerca (ogni 2 s). Devono stare in funzioni con cache, non dentro le funzioni chiamate di continuo."""
+
+    def test_nessuna_classe_nelle_funzioni_ripetute(self):
+        import inspect
+        from vb import cattura_processo, dispositivi_predefiniti
+        for f in (cattura_processo._sessioni_audio, cattura_processo.processi,
+                  dispositivi_predefiniti.imposta_predefinito):
+            self.assertNotIn("class ", inspect.getsource(f), f.__name__)

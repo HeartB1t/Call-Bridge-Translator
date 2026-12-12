@@ -69,12 +69,13 @@ def da_ripristinare(prima: Fotografia, dopo: Fotografia) -> list[Predefinito]:
     return rimettere
 
 
-def imposta_predefinito(id_dispositivo: str) -> bool:
-    """Rende `id_dispositivo` predefinito per i tre ruoli. False se Windows non lo accetta o non si è su Windows."""
-    if sys.platform != "win32":
-        return False
-    try:
-        import comtypes
+_POLITICA = None
+
+
+def _politica():
+    """L'interfaccia IPolicyConfig, definita una volta sola (ogni classe COM nuova resta in memoria per sempre)."""
+    global _POLITICA
+    if _POLITICA is None:
         from comtypes import COMMETHOD, GUID, HRESULT, IUnknown
         from ctypes import c_int, c_void_p
         from ctypes.wintypes import LPCWSTR
@@ -87,7 +88,19 @@ def imposta_predefinito(id_dispositivo: str) -> bool:
                 "SetProcessingPeriod", "GetShareMode", "SetShareMode", "GetPropertyValue", "SetPropertyValue")] + [
                 COMMETHOD([], HRESULT, "SetDefaultEndpoint", (["in"], LPCWSTR, "id"), (["in"], c_int, "ruolo")),
             ]
+        _POLITICA = IPolicyConfig
+    return _POLITICA
 
+
+def imposta_predefinito(id_dispositivo: str) -> bool:
+    """Rende `id_dispositivo` predefinito per i tre ruoli. False se Windows non lo accetta o non si è su Windows."""
+    if sys.platform != "win32":
+        return False
+    try:
+        import comtypes
+        from comtypes import GUID
+
+        IPolicyConfig = _politica()
         comtypes.CoInitialize()
         politica = comtypes.CoCreateInstance(GUID("{870af99c-171d-4f9e-af0d-e63df40c2bc9}"), interface=IPolicyConfig)
         for ruolo in RUOLI:

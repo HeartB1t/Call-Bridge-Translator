@@ -49,6 +49,7 @@ class Controllore(QObject):
         self._voce_diretta: bool | None = None
         self._sottofondo: bool | None = None
         self._avvisato_microfono = False
+        self._da_riprendere: tuple[tuple[str, str], list] | None = None   # frasi in attesa di conferma
         # Un avvio alla volta: salvare le impostazioni mentre il primo avvio è ancora in corso ne lanciava un
         # secondo in parallelo (due Whisper sulla CPU e due aperture WASAPI insieme), e la barra restava su «Avvio…».
         self._un_avvio_alla_volta = threading.Lock()
@@ -56,6 +57,14 @@ class Controllore(QObject):
         ponte.parla.connect(self._parla)
 
     def avvia(self, imp: imp_mod.Impostazioni) -> None:
+        if self.pipeline is not None:
+            try:
+                voci = self.pipeline.trattenute()
+                if voci:
+                    vecchia = self.pipeline.imp
+                    self._da_riprendere = ((vecchia.mia_lingua, vecchia.lingua_interlocutore), voci)
+            except Exception:  # noqa: BLE001 - solo una cortesia: il riavvio va fatto comunque
+                log.debug("frasi in attesa non recuperabili", exc_info=True)
         self.ferma()
         self._lingue = None
         self._voce_diretta = None
@@ -109,6 +118,8 @@ class Controllore(QObject):
                 self.ponte.avviso(f"Carico Whisper {imp.modello_whisper} (la prima volta lo scarica)…")
             motori.riconoscitore.carica()
             log.info("Whisper pronto su %s", motori.riconoscitore.dispositivo)
+            from vb.diagnostica_memoria import segna_base
+            segna_base()
             if generazione != self._generazione:
                 log.info("avvio %d superato da uno più recente dopo Whisper: mi fermo", generazione)
                 return
@@ -181,6 +192,7 @@ class Controllore(QObject):
                 self.ponte.avviso("Microfono trovato: traduzione pronta.")
                 self._avvisato_microfono = False
             self.ponte.stato("pronto")
+            self._riprendi_trattenute(pipeline)
             # Dopo «pronto»: detti prima, la barra li mostrava mentre stava ancora avviando e sparivano subito.
             for avviso in avvisi_importanti:
                 self.ponte.avviso_importante(avviso)
@@ -287,6 +299,23 @@ class Controllore(QObject):
         from vb.interprete_cuffie import MUTO
         (MUTO.set if attivo else MUTO.clear)()
         log.info("muto %s", "attivo" if attivo else "spento")
+
+    def _riprendi_trattenute(self, pipeline) -> None:
+        """Le frasi in attesa di Invia/Scarta della catena di prima tornano sulla barra, se le lingue sono le stesse
+        (con una lingua diversa sarebbero nella lingua sbagliata per la call: si scartano e lo si dice)."""
+        da_riprendere, self._da_riprendere = self._da_riprendere, None
+        if not da_riprendere:
+            return
+        lingue, voci = da_riprendere
+        if lingue == (pipeline.imp.mia_lingua, pipeline.imp.lingua_interlocutore):
+            log.info("riprendo %d frasi in attesa di conferma", len(voci))
+            pipeline.riprendi_trattenute(voci)
+        else:
+            log.info("scarto %d frasi in attesa: lingue cambiate", len(voci))
+            self.ponte.avviso("Hai cambiato lingua: la frase che aspettava la tua conferma è stata scartata."
+                              if len(voci) == 1 else
+                              f"Hai cambiato lingua: le {len(voci)} frasi che aspettavano la tua conferma sono state "
+                              "scartate.")
 
     def _conferma(self, id_frase: int, invia: bool) -> None:
         if self.pipeline:
