@@ -1,6 +1,6 @@
 # Modifiche
 
-## 1.12.5 (in lavorazione): PC con scheda video da 4 GB
+## 1.12.5, 12 dicembre 2026: PC con scheda video da 4 GB
 
 - I tempi della corsia «loro» partono da quando la frase è finita, non da quando il programma la prende in mano.
   Sul portatile il registro diceva 3,5 s quando erano 6: la frase aspettava dietro la trascrizione provvisoria.
