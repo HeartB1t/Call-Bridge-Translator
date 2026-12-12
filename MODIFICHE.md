@@ -1,5 +1,31 @@
 # Modifiche
 
+## 1.11.0 — 12 dicembre 2026: anche i nomi interni diventano Call Bridge
+
+Dalla 1.8.0 il nome visibile era Call Bridge, ma cartelle, chiavi e regola del firewall restavano «VoiceBridge»
+per non perdere niente negli aggiornamenti. Ora passano a «CallBridge», con lo spostamento automatico:
+
+| Cosa | Prima | Ora | Come passa |
+|---|---|---|---|
+| Programma | `%LOCALAPPDATA%\Programs\VoiceBridge` | `...\Programs\CallBridge` | il setup rinomina la cartella (stesso disco: istantaneo); se era una cartella scelta a mano resta lì |
+| Impostazioni, glossario, voci, modelli | `%APPDATA%\VoiceBridge` | `%APPDATA%\CallBridge` | l'app rinomina la cartella al primo avvio e corregge i percorsi salvati nelle impostazioni; i GB dei modelli non si copiano |
+| Registro dell'installazione, cavi in attesa | `%LOCALAPPDATA%\VoiceBridge` | `%LOCALAPPDATA%\CallBridge` | come sopra |
+| Chiavi API | Credential Manager, «VoiceBridge» | «CallBridge» | copiate, rilette uguali, solo dopo tolte dal nome vecchio |
+| Regola del firewall | «VoiceBridge - blocco uscita non locale» | «Call Bridge - blocco uscita non locale» | quella vecchia si toglie sempre; la nuova si crea solo se la casella è scelta |
+| App installate, registro di Windows | `Uninstall\VoiceBridge`, `Software\VoiceBridge` | `...\CallBridge` | il setup toglie le chiavi vecchie (niente doppioni in «App installate») |
+| Log | `voicebridge.log` | `callbridge.log` | |
+| Riavvio dopo i cavi, gruppo nella barra delle applicazioni, User-Agent | VoiceBridge… | CallBridge… | |
+
+Se uno spostamento non riesce (un file aperto da un altro programma), Call Bridge continua con i dati di prima e lo
+dice sulla barra; niente resta a metà. Per tornare a una versione precedente: `python -m vb.migrazione_nome
+--indietro` (dalla cartella del programma, col suo Python) rimette dati e chiavi sotto «VoiceBridge».
+
+Restano col nome di prima, apposta: l'entropia DPAPI del campione di voce (cambiarla lo renderebbe illeggibile), il
+pacchetto Python `vb`, i nomi dei file `.py` e dei logger (non si vedono e cambiarli non porta niente all'utente).
+
+Anche: pulizia per un eventuale repository pubblico (niente nomi di persone o fornitori dell'ambiente di prova) e
+README in 9 lingue; la guida tecnica è in `docs/GUIDA-TECNICA.md`.
+
 ## 1.10.6 — 12 dicembre 2026: Muto a scorrimento, indicatore che non inganna
 
 - **Muto a scorrimento**: «Muto» con un interruttore a pomello (scuro e pomello a sinistra = spento; rosso e
