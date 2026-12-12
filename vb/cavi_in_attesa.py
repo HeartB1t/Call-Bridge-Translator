@@ -13,7 +13,7 @@ import os
 import sys
 import time
 from pathlib import Path
-from .interfaccia import t as _t
+from .interfaccia import testi_fissi, t as _t
 
 NOMI = {"vbcable": "VB-Cable", "hificable": "Hi-Fi Cable"}
 TOLLERANZA_S = 120.0
@@ -103,8 +103,15 @@ def togli(componente: str, _file_stato: Path | None = None, _avvio: float | None
     _scrivi(in_attesa(percorso, avvio) - {componente}, gia_installati(percorso), percorso, avvio)
 
 
-SESSIONE_REMOTA = (_t("Sei in una sessione remota (Desktop remoto o Windows Sandbox): qui Windows mostra solo «Audio "
-                   "remoto» e i cavi virtuali non si vedono, anche se installati. Si vedranno usando il PC direttamente."))
+SESSIONE_REMOTA: str = ""
+
+
+@testi_fissi(globals())
+def _testi_sessione_remota():
+    # Testi fissi ritradotti a ogni cambio della lingua dell'interfaccia (vb/interfaccia.testi_fissi).
+    SESSIONE_REMOTA = (_t("Sei in una sessione remota (Desktop remoto o Windows Sandbox): qui Windows mostra solo «Audio "
+                       "remoto» e i cavi virtuali non si vedono, anche se installati. Si vedranno usando il PC direttamente."))
+    return {"SESSIONE_REMOTA": SESSIONE_REMOTA}
 
 
 def messaggio_senza_cavo(_file_stato: Path | None = None, _avvio: float | None = None,

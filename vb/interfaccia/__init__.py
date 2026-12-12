@@ -115,12 +115,38 @@ def carica_testi(codice: str) -> dict[str, str]:
 
 
 def imposta(codice: str) -> str:
-    """Fissa la lingua (prove e configurazione guidata). Restituisce quella usata davvero."""
+    """Fissa la lingua e ritraduce i testi fissi dei moduli (vedi `testi_fissi`). Restituisce quella usata davvero.
+    Dalla 1.12.4 si chiama anche a programma aperto: la lingua scelta in Impostazioni si vede subito."""
     global _lingua, _testi
     with _lock:
         _lingua = scegli(codice, "")
         _testi = carica_testi(_lingua)
-        return _lingua
+        scelta = _lingua
+    for ricalcola in list(_testi_fissi):
+        ricalcola()
+    return scelta
+
+
+_testi_fissi: list = []
+
+
+def testi_fissi(spazio: dict):
+    """Per i testi scritti una volta in cima a un modulo (etichette, elenchi a discesa): la funzione decorata
+    restituisce {nome: valore} e i valori finiscono nel modulo adesso e di nuovo a ogni cambio di lingua.
+    I dizionari si aggiornano sul posto, così vale anche per chi li ha importati con «from … import»."""
+    def registra(funzione):
+        def ricalcola():
+            for nome, valore in funzione().items():
+                vecchio = spazio.get(nome)
+                if isinstance(vecchio, dict) and isinstance(valore, dict):
+                    vecchio.clear()
+                    vecchio.update(valore)
+                else:
+                    spazio[nome] = valore
+        ricalcola()
+        _testi_fissi.append(ricalcola)
+        return funzione
+    return registra
 
 
 def lingua() -> str:

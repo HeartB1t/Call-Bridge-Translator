@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import logging
 import re
-from .interfaccia import t as _t
+from .interfaccia import testi_fissi, t as _t
 
 log = logging.getLogger("voicebridge.certificati")
 _FATTO = False
@@ -31,9 +31,16 @@ def usa_certificati_di_sistema() -> bool:
     return True
 
 
-FIREWALL = (_t("Il firewall di Windows blocca Call Bridge verso Internet (il «Blocco di Internet»). Per scaricare o "
-            "usare i servizi cloud va tolto: Impostazioni, Privacy, «Togli il blocco» (Windows ti chiede il "
-            "permesso)."))
+FIREWALL: str = ""
+
+
+@testi_fissi(globals())
+def _testi_firewall():
+    # Testi fissi ritradotti a ogni cambio della lingua dell'interfaccia (vb/interfaccia.testi_fissi).
+    FIREWALL = (_t("Il firewall di Windows blocca Call Bridge verso Internet (il «Blocco di Internet»). Per scaricare o "
+                "usare i servizi cloud va tolto: Impostazioni, Privacy, «Togli il blocco» (Windows ti chiede il "
+                "permesso)."))
+    return {"FIREWALL": FIREWALL}
 
 
 def spiega_errore(errore: BaseException) -> str:

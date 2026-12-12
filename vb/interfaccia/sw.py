@@ -304,7 +304,7 @@ TESTI = {
     "La mia lingua": "Lugha yangu",
     "Lingua dell'interlocutore": "Lugha ya mzungumzaji mwingine",
     "Tu parli nella tua lingua e loro ti sentono nella loro. Quello che dicono loro lo leggi nei sottotitoli. Sulla barra, «IT | EN» inverte la coppia.": "Unaongea kwa lugha yako na wao wanakusikia kwa lugha yao. Wanachosema unakisoma kwenye manukuu. Kwenye upau, «IT | EN» inabadilisha jozi.",
-    "Menu, pulsanti e messaggi di Call Bridge. Non cambia le lingue della call. Vale dal prossimo avvio.": "Menyu, vitufe na ujumbe wa Call Bridge. Haibadilishi lugha za simu. Inatumika kuanzia utakapofungua tena.",
+    "Menu, pulsanti e messaggi di Call Bridge. Non cambia le lingue della call. Si vede subito: Salva la tiene, Annulla torna a quella di prima.": "Menyu, vitufe na ujumbe wa Call Bridge. Haibadilishi lugha za simu. Inaonekana papo hapo: Hifadhi inaibakiza, Ghairi inarudi ya awali.",
     "Usa la GPU NVIDIA (CUDA) se presente": "Tumia GPU ya NVIDIA (CUDA) ikiwepo",
     "Rilegge da Ollama l'elenco dei modelli installati": "Inasoma tena kutoka Ollama orodha ya miundo iliyosakinishwa",
     "Chiave Claude API…": "Ufunguo wa Claude API…",
@@ -730,8 +730,4 @@ TESTI = {
     "ElevenLabs rifiuta la chiave: inseriscila di nuovo in Impostazioni, Voce, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "ElevenLabs inakataa ufunguo: uweke tena katika Mipangilio, Sauti, kisha anzisha upya Call Bridge. Kwa sasa nazungumza kwa sauti ya ndani.",
     "ElevenLabs: crediti finiti o troppe richieste. Per questa frase uso la voce locale.": "ElevenLabs: salio limeisha au maombi ni mengi mno. Kwa sentensi hii natumia sauti ya ndani.",
     "Senza consenso la voce clonata è spenta: «Voce in uscita» torna alla voce locale (Piper). Rimetti la spunta per riaverla.": "Bila ridhaa sauti iliyoigwa imezimwa: «Sauti ya kutoa» inarudi kwenye sauti ya ndani (Piper). Weka alama tena kuirudisha.",
-    "La lingua dell'interfaccia cambia quando Call Bridge si riapre. Lo riapro adesso?": "Lugha ya kiolesura hubadilika Call Bridge ikifunguliwa upya. Niifungue upya sasa?",
-    "Se c'è una call in corso, la traduzione si ferma per qualche secondo.": "Kama kuna simu inaendelea, tafsiri itasimama kwa sekunde chache.",
-    "Riavvia ora": "Anzisha upya sasa",
-    "Più tardi": "Baadaye",
 }

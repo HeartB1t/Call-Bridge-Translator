@@ -1,11 +1,11 @@
-"""Cambio della lingua dell'interfaccia (prova 1.12.3: si salvava e restava tutto in italiano).
+"""Lingua dell'interfaccia (prova 1.12.3: si salvava e restava tutto in italiano fino a riaprire il programma).
 
-La lingua si legge una volta all'avvio. Ora al salvataggio la barra lo dice nella lingua scelta e offre «Riavvia ora»;
-qui si controlla anche che il riavvio legga davvero la lingua salvata, pure per chi aggiorna."""
+Dalla 1.12.4 cambia subito, a programma aperto: qui il percorso dell'utente (tendina, cambio visibile, Salva,
+Annulla) e, per sicurezza, che anche un avvio nuovo legga la lingua salvata, pure per chi aggiorna."""
 import json
 
 import pytest
-from PySide6.QtWidgets import QApplication, QMessageBox, QWidget
+from PySide6.QtWidgets import QApplication
 
 import voice_bridge
 from vb import interfaccia
@@ -38,69 +38,6 @@ def test_chi_aggiorna_senza_chiave_resta_in_italiano_finche_non_sceglie(cartella
     dati["lingua_interfaccia"] = "de"   # cosa scrive il Salva delle Impostazioni
     cartella.write_text(json.dumps(dati), encoding="utf-8")
     assert interfaccia._decidi() == "de"
-
-
-def test_testo_nella_lingua_scelta_non_in_quella_del_processo():
-    assert interfaccia.t_in("en", "Riavvia ora") == "Restart now"
-    assert interfaccia.t_in("de", "Più tardi") == "Später"
-    assert interfaccia.t_in("it", "Riavvia ora") == "Riavvia ora"
-    assert interfaccia.t_in("xx", "Riavvia ora") == "Riavvia ora"
-
-
-def _finte(monkeypatch, premi_ora: bool):
-    mostrate, riavvii = [], []
-
-    def esegui(self):
-        mostrate.append((self.text(), [b.text() for b in self.buttons()]))
-        return 0
-
-    monkeypatch.setattr(QMessageBox, "exec", esegui)
-    monkeypatch.setattr(QMessageBox, "clickedButton",
-                        lambda self: self.defaultButton() if premi_ora else None)
-    monkeypatch.setattr(voice_bridge, "riavvia_barra", lambda app: riavvii.append(app) or True)
-    return mostrate, riavvii
-
-
-class _Imp:
-    def __init__(self, lingua):
-        self.lingua_interfaccia = lingua
-
-
-def test_stessa_lingua_nessuna_domanda(app, monkeypatch):
-    mostrate, riavvii = _finte(monkeypatch, True)
-    monkeypatch.setattr(interfaccia, "lingua", lambda: "it")
-    voice_bridge.chiedi_riavvio_se_cambia_lingua(_Imp("it"), QWidget(), app)
-    assert mostrate == [] and riavvii == []
-
-
-def test_lingua_nuova_domanda_nella_lingua_scelta_e_riavvio(app, monkeypatch):
-    mostrate, riavvii = _finte(monkeypatch, True)
-    monkeypatch.setattr(interfaccia, "lingua", lambda: "it")
-    voice_bridge.chiedi_riavvio_se_cambia_lingua(_Imp("en"), QWidget(), app)
-    assert len(mostrate) == 1
-    testo, pulsanti = mostrate[0]
-    assert "Reopen it now?" in testo
-    assert "Restart now" in pulsanti and "Later" in pulsanti
-    assert riavvii == [app]
-
-
-def test_piu_tardi_non_riavvia(app, monkeypatch):
-    mostrate, riavvii = _finte(monkeypatch, False)
-    monkeypatch.setattr(interfaccia, "lingua", lambda: "it")
-    voice_bridge.chiedi_riavvio_se_cambia_lingua(_Imp("ja"), QWidget(), app)
-    assert len(mostrate) == 1 and riavvii == []
-
-
-def test_riavvio_toglie_la_lingua_forzata(app, monkeypatch):
-    lanciati, chiusa = [], []
-    monkeypatch.setenv(interfaccia.VARIABILE, "en")
-    monkeypatch.setattr("subprocess.Popen", lambda args, **kw: lanciati.append((args, kw)))
-    monkeypatch.setattr(app, "quit", lambda: chiusa.append(True))
-    assert voice_bridge.riavvia_barra(app) is True
-    args, kw = lanciati[0]
-    assert args[1].endswith("voice_bridge.py")
-    assert interfaccia.VARIABILE not in kw["env"]
-    assert chiusa == [True]
 
 
 _BARRA_NUOVA = """
@@ -157,3 +94,158 @@ def test_percorso_completo_impostazioni_salva_riavvio_barra_in_inglese(app, tmp_
     assert json.loads(imp_mod.percorso_file().read_text(encoding="utf-8"))["lingua_interfaccia"] == "en"
 
     assert _barra_dopo_il_riavvio(tmp_path) == ["en", "Ready"]
+
+
+# ---- cambio a caldo, senza riaprire niente
+
+class _Controllore:
+    def __init__(self):
+        self.chiamate = []
+
+    def __getattr__(self, nome):
+        return lambda *a: self.chiamate.append((nome, a))
+
+
+@pytest.fixture
+def programma(app, tmp_path, monkeypatch):
+    from vb.ponte_segnali_qt import PonteEventi
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    monkeypatch.setenv("VB_SENZA_DISPOSITIVI", "1")
+    monkeypatch.delenv(interfaccia.VARIABILE, raising=False)
+    interfaccia.imposta("it")
+    from vb import impostazioni as imp_mod
+    ponte = PonteEventi()
+    a = voice_bridge.AppBarra(app, ponte, _Controllore(), imp_mod.carica())
+    a.barra.durata_altezza_ms = 0
+    a.barra.move(40, 500)
+    a.barra.show()
+    ponte.stato("pronto")
+    app.processEvents()
+    yield a, ponte
+    if a.finestra is not None:
+        a.finestra.sostituita = True
+        a.finestra.close()
+    from PySide6.QtCore import Qt
+    a.barra.setAttribute(Qt.WidgetAttribute.WA_QuitOnClose, False)
+    a.barra.hide()
+    interfaccia.imposta("it")
+    app.processEvents()
+
+
+def _scegli(app, finestra, codice):
+    tendina = finestra.lingua_interfaccia
+    tendina.setCurrentIndex(tendina.findData(codice))
+    for _ in range(5):
+        app.processEvents()
+
+
+def test_la_lingua_cambia_subito_e_salva_la_tiene(app, programma):
+    from vb import impostazioni as imp_mod
+    a, ponte = programma
+    assert a.barra.etichetta_fase.text() == "Pronto"
+    f = a.apri_impostazioni()
+    f.tab.setCurrentIndex(5)
+    f.dimensione_testo.setValue(f.dimensione_testo.value() + 3)    # modifica non ancora salvata
+    dimensione = f.dimensione_testo.value()
+    posto = a.barra.geometry()
+    titolo = f.windowTitle()
+
+    _scegli(app, f, "en")
+
+    assert interfaccia.lingua() == "en"
+    assert a.barra.etichetta_fase.text() == "Ready", "la barra cambia subito"
+    assert a.barra.isVisible() and a.barra.geometry().x() == posto.x()
+    nuova = a.finestra
+    assert nuova is not f and nuova.isVisible()
+    assert nuova.windowTitle() == interfaccia.t_in("en", titolo) != titolo
+    assert nuova.pulsante_salva.text() == "Save"
+    assert nuova.tab.currentIndex() == 5, "resta sulla stessa scheda"
+    assert nuova.dimensione_testo.value() == dimensione, "le modifiche non salvate restano"
+    assert nuova.lingua_interfaccia.currentData() == "en"
+
+    nuova._salva()
+    app.processEvents()
+    assert json.loads(imp_mod.percorso_file().read_text(encoding="utf-8"))["lingua_interfaccia"] == "en"
+    assert interfaccia.lingua() == "en" and a.barra.etichetta_fase.text() == "Ready"
+    assert a.finestra is None
+    assert a.barra.impostazioni.lingua_interfaccia == "en"
+
+
+def test_annulla_torna_alla_lingua_di_prima(app, programma):
+    from vb import impostazioni as imp_mod
+    a, _ = programma
+    f = a.apri_impostazioni()
+    _scegli(app, f, "de")
+    assert a.barra.etichetta_fase.text() == interfaccia.t_in("de", "Pronto")
+    a.finestra.reject()
+    for _ in range(5):
+        app.processEvents()
+    assert interfaccia.lingua() == "it"
+    assert a.barra.etichetta_fase.text() == "Pronto"
+    assert not imp_mod.percorso_file().exists() or "de" not in imp_mod.percorso_file().read_text(encoding="utf-8")
+
+
+def test_piu_cambi_di_fila_e_annulla_torna_alla_prima(app, programma):
+    a, _ = programma
+    f = a.apri_impostazioni()
+    _scegli(app, f, "en")
+    _scegli(app, a.finestra, "fr")
+    _scegli(app, a.finestra, "ja")
+    assert interfaccia.lingua() == "ja"
+    a.finestra.reject()
+    for _ in range(5):
+        app.processEvents()
+    assert interfaccia.lingua() == "it"
+
+
+def test_arabo_da_destra_e_caratteri_giapponesi_subito(app, programma):
+    from PySide6.QtCore import Qt
+    from vb import tema
+    a, _ = programma
+    f = a.apri_impostazioni()
+    _scegli(app, f, "ar")
+    assert app.layoutDirection() == Qt.LayoutDirection.RightToLeft
+    _scegli(app, a.finestra, "ja")
+    assert app.layoutDirection() == Qt.LayoutDirection.LeftToRight
+    assert tema.FAMIGLIE[0] == "Yu Gothic UI"
+    assert '"Yu Gothic UI"' in tema.FOGLIO_STILE
+    assert '"Yu Gothic UI"' in a.finestra.styleSheet()
+    a.finestra.reject()
+    for _ in range(5):
+        app.processEvents()
+    assert tema.FAMIGLIE[0] == "Segoe UI" and app.layoutDirection() == Qt.LayoutDirection.LeftToRight
+
+
+def test_la_barra_nuova_tiene_frasi_in_attesa_e_sottotitoli(app, programma):
+    a, ponte = programma
+    ponte.sottotitolo_loro("Ci vediamo domani.", "See you tomorrow.", True)
+    a.barra.trattieni_frase(7, "Il ticket 4471", "cifre diverse")
+    app.processEvents()
+    f = a.apri_impostazioni()
+    _scegli(app, f, "en")
+    assert a.barra.pannello_trattenute.in_attesa() == [7]
+    assert a.barra.riga_loro.text() == "Ci vediamo domani."
+    ponte.stato("traduzione")
+    app.processEvents()
+    assert a.barra.etichetta_fase.text() == interfaccia.t_in("en", "Traduco…"), "la barra nuova riceve gli eventi"
+
+
+def test_i_comandi_della_barra_nuova_arrivano_al_controllore(app, programma):
+    a, _ = programma
+    f = a.apri_impostazioni()
+    _scegli(app, f, "en")
+    a.barra.alterna_muto()
+    assert any(nome == "imposta_muto" for nome, _ in a.controllore.chiamate)
+
+
+def test_testi_fissi_dei_moduli_ritradotti_sul_posto():
+    from vb import impostazioni as imp_mod
+    from vb.barra_sottotitoli import ETICHETTE_FASE
+    voce = imp_mod.MOTORI_VOCE
+    interfaccia.imposta("en")
+    try:
+        assert voce is imp_mod.MOTORI_VOCE and voce["sistema"] == interfaccia.t_in("en", "Voce di Windows (riserva)")
+        assert ETICHETTE_FASE["pronto"] == "Ready"
+    finally:
+        interfaccia.imposta("it")
+    assert voce["sistema"] == "Voce di Windows (riserva)" and ETICHETTE_FASE["pronto"] == "Pronto"

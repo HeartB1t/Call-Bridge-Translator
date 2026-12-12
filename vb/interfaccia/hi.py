@@ -304,7 +304,7 @@ TESTI = {
     "La mia lingua": "मेरी भाषा",
     "Lingua dell'interlocutore": "सामने वाले की भाषा",
     "Tu parli nella tua lingua e loro ti sentono nella loro. Quello che dicono loro lo leggi nei sottotitoli. Sulla barra, «IT | EN» inverte la coppia.": "आप अपनी भाषा में बोलते हैं और वे आपको अपनी भाषा में सुनते हैं। वे जो कहते हैं, वह आप सबटाइटल में पढ़ते हैं। बार पर «IT | EN» जोड़ी को उलट देता है।",
-    "Menu, pulsanti e messaggi di Call Bridge. Non cambia le lingue della call. Vale dal prossimo avvio.": "Call Bridge के मेनू, बटन और संदेश। कॉल की भाषाएँ नहीं बदलतीं। अगली बार शुरू करने से लागू होगा।",
+    "Menu, pulsanti e messaggi di Call Bridge. Non cambia le lingue della call. Si vede subito: Salva la tiene, Annulla torna a quella di prima.": "Call Bridge के मेनू, बटन और संदेश। कॉल की भाषाएँ नहीं बदलतीं। तुरंत दिखता है: सहेजें इसे रखता है, रद्द करें पहले वाली पर लौटाता है।",
     "Usa la GPU NVIDIA (CUDA) se presente": "अगर हो तो NVIDIA GPU (CUDA) इस्तेमाल करें",
     "Rilegge da Ollama l'elenco dei modelli installati": "Ollama से इंस्टॉल किए गए मॉडलों की सूची फिर से पढ़ता है",
     "Chiave Claude API…": "Claude API कुंजी…",
@@ -730,8 +730,4 @@ TESTI = {
     "ElevenLabs rifiuta la chiave: inseriscila di nuovo in Impostazioni, Voce, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "ElevenLabs कुंजी अस्वीकार करता है: सेटिंग्स, आवाज़ में इसे फिर से डालें, फिर Call Bridge फिर से शुरू करें। तब तक मैं स्थानीय आवाज़ से बोलता हूँ।",
     "ElevenLabs: crediti finiti o troppe richieste. Per questa frase uso la voce locale.": "ElevenLabs: क्रेडिट खत्म या बहुत अधिक अनुरोध। इस वाक्य के लिए स्थानीय आवाज़ का उपयोग कर रहा हूँ।",
     "Senza consenso la voce clonata è spenta: «Voce in uscita» torna alla voce locale (Piper). Rimetti la spunta per riaverla.": "सहमति के बिना क्लोन की गई आवाज़ बंद है: «आउटपुट आवाज़» स्थानीय आवाज़ (Piper) पर लौट जाती है। वापस पाने के लिए फिर से चुनें।",
-    "La lingua dell'interfaccia cambia quando Call Bridge si riapre. Lo riapro adesso?": "इंटरफ़ेस की भाषा Call Bridge के दोबारा खुलने पर बदलती है। क्या अभी दोबारा खोलूँ?",
-    "Se c'è una call in corso, la traduzione si ferma per qualche secondo.": "अगर कॉल चल रही है, तो अनुवाद कुछ सेकंड के लिए रुक जाएगा।",
-    "Riavvia ora": "अभी दोबारा शुरू करें",
-    "Più tardi": "बाद में",
 }

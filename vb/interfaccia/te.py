@@ -304,7 +304,7 @@ TESTI = {
     "La mia lingua": "నా భాష",
     "Lingua dell'interlocutore": "అవతలి వ్యక్తి భాష",
     "Tu parli nella tua lingua e loro ti sentono nella loro. Quello che dicono loro lo leggi nei sottotitoli. Sulla barra, «IT | EN» inverte la coppia.": "మీరు మీ భాషలో మాట్లాడతారు, వారు తమ భాషలో వింటారు. వారు చెప్పేది మీరు సబ్‌టైటిల్స్‌లో చదువుతారు. బార్‌లో “IT | EN” భాషల జంటను తారుమారు చేస్తుంది.",
-    "Menu, pulsanti e messaggi di Call Bridge. Non cambia le lingue della call. Vale dal prossimo avvio.": "Call Bridge మెనూలు, బటన్‌లు, సందేశాలు. కాల్ భాషలను మార్చదు. తర్వాతి ప్రారంభం నుండి వర్తిస్తుంది.",
+    "Menu, pulsanti e messaggi di Call Bridge. Non cambia le lingue della call. Si vede subito: Salva la tiene, Annulla torna a quella di prima.": "Call Bridge మెనూలు, బటన్‌లు, సందేశాలు. కాల్ భాషలను మార్చదు. వెంటనే కనిపిస్తుంది: సేవ్ దాన్ని ఉంచుతుంది, రద్దు మునుపటి భాషకు తిరిగి తెస్తుంది.",
     "Usa la GPU NVIDIA (CUDA) se presente": "NVIDIA GPU (CUDA) ఉంటే వాడు",
     "Rilegge da Ollama l'elenco dei modelli installati": "Ollama నుండి ఇన్‌స్టాల్ అయిన మోడల్‌ల జాబితాను మళ్లీ చదువుతుంది",
     "Chiave Claude API…": "Claude API కీ…",
@@ -730,8 +730,4 @@ TESTI = {
     "ElevenLabs rifiuta la chiave: inseriscila di nuovo in Impostazioni, Voce, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "ElevenLabs కీని తిరస్కరిస్తోంది: సెట్టింగ్‌లు, స్వరంలో దాన్ని మళ్లీ నమోదు చేసి Call Bridgeని మళ్లీ ప్రారంభించండి. అప్పటివరకు స్థానిక స్వరంతో మాట్లాడుతున్నాను.",
     "ElevenLabs: crediti finiti o troppe richieste. Per questa frase uso la voce locale.": "ElevenLabs: క్రెడిట్‌లు అయిపోయాయి లేదా అభ్యర్థనలు ఎక్కువయ్యాయి. ఈ వాక్యానికి స్థానిక స్వరం వాడుతున్నాను.",
     "Senza consenso la voce clonata è spenta: «Voce in uscita» torna alla voce locale (Piper). Rimetti la spunta per riaverla.": "అనుమతి లేకుండా క్లోన్ చేసిన స్వరం ఆఫ్‌లో ఉంటుంది: «అవుట్‌పుట్ వాయిస్» స్థానిక స్వరానికి (Piper) తిరిగి వెళ్తుంది. తిరిగి పొందడానికి మళ్లీ ఎంచుకోండి.",
-    "La lingua dell'interfaccia cambia quando Call Bridge si riapre. Lo riapro adesso?": "Call Bridge మళ్ళీ తెరిచినప్పుడు ఇంటర్‌ఫేస్ భాష మారుతుంది. ఇప్పుడే మళ్ళీ తెరవనా?",
-    "Se c'è una call in corso, la traduzione si ferma per qualche secondo.": "కాల్ జరుగుతుంటే, అనువాదం కొన్ని సెకన్లు ఆగుతుంది.",
-    "Riavvia ora": "ఇప్పుడే మళ్ళీ ప్రారంభించు",
-    "Più tardi": "తర్వాత",
 }

@@ -20,28 +20,46 @@ from PySide6.QtWidgets import (
 from .impostazioni import LINGUE, Impostazioni
 from .ponte_segnali_qt import PonteEventi
 from .tema import ACCENTO, AMBRA, GRIGIO, ROSSO, SFONDO, STILE_SUGGERIMENTO, TESTO, VERDE, carattere, colore
-from .interfaccia import t as _t
+from .interfaccia import testi_fissi, t as _t
 
-ETICHETTE_FASE = {
-    "pronto": _t("Pronto"),
-    "ascolto_loro": _t("Ascolto…"),
-    "registrazione": _t("Registro…"),
-    "riconoscimento": _t("Riconosco…"),
-    "traduzione": _t("Traduco…"),
-    "sintesi": _t("Sintetizzo…"),
-    "riproduzione": _t("Nella call"),   # 1.12: si vede quando la tua frase tradotta esce nella call
-    "errore": _t("Errore"),
-    "spento": _t("Avvio…"),
-}
+ETICHETTE_FASE: dict[str, str] = {}
+
+
+@testi_fissi(globals())
+def _testi_etichette_fase():
+    # Testi fissi ritradotti a ogni cambio della lingua dell'interfaccia (vb/interfaccia.testi_fissi).
+    ETICHETTE_FASE = {
+        "pronto": _t("Pronto"),
+        "ascolto_loro": _t("Ascolto…"),
+        "registrazione": _t("Registro…"),
+        "riconoscimento": _t("Riconosco…"),
+        "traduzione": _t("Traduco…"),
+        "sintesi": _t("Sintetizzo…"),
+        "riproduzione": _t("Nella call"),   # 1.12: si vede quando la tua frase tradotta esce nella call
+        "errore": _t("Errore"),
+        "spento": _t("Avvio…"),
+    }
+    return {"ETICHETTE_FASE": ETICHETTE_FASE}
+
+
 _TINTE_FASE = {"pronto": VERDE, "riproduzione": VERDE, "errore": ROSSO, "spento": GRIGIO}
 
-ETICHETTE_LATENZA = {
-    "riconoscimento": _t("Riconoscimento"),
-    "traduzione": _t("Traduzione (modello)"),
-    "prima_frase": _t("Prima frase tradotta"),
-    "primo_audio": _t("Tua voce tradotta nella call"),
-    "sottotitolo": _t("Sottotitolo tradotto"),
-}
+ETICHETTE_LATENZA: dict[str, str] = {}
+
+
+@testi_fissi(globals())
+def _testi_etichette_latenza():
+    # Testi fissi ritradotti a ogni cambio della lingua dell'interfaccia (vb/interfaccia.testi_fissi).
+    ETICHETTE_LATENZA = {
+        "riconoscimento": _t("Riconoscimento"),
+        "traduzione": _t("Traduzione (modello)"),
+        "prima_frase": _t("Prima frase tradotta"),
+        "primo_audio": _t("Tua voce tradotta nella call"),
+        "sottotitolo": _t("Sottotitolo tradotto"),
+    }
+    return {"ETICHETTE_LATENZA": ETICHETTE_LATENZA}
+
+
 SOGLIA_LATENZA_LENTA_MS = 3000
 
 
@@ -491,14 +509,21 @@ class PulsanteMuto(QAbstractButton):
         p.drawEllipse(QPointF(cx, y0 + self.BINARIO_A / 2), lato / 2, lato / 2)
 
 
-TESTO_INFO = (_t("Muto (rosso = attivo): nella call non va niente di tuo, né la voce diretta né la traduzione; "
-              "sottotitoli e ascolto continuano. Al riavvio riparte spento.\n"
-              "Diretta (verde = accesa): senza tasto la tua voce va nella call così com'è. "
-              "Spenta: ti sentono solo quando premi il tasto, tradotto.\n"
-              "Sottofondo (verde = acceso): mentre suona la traduzione, la tua voce originale resta bassa sotto. "
-              "Il volume si regola in ⚙ › Audio: tienilo basso, se dall'altra parte c'è un traduttore o una trascrizione "
-              "automatica anche la tua voce originale viene capita.\n"
-              "IT | EN: la prima è la lingua in cui parli; clic per invertire."))
+TESTO_INFO: str = ""
+
+
+@testi_fissi(globals())
+def _testi_testo_info():
+    # Testi fissi ritradotti a ogni cambio della lingua dell'interfaccia (vb/interfaccia.testi_fissi).
+    TESTO_INFO = (_t("Muto (rosso = attivo): nella call non va niente di tuo, né la voce diretta né la traduzione; "
+                  "sottotitoli e ascolto continuano. Al riavvio riparte spento.\n"
+                  "Diretta (verde = accesa): senza tasto la tua voce va nella call così com'è. "
+                  "Spenta: ti sentono solo quando premi il tasto, tradotto.\n"
+                  "Sottofondo (verde = acceso): mentre suona la traduzione, la tua voce originale resta bassa sotto. "
+                  "Il volume si regola in ⚙ › Audio: tienilo basso, se dall'altra parte c'è un traduttore o una trascrizione "
+                  "automatica anche la tua voce originale viene capita.\n"
+                  "IT | EN: la prima è la lingua in cui parli; clic per invertire."))
+    return {"TESTO_INFO": TESTO_INFO}
 
 
 class PulsanteInfo(QAbstractButton):
@@ -826,6 +851,7 @@ class BarraSottotitoli(QWidget):
     comandi_cambiati = Signal()   # comandi visibili cambiati dalla barra (menu): le impostazioni vanno salvate
 
     LARGHEZZA = 760
+    ALTEZZA_MINIMA = 60   # sotto questa la barra non è più leggibile: mai così bassa, qualunque cosa faccia Windows
     RAGGIO = 16
     FRASI_MIE_VISIBILI = 2
     FRASI_MIE_IN_MEMORIA = 20
@@ -869,6 +895,13 @@ class BarraSottotitoli(QWidget):
         self._altezza_bersaglio = 0
         self._riparazioni: list[float] = []   # quando Windows ha cambiato da solo l'altezza (vedi resizeEvent)
         self._schermo_collegato = False
+        # Fine di uno spostamento: nessun moveEvent da 200 ms. Allora (e non durante) si rifà l'altezza da capo.
+        # Prova 1.12.3 sul fisso (schermi al 200, 150 e 125 %): trascinata lentamente sul confine, Windows cambiava
+        # la scala a ogni passo e ridimensionava la barra ogni volta (x0,625 o x1,6): da 758 a 3 px in 0,1 s.
+        self._fine_spostamento = QTimer(self)
+        self._fine_spostamento.setSingleShot(True)
+        self._fine_spostamento.setInterval(200)
+        self._fine_spostamento.timeout.connect(self._cambio_schermo)
 
         self.punto_fase = Puntino()
         self.etichetta_fase = _riga_testo(a_capo=False)
@@ -1264,6 +1297,34 @@ class BarraSottotitoli(QWidget):
         self.distintivo_latenza.setToolTip("\n".join(righe))
         self.distintivo_latenza.setVisible(self._imp.mostra_tempi)
 
+    def riprendi_da(self, vecchia: "BarraSottotitoli") -> None:
+        """Questa barra prende il posto di `vecchia`, rifatta nella nuova lingua dell'interfaccia: stessa fase, stesse
+        frasi sullo schermo, stesse frasi in attesa di Invia/Scarta, stessi tempi, stesso posto."""
+        self._ultimo_errore = vecchia._ultimo_errore
+        self.imposta_fase(vecchia._fase)
+        self._sottotitolo = vecchia._sottotitolo
+        self._frasi_mie = list(vecchia._frasi_mie)
+        self._frasi_mie_superate = vecchia._frasi_mie_superate
+        for tempi in vecchia._ultimi_tempi.values():
+            self.mostra_latenza(tempi)
+        for id_frase, frase, dettaglio in list(vecchia.pannello_trattenute._coda):
+            self.pannello_trattenute.aggiungi(id_frase, frase, dettaglio)
+        avviso = vecchia.riga_avviso
+        if not avviso.isHidden() and avviso.testo.text():
+            self._mostra_riga_avviso(avviso.testo.text(), avviso.e_errore())
+        self.aggiorna_resoconto()
+        self._dipingi_sottotitolo()
+        self._dipingi_frase_mia()
+        self._ancora_in_basso = vecchia._ancora_in_basso
+        self.assesta()
+        vecchia_g = vecchia.geometry()
+        y = vecchia_g.bottom() + 1 - self.height() if self._ancora_in_basso else vecchia_g.y()
+        self._altezza_in_cambio = True
+        try:
+            self.move(vecchia_g.x(), y)
+        finally:
+            self._altezza_in_cambio = False
+
     # ---- disegno dei testi
 
     def _dipingi_sottotitolo(self) -> None:
@@ -1387,7 +1448,8 @@ class BarraSottotitoli(QWidget):
         self._posiziona_resoconto()
         self._posiziona_info()
         if (not self._altezza_in_cambio and self._altezza_bersaglio and self.height() != self._altezza_bersaglio
-                and self._animazione_altezza.state() != QVariantAnimation.State.Running):
+                and self._animazione_altezza.state() != QVariantAnimation.State.Running
+                and not self._fine_spostamento.isActive() and self._trascina is None):
             # L'altezza l'ha cambiata qualcun altro: Windows quando la barra passa su uno schermo con un'altra
             # scala (125 % / 100 %), oppure all'avvio. Prova 1.12.3: trascinata tra due schermi restava una linea
             # sottile, e sul portatile un avviso su due righe stava in una riga sola. Si rimette l'altezza giusta.
@@ -1402,8 +1464,13 @@ class BarraSottotitoli(QWidget):
         self._aggiorna_altezza(animata=False)
 
     def _cambio_schermo(self, *_):
-        # Sul nuovo schermo i caratteri possono occupare un'altra altezza: si ricalcola tutto.
+        # Sul nuovo schermo i caratteri possono occupare un'altra altezza: si ricalcola tutto, da capo (la misura
+        # logica del contenuto), senza fidarsi dell'altezza che la finestra ha in quel momento.
+        if self._trascina is not None or self._fine_spostamento.isActive():
+            return   # ancora in movimento: ci pensa la fine dello spostamento
         self._scegli_ancora()
+        self._riparazioni.clear()
+        self._altezza_bersaglio = 0
         self._aggiorna_altezza(animata=False)
 
     def _mostra_muto(self, muto: bool) -> None:
@@ -1480,7 +1547,9 @@ class BarraSottotitoli(QWidget):
                                  and self.geometry().center().y() > schermo.availableGeometry().center().y())
 
     def _imposta_altezza(self, altezza: float) -> None:
-        altezza = int(round(altezza))
+        schermo = self.screen()
+        massima = schermo.availableGeometry().height() if schermo is not None else 2000
+        altezza = max(self.ALTEZZA_MINIMA, min(int(round(altezza)), massima))
         geometria = self.geometry()
         y = geometria.y() + geometria.height() - altezza if self._ancora_in_basso else geometria.y()
         self._altezza_in_cambio = True
@@ -1506,6 +1575,8 @@ class BarraSottotitoli(QWidget):
         super().moveEvent(e)
         if not self._altezza_in_cambio:
             self._scegli_ancora()
+            if self.isVisible():
+                self._fine_spostamento.start()   # a spostamento finito: altezza giusta per lo schermo d'arrivo
 
     def hideEvent(self, e):
         # Un microfono rimasto aperto a barra nascosta sarebbe un problema serio: si chiude sempre.
@@ -1575,7 +1646,13 @@ class BarraSottotitoli(QWidget):
 
     def mousePressEvent(self, e):
         if e.button() == Qt.MouseButton.LeftButton:
-            self._trascina = e.globalPosition().toPoint() - self.frameGeometry().topLeft()
+            finestra = self.windowHandle()
+            # Lo spostamento lo fa Windows (come per la barra del titolo): cambia scala una volta sola passando
+            # da uno schermo all'altro. Dove non si può (prove senza schermo) la barra si sposta da sé.
+            if sys.platform == "win32" and finestra is not None and finestra.startSystemMove():
+                self._trascina = None
+            else:
+                self._trascina = e.globalPosition().toPoint() - self.frameGeometry().topLeft()
             e.accept()
 
     def mouseMoveEvent(self, e):
@@ -1584,7 +1661,7 @@ class BarraSottotitoli(QWidget):
             e.accept()
 
     def mouseReleaseEvent(self, e):
-        if self._trascina is not None:
+        trascinava, self._trascina = self._trascina is not None, None
+        if trascinava:
             self._cambio_schermo()   # posata la barra, magari su un altro schermo: altezza e verso giusti
-        self._trascina = None
         e.accept()

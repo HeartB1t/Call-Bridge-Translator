@@ -304,7 +304,7 @@ TESTI = {
     "La mia lingua": "自分の言語",
     "Lingua dell'interlocutore": "相手の言語",
     "Tu parli nella tua lingua e loro ti sentono nella loro. Quello che dicono loro lo leggi nei sottotitoli. Sulla barra, «IT | EN» inverte la coppia.": "あなたは自分の言語で話し、相手には相手の言語で聞こえます。相手の話は字幕で読めます。バーの「IT | EN」で言語の組み合わせを入れ替えられます。",
-    "Menu, pulsanti e messaggi di Call Bridge. Non cambia le lingue della call. Vale dal prossimo avvio.": "Call Bridge のメニュー、ボタン、メッセージです。通話の言語は変わりません。次回の起動から有効です。",
+    "Menu, pulsanti e messaggi di Call Bridge. Non cambia le lingue della call. Si vede subito: Salva la tiene, Annulla torna a quella di prima.": "Call Bridge のメニュー、ボタン、メッセージです。通話の言語は変わりません。すぐに反映されます。保存で確定、キャンセルで元に戻ります。",
     "Usa la GPU NVIDIA (CUDA) se presente": "NVIDIA GPU（CUDA）があれば使う",
     "Rilegge da Ollama l'elenco dei modelli installati": "インストール済みモデルの一覧を Ollama から読み込み直します",
     "Chiave Claude API…": "Claude API キー…",
@@ -730,8 +730,4 @@ TESTI = {
     "ElevenLabs rifiuta la chiave: inseriscila di nuovo in Impostazioni, Voce, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "ElevenLabs がキーを拒否しました。「設定」の「声」でもう一度入力し、Call Bridge を再起動してください。それまではローカルの声で話します。",
     "ElevenLabs: crediti finiti o troppe richieste. Per questa frase uso la voce locale.": "ElevenLabs：クレジット切れ、またはリクエストが多すぎます。この文はローカルの声を使います。",
     "Senza consenso la voce clonata è spenta: «Voce in uscita» torna alla voce locale (Piper). Rimetti la spunta per riaverla.": "同意がないとクローンの声はオフになり、「出力音声」はローカルの声（Piper）に戻ります。元に戻すにはもう一度チェックしてください。",
-    "La lingua dell'interfaccia cambia quando Call Bridge si riapre. Lo riapro adesso?": "表示言語は Call Bridge を開き直すと変わります。今すぐ開き直しますか？",
-    "Se c'è una call in corso, la traduzione si ferma per qualche secondo.": "通話中の場合、翻訳が数秒止まります。",
-    "Riavvia ora": "今すぐ再起動",
-    "Più tardi": "後で",
 }

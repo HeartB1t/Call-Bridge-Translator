@@ -304,7 +304,7 @@ TESTI = {
     "La mia lingua": "Meu idioma",
     "Lingua dell'interlocutore": "Idioma do interlocutor",
     "Tu parli nella tua lingua e loro ti sentono nella loro. Quello che dicono loro lo leggi nei sottotitoli. Sulla barra, «IT | EN» inverte la coppia.": "Você fala no seu idioma e eles ouvem você no deles. O que eles dizem você lê nas legendas. Na barra, “IT | EN” inverte o par.",
-    "Menu, pulsanti e messaggi di Call Bridge. Non cambia le lingue della call. Vale dal prossimo avvio.": "Menus, botões e mensagens do Call Bridge. Não muda os idiomas da chamada. Vale a partir da próxima inicialização.",
+    "Menu, pulsanti e messaggi di Call Bridge. Non cambia le lingue della call. Si vede subito: Salva la tiene, Annulla torna a quella di prima.": "Menus, botões e mensagens do Call Bridge. Não muda os idiomas da chamada. Aparece na hora: Salvar mantém, Cancelar volta ao anterior.",
     "Usa la GPU NVIDIA (CUDA) se presente": "Usar a GPU NVIDIA (CUDA), se houver",
     "Rilegge da Ollama l'elenco dei modelli installati": "Lê de novo do Ollama a lista de modelos instalados",
     "Chiave Claude API…": "Chave da Claude API…",
@@ -730,8 +730,4 @@ TESTI = {
     "ElevenLabs rifiuta la chiave: inseriscila di nuovo in Impostazioni, Voce, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "O ElevenLabs recusa a chave: insira-a de novo em Configurações, Voz, depois reinicie o Call Bridge. Enquanto isso, falo com a voz local.",
     "ElevenLabs: crediti finiti o troppe richieste. Per questa frase uso la voce locale.": "ElevenLabs: créditos esgotados ou pedidos demais. Para esta frase uso a voz local.",
     "Senza consenso la voce clonata è spenta: «Voce in uscita» torna alla voce locale (Piper). Rimetti la spunta per riaverla.": "Sem consentimento a voz clonada fica desligada: “Voz de saída” volta à voz local (Piper). Marque de novo para recuperá-la.",
-    "La lingua dell'interfaccia cambia quando Call Bridge si riapre. Lo riapro adesso?": "O idioma da interface muda quando o Call Bridge reabre. Reabrir agora?",
-    "Se c'è una call in corso, la traduzione si ferma per qualche secondo.": "Se houver uma chamada em andamento, a tradução para por alguns segundos.",
-    "Riavvia ora": "Reiniciar agora",
-    "Più tardi": "Mais tarde",
 }

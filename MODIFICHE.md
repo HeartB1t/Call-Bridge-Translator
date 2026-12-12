@@ -2,10 +2,17 @@
 
 ## 1.12.4 (in lavorazione)
 
-- Cambiare la lingua dell'interfaccia e salvare non cambiava niente: la lingua si legge solo quando Call Bridge
-  parte, e il Salva riavvia la traduzione, non il programma. Ora, se la lingua è diversa, compare un messaggio
-  già nella lingua scelta con «Riavvia ora» (riapre la barra in pochi secondi) e «Più tardi». Chi aggiorna da una
-  versione senza lingue resta in italiano finché non ne sceglie un'altra.
+- La lingua dell'interfaccia cambia subito: scegli nella tendina e barra e Impostazioni sono già nella lingua nuova
+  (anche arabo e urdu da destra, caratteri giusti per cinese, giapponese, coreano e lingue indiane). Salva la tiene,
+  Annulla torna a quella di prima. Non serve riaprire niente e la traduzione non si ferma: la barra tiene fase,
+  frasi, tempi e posto; la finestra tiene i campi non ancora salvati e la scheda aperta.
+- Trascinando la barra tra schermi con scale diverse (200, 150, 125 %) Windows la ridimensionava a ogni passo e
+  restava una linea di 3 px. Ora lo spostamento lo fa Windows come per una finestra normale, a fine spostamento
+  l'altezza si rifà da capo per lo schermo d'arrivo, e non scende mai sotto i 60 px né supera lo schermo.
+- Avviso sulla memoria video: non parla più di «qwen3:4b» quando all'avvio il programma lo cambia da solo.
+- Una risposta del modello che descrive la situazione («We are in a live call… The context is…») non va più nella
+  call.
+- Indonesiano: nomi delle fasi più corti, la testata della barra ci sta.
 
 ## 1.12.3, 12 dicembre 2026: dalla prova della 1.12.2 sul portatile
 

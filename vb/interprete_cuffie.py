@@ -29,7 +29,7 @@ from collections import deque
 from collections.abc import Callable
 
 import numpy as np
-from .interfaccia import t as _t
+from .interfaccia import testi_fissi, t as _t
 
 log = logging.getLogger("voicebridge.interprete")
 
@@ -313,9 +313,16 @@ def stesso_cavo(a: str, b: str) -> bool:
     return bool(cavo_a) and cavo_a == cavo_b
 
 
-COME_SI_FA = (_t("Installa Hi-Fi Cable (gratuito) da «Configura Call Bridge» (menu Start, passo 2), in Zoom/Teams "
-              "imposta l'altoparlante su «… (VB-Audio Hi-Fi Cable)» e in ⚙ › Interprete scegli «… (VB-Audio Hi-Fi Cable)» "
-              "come audio della call."))
+COME_SI_FA: str = ""
+
+
+@testi_fissi(globals())
+def _testi_come_si_fa():
+    # Testi fissi ritradotti a ogni cambio della lingua dell'interfaccia (vb/interfaccia.testi_fissi).
+    COME_SI_FA = (_t("Installa Hi-Fi Cable (gratuito) da «Configura Call Bridge» (menu Start, passo 2), in Zoom/Teams "
+                  "imposta l'altoparlante su «… (VB-Audio Hi-Fi Cable)» e in ⚙ › Interprete scegli «… (VB-Audio Hi-Fi Cable)» "
+                  "come audio della call."))
+    return {"COME_SI_FA": COME_SI_FA}
 
 
 def problemi_instradamento(cattura: str, cattura_presente: bool, microfono_virtuale: str, cuffie: str) -> list[str]:

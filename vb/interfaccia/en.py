@@ -304,7 +304,7 @@ TESTI = {
     "La mia lingua": "My language",
     "Lingua dell'interlocutore": "Other person's language",
     "Tu parli nella tua lingua e loro ti sentono nella loro. Quello che dicono loro lo leggi nei sottotitoli. Sulla barra, «IT | EN» inverte la coppia.": "You speak your language and they hear you in theirs. What they say, you read in the subtitles. On the bar, “IT | EN” swaps the pair.",
-    "Menu, pulsanti e messaggi di Call Bridge. Non cambia le lingue della call. Vale dal prossimo avvio.": "Call Bridge menus, buttons and messages. Doesn't change the languages of the call. Applies from the next start.",
+    "Menu, pulsanti e messaggi di Call Bridge. Non cambia le lingue della call. Si vede subito: Salva la tiene, Annulla torna a quella di prima.": "Call Bridge menus, buttons and messages. Doesn't change the languages of the call. You see it right away: Save keeps it, Cancel goes back to the previous one.",
     "Usa la GPU NVIDIA (CUDA) se presente": "Use the NVIDIA GPU (CUDA) if available",
     "Rilegge da Ollama l'elenco dei modelli installati": "Reloads the list of installed models from Ollama",
     "Chiave Claude API…": "Claude API key…",
@@ -730,8 +730,4 @@ TESTI = {
     "ElevenLabs rifiuta la chiave: inseriscila di nuovo in Impostazioni, Voce, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "ElevenLabs rejects the key: enter it again in Settings, Voice, then restart Call Bridge. Meanwhile I'm speaking with the local voice.",
     "ElevenLabs: crediti finiti o troppe richieste. Per questa frase uso la voce locale.": "ElevenLabs: credits used up or too many requests. For this sentence I'm using the local voice.",
     "Senza consenso la voce clonata è spenta: «Voce in uscita» torna alla voce locale (Piper). Rimetti la spunta per riaverla.": "Without consent the cloned voice is off: “Output voice” goes back to the local voice (Piper). Tick it again to get it back.",
-    "La lingua dell'interfaccia cambia quando Call Bridge si riapre. Lo riapro adesso?": "The interface language changes when Call Bridge reopens. Reopen it now?",
-    "Se c'è una call in corso, la traduzione si ferma per qualche secondo.": "If a call is in progress, translation stops for a few seconds.",
-    "Riavvia ora": "Restart now",
-    "Più tardi": "Later",
 }

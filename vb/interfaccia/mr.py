@@ -304,7 +304,7 @@ TESTI = {
     "La mia lingua": "माझी भाषा",
     "Lingua dell'interlocutore": "समोरच्याची भाषा",
     "Tu parli nella tua lingua e loro ti sentono nella loro. Quello che dicono loro lo leggi nei sottotitoli. Sulla barra, «IT | EN» inverte la coppia.": "तुम्ही तुमच्या भाषेत बोलता आणि ते तुम्हाला त्यांच्या भाषेत ऐकतात. ते जे बोलतात ते तुम्ही सबटायटलमध्ये वाचता. बारवर «IT | EN» जोडी उलट करते.",
-    "Menu, pulsanti e messaggi di Call Bridge. Non cambia le lingue della call. Vale dal prossimo avvio.": "Call Bridge चे मेनू, बटणे आणि संदेश. कॉलच्या भाषा बदलत नाहीत. पुढच्या सुरुवातीपासून लागू.",
+    "Menu, pulsanti e messaggi di Call Bridge. Non cambia le lingue della call. Si vede subito: Salva la tiene, Annulla torna a quella di prima.": "Call Bridge चे मेनू, बटणे आणि संदेश. कॉलच्या भाषा बदलत नाहीत. लगेच दिसते: जतन करा ती ठेवते, रद्द करा आधीच्या भाषेवर परत नेते.",
     "Usa la GPU NVIDIA (CUDA) se presente": "असल्यास NVIDIA GPU (CUDA) वापरा",
     "Rilegge da Ollama l'elenco dei modelli installati": "Ollama मधून इन्स्टॉल केलेल्या मॉडेलची यादी पुन्हा वाचते",
     "Chiave Claude API…": "Claude API की…",
@@ -730,8 +730,4 @@ TESTI = {
     "ElevenLabs rifiuta la chiave: inseriscila di nuovo in Impostazioni, Voce, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "ElevenLabs की नाकारते: सेटिंग्ज, आवाज मध्ये ती पुन्हा टाका, मग Call Bridge पुन्हा सुरू करा. तोपर्यंत स्थानिक आवाजात बोलतो.",
     "ElevenLabs: crediti finiti o troppe richieste. Per questa frase uso la voce locale.": "ElevenLabs: क्रेडिट संपले किंवा खूप विनंत्या. या वाक्यासाठी स्थानिक आवाज वापरतो.",
     "Senza consenso la voce clonata è spenta: «Voce in uscita» torna alla voce locale (Piper). Rimetti la spunta per riaverla.": "संमतीशिवाय क्लोन आवाज बंद आहे: «आउटपुट आवाज» स्थानिक आवाजावर (Piper) परत जातो. परत मिळवण्यासाठी पुन्हा निवडा.",
-    "La lingua dell'interfaccia cambia quando Call Bridge si riapre. Lo riapro adesso?": "Call Bridge पुन्हा उघडल्यावर इंटरफेसची भाषा बदलते. आत्ता पुन्हा उघडू का?",
-    "Se c'è una call in corso, la traduzione si ferma per qualche secondo.": "कॉल सुरू असल्यास भाषांतर काही सेकंद थांबेल.",
-    "Riavvia ora": "आत्ता पुन्हा सुरू करा",
-    "Più tardi": "नंतर",
 }

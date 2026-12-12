@@ -304,7 +304,7 @@ TESTI = {
     "La mia lingua": "我的语言",
     "Lingua dell'interlocutore": "对方的语言",
     "Tu parli nella tua lingua e loro ti sentono nella loro. Quello che dicono loro lo leggi nei sottotitoli. Sulla barra, «IT | EN» inverte la coppia.": "你说自己的语言，对方听到的是他们的语言。他们说的内容你可以在字幕中看到。在字幕条上，“IT | EN”可互换这两种语言。",
-    "Menu, pulsanti e messaggi di Call Bridge. Non cambia le lingue della call. Vale dal prossimo avvio.": "Call Bridge 的菜单、按钮和消息。不影响通话语言。下次启动时生效。",
+    "Menu, pulsanti e messaggi di Call Bridge. Non cambia le lingue della call. Si vede subito: Salva la tiene, Annulla torna a quella di prima.": "Call Bridge 的菜单、按钮和消息。不影响通话语言。立即可见：保存即保留，取消则恢复原来的语言。",
     "Usa la GPU NVIDIA (CUDA) se presente": "如有 NVIDIA GPU，则使用 GPU（CUDA）",
     "Rilegge da Ollama l'elenco dei modelli installati": "从 Ollama 重新读取已安装的模型列表",
     "Chiave Claude API…": "Claude API 密钥…",
@@ -730,8 +730,4 @@ TESTI = {
     "ElevenLabs rifiuta la chiave: inseriscila di nuovo in Impostazioni, Voce, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "ElevenLabs 拒绝了密钥：请在“设置 > 声音”中重新输入，然后重启 Call Bridge。在此之前使用本地声音。",
     "ElevenLabs: crediti finiti o troppe richieste. Per questa frase uso la voce locale.": "ElevenLabs：额度已用完或请求过多。这句话使用本地声音。",
     "Senza consenso la voce clonata è spenta: «Voce in uscita» torna alla voce locale (Piper). Rimetti la spunta per riaverla.": "没有同意，克隆声音会关闭：“输出语音”恢复为本地声音（Piper）。重新勾选即可恢复。",
-    "La lingua dell'interfaccia cambia quando Call Bridge si riapre. Lo riapro adesso?": "界面语言会在 Call Bridge 重新打开后生效。现在重新打开吗？",
-    "Se c'è una call in corso, la traduzione si ferma per qualche secondo.": "如果正在通话，翻译会暂停几秒钟。",
-    "Riavvia ora": "立即重启",
-    "Più tardi": "稍后",
 }

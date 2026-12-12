@@ -304,7 +304,7 @@ TESTI = {
     "La mia lingua": "Mi idioma",
     "Lingua dell'interlocutore": "Idioma del interlocutor",
     "Tu parli nella tua lingua e loro ti sentono nella loro. Quello che dicono loro lo leggi nei sottotitoli. Sulla barra, «IT | EN» inverte la coppia.": "Tú hablas en tu idioma y ellos te oyen en el suyo. Lo que dicen ellos lo lees en los subtítulos. En la barra, «IT | EN» invierte el par.",
-    "Menu, pulsanti e messaggi di Call Bridge. Non cambia le lingue della call. Vale dal prossimo avvio.": "Menús, botones y mensajes de Call Bridge. No cambia los idiomas de la llamada. Se aplica desde el próximo inicio.",
+    "Menu, pulsanti e messaggi di Call Bridge. Non cambia le lingue della call. Si vede subito: Salva la tiene, Annulla torna a quella di prima.": "Menús, botones y mensajes de Call Bridge. No cambia los idiomas de la llamada. Se ve al instante: Guardar lo mantiene, Cancelar vuelve al anterior.",
     "Usa la GPU NVIDIA (CUDA) se presente": "Usar la GPU NVIDIA (CUDA) si existe",
     "Rilegge da Ollama l'elenco dei modelli installati": "Vuelve a leer de Ollama la lista de modelos instalados",
     "Chiave Claude API…": "Clave de Claude API…",
@@ -730,8 +730,4 @@ TESTI = {
     "ElevenLabs rifiuta la chiave: inseriscila di nuovo in Impostazioni, Voce, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "ElevenLabs rechaza la clave: vuelve a introducirla en Ajustes, Voz, y reinicia Call Bridge. Mientras tanto hablo con la voz local.",
     "ElevenLabs: crediti finiti o troppe richieste. Per questa frase uso la voce locale.": "ElevenLabs: créditos agotados o demasiadas solicitudes. Para esta frase uso la voz local.",
     "Senza consenso la voce clonata è spenta: «Voce in uscita» torna alla voce locale (Piper). Rimetti la spunta per riaverla.": "Sin consentimiento la voz clonada se apaga: «Voz de salida» vuelve a la voz local (Piper). Vuelve a marcarlo para recuperarla.",
-    "La lingua dell'interfaccia cambia quando Call Bridge si riapre. Lo riapro adesso?": "El idioma de la interfaz cambia cuando Call Bridge se vuelve a abrir. ¿Lo reabro ahora?",
-    "Se c'è una call in corso, la traduzione si ferma per qualche secondo.": "Si hay una llamada en curso, la traducción se detiene unos segundos.",
-    "Riavvia ora": "Reiniciar ahora",
-    "Più tardi": "Más tarde",
 }

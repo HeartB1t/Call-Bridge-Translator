@@ -10,28 +10,52 @@ from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 
 from .lingue import elenco as _elenco_lingue
-from .interfaccia import LINGUE_INTERFACCIA, t as _t
+from .interfaccia import testi_fissi, LINGUE_INTERFACCIA, t as _t
 
 LINGUE = _elenco_lingue()   # le 100 lingue di Whisper; livelli e limiti in vb/lingue.py
 
 MODELLI_WHISPER = ["small", "medium", "large-v3-turbo", "large-v3"]
 
-MOTORI_TRADUZIONE = {
-    "ollama": _t("Ollama in locale (la traduzione resta sul PC)"),
-    "claude": _t("Claude API in cloud (Haiku 5.5)"),
-}
+MOTORI_TRADUZIONE: dict[str, str] = {}
 
-MOTORI_VOCE = {
-    "piper": _t("Piper, voce neurale locale (veloce)"),
-    "sistema": _t("Voce di Windows (riserva)"),
-    "clone_locale": _t("Mia voce, clone locale (GPU, in arrivo)"),
-    "clone_cloud": _t("Mia voce, clone cloud (ElevenLabs)"),
-}
 
-MODALITA_TASTO = {
-    "tieni": _t("Tieni premuto per parlare"),
-    "alterna": _t("Premi per iniziare, ripremi per finire (nessun controllo della tastiera)"),
-}
+@testi_fissi(globals())
+def _testi_motori_traduzione():
+    # Testi fissi ritradotti a ogni cambio della lingua dell'interfaccia (vb/interfaccia.testi_fissi).
+    MOTORI_TRADUZIONE = {
+        "ollama": _t("Ollama in locale (la traduzione resta sul PC)"),
+        "claude": _t("Claude API in cloud (Haiku 5.5)"),
+    }
+    return {"MOTORI_TRADUZIONE": MOTORI_TRADUZIONE}
+
+
+MOTORI_VOCE: dict[str, str] = {}
+
+
+@testi_fissi(globals())
+def _testi_motori_voce():
+    # Testi fissi ritradotti a ogni cambio della lingua dell'interfaccia (vb/interfaccia.testi_fissi).
+    MOTORI_VOCE = {
+        "piper": _t("Piper, voce neurale locale (veloce)"),
+        "sistema": _t("Voce di Windows (riserva)"),
+        "clone_locale": _t("Mia voce, clone locale (GPU, in arrivo)"),
+        "clone_cloud": _t("Mia voce, clone cloud (ElevenLabs)"),
+    }
+    return {"MOTORI_VOCE": MOTORI_VOCE}
+
+
+MODALITA_TASTO: dict[str, str] = {}
+
+
+@testi_fissi(globals())
+def _testi_modalita_tasto():
+    # Testi fissi ritradotti a ogni cambio della lingua dell'interfaccia (vb/interfaccia.testi_fissi).
+    MODALITA_TASTO = {
+        "tieni": _t("Tieni premuto per parlare"),
+        "alterna": _t("Premi per iniziare, ripremi per finire (nessun controllo della tastiera)"),
+    }
+    return {"MODALITA_TASTO": MODALITA_TASTO}
+
 
 MODELLO_CLAUDE = "claude-haiku-5-5"
 # VB-Audio Hi-Fi Cable è gratuito; VB-Cable A+B ("CABLE-A Output (VB-Audio Cable A)") e Voicemeeter vanno bene uguale.
@@ -40,19 +64,28 @@ CATTURA_LORO_PREDEFINITA = "Hi-Fi Cable Output (VB-Audio Hi-Fi Cable)"
 
 # Comandi della barra che si possono nascondere (Impostazioni > Aspetto). La fase, il livello «tu» (dice se la tua
 # voce va nella call o se c'è il Muto) e la chiusura restano sempre.
-ELEMENTI_BARRA = {
-    "lingue": _t("Lingue della call (IT | EN)"),
-    "muto": _t("Muto"),
-    "diretta": _t("Diretta"),
-    "sottofondo": _t("Sottofondo"),
-    "info": _t("Spiegazione dei comandi (i)"),
-    "modo": _t("Locale o cloud"),
-    "misuratori": _t("Livello di chi parla nella call"),
-    "parla": _t("Pulsante per parlare"),
-    "impostazioni": _t("Pulsante delle Impostazioni"),
-    "resoconto": _t("Resoconto della call"),
-    "versione": _t("Versione"),
-}
+ELEMENTI_BARRA: dict[str, str] = {}
+
+
+@testi_fissi(globals())
+def _testi_elementi_barra():
+    # Testi fissi ritradotti a ogni cambio della lingua dell'interfaccia (vb/interfaccia.testi_fissi).
+    ELEMENTI_BARRA = {
+        "lingue": _t("Lingue della call (IT | EN)"),
+        "muto": _t("Muto"),
+        "diretta": _t("Diretta"),
+        "sottofondo": _t("Sottofondo"),
+        "info": _t("Spiegazione dei comandi (i)"),
+        "modo": _t("Locale o cloud"),
+        "misuratori": _t("Livello di chi parla nella call"),
+        "parla": _t("Pulsante per parlare"),
+        "impostazioni": _t("Pulsante delle Impostazioni"),
+        "resoconto": _t("Resoconto della call"),
+        "versione": _t("Versione"),
+    }
+    return {"ELEMENTI_BARRA": ELEMENTI_BARRA}
+
+
 NASCOSTI_DI_SERIE = ("diretta", "sottofondo", "modo", "resoconto")
 
 

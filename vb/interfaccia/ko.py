@@ -304,7 +304,7 @@ TESTI = {
     "La mia lingua": "내 언어",
     "Lingua dell'interlocutore": "상대방 언어",
     "Tu parli nella tua lingua e loro ti sentono nella loro. Quello che dicono loro lo leggi nei sottotitoli. Sulla barra, «IT | EN» inverte la coppia.": "나는 내 언어로 말하고, 상대방은 자기 언어로 듣습니다. 상대방이 하는 말은 자막으로 읽습니다. 바에서 ‘IT | EN’을 누르면 언어 쌍이 바뀝니다.",
-    "Menu, pulsanti e messaggi di Call Bridge. Non cambia le lingue della call. Vale dal prossimo avvio.": "Call Bridge의 메뉴, 버튼, 메시지입니다. 통화 언어는 바뀌지 않습니다. 다음 실행부터 적용됩니다.",
+    "Menu, pulsanti e messaggi di Call Bridge. Non cambia le lingue della call. Si vede subito: Salva la tiene, Annulla torna a quella di prima.": "Call Bridge의 메뉴, 버튼, 메시지입니다. 통화 언어는 바뀌지 않습니다. 바로 보입니다. 저장하면 유지되고, 취소하면 이전 언어로 돌아갑니다.",
     "Usa la GPU NVIDIA (CUDA) se presente": "NVIDIA GPU(CUDA)가 있으면 사용",
     "Rilegge da Ollama l'elenco dei modelli installati": "Ollama에서 설치된 모델 목록을 다시 읽어 옵니다",
     "Chiave Claude API…": "Claude API 키…",
@@ -730,8 +730,4 @@ TESTI = {
     "ElevenLabs rifiuta la chiave: inseriscila di nuovo in Impostazioni, Voce, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "ElevenLabs가 키를 거부합니다. 설정, 목소리에서 다시 입력한 뒤 Call Bridge를 다시 시작하세요. 그동안은 로컬 목소리로 말합니다.",
     "ElevenLabs: crediti finiti o troppe richieste. Per questa frase uso la voce locale.": "ElevenLabs: 크레딧이 소진되었거나 요청이 너무 많습니다. 이 문장은 로컬 목소리로 말합니다.",
     "Senza consenso la voce clonata è spenta: «Voce in uscita» torna alla voce locale (Piper). Rimetti la spunta per riaverla.": "동의가 없으면 복제 목소리가 꺼지고 ‘출력 음성’은(는) 로컬 목소리(Piper)로 돌아갑니다. 다시 체크하면 되돌릴 수 있습니다.",
-    "La lingua dell'interfaccia cambia quando Call Bridge si riapre. Lo riapro adesso?": "인터페이스 언어는 Call Bridge를 다시 열면 바뀝니다. 지금 다시 열까요?",
-    "Se c'è una call in corso, la traduzione si ferma per qualche secondo.": "통화 중이면 번역이 몇 초 동안 멈춥니다.",
-    "Riavvia ora": "지금 다시 시작",
-    "Più tardi": "나중에",
 }

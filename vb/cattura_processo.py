@@ -30,7 +30,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 import numpy as np
-from .interfaccia import t as _t
+from .interfaccia import testi_fissi, t as _t
 
 log = logging.getLogger("voicebridge.cattura_processo")
 
@@ -46,9 +46,17 @@ PROGRAMMI_CALL: dict[str, tuple[str, ...]] = {
     "skype": ("skype.exe", "ms-skype.exe"),
     "browser": ("chrome.exe", "msedge.exe", "firefox.exe", "brave.exe", "opera.exe", "vivaldi.exe"),
 }
-NOMI_PROGRAMMI = {"": _t("Automatico (il primo programma di call aperto)"), "zoom": "Zoom", "teams": "Microsoft Teams",
-                  "webex": "Webex", "whatsapp": "WhatsApp", "discord": "Discord", "slack": "Slack",
-                  "skype": "Skype", "browser": _t("Browser (Google Meet e call nel browser)")}
+NOMI_PROGRAMMI: dict[str, str] = {}
+
+
+@testi_fissi(globals())
+def _testi_nomi_programmi():
+    # Testi fissi ritradotti a ogni cambio della lingua dell'interfaccia (vb/interfaccia.testi_fissi).
+    NOMI_PROGRAMMI = {"": _t("Automatico (il primo programma di call aperto)"), "zoom": "Zoom", "teams": "Microsoft Teams",
+                      "webex": "Webex", "whatsapp": "WhatsApp", "discord": "Discord", "slack": "Slack",
+                      "skype": "Skype", "browser": _t("Browser (Google Meet e call nel browser)")}
+    return {"NOMI_PROGRAMMI": NOMI_PROGRAMMI}
+
 
 RICERCA_S = 2.0      # ogni quanto si cerca il programma quando non c'è
 # La cattura per processo sente il programma DOPO il suo volume nel mixer di Windows? (da confermare sul PC con

@@ -304,7 +304,7 @@ TESTI = {
     "La mia lingua": "আমার ভাষা",
     "Lingua dell'interlocutore": "অপর পক্ষের ভাষা",
     "Tu parli nella tua lingua e loro ti sentono nella loro. Quello che dicono loro lo leggi nei sottotitoli. Sulla barra, «IT | EN» inverte la coppia.": "আপনি নিজের ভাষায় বলেন, ওঁরা আপনাকে নিজেদের ভাষায় শোনেন। ওঁরা যা বলেন তা আপনি সাবটাইটেলে পড়েন। বারে «IT | EN» জোড়াটি উল্টে দেয়।",
-    "Menu, pulsanti e messaggi di Call Bridge. Non cambia le lingue della call. Vale dal prossimo avvio.": "Call Bridge-এর মেনু, বোতাম আর বার্তা। কলের ভাষা বদলায় না। পরের বার চালু করলে প্রযোজ্য হবে।",
+    "Menu, pulsanti e messaggi di Call Bridge. Non cambia le lingue della call. Si vede subito: Salva la tiene, Annulla torna a quella di prima.": "Call Bridge-এর মেনু, বোতাম আর বার্তা। কলের ভাষা বদলায় না। সাথে সাথে দেখা যায়: সংরক্ষণ করলে থাকে, বাতিল করলে আগেরটায় ফেরে।",
     "Usa la GPU NVIDIA (CUDA) se presente": "থাকলে NVIDIA GPU (CUDA) ব্যবহার করুন",
     "Rilegge da Ollama l'elenco dei modelli installati": "Ollama থেকে ইনস্টল করা মডেলের তালিকা আবার পড়ে",
     "Chiave Claude API…": "Claude API কী…",
@@ -730,8 +730,4 @@ TESTI = {
     "ElevenLabs rifiuta la chiave: inseriscila di nuovo in Impostazioni, Voce, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "ElevenLabs কী প্রত্যাখ্যান করছে: সেটিংস, কণ্ঠ-এ আবার দিন, তারপর Call Bridge আবার চালু করুন। ততক্ষণ স্থানীয় কণ্ঠে বলছি।",
     "ElevenLabs: crediti finiti o troppe richieste. Per questa frase uso la voce locale.": "ElevenLabs: ক্রেডিট শেষ বা অনুরোধ খুব বেশি। এই বাক্যের জন্য স্থানীয় কণ্ঠ ব্যবহার করছি।",
     "Senza consenso la voce clonata è spenta: «Voce in uscita» torna alla voce locale (Piper). Rimetti la spunta per riaverla.": "সম্মতি ছাড়া ক্লোন করা কণ্ঠ বন্ধ: «আউটপুট ভয়েস» স্থানীয় কণ্ঠে (Piper) ফিরে যায়। ফেরত পেতে আবার টিক দিন।",
-    "La lingua dell'interfaccia cambia quando Call Bridge si riapre. Lo riapro adesso?": "Call Bridge আবার খুললে ইন্টারফেসের ভাষা বদলায়। এখনই আবার খুলব?",
-    "Se c'è una call in corso, la traduzione si ferma per qualche secondo.": "কল চললে অনুবাদ কয়েক সেকেন্ডের জন্য থেমে যাবে।",
-    "Riavvia ora": "এখনই আবার চালু করুন",
-    "Più tardi": "পরে",
 }

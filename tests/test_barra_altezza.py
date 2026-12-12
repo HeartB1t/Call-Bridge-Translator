@@ -5,7 +5,7 @@ import tempfile
 
 import pytest
 
-import vb.qt_senza_schermo as _senza_schermo
+from vb import qt_senza_schermo
 from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QMouseEvent
 from PySide6.QtWidgets import QApplication
@@ -13,6 +13,8 @@ from PySide6.QtWidgets import QApplication
 from vb.barra_sottotitoli import BarraSottotitoli
 from vb.impostazioni import Impostazioni
 from vb.ponte_segnali_qt import PonteEventi
+
+qt_senza_schermo.prepara()
 
 
 @pytest.fixture
@@ -87,3 +89,41 @@ def test_posata_dopo_il_trascinamento_ricalcola(barra):
     b.mouseReleaseEvent(lascia)
     _aspetta(app)
     assert b.height() == giusta
+
+
+def test_cambi_di_scala_ripetuti_durante_il_trascinamento(barra):
+    """Come sul fisso (200 % / 125 %): a ogni passo sul confine Windows riscala l'altezza (x0,625 o x1,6). Durante il
+    trascinamento non si combatte; alla fine l'altezza si rifà da capo, né schiacciata né gonfiata."""
+    from PySide6.QtTest import QTest
+    b, _, app = barra
+    giusta = b.height()
+    centro = QPointF(30, 10)
+    b.mousePressEvent(QMouseEvent(QMouseEvent.Type.MouseButtonPress, centro, b.mapToGlobal(centro),
+                                  Qt.MouseButton.LeftButton, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier))
+    altezza = giusta
+    for passo in range(12):
+        altezza = max(1, int(altezza * (0.625 if passo % 3 else 1.6)))
+        b.resize(b.width(), altezza)
+        b.move(b.x() + 3, b.y())
+        app.processEvents()
+    b.mouseReleaseEvent(QMouseEvent(QMouseEvent.Type.MouseButtonRelease, centro, b.mapToGlobal(centro),
+                                    Qt.MouseButton.LeftButton, Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier))
+    QTest.qWait(350)
+    app.processEvents()
+    assert b.height() == giusta
+
+
+def test_gonfiata_da_fuori_torna_giusta(barra):
+    from PySide6.QtTest import QTest
+    b, _, app = barra
+    giusta = b.height()
+    b.resize(b.width(), giusta * 4)
+    QTest.qWait(50)
+    app.processEvents()
+    assert b.height() == giusta
+
+
+def test_mai_sotto_il_minimo(barra):
+    b, _, _ = barra
+    b._imposta_altezza(2)
+    assert b.height() >= b.ALTEZZA_MINIMA

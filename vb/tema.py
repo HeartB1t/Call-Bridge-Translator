@@ -224,3 +224,22 @@ def applica_icona(app) -> None:
             ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("CallBridge.App")
         except (AttributeError, OSError):
             pass
+
+
+def _aggiorna_caratteri() -> None:
+    """Cambio della lingua dell'interfaccia a programma aperto: caratteri giusti per la nuova scrittura (cinese,
+    giapponese, coreano, lingue indiane) nelle finestre che si costruiscono da qui in poi."""
+    global _CSS_FAMIGLIE
+    FAMIGLIE[:] = _famiglie()
+    nuovo = ", ".join(f'"{f}"' for f in FAMIGLIE)
+    for nome in ("STILE_SUGGERIMENTI_TENDINA", "FOGLIO_STILE"):
+        globals()[nome] = globals()[nome].replace(_CSS_FAMIGLIE, nuovo)
+    _CSS_FAMIGLIE = nuovo
+
+
+def _registra_caratteri() -> None:
+    from .interfaccia import _testi_fissi
+    _testi_fissi.append(_aggiorna_caratteri)
+
+
+_registra_caratteri()

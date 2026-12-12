@@ -33,11 +33,11 @@ from .interprete_cuffie import problemi_instradamento
 from .sintesi_vocale_motori import CATEGORIE_VOCI, ErroreElevenLabs, VoceElevenLabs, voci_elevenlabs
 from .traduzione_motori import ModelloOllama, modelli_ollama, stesso_modello
 from .tema import (
-    ACCENTO, AMBRA, CAMPO, DISATTIVO, FOGLIO_STILE, GRIGIO, ROSSO, STILE_RIQUADRO_TENDINA, TESTO, VERDE,
-    STILE_SUGGERIMENTI_TENDINA, barra_titolo_scura, colore, tendina_scorrevole,
+    ACCENTO, AMBRA, CAMPO, DISATTIVO, GRIGIO, ROSSO, STILE_RIQUADRO_TENDINA, TESTO, VERDE,
+    barra_titolo_scura, colore, tendina_scorrevole,
 )
 from . import interfaccia
-from .interfaccia import t as _t
+from .interfaccia import testi_fissi, t as _t
 
 log = logging.getLogger("voicebridge.impostazioni")
 
@@ -47,7 +47,16 @@ VOCI_CLONATE = {"clone_locale", "clone_cloud"}
 VOCI_IN_ARRIVO = {"clone_locale"}
 FORNITORI = {"claude": "Anthropic", "clone_cloud": "ElevenLabs"}
 
-PREDEFINITO = _t("Predefinito di sistema")
+PREDEFINITO: str = ""
+
+
+@testi_fissi(globals())
+def _testi_predefinito():
+    # Testi fissi ritradotti a ogni cambio della lingua dell'interfaccia (vb/interfaccia.testi_fissi).
+    PREDEFINITO = _t("Predefinito di sistema")
+    return {"PREDEFINITO": PREDEFINITO}
+
+
 CAVO_VIRTUALE = "CABLE Input (VB-Audio Virtual Cable)"
 
 
@@ -179,6 +188,11 @@ class Casella(QCheckBox):
         p.drawText(testo, Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, self.text())
 
 
+def tema_corrente():
+    """vb.tema letto al momento: i fogli di stile cambiano coi caratteri della lingua dell'interfaccia."""
+    from . import tema
+    return tema
+
 
 def scelte_lingua_interfaccia() -> dict[str, str]:
     """Le lingue dell'interfaccia per la tendina: prima «come Windows», poi ognuna col suo nome scritto in sé."""
@@ -309,7 +323,7 @@ class TendinaModelli(Tendina):
         suggerimenti.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
         suggerimenti.setFilterMode(Qt.MatchFlag.MatchContains)
         suggerimenti.popup().setItemDelegate(_DelegatoModelli(suggerimenti.popup()))
-        suggerimenti.popup().setStyleSheet(STILE_SUGGERIMENTI_TENDINA)
+        suggerimenti.popup().setStyleSheet(tema_corrente().STILE_SUGGERIMENTI_TENDINA)
         self.setCompleter(suggerimenti)
         self.setCurrentText(attuale)
 
@@ -369,7 +383,7 @@ class TendinaVoci(QComboBox):
         suggerimenti.setCompletionMode(QCompleter.CompletionMode.PopupCompletion)
         suggerimenti.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
         suggerimenti.setFilterMode(Qt.MatchFlag.MatchContains)
-        suggerimenti.popup().setStyleSheet(STILE_SUGGERIMENTI_TENDINA)
+        suggerimenti.popup().setStyleSheet(tema_corrente().STILE_SUGGERIMENTI_TENDINA)
         self.setCompleter(suggerimenti)
         self.setText(attuale)
 
@@ -593,22 +607,31 @@ def _affianca(*widget: QWidget) -> QWidget:
 
 class FinestraImpostazioni(QDialog):
     salvate = Signal(object)
+    # Lingua dell'interfaccia scelta nella tendina (codice già risolto): chi apre la finestra la applica subito a
+    # tutto il programma. Si emette anche con Annulla, per tornare a quella di prima.
+    lingua_in_prova = Signal(str)
     # Facoltativo: collegato a BarraSottotitoli.applica mostra opacità e dimensione mentre si regolano.
     anteprima_aspetto = Signal(object)
 
     DISTANZA_DALLA_BARRA = 14
     ALTEZZA_PREFERITA = 640
 
-    def __init__(self, imp: Impostazioni, parent: QWidget | None = None):
+    def __init__(self, imp: Impostazioni, parent: QWidget | None = None, *, valori: Impostazioni | None = None,
+                 lingua_all_apertura: str | None = None):
+        """`valori`: quelli da mostrare nei campi se diversi dalle impostazioni in vigore (la finestra rifatta in
+        un'altra lingua tiene le modifiche non ancora salvate). `lingua_all_apertura`: dove torna Annulla."""
         super().__init__(parent)
+        from . import tema
         self.setWindowTitle(_t("Impostazioni di Call Bridge"))
-        self.setStyleSheet(FOGLIO_STILE)
+        self.setStyleSheet(tema.FOGLIO_STILE)
+        self.lingua_all_apertura = lingua_all_apertura or interfaccia.lingua()
+        self.sostituita = False   # rifatta in un'altra lingua: chiudere questa non annulla niente
         self.setMinimumWidth(680)
         if parent is not None:
             # La barra sta sempre in primo piano: senza, con la barra visibile nelle catture copriva Salva e
             # Annulla (prova 1.12.2 sul portatile). Anche questa finestra sta sopra, finché è aperta.
             self.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, True)
-        self._imp = imp
+        self._imp = valori or imp
         self._gia_mostrata = False
         self._stato_chiavi: dict[str, QLabel] = {}
         self._avvisi_cloud: list[QLabel] = []
@@ -655,6 +678,7 @@ class FinestraImpostazioni(QDialog):
             if not self.solo_locale.isChecked() and leggi_chiave("elevenlabs"):
                 QTimer.singleShot(0, lambda: self.cerca_voci(automatica=True))
         self.motore_voce.currentIndexChanged.connect(self._motore_voce_cambiato)
+        self.lingua_interfaccia.currentIndexChanged.connect(self._lingua_interfaccia_cambiata)
         self.solo_locale.toggled.connect(self._spiega_voci)
         self._spiega_voci()
         self.microfono_virtuale.currentIndexChanged.connect(self._aggiorna_avvisi)
@@ -780,7 +804,7 @@ class FinestraImpostazioni(QDialog):
         pagina.stacco()
         pagina.campo(_t("Lingua dell'interfaccia"), self.lingua_interfaccia)
         pagina.nota(_t("Menu, pulsanti e messaggi di Call Bridge. Non cambia le lingue della call. "
-                       "Vale dal prossimo avvio."), "aiuto")
+                       "Si vede subito: Salva la tiene, Annulla torna a quella di prima."), "aiuto")
         return pagina.chiudi()
 
     def _tab_motori(self) -> QWidget:
@@ -1694,6 +1718,9 @@ class FinestraImpostazioni(QDialog):
             mostra_originale=self.mostra_originale.isChecked(),
         )
 
+    def _lingua_interfaccia_cambiata(self) -> None:
+        self.lingua_in_prova.emit(interfaccia.lingua_per(self.lingua_interfaccia.currentData() or ""))
+
     def _salva(self) -> None:
         nuove = self.impostazioni_correnti()
         try:
@@ -1706,8 +1733,10 @@ class FinestraImpostazioni(QDialog):
         self.accept()
 
     def reject(self) -> None:
-        # Annullando, l'eventuale anteprima torna alle impostazioni in vigore.
+        # Annullando, l'eventuale anteprima torna alle impostazioni in vigore, lingua dell'interfaccia compresa.
         self.anteprima_aspetto.emit(self._imp)
+        if not self.sostituita and interfaccia.lingua() != self.lingua_all_apertura:
+            self.lingua_in_prova.emit(self.lingua_all_apertura)
         super().reject()
 
     def showEvent(self, e):

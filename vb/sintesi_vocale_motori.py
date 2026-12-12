@@ -14,7 +14,7 @@ import wave
 from typing import NamedTuple
 
 import numpy as np
-from .interfaccia import t as _t
+from .interfaccia import testi_fissi, t as _t
 
 
 class VoceAssente(RuntimeError):
@@ -186,8 +186,15 @@ class VoceElevenLabs(NamedTuple):
 URL_VOCI_ELEVENLABS = "https://api.elevenlabs.io/v1/voices"
 _MAX_RISPOSTA_VOCI = 4 * 1024 * 1024  # l'elenco porta anche descrizioni e link alle anteprime: qualche centinaio di KB
 _ID_VOCE = re.compile(r"[A-Za-z0-9]{8,64}")
-CATEGORIE_VOCI = {"cloned": _t("clonata"), "professional": _t("clone professionale"), "generated": _t("generata"),
-                  "premade": _t("predefinita")}
+CATEGORIE_VOCI: dict[str, str] = {}
+
+
+@testi_fissi(globals())
+def _testi_categorie_voci():
+    # Testi fissi ritradotti a ogni cambio della lingua dell'interfaccia (vb/interfaccia.testi_fissi).
+    CATEGORIE_VOCI = {"cloned": _t("clonata"), "professional": _t("clone professionale"), "generated": _t("generata"),
+                      "premade": _t("predefinita")}
+    return {"CATEGORIE_VOCI": CATEGORIE_VOCI}
 
 
 log = logging.getLogger("voicebridge.voce")

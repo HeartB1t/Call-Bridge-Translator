@@ -9,7 +9,7 @@ import sys
 import threading
 from logging.handlers import RotatingFileHandler
 
-from PySide6.QtCore import QObject, Qt, Signal
+from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtWidgets import QApplication
 
 from vb import impostazioni as imp_mod
@@ -440,51 +440,87 @@ def chiudi_resoconti() -> None:
         log.warning("resoconto: processo del riassunto non avviato, si fa al prossimo avvio", exc_info=True)
 
 
-def riavvia_barra(app) -> bool:
-    """Apre una barra nuova e chiude questa. La nuova, partendo, chiede comunque alla vecchia di chiudersi
-    (istanza unica), quindi non restano mai due barre col tasto per parlare."""
-    import subprocess
-    from pathlib import Path
-    import os
-    from vb import interfaccia
-    script = Path(__file__).resolve()
-    ambiente = {k: v for k, v in os.environ.items() if k != interfaccia.VARIABILE}   # vale la lingua salvata
-    try:
-        subprocess.Popen([sys.executable, str(script)], cwd=str(script.parent), env=ambiente, stdin=subprocess.DEVNULL,
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)
-                         | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
-    except OSError:
-        log.warning("riavvio della barra non riuscito", exc_info=True)
-        return False
-    log.info("riavvio della barra per la lingua dell'interfaccia")
-    app.quit()
-    return True
+class AppBarra:
+    """La barra e la finestra delle Impostazioni, collegate al controllore. Cambiando la lingua dell'interfaccia
+    tutte e due si rifanno subito nella lingua nuova (prova 1.12.3: «scelgo la lingua, la vedo subito, salvo e
+    resta»): la catena audio non si ferma, la barra tiene fase, frasi, tempi e posto, la finestra tiene i campi
+    non ancora salvati e la scheda aperta. Annulla torna alla lingua di prima."""
 
+    def __init__(self, app, ponte, controllore, imp):
+        self.app, self.ponte, self.controllore = app, ponte, controllore
+        self.finestra = None
+        self.barra = self._nuova_barra(imp)
 
-def chiedi_riavvio_se_cambia_lingua(nuove, barra, app) -> None:
-    """La lingua dell'interfaccia vale dal prossimo avvio. Prova 1.12.3: la si cambiava, si salvava e la barra
-    restava in italiano senza dire niente. Ora lo si dice nella lingua scelta, con «Riavvia ora»."""
-    from vb import interfaccia
-    nuova = interfaccia.lingua_per(getattr(nuove, "lingua_interfaccia", ""))
-    if nuova == interfaccia.lingua():
-        return
-    from PySide6.QtWidgets import QMessageBox
-    from vb.tema import FOGLIO_STILE, barra_titolo_scura
-    tr = interfaccia.t_in
-    domanda = QMessageBox(barra)
-    domanda.setStyleSheet(FOGLIO_STILE)
-    domanda.setWindowTitle("Call Bridge")
-    domanda.setText(tr(nuova, "La lingua dell'interfaccia cambia quando Call Bridge si riapre. Lo riapro adesso?"))
-    domanda.setInformativeText(tr(nuova, "Se c'è una call in corso, la traduzione si ferma per qualche secondo."))
-    ora = domanda.addButton(tr(nuova, "Riavvia ora"), QMessageBox.ButtonRole.AcceptRole)
-    domanda.addButton(tr(nuova, "Più tardi"), QMessageBox.ButtonRole.RejectRole)
-    domanda.setDefaultButton(ora)
-    domanda.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, True)
-    barra_titolo_scura(domanda)
-    domanda.exec()
-    if domanda.clickedButton() is ora:
-        riavvia_barra(app)
+    def _nuova_barra(self, imp):
+        barra = BarraSottotitoli(imp, self.ponte)
+        c = self.controllore
+
+        def salva(*_):
+            imp_mod.salva(barra.impostazioni)
+
+        barra.apri_impostazioni.connect(self.apri_impostazioni)
+        for segnale, azione in ((barra.lingue_scelte, c.imposta_lingue), (barra.voce_diretta_scelta, c.imposta_voce_diretta),
+                                (barra.sottofondo_scelto, c.imposta_sottofondo), (barra.muto_scelto, c.imposta_muto),
+                                (barra.resoconto_scelto, c.imposta_resoconto)):
+            segnale.connect(azione)
+            segnale.connect(salva)
+        barra.comandi_cambiati.connect(salva)
+        return barra
+
+    def apri_impostazioni(self, valori=None, lingua_all_apertura=None, scheda: int = 0):
+        # Non modale: con le impostazioni aperte la barra resta usabile (Invia/Scarta, microfono).
+        if self.finestra is not None and valori is None:
+            self.finestra.raise_()
+            self.finestra.activateWindow()
+            return
+        barra = self.barra
+        f = FinestraImpostazioni(barra.impostazioni, barra, valori=valori, lingua_all_apertura=lingua_all_apertura)
+        f.salvate.connect(lambda nuove: self.barra.applica(nuove))
+        f.salvate.connect(self.controllore.avvia)
+        f.lingua_in_prova.connect(lambda codice: QTimer.singleShot(0, lambda: self.cambia_lingua(codice)))
+        f.finished.connect(lambda _, f=f: self._chiusa(f))
+        f.tab.setCurrentIndex(scheda)
+        self.finestra = f
+        f.setModal(False)
+        f.setWindowModality(Qt.WindowModality.NonModal)
+        f.show()
+        return f
+
+    def _chiusa(self, f) -> None:
+        if self.finestra is f:
+            self.finestra = None
+
+    def cambia_lingua(self, codice: str) -> None:
+        """Tutto il programma nella lingua `codice`, subito. Le finestre si rifanno da capo: ogni testo, il verso
+        (arabo e urdu da destra) e i caratteri (cinese, giapponese, coreano, lingue indiane) sono quelli giusti."""
+        from vb import interfaccia
+        from vb.tema import applica_direzione
+        if codice == interfaccia.lingua():
+            return
+        log.info("lingua dell'interfaccia: %s -> %s", interfaccia.lingua(), codice)
+        interfaccia.imposta(codice)
+        applica_direzione(self.app)
+        vecchia_barra, vecchia_finestra = self.barra, self.finestra
+        nuova = self._nuova_barra(vecchia_barra.impostazioni)
+        nuova.durata_altezza_ms = vecchia_barra.durata_altezza_ms
+        nuova.riprendi_da(vecchia_barra)
+        self.barra = nuova
+        nuova.show()
+        if vecchia_finestra is not None and vecchia_finestra.isVisible():
+            valori = vecchia_finestra.impostazioni_correnti()
+            geometria = vecchia_finestra.geometry()
+            vecchia_finestra.sostituita = True
+            self.finestra = None
+            f = self.apri_impostazioni(valori=valori, lingua_all_apertura=vecchia_finestra.lingua_all_apertura,
+                                       scheda=vecchia_finestra.tab.currentIndex())
+            f._imp = vecchia_finestra._imp   # Annulla torna a quelle in vigore, non ai campi copiati
+            f.setGeometry(geometria)
+            vecchia_finestra.close()
+            vecchia_finestra.deleteLater()
+        # La vecchia barra sparisce senza chiudere il programma (è la finestra principale).
+        vecchia_barra.setAttribute(Qt.WidgetAttribute.WA_QuitOnClose, False)
+        vecchia_barra.hide()
+        vecchia_barra.deleteLater()
 
 
 def main() -> int:
@@ -510,40 +546,10 @@ def main() -> int:
     from vb import migrazione_nome
     migrazione_nome.migra_tutto()   # chiavi nel Credential Manager sotto «CallBridge» (copiate, rilette, poi tolte)
     ponte = PonteEventi()
-    barra = BarraSottotitoli(imp, ponte)
     controllore = Controllore(ponte)
     GUARDIA.on_blocco = lambda v: ponte.avviso(_t('Connessione bloccata verso {host}:{porta} ({motivo})', host=v.host, porta=v.porta, motivo=v.motivo))
-
-    finestra = {"aperta": None}
-
-    def apri_impostazioni():
-        # Non modale: con le impostazioni aperte la barra resta usabile (Invia/Scarta, microfono).
-        if finestra["aperta"] is not None:
-            finestra["aperta"].raise_()
-            finestra["aperta"].activateWindow()
-            return
-        f = FinestraImpostazioni(barra.impostazioni, barra)
-        f.salvate.connect(barra.applica)
-        f.salvate.connect(controllore.avvia)
-        f.salvate.connect(lambda nuove: chiedi_riavvio_se_cambia_lingua(nuove, barra, app))
-        f.finished.connect(lambda _: finestra.update(aperta=None))
-        finestra["aperta"] = f
-        f.setModal(False)
-        f.setWindowModality(Qt.WindowModality.NonModal)
-        f.show()
-
-    barra.apri_impostazioni.connect(apri_impostazioni)
-    barra.lingue_scelte.connect(controllore.imposta_lingue)
-    barra.lingue_scelte.connect(lambda *_: imp_mod.salva(barra.impostazioni))
-    barra.voce_diretta_scelta.connect(controllore.imposta_voce_diretta)
-    barra.voce_diretta_scelta.connect(lambda *_: imp_mod.salva(barra.impostazioni))
-    barra.sottofondo_scelto.connect(controllore.imposta_sottofondo)
-    barra.sottofondo_scelto.connect(lambda *_: imp_mod.salva(barra.impostazioni))
-    barra.muto_scelto.connect(controllore.imposta_muto)
-    barra.muto_scelto.connect(lambda *_: imp_mod.salva(barra.impostazioni))
-    barra.resoconto_scelto.connect(controllore.imposta_resoconto)
-    barra.resoconto_scelto.connect(lambda *_: imp_mod.salva(barra.impostazioni))
-    barra.comandi_cambiati.connect(lambda: imp_mod.salva(barra.impostazioni))
+    app_barra = AppBarra(app, ponte, controllore, imp)
+    barra = app_barra.barra
     schermo = app.primaryScreen().availableGeometry()
     barra.adjustSize()
     barra.move(schermo.center().x() - barra.width() // 2, schermo.bottom() - barra.height() - 40)

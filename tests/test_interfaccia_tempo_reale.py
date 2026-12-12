@@ -2182,7 +2182,7 @@ class TestMutoRicordato(ProvaFinestra):
     def test_all_avvio_il_muto_salvato_vale_prima_dell_audio(self):
         sorgente = (Path(__file__).resolve().parents[1] / "voice_bridge.py").read_text(encoding="utf-8")
         self.assertLess(sorgente.index("controllore.imposta_muto(imp.muto)"), sorgente.index("controllore.avvia(imp)"))
-        self.assertIn("barra.muto_scelto.connect(lambda *_: imp_mod.salva(barra.impostazioni))", sorgente)
+        self.assertIn("(barra.muto_scelto, c.imposta_muto)", sorgente)   # e salvato: tests/test_lingua_riavvio.py
 
     def test_aggiornamento_da_versione_senza_muto_con_diretta_riparte_muta(self):
         """Prova della 1.11.90: la 1.11.0 chiusa col Muto non lo salvava e la 1.12 ripartiva smutata."""
