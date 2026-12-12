@@ -104,20 +104,59 @@ class SceltaMotori:
     avviso: str = ""
 
 
+# Memoria video occupata (GB, misure indicative con il contesto di Ollama fisso a 4096: vedi traduzione_motori).
+# Prima della 1.12 Ollama sceglieva da solo un contesto enorme sulle schede grandi: 14,5-15,8 GB su una 3090.
+# Whisper in float16 (pesi + memoria di lavoro), qwen3 Q4_K_M di Ollama (pesi + contesto da 4096).
+VIDEO_WHISPER = {"tiny": 0.2, "base": 0.3, "small": 0.5, "medium": 1.8, "large-v3-turbo": 1.8, "turbo": 1.8,
+                 "large-v3": 3.2, "large-v2": 3.2}
+VIDEO_OLLAMA = {"qwen3:0.6b": 0.8, "qwen3:1.7b": 1.6, "qwen3:4b": 3.0, "qwen3:8b": 5.6, "qwen3:14b": 9.5}
+MARGINE_VIDEO_GB = 0.5   # schermo, browser e la call stessa usano un po' di memoria video
+
+
+def memoria_video_necessaria(modello_whisper: str, whisper_su_gpu: bool, modello_ollama: str,
+                             ollama_locale: bool = True) -> float:
+    """GB di memoria video che servono a Whisper (se è sulla scheda) e al modello Ollama (sempre sulla scheda, se
+    c'è: Ollama la usa da solo)."""
+    totale = VIDEO_WHISPER.get(modello_whisper, 1.8) if whisper_su_gpu else 0.0
+    if ollama_locale:
+        totale += VIDEO_OLLAMA.get(modello_ollama.lower(), 5.6)
+    return totale
+
+
+def avviso_memoria_video(imp, pc: ProfiloPC) -> str:
+    """Una frase se i modelli scelti non stanno nella scheda video di QUESTO PC (per esempio impostazioni copiate da
+    un PC con una scheda più grande): la traduzione finirebbe in parte sul processore e diventerebbe lenta."""
+    if not pc.gpu or pc.vram_gb <= 0:
+        return ""
+    locale = getattr(imp, "motore_traduzione", "ollama") == "ollama"
+    serve = memoria_video_necessaria(imp.modello_whisper, imp.whisper_su_gpu, imp.modello_ollama, locale)
+    if serve + MARGINE_VIDEO_GB <= pc.vram_gb:
+        return ""
+    consiglio = scegli_motori(pc)
+    gb = lambda v: f"{v:.1f}".rstrip("0").rstrip(".").replace(".", ",")  # noqa: E731 - 7,4 / 6
+    modelli = f"Whisper {imp.modello_whisper}" + (f", {imp.modello_ollama}" if locale else "")
+    return (f"I modelli scelti ({modelli}) chiedono circa {gb(serve)} GB di memoria video, ma la {pc.gpu} ne ha "
+            f"{gb(pc.vram_gb)}: le frasi arriveranno più lente. Per questo PC conviene Whisper "
+            f"{consiglio.modello_whisper} e {consiglio.modello_ollama} (Impostazioni).")
+
+
 def scegli_motori(pc: ProfiloPC) -> SceltaMotori:
     """Whisper e Ollama condividono la scheda video: large-v3-turbo occupa ~2 GB, qwen3:8b ~6 GB, qwen3:4b ~3,5 GB.
     Sotto 4 GB di memoria video la GPU non basta per tutti e due e si resta su CPU."""
     if pc.gpu and pc.vram_gb >= 10:
         return SceltaMotori("large-v3-turbo", True, "qwen3:8b",
                             f"{pc.gpu} con {pc.vram_gb:g} GB: riconoscimento preciso e traduzione col modello 8B, "
-                            "tutto sulla scheda video.")
+                            "tutto sulla scheda video (circa 7,5 GB occupati).")
     if pc.gpu and pc.vram_gb >= 6:
         return SceltaMotori("large-v3-turbo", True, "qwen3:4b",
                             f"{pc.gpu} con {pc.vram_gb:g} GB: riconoscimento preciso sulla scheda video e modello di "
-                            "traduzione 4B, che ci sta accanto.")
+                            "traduzione 4B, che ci sta accanto (circa 5 GB occupati). Il modello 8B traduce un po' "
+                            "meglio ma qui non ci starebbe insieme a Whisper.")
     if pc.gpu and pc.vram_gb >= 4:
         return SceltaMotori("small", True, "qwen3:4b",
-                            f"{pc.gpu} con {pc.vram_gb:g} GB: Whisper small e modello 4B per stare nella memoria video.")
+                            f"{pc.gpu} con {pc.vram_gb:g} GB: Whisper small e modello 4B per stare nella memoria video "
+                            "(circa 3,5 GB occupati).",
+                            "Con poca memoria video il riconoscimento è un po' meno preciso dei PC più grandi.")
     if pc.ram_gb >= 16:
         return SceltaMotori("small", False, "qwen3:4b",
                             "Nessuna scheda NVIDIA: Whisper small e modello 4B sul processore.",

@@ -317,6 +317,17 @@ def _senza_ragionamento(modello: str, istruzioni: str) -> str:
 # Quanto Ollama tiene il modello in memoria dopo l'ultima richiesta. Il primo caricamento di qwen3:8b costa
 # ~15-20 s: senza precarico e con un keep_alive corto, lo paga la prima frase della call.
 KEEP_ALIVE_OLLAMA = "2h"
+# Contesto di Ollama FISSO. Senza, Ollama recente lo sceglie in base alla scheda video: su una 3090 da 24 GB un
+# contesto enorme che occupava circa 8 GB in più (in tutto 14,5-15,8 GB), e su un PC più piccolo un altro valore,
+# quindi un comportamento diverso da PC a PC. Le richieste di Call Bridge (istruzioni, esempi, contesto, frase)
+# stanno sotto i 1.500 token: 4096 basta e avanza; con un glossario molto lungo si passa a 8192. Deve essere lo
+# stesso in precarico e traduzione, altrimenti Ollama ricarica il modello alla prima frase.
+CONTESTO_OLLAMA = 4096
+CONTESTO_OLLAMA_LUNGO = 8192
+
+
+def contesto_ollama(termini: str) -> int:
+    return CONTESTO_OLLAMA_LUNGO if len(termini or "") > 4000 else CONTESTO_OLLAMA
 
 
 class TraduttoreOllama:
@@ -325,11 +336,12 @@ class TraduttoreOllama:
     def __init__(self, modello: str = "qwen3:8b", indirizzo: str = "http://127.0.0.1:11434", termini: str = "",
                  timeout: float = 30.0):
         self.modello, self.indirizzo, self.termini, self.timeout = modello, indirizzo.rstrip("/"), termini, timeout
+        self.contesto = contesto_ollama(termini if isinstance(termini, str) else ", ".join(termini))
 
     def precarica(self, timeout: float = 120.0) -> bool:
         """Fa caricare il modello a Ollama adesso, all'avvio, invece che alla prima frase.
         Una richiesta /api/generate senza prompt carica il modello e risponde subito dopo, senza generare."""
-        corpo = {"model": self.modello, "keep_alive": KEEP_ALIVE_OLLAMA}
+        corpo = {"model": self.modello, "keep_alive": KEEP_ALIVE_OLLAMA, "options": {"num_ctx": self.contesto}}
         req = urllib.request.Request(f"{self.indirizzo}/api/generate", data=json.dumps(corpo).encode(),
                                      headers={"Content-Type": "application/json"})
         try:
@@ -355,7 +367,7 @@ class TraduttoreOllama:
             "think": False,
             "keep_alive": KEEP_ALIVE_OLLAMA,
             # Temperatura 0 e seme fisso: la stessa frase dà sempre la stessa traduzione (ripetibile, niente fantasia).
-            "options": {"temperature": 0, "seed": 42},
+            "options": {"temperature": 0, "seed": 42, "num_ctx": self.contesto},
         }
         req = urllib.request.Request(f"{self.indirizzo}/api/chat", data=json.dumps(corpo).encode(),
                                      headers={"Content-Type": "application/json"})

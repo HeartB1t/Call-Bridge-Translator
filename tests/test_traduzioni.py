@@ -291,3 +291,51 @@ class TestProfiliDiProva(unittest.TestCase):
                          (Impostazioni().motore_voce, True, ""))
         self.assertIs(collaudo.impostazioni_profilo("salvate", salvate), salvate)
         self.assertEqual(salvate.motore_voce, "clone_cloud", "le impostazioni salvate non cambiano")
+
+
+class TestMemoriaVideo(unittest.TestCase):
+    """Prova finale su un portatile con meno memoria video della 3090 (12 dic)."""
+
+    def test_contesto_ollama_fisso_in_precarico_e_traduzione(self):
+        import json
+        from unittest import mock
+        corpi = []
+
+        class Risposta:
+            def __init__(self, req):
+                corpi.append(json.loads(req.data))
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_):
+                pass
+
+            def read(self, *_):
+                return b""
+
+            def __iter__(self):
+                return iter([b'{"message": {"content": "ciao"}}'])
+
+        t = TraduttoreOllama("qwen3:8b", termini="EDR, SIEM")
+        with mock.patch("urllib.request.urlopen", lambda req, timeout=None: Risposta(req)):
+            t.precarica()
+            list(t.traduci_stream("hello", "en", "it"))
+        self.assertEqual([c["options"]["num_ctx"] for c in corpi], [4096, 4096])
+        self.assertEqual(TraduttoreOllama("qwen3:8b", termini="x" * 5000).contesto, 8192)
+
+    def test_avviso_se_i_modelli_non_stanno_nella_scheda(self):
+        from vb.configurazione_iniziale import ProfiloPC, avviso_memoria_video, scegli_motori
+        from vb.impostazioni import Impostazioni
+        imp = Impostazioni(modello_whisper="large-v3-turbo", whisper_su_gpu=True, modello_ollama="qwen3:8b")
+        self.assertEqual(avviso_memoria_video(imp, ProfiloPC("RTX 3090", 24.0, 32)), "")
+        avviso = avviso_memoria_video(imp, ProfiloPC("RTX 3050 Laptop", 6.0, 16))
+        self.assertIn("ne ha 6", avviso)
+        self.assertIn("qwen3:4b", avviso)
+        self.assertEqual(avviso_memoria_video(imp, ProfiloPC("", 0, 16)), "", "senza NVIDIA niente avviso")
+        # la scelta della configurazione iniziale sta sempre nella scheda che l'ha scelta
+        for gb in (4, 6, 8, 10, 12, 16, 24):
+            scelta = scegli_motori(ProfiloPC("GPU", float(gb), 16))
+            s = Impostazioni(modello_whisper=scelta.modello_whisper, whisper_su_gpu=scelta.whisper_su_gpu,
+                             modello_ollama=scelta.modello_ollama)
+            self.assertEqual(avviso_memoria_video(s, ProfiloPC("GPU", float(gb), 16)), "", gb)

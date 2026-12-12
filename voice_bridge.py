@@ -156,6 +156,10 @@ class Controllore(QObject):
             avvisi_importanti = list(imp_mod.avvisi_caricamento())
             avvisi_audio = getattr(audio, "avvisi", [])
             avvisi_importanti += avvisi_audio if isinstance(avvisi_audio, list) else []
+            avviso_video = _avviso_memoria_video(imp)
+            if avviso_video:
+                log.warning("memoria video insufficiente per i modelli scelti")
+                avvisi_importanti.append(avviso_video)
             if virtuale:
                 from vb.dispositivi_predefiniti import avviso_cavo_predefinito
                 avviso = avviso_cavo_predefinito(virtuale)
@@ -336,6 +340,23 @@ class Controllore(QObject):
                 except Exception:  # noqa: BLE001 - le altre parti vanno chiuse lo stesso
                     log.warning("catena: chiusura di %s non riuscita", nome, exc_info=True)
         self.pipeline = self.audio = self.tasto = None
+
+
+_PC = None
+
+
+def _avviso_memoria_video(imp) -> str:
+    """Modelli troppo grandi per la scheda video di questo PC? (Una lettura di nvidia-smi per processo.)"""
+    global _PC
+    try:
+        from vb.configurazione_iniziale import avviso_memoria_video, rileva_pc
+        if _PC is None:
+            _PC = rileva_pc()
+            log.info("scheda video: %s, %.1f GB", _PC.gpu or "nessuna NVIDIA", _PC.vram_gb)
+        return avviso_memoria_video(imp, _PC)
+    except Exception:  # noqa: BLE001 - è solo un consiglio
+        log.debug("controllo della memoria video non riuscito", exc_info=True)
+        return ""
 
 
 def _com_per_questo_thread() -> None:

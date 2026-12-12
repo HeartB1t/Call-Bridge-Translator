@@ -277,7 +277,8 @@ class TestModelliOllama(unittest.TestCase):
         self.addCleanup(server.shutdown)
         t = TraduttoreOllama("qwen3:8b", f"http://127.0.0.1:{server.server_address[1]}")
         self.assertTrue(t.precarica())
-        self.assertEqual(ricevute, [("/api/generate", {"model": "qwen3:8b", "keep_alive": KEEP_ALIVE_OLLAMA})])
+        self.assertEqual(ricevute, [("/api/generate", {"model": "qwen3:8b", "keep_alive": KEEP_ALIVE_OLLAMA,
+                                                       "options": {"num_ctx": 4096}})])
 
     def test_precarico_con_ollama_spento(self):
         import socket
