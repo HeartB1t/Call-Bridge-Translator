@@ -40,6 +40,10 @@ Leiste, erklärt über die Schaltfläche (i).
   enthält Zustände und Fehler, nie das Gesagte.
 - Heruntergeladene Modelle, Stimmen und Installationsprogramme werden über festgelegte SHA-256-Fingerabdrücke oder
   digitale Signaturen geprüft.
+- **Internet-Sperre** (optional, im Setup oder unter Einstellungen › Datenschutz). Wenn Sie sie einschalten, lässt
+  Windows Call Bridge nicht mehr ins Internet, und alles bleibt auf dem PC. Cloud-Stimme, Cloud-Übersetzung und die
+  Suche nach Updates funktionieren dann nicht. Schalten Sie sie am besten erst ein, wenn die Installation und die
+  ersten Tests fertig sind. Ausgeschaltet wird sie an derselben Stelle; Windows fragt nach Administratorrechten.
 
 ## Sprachen
 
@@ -57,7 +61,10 @@ markiert: Sätze prüfen, besonders Wochentage, Zahlen und Daten.
 - Eine NVIDIA-Grafikkarte wird empfohlen (etwa 1 s pro Satz). Ohne läuft es auf dem Prozessor, langsamer (etwa
   2-4 s pro Satz).
 - Kopfhörer (über Lautsprecher würde die Übersetzung in den Anruf zurücklaufen).
-- Internetverbindung nur während der Installation.
+- Speicherplatz: etwa 6 GB ohne NVIDIA-Karte, 8-9 GB mit einer Karte mit 4-8 GB, 12 GB mit einer Karte ab 10 GB.
+  Das Setup zeigt es vor dem Download an.
+- Internetverbindung nur während der Installation: Es werden 5-10 GB heruntergeladen, etwa 15-30 Minuten bei
+  50 Mbit/s.
 
 ## Installation
 

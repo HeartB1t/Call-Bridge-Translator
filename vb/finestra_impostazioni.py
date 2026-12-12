@@ -894,7 +894,13 @@ class FinestraImpostazioni(QDialog):
         self.pulsante_resoconti = QPushButton(_t("Apri cartella resoconti"))
         self.pulsante_resoconti.clicked.connect(self._apri_resoconti)
 
+        # Le trascrizioni stavano in Privacy (1.12.1: lì serviva posto per il Blocco di Internet).
+        self.salva_trascrizioni = Casella(_t("Salva le trascrizioni delle chiamate"), self._imp.salva_trascrizioni)
         pagina = _Pagina()
+        pagina.intera(self.salva_trascrizioni)
+        pagina.nota(_t("Spento di default. Se lo attivi, le trovi in %APPDATA%\\CallBridge\\trascrizioni; "
+                    "nel log non finisce mai il contenuto delle frasi."), sotto="casella")
+        pagina.stacco()
         pagina.intera(self.resoconto_call)
         pagina.nota(_t("Spento di default: dentro c'è tutto quello che si è detto. Un file Markdown per call, con l'ora "
                     "di ogni frase, chi l'ha detta (tu o loro), l'originale e la traduzione."), sotto="casella")
@@ -916,33 +922,31 @@ class FinestraImpostazioni(QDialog):
         self.verifica_cifre = Casella(_t("Blocca le frasi in cui numeri, date o orari non coincidono"), self._imp.verifica_cifre)
         self.conferma_cifre_capite = Casella(_t("Fammi confermare le cifre capite prima di dirle"),
                                              self._imp.conferma_cifre_capite)
-        self.salva_trascrizioni = Casella(_t("Salva le trascrizioni delle chiamate"), self._imp.salva_trascrizioni)
         self.nascondi_in_condivisione = Casella(_t("Nascondi la barra nelle condivisioni e registrazioni dello schermo"),
                                                 self._imp.nascondi_in_condivisione)
 
+        # Spazi di 5 px invece di 8: dalla 1.12.1 qui c'è anche il Blocco di Internet e la scheda non deve scorrere.
         pagina = _Pagina()
         pagina.intera(self.solo_locale)
         pagina.nota(_t("Attivo di default. Spegnilo solo per chiamate personali o con un servizio approvato dall'azienda."),
                     sotto="casella")
         self.avviso_cloud_privacy = self._nota_cloud(pagina, sotto="casella")
-        pagina.stacco()
+        pagina.stacco(5)
         pagina.intera(self.maschera_dati_sensibili)
         self.aiuto_maschera = pagina.nota("", sotto="casella")
-        pagina.stacco()
+        pagina.stacco(5)
         pagina.intera(self.verifica_cifre)
         pagina.nota(_t("La frase resta ferma sulla barra finché non scegli Invia o Scarta."), sotto="casella")
-        pagina.stacco()
+        pagina.stacco(5)
         pagina.intera(self.conferma_cifre_capite)
         pagina.nota(_t("Se Whisper sente male un numero, la traduzione lo ripete giusto e nessun controllo se ne accorge. "
                     "Con questa opzione ogni frase con cifre ti mostra cosa ha capito e aspetta Invia."), sotto="casella")
-        pagina.stacco()
-        pagina.intera(self.salva_trascrizioni)
-        pagina.nota(_t("Spento di default. Se lo attivi, le trovi in %APPDATA%\\CallBridge\\trascrizioni; "
-                    "nel log non finisce mai il contenuto delle frasi."), sotto="casella")
-        pagina.stacco()
+        pagina.stacco(5)
         pagina.intera(self.nascondi_in_condivisione)
         pagina.nota(_t("Tu la vedi, chi guarda il tuo schermo condiviso no: sulla barra passano frasi e dati della call."),
                     sotto="casella")
+        pagina.stacco(5)
+        self._riga_firewall(pagina)
         self.pulsante_aggiornamenti = QPushButton(_t("Controlla aggiornamenti"))
         self.pulsante_aggiornamenti.clicked.connect(self._controlla_aggiornamenti)
         self.pulsante_installa_aggiornamento = QPushButton(_t("Scarica e installa"))
@@ -962,6 +966,77 @@ class FinestraImpostazioni(QDialog):
         self._esito_aggiornamento.pronto.connect(self._aggiornamento_pronto)
         self._versione_nuova = None
         return pagina.chiudi()
+
+    # ---- blocco di Internet (regola del firewall di Windows, vb/regola_firewall.py)
+
+    def _riga_firewall(self, pagina) -> None:
+        self.pulsante_firewall = QPushButton(_t("Attiva il blocco"))
+        self.pulsante_firewall.clicked.connect(self._cambia_firewall)
+        self.stato_firewall = QLabel("")
+        self.stato_firewall.setObjectName("aiuto")
+        self.stato_firewall.setWordWrap(True)
+        riga = QWidget()
+        disposizione = QHBoxLayout(riga)
+        disposizione.setContentsMargins(0, 0, 0, 0)
+        disposizione.addWidget(self.pulsante_firewall)
+        disposizione.addWidget(self.stato_firewall, 1)
+        pagina.campo(_t("Blocco di Internet"), riga)
+        pagina.nota(_t("Se lo attivi, Call Bridge non può più collegarsi a Internet e tutto resta sul PC. Non "
+                    "funzionano la voce e la traduzione nel cloud né il controllo degli aggiornamenti. Consiglio: "
+                    "attivalo dopo aver finito le prime prove."), sotto="tutto")
+        self._firewall_attivo = None
+        self._esito_firewall = _EsitoAggiornamento(self)
+        self._esito_firewall.pronto.connect(self._firewall_pronto)
+        from vb import regola_firewall
+        if not regola_firewall.disponibile():
+            self.pulsante_firewall.setEnabled(False)
+            self.stato_firewall.setText(_t("Solo su Windows, con Call Bridge installato dal setup."))
+            return
+        self._lavoro_firewall("leggi", regola_firewall.presente, _t("Controllo…"))
+
+    def _lavoro_firewall(self, fase: str, lavoro, attesa: str) -> None:
+        esito = self._esito_firewall
+        self.pulsante_firewall.setEnabled(False)
+        self.stato_firewall.setText(attesa)
+
+        def corpo():
+            try:
+                risultato = lavoro()
+            except Exception:  # noqa: BLE001
+                risultato = None
+            try:
+                esito.pronto.emit(fase, risultato, "")
+            except RuntimeError:   # finestra chiusa
+                pass
+
+        threading.Thread(target=corpo, daemon=True, name=f"firewall-{fase}").start()
+
+    def _cambia_firewall(self) -> None:
+        from vb import regola_firewall
+        attiva = not self._firewall_attivo
+        self._lavoro_firewall("cambia", lambda: (regola_firewall.cambia(attiva), regola_firewall.presente()),
+                              _t("Windows ti chiede il permesso…"))
+
+    def _firewall_pronto(self, fase: str, risultato, _messaggio: str) -> None:
+        from vb import regola_firewall
+        if fase == "cambia":
+            codice, presente = risultato if risultato else (regola_firewall.ERRORE, None)
+        else:
+            codice, presente = regola_firewall.FATTO, risultato
+        self._firewall_attivo = presente
+        self.pulsante_firewall.setEnabled(presente is not None)
+        self.pulsante_firewall.setText(_t("Togli il blocco") if presente else _t("Attiva il blocco"))
+        if codice == regola_firewall.NEGATO:
+            testo = _t("Permesso non dato: non è cambiato niente.")
+        elif codice != regola_firewall.FATTO:
+            testo = _t("Non riuscito: i dettagli sono nel registro.")
+        elif presente is None:
+            testo = _t("Non riesco a leggere lo stato del firewall.")
+        elif presente:
+            testo = _t("Attivo: Call Bridge non esce su Internet.")
+        else:
+            testo = _t("Spento.")
+        self.stato_firewall.setText(testo)
 
     def _lancia_aggiornamento(self, fase: str, lavoro) -> None:
         esito = self._esito_aggiornamento

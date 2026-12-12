@@ -36,6 +36,10 @@ switches on the bar, explained by the (i) button.
 - Keys are stored in the Windows Credential Manager. Transcripts are off by default. The log contains states and
   errors, never what was said.
 - Downloaded models, voices and installers are checked against pinned SHA-256 fingerprints or digital signatures.
+- **Internet block** (optional, in the setup or in Settings › Privacy). If you turn it on, Windows no longer lets
+  Call Bridge connect to the Internet and everything stays on the PC. Cloud voice, cloud translation and the update
+  check stop working. Turn it on after you finish installing and the first tests. You turn it off from the same
+  place; Windows asks for administrator permission.
 
 ## Languages
 
@@ -52,7 +56,9 @@ in the language lists: check the sentences, especially days, numbers and dates.
 - An NVIDIA graphics card is recommended (about 1 s per sentence). Without one it works on the processor, slower
   (about 2-4 s per sentence).
 - Headphones (a loudspeaker would feed the translation back into the call).
-- An Internet connection during installation only.
+- Disk space: about 6 GB without an NVIDIA card, 8-9 GB with a 4-8 GB card, 12 GB with a card of 10 GB or more.
+  The setup tells you before downloading.
+- An Internet connection during installation only: it downloads 5-10 GB, about 15-30 minutes at 50 Mbit/s.
 
 ## Installation
 

@@ -58,7 +58,16 @@ VIAddVersionKey /LANG=1040 "LegalCopyright" "${NOME}"
 !define MUI_WELCOMEPAGE_TITLE "$(TITOLO_BENVENUTO)"
 !define MUI_WELCOMEPAGE_TEXT "$(TESTO_BENVENUTO)"
 Var Aggiornamento
+Var Vram           ; MiB della scheda NVIDIA (0 = nessuna)
+Var SpazioGB       ; spazio su disco previsto, GB
+Var ScaricoGB      ; da scaricare, GB
+Var Minuti         ; minuti di scaricamento a 50 Mbit/s
+Var TestoSpazio
 !insertmacro MUI_PAGE_WELCOME
+; Pagina dei componenti: in alto quanto scarica e quanto spazio serve. Prima diceva «Spazio richiesto: 2,8 MB»
+; (solo i file del setup) e poi scaricava diversi GB: prova sul portatile del 12 dicembre.
+!define MUI_PAGE_CUSTOMFUNCTION_PRE PrimaDeiComponenti
+!define MUI_COMPONENTSPAGE_TEXT_TOP "$TestoSpazio"
 !insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
@@ -152,6 +161,76 @@ Function .onInit
   ${OrIf} ${FileExists} "$DESKTOP\${NOME}.lnk"
     !insertmacro SelectSection ${SecDesktop}
   ${EndIf}
+  StrCpy $Aggiornamento "0"
+  ${If} ${FileExists} "$APPDATA\CallBridge\impostazioni.json"
+  ${OrIf} ${FileExists} "$APPDATA\VoiceBridge\impostazioni.json"
+    StrCpy $Aggiornamento "1"
+  ${EndIf}
+  ; Chi aggiorna e aveva il blocco di Internet lo ritrova scelto: installa_dipendenze.ps1 lo toglie per gli
+  ; scaricamenti e il setup lo rimette alla fine solo se la casella è spuntata. Leggere non chiede permessi.
+  ${If} $Aggiornamento == "1"
+    Call TrovaPowerShell
+    nsExec::ExecToStack '"$PowerShell" -NoProfile -NonInteractive -WindowStyle Hidden -Command "foreach ($$n in @($\'Call Bridge - blocco uscita non locale$\', $\'VoiceBridge - blocco uscita non locale$\')) { if (Get-NetFirewallRule -DisplayName $$n -ErrorAction SilentlyContinue) { exit 10 } }; exit 11"'
+    Pop $0
+    Pop $1
+    ${If} $0 == "10"
+      !insertmacro SelectSection ${SecFirewall}
+    ${EndIf}
+  ${EndIf}
+  Call LeggiSchedaVideo
+FunctionEnd
+
+; Memoria della scheda NVIDIA, per stimare cosa scaricherà la configurazione guidata (gli stessi gradini di
+; scegli_motori in vb/configurazione_iniziale.py). Setup a 32 bit: nvidia-smi sta in Sysnative.
+Function LeggiSchedaVideo
+  StrCpy $Vram 0
+  StrCpy $0 "$WINDIR\Sysnative\nvidia-smi.exe"
+  ${IfNot} ${FileExists} "$0"
+    StrCpy $0 "$WINDIR\System32\nvidia-smi.exe"
+  ${EndIf}
+  ${If} ${FileExists} "$0"
+    nsExec::ExecToStack '"$0" --query-gpu=memory.total --format=csv,noheader,nounits'
+    Pop $1
+    Pop $2
+    ${If} $1 == "0"
+      IntOp $Vram $2 + 0
+    ${EndIf}
+  ${EndIf}
+FunctionEnd
+
+; MB su disco: Python e librerie 1000, CUDA 1500 (solo NVIDIA), Ollama 2000, voci 150, Whisper (turbo 1600,
+; small 500), traduzione (8B 5200, 4B 2500, 1.7B 1400). Si scarica circa l'80 % (le librerie sono compresse).
+Function PrimaDeiComponenti
+  ${If} $Aggiornamento == "1"
+    SectionSetSize ${SecBase} 307200
+    SectionSetSize ${SecOllama} 0
+    StrCpy $TestoSpazio "$(TESTO_SPAZIO_AGGIORNAMENTO)"
+    Return
+  ${EndIf}
+  ${If} $Vram >= 10240
+    StrCpy $0 9450
+  ${ElseIf} $Vram >= 6144
+    StrCpy $0 6750
+  ${ElseIf} $Vram >= 3994
+    StrCpy $0 5650
+  ${ElseIf} $Vram >= 2560
+    StrCpy $0 4550
+  ${Else}
+    StrCpy $0 4150
+  ${EndIf}
+  IntOp $1 $0 * 1024
+  SectionSetSize ${SecBase} $1
+  SectionSetSize ${SecOllama} 2048000
+  IntOp $0 $0 + 2000
+  IntOp $SpazioGB $0 + 512
+  IntOp $SpazioGB $SpazioGB / 1024
+  IntOp $1 $0 * 8
+  IntOp $1 $1 / 10
+  IntOp $ScaricoGB $1 + 512
+  IntOp $ScaricoGB $ScaricoGB / 1024
+  IntOp $Minuti $1 / 360
+  IntOp $Minuti $Minuti + 1
+  StrCpy $TestoSpazio "$(TESTO_SPAZIO)"
 FunctionEnd
 
 ; Il setup (NSIS) è a 32 bit: «powershell.exe» sarebbe quello a 32 bit e Windows gli nasconde System32 (lo

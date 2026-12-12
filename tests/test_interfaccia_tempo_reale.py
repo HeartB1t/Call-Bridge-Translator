@@ -1185,7 +1185,7 @@ class TestRegoleImpostazioni(ProvaFinestra):
 
     def test_la_casella_si_spunta_anche_cliccando_sul_testo(self):
         f = self.apri()
-        f.tab.setCurrentIndex(4)
+        f.tab.setCurrentIndex(7)
         f.show()
         self.app.processEvents()
         casella = f.salva_trascrizioni

@@ -33,10 +33,10 @@ TESTI_SETUP = {
     "CHIUDO_BARRA": "Chiudo Call Bridge se è aperto…",
     "CARTELLA_NON_SPOSTATA": "Non riesco a spostare $VecchiaCartella: installo lì (funziona lo stesso).",
     "CARTELLA_SPOSTATA": "Cartella del programma spostata in $INSTDIR.",
-    "SEZ_BASE": "Call Bridge (obbligatorio)",
-    "SEZ_OLLAMA": "Ollama (traduzione sul tuo PC), se non c'è già",
+    "SEZ_BASE": "Call Bridge",
+    "SEZ_OLLAMA": "Ollama",
     "SEZ_DESKTOP": "Icona sul desktop",
-    "SEZ_FIREWALL": "Regola del firewall: Call Bridge parla solo con questo PC (chiede l'amministratore)",
+    "SEZ_FIREWALL": "Blocco di Internet",
     "INSTALLO_COMPONENTI": "Installo Python, librerie e Ollama (qualche minuto, l'avanzamento è qui sotto)…",
     "COMPONENTI_NON_FINITI": "L'installazione dei componenti non è finita (codice $1).$\\r$\\nRegistro: "
                              "%LOCALAPPDATA%\\CallBridge\\installazione.log (o VoiceBridge, se c'era)$\\r$\\nPuoi "
@@ -46,11 +46,17 @@ TESTI_SETUP = {
     "CONFIGURAZIONE_GUIDATA": "Configurazione guidata…",
     "REGOLA_FIREWALL": "Regola del firewall…",
     "DESC_BASE": "Programma, Python privato e librerie (scaricati e verificati durante l'installazione).",
-    "DESC_OLLAMA": "Ollama fa la traduzione sul tuo PC. Si scarica dal sito ufficiale e si installa solo con la "
-                   "firma digitale di Ollama.",
+    "DESC_OLLAMA": "Ollama fa la traduzione sul tuo PC, se non c'è già. Si scarica dal sito ufficiale e si "
+                   "installa solo con la firma digitale di Ollama.",
     "DESC_DESKTOP": "Collegamento a Call Bridge sul desktop.",
-    "DESC_FIREWALL": "Difesa in più: Windows blocca ogni connessione di Call Bridge verso Internet. Da togliere se "
-                     "userai servizi cloud.",
+    "DESC_FIREWALL": "Se lo attivi, Call Bridge non può più collegarsi a Internet e tutto resta sul PC. Non "
+                     "funzionano la voce e la traduzione nel cloud né il controllo degli aggiornamenti. Consiglio: "
+                     "attivalo dopo le prime prove, anche più tardi da Impostazioni, Privacy. Chiede il permesso "
+                     "di amministratore.",
+    "TESTO_SPAZIO": "Dopo questo passo il setup scarica circa $ScaricoGB GB (Python, librerie, Ollama, modelli e "
+                    "voci) e occupa circa $SpazioGB GB. Con una connessione da 50 Mbit/s ci vogliono circa "
+                    "$Minuti minuti.",
+    "TESTO_SPAZIO_AGGIORNAMENTO": "Aggiornamento: scarica solo quello che è cambiato, di solito pochi minuti.",
 }
 
 

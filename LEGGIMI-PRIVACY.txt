@@ -17,7 +17,9 @@ Cosa scarica durante l'installazione (siti ufficiali, controllati)
 
 Dopo l'installazione
   - "Solo locale" è acceso: audio e testo non lasciano il PC. Una guardia di rete dentro il programma blocca ogni
-    connessione verso Internet (anche le richieste DNS); facoltativa, una regola del firewall di Windows.
+    connessione verso Internet (anche le richieste DNS). Facoltativo, il «Blocco di Internet» (regola del firewall
+    di Windows, nel setup o in Impostazioni, Privacy): con il blocco attivo non funzionano voce e traduzione nel
+    cloud né il controllo degli aggiornamenti. Conviene attivarlo dopo le prime prove.
   - Nessun servizio cloud è attivo e nessuna chiave è presente. Claude (traduzione) ed ElevenLabs (voce clonata)
     si possono attivare solo togliendo "Solo locale" e inserendo la propria chiave, che va nel Gestore credenziali
     di Windows e mai nel file delle impostazioni.

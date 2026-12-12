@@ -1,5 +1,25 @@
 # Modifiche
 
+## 1.12.1 (in lavorazione): dalla prima installazione sul portatile
+
+### Schede video da 4 GB
+- Con 4 GB Whisper e il modello di traduzione 4B insieme non ci stavano: Ollama spostava una parte del modello sul
+  processore. Ora il modello 4B sta tutto sulla scheda video e Whisper small va sul processore. Da 2,5 a 3,9 GB:
+  modello 1.7B sulla scheda. La stima di memoria del 4B è corretta (3,4 GB), così l'avviso sulla barra è giusto.
+
+### Blocco di Internet spiegato, e si cambia dalle Impostazioni
+- Nel setup e nelle Impostazioni (scheda Privacy) è scritto chiaro cosa fa: Call Bridge non si collega più a
+  Internet e tutto resta sul PC, ma non funzionano voce e traduzione nel cloud né il controllo degli aggiornamenti.
+  Consiglio: attivarlo dopo le prime prove.
+- Nuovo pulsante in Impostazioni › Privacy per attivarlo o toglierlo dopo l'installazione (Windows chiede il
+  permesso di amministratore). Usa lo stesso script del setup.
+- Chi aggiorna e lo aveva attivo trova la casella già spuntata nel setup.
+
+### Setup
+- Nomi dei componenti corti: non sono più tagliati. Le spiegazioni restano nella descrizione accanto.
+- Prima di installare il setup dice quanto scarica, quanto spazio serve e quanto ci vuole, secondo la scheda video
+  (prima diceva 2,8 MB). README aggiornati con spazio su disco e Blocco di Internet.
+
 ## 1.12.0, 12 dicembre 2026: correzioni dalla prova 1.11.0, revisione di sicurezza, migliorie
 
 ### Interfaccia in 21 lingue (nuovo)

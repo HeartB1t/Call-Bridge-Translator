@@ -31,9 +31,9 @@ def usa_certificati_di_sistema() -> bool:
     return True
 
 
-FIREWALL = (_t("Il firewall di Windows blocca Call Bridge verso Internet (la regola «solo locale» che puoi scegliere "
-            "nel setup). Per scaricare o usare i servizi cloud va tolta: rilancia il setup senza la spunta sul "
-            "firewall (Windows ti chiede il permesso)."))
+FIREWALL = (_t("Il firewall di Windows blocca Call Bridge verso Internet (il «Blocco di Internet»). Per scaricare o "
+            "usare i servizi cloud va tolto: Impostazioni, Privacy, «Togli il blocco» (Windows ti chiede il "
+            "permesso)."))
 
 
 def spiega_errore(errore: BaseException) -> str:

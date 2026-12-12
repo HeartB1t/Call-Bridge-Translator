@@ -39,6 +39,11 @@ barre, expliqués par le bouton (i).
   désactivées par défaut. Le journal contient des états et des erreurs, jamais ce qui a été dit.
 - Les modèles, voix et installateurs téléchargés sont vérifiés par des empreintes SHA-256 fixées ou des signatures
   numériques.
+- **Blocage d'Internet** (facultatif, dans l'assistant d'installation ou dans Réglages › Confidentialité). Si vous
+  l'activez, Windows ne laisse plus Call Bridge se connecter à Internet et tout reste sur le PC. La voix et la
+  traduction cloud ne fonctionnent plus, ni la recherche de mises à jour. Mieux vaut l'activer après avoir terminé
+  l'installation et les premiers essais. Il se désactive au même endroit ; Windows demande l'autorisation
+  d'administrateur.
 
 ## Langues
 
@@ -56,7 +61,10 @@ vérifiez les phrases, surtout les jours, chiffres et dates.
 - Une carte graphique NVIDIA est recommandée (environ 1 s par phrase). Sans elle, cela fonctionne sur le
   processeur, plus lentement (environ 2 à 4 s par phrase).
 - Un casque (avec des haut-parleurs, la traduction repartirait dans l'appel).
-- Une connexion Internet uniquement pendant l'installation.
+- Espace disque : environ 6 GB sans carte NVIDIA, 8-9 GB avec une carte de 4-8 GB, 12 GB avec une carte de 10 GB
+  ou plus. L'installateur l'indique avant le téléchargement.
+- Une connexion Internet uniquement pendant l'installation : 5-10 GB à télécharger, environ 15-30 minutes à
+  50 Mbit/s.
 
 ## Installation
 
