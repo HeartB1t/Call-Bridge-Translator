@@ -274,8 +274,9 @@ class PipelineVoiceBridge:
         # Resoconto della call (vb.resoconto_call): vive nel processo, non nella catena, che riparte a ogni salvataggio.
         self.resoconto = resoconto
         self.vad = SegmentatoreVAD(
-            lambda a: self._q_loro.put(("finale", a)),
-            on_parziale=(lambda a: self._q_loro.put(("parziale", a))) if sottotitoli_parziali else None)
+            lambda a: (self._attivita(), self._q_loro.put(("finale", a))),
+            on_parziale=(lambda a: (self._attivita(), self._q_loro.put(("parziale", a))))
+            if sottotitoli_parziali else None)
         self._thread = [threading.Thread(target=f, daemon=True, name=f.__name__)
                         for f in (self._lavora_loro, self._lavora_mio, self._lavora_sintesi, self._lavora_riproduzione)]
         if self.voce_loro_attiva:
@@ -303,7 +304,17 @@ class PipelineVoiceBridge:
             self._consegna_frase_mia()
 
     # ---- push-to-talk ----
+    def _attivita(self) -> None:
+        """Qualcuno sta parlando: un riassunto del resoconto in corso si mette in pausa (Ollama serve la traduzione)."""
+        resoconto = self.resoconto
+        if resoconto is not None:
+            try:
+                resoconto.segnala_attivita()
+            except Exception:  # noqa: BLE001
+                pass
+
     def inizia_parlato(self) -> None:
+        self._attivita()
         self._consegna_frase_mia()     # la frase di prima stava ancora raccogliendo la coda: va consegnata così
         with self._lock:
             if self._registro:
