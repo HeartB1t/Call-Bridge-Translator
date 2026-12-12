@@ -19,8 +19,8 @@ TOLLERANZA_S = 120.0
 
 
 def _file() -> Path:
-    base = os.environ.get("LOCALAPPDATA") or str(Path.home() / ".local" / "share")
-    return Path(base) / "VoiceBridge" / "cavi_in_attesa.json"
+    from .migrazione_nome import cartella
+    return cartella("LOCALAPPDATA", Path.home() / ".local" / "share") / "cavi_in_attesa.json"
 
 
 def ora_avvio_sistema() -> float:

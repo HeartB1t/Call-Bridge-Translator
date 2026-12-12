@@ -10,7 +10,12 @@ $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"   # la barra di Invoke-WebRequest rallenta lo scaricamento di 10 volte
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 -bor [Net.SecurityProtocolType]::Tls13
 
-$Registro = Join-Path $env:LOCALAPPDATA "VoiceBridge\installazione.log"
+# Dalla 1.11 «CallBridge». Se c'è ancora la cartella di prima (la sposta l'app al primo avvio), si scrive lì,
+# così il registro resta uno solo e passa intero nella cartella nuova.
+$Registro = Join-Path $env:LOCALAPPDATA "CallBridge\installazione.log"
+if (-not (Test-Path (Join-Path $env:LOCALAPPDATA "CallBridge")) -and (Test-Path (Join-Path $env:LOCALAPPDATA "VoiceBridge"))) {
+    $Registro = Join-Path $env:LOCALAPPDATA "VoiceBridge\installazione.log"
+}
 New-Item -ItemType Directory -Force -Path (Split-Path $Registro) | Out-Null
 
 # Il setup legge l'uscita di questo script e la mostra nel suo riquadro «Dettagli»: lì le lettere accentate
@@ -119,10 +124,18 @@ function Avvia-E-Aspetta([string]$File, [string[]]$Argomenti = @(), [string]$Car
 # Una regola lasciata da un'installazione precedente blocca pip e gli scaricamenti (prova della 1.7.9 e 1.7.10:
 # «WinError 10051 rete non raggiungibile» e CUDA non installato). Il controllo che c'era nel .nsi non partiva:
 # ora è qui, primo passo, con una riga nel registro per ogni esito.
-$NomeRegolaFirewall = "VoiceBridge - blocco uscita non locale"
+$NomeRegolaFirewall = "Call Bridge - blocco uscita non locale"
+$NomeRegolaFirewallVecchio = "VoiceBridge - blocco uscita non locale"   # fino alla 1.10
 
 function Regola-Firewall-Presente {
-    # $true / $false; $null se non si riesce a saperlo.
+    # $true / $false; $null se non si riesce a saperlo. Conta anche la regola col nome di prima della 1.11.
+    $Esiti = @(Regola-Con-Nome $NomeRegolaFirewall; Regola-Con-Nome $NomeRegolaFirewallVecchio)
+    if ($Esiti -contains $true) { return $true }
+    if ($Esiti -contains $null) { return $null }
+    return $false
+}
+
+function Regola-Con-Nome([string]$NomeRegolaFirewall) {
     try {
         $Regole = Get-NetFirewallRule -DisplayName $NomeRegolaFirewall -ErrorAction Stop
         return [bool]$Regole

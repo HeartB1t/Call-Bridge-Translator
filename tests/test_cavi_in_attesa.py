@@ -9,7 +9,7 @@ class TestCaviInAttesa(unittest.TestCase):
     def setUp(self):
         self.cartella = tempfile.TemporaryDirectory()
         self.addCleanup(self.cartella.cleanup)
-        self.file = Path(self.cartella.name) / "VoiceBridge" / "cavi_in_attesa.json"
+        self.file = Path(self.cartella.name) / "CallBridge" / "cavi_in_attesa.json"
 
     def test_resta_riaprendo_la_configurazione(self):
         c.segna("hificable", self.file, 1000.0)

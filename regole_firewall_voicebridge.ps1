@@ -14,7 +14,10 @@ param(
     [string]$Python = (Join-Path $PSScriptRoot ".venv\Scripts\python.exe")
 )
 
-$Nome = "VoiceBridge - blocco uscita non locale"
+$Nome = "Call Bridge - blocco uscita non locale"
+# Fino alla 1.10 la regola si chiamava così: si toglie sempre anche questa, e Stato la mostra.
+$NomeVecchio = "VoiceBridge - blocco uscita non locale"
+$Nomi = @($Nome, $NomeVecchio)
 $NonLoopback = @(
     "0.0.0.0-126.255.255.255", "128.0.0.0-255.255.255.255",
     "::", "::2-ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff"
@@ -24,7 +27,7 @@ switch ($Modalita) {
     "Locale" {
         if (-not (Test-Path $Python)) { throw "python.exe non trovato: $Python (crea prima il venv)" }
         $Reale = (Get-Item $Python).FullName
-        Get-NetFirewallRule -DisplayName $Nome -ErrorAction SilentlyContinue | Remove-NetFirewallRule
+        foreach ($N in $Nomi) { Get-NetFirewallRule -DisplayName $N -ErrorAction SilentlyContinue | Remove-NetFirewallRule }
         # Il python.exe del venv è un launcher: blocchiamo anche l'interprete base che esegue davvero il codice.
         $Base = & $Reale -c "import sys; print(sys._base_executable)"
         # E pythonw.exe accanto a ciascuno: è quello con cui girano la barra e la configurazione. Prima della
@@ -42,11 +45,11 @@ switch ($Modalita) {
         Write-Host "Ricorda: anche l'interprete base è bloccato per tutti i progetti Python che lo usano."
     }
     "Rimuovi" {
-        Get-NetFirewallRule -DisplayName $Nome -ErrorAction SilentlyContinue | Remove-NetFirewallRule
+        foreach ($N in $Nomi) { Get-NetFirewallRule -DisplayName $N -ErrorAction SilentlyContinue | Remove-NetFirewallRule }
         Write-Host "Regola rimossa."
     }
     "Stato" {
-        $Regole = Get-NetFirewallRule -DisplayName $Nome -ErrorAction SilentlyContinue
+        $Regole = foreach ($N in $Nomi) { Get-NetFirewallRule -DisplayName $N -ErrorAction SilentlyContinue }
         if ($Regole) {
             $Regole | ForEach-Object { ($_ | Get-NetFirewallApplicationFilter).Program }
         } else { Write-Host "Nessuna regola attiva." }
