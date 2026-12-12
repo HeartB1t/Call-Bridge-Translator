@@ -294,7 +294,10 @@ def supportata() -> bool:
         return False
     try:
         import comtypes
-        comtypes.CoInitialize()
+        try:
+            comtypes.CoInitialize()
+        except OSError:
+            pass   # COM già inizializzato in questo thread con un altro modello: va bene lo stesso
         _ClientWindows(os.getpid(), 48000).chiudi()
         return True
     except Exception as e:  # noqa: BLE001
