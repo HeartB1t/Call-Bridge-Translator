@@ -9,7 +9,7 @@
     4. Ollama, se manca (firma «Ollama» verificata), installato in modo silenzioso per questo utente.
 
   Il resto (cavi, microfono, cuffie, modelli, voci) lo fa la configurazione guidata, che il setup apre subito dopo.
-  Registro: %LOCALAPPDATA%\VoiceBridge\installazione.log
+  Registro: %LOCALAPPDATA%\CallBridge\installazione.log
 #>
 param(
     [string]$Cartella = (Split-Path -Parent $PSScriptRoot),
@@ -21,7 +21,7 @@ param(
 
 $VersioniPython = @("3.12.10", "3.12.9", "3.12.8")
 $Python = Join-Path $Cartella "python\python.exe"
-$Temporanea = Join-Path $env:TEMP ("voicebridge-setup-" + [guid]::NewGuid().ToString("N").Substring(0, 8))
+$Temporanea = Join-Path $env:TEMP ("callbridge-setup-" + [guid]::NewGuid().ToString("N").Substring(0, 8))
 New-Item -ItemType Directory -Force -Path $Temporanea | Out-Null
 
 try {

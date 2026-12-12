@@ -171,7 +171,7 @@ def _reali(nomi: list[str]) -> list[str]:
 class PropostaDispositivi:
     microfono: str = ""           # microfono vero
     cuffie: str = ""              # cuffie vere (dove senti la traduzione nell'interprete)
-    microfono_virtuale: str = ""  # primo cavo, capo di uscita: VoiceBridge ci parla dentro, la call lo usa come microfono
+    microfono_virtuale: str = ""  # primo cavo, capo di uscita: Call Bridge ci parla dentro, la call lo usa come microfono
     microfono_call: str = ""      # primo cavo, capo di registrazione: da scegliere in Zoom/Teams come microfono
     cattura_loro: str = ""        # secondo cavo, capo di registrazione: da qui arriva la call (interprete)
     altoparlante_call: str = ""   # secondo cavo, capo di uscita: da scegliere in Zoom/Teams come altoparlante

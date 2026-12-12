@@ -56,7 +56,7 @@ function Trova-Pacchetti($C) {
 }
 $Firmatario = "^CN=(`"?)(VB-Audio|BUREL VINCENT|Vincent Burel)"
 $FirmatarioCatalogo = "^CN=Microsoft Windows Hardware Compatibility Publisher,|$Firmatario"
-$Lavoro = Join-Path $env:TEMP ("voicebridge-" + $Componente + "-" + [guid]::NewGuid().ToString("N").Substring(0, 8))
+$Lavoro = Join-Path $env:TEMP ("callbridge-" + $Componente + "-" + [guid]::NewGuid().ToString("N").Substring(0, 8))
 New-Item -ItemType Directory -Force -Path $Lavoro | Out-Null
 try {
     Scrivi "Installo $($C.Nome)…" "Cyan"

@@ -1,4 +1,4 @@
-VOICE BRIDGE - PRIVACY E SICUREZZA
+CALL BRIDGE - PRIVACY E SICUREZZA
 
 Cosa c'è nel setup
   Solo il programma (codice Python), il glossario di esempio, le frasi di prova sintetiche del controllo e gli
@@ -25,5 +25,5 @@ Dopo l'installazione
   - Il campione della propria voce, se lo si aggiunge, resta sul PC cifrato con DPAPI di Windows.
 
 Dove stanno i dati
-  Impostazioni, glossario, voci e modelli: %APPDATA%\VoiceBridge (restano se disinstalli; cancellali a mano).
-  Registro dell'installazione: %LOCALAPPDATA%\VoiceBridge\installazione.log
+  Impostazioni, glossario, voci e modelli: %APPDATA%\CallBridge (restano se disinstalli; cancellali a mano).
+  Registro dell'installazione: %LOCALAPPDATA%\CallBridge\installazione.log
