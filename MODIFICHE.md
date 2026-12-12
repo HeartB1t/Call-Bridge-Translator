@@ -15,6 +15,13 @@
 - Il collaudo scrive registrazioni e risultati in %LOCALAPPDATA%\CallBridge\collaudo, non nella cartella del
   programma.
 - Il registro del setup non dice più «si apre la configurazione guidata» quando si aggiorna.
+- Le tendine lunghe (100 lingue, voci, dispositivi) si aprivano a tutta altezza, tagliate e senza barra: ora
+  mostrano 12 righe con la barra di scorrimento.
+- Impostazioni si apre alta almeno 640 px (sul portatile era 350 e si vedevano 3-4 righe per scheda).
+- Voce ElevenLabs: scegliere la voce la attiva in «Voce in uscita». Se manca il consenso sul campione, sotto la
+  tendina una frase dice cosa spuntare, e la voce si attiva appena lo si spunta.
+- Chiave ElevenLabs senza il permesso «Text to Speech» (o chiave rifiutata): la barra lo dice con le parole giuste
+  e si resta sulla voce locale fino al riavvio, invece di riprovare e sbagliare a ogni frase.
 
 ## 1.12.1, 12 dicembre 2026: dalla prima installazione sul portatile
 

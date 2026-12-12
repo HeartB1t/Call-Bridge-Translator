@@ -819,7 +819,7 @@ class PipelineVoiceBridge:
             try:
                 self.eventi.stato("sintesi")
                 lingua = metrica.get("lingua", self.imp.lingua_interlocutore)
-                if self._riservata_per_la_voce_cloud(frase):
+                if self._riservata_per_la_voce_cloud(frase) or (self._voce_principale_ko and self.sintesi_riserva):
                     audio, sr = self.sintesi_riserva.sintetizza(frase, lingua)
                 else:
                     try:
@@ -828,7 +828,7 @@ class PipelineVoiceBridge:
                         if not self.sintesi_riserva:
                             raise
                         if not isinstance(e, VoceAssente):
-                            self.eventi.avviso(_t('Voce principale non disponibile ({name__}): uso la voce di riserva', name__=type(e).__name__))
+                            self._avvisa_voce_principale(e)
                         audio, sr = self.sintesi_riserva.sintetizza(frase, lingua)
                 self._q_audio.put((audio, sr, metrica))
             except VoceAssente:
@@ -838,6 +838,27 @@ class PipelineVoiceBridge:
             finally:
                 self._sintetizzo = False
             self._forse_pronto()
+
+    _voce_principale_ko = False
+
+    def _avvisa_voce_principale(self, e: Exception) -> None:
+        """Prova 1.12.1 sul portatile: la chiave ElevenLabs poteva leggere le voci ma non sintetizzarle («401
+        missing_permissions») e ogni frase diceva solo «ErroreElevenLabs». Ora si dice cosa fare; con la chiave
+        sbagliata o senza permesso non si riprova a ogni frase (tempo perso): si resta sulla voce di riserva."""
+        from .sintesi_vocale_motori import ErroreElevenLabs
+        if isinstance(e, ErroreElevenLabs) and e.tipo in ("permesso", "chiave", "id_chiave"):
+            self._voce_principale_ko = True
+            if e.tipo == "permesso":
+                testo = _t("La chiave ElevenLabs non ha il permesso «Text to Speech»: su elevenlabs.io, API Keys, modifica la chiave e attivalo, poi riavvia Call Bridge. Intanto parlo con la voce locale.")
+            else:
+                testo = _t("ElevenLabs rifiuta la chiave: inseriscila di nuovo in Impostazioni, Voce, poi riavvia Call Bridge. Intanto parlo con la voce locale.")
+            log.warning("voce ElevenLabs spenta fino al riavvio: %s", e)
+            self.eventi.errore(testo)
+            return
+        if isinstance(e, ErroreElevenLabs) and e.tipo == "limite":
+            self.eventi.avviso(_t("ElevenLabs: crediti finiti o troppe richieste. Per questa frase uso la voce locale."))
+            return
+        self.eventi.avviso(_t('Voce principale non disponibile ({name__}): uso la voce di riserva', name__=type(e).__name__))
 
     def _riservata_per_la_voce_cloud(self, frase: str) -> bool:
         """True se la frase va detta con la voce LOCALE invece che col clone cloud (revisione di sicurezza A1).

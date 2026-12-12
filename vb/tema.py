@@ -78,6 +78,19 @@ def prepara_applicazione(app) -> None:
         pass
 
 
+RIGHE_TENDINA = 12
+
+
+def tendina_scorrevole(tendina, righe: int = RIGHE_TENDINA):
+    """Una tendina lunga (100 lingue, voci, dispositivi) si apre con al massimo `righe` voci e una barra di
+    scorrimento. Prova 1.12.1 sul portatile (1536x864): l'elenco delle lingue occupava tutto lo schermo, tagliato
+    e senza barra. Serve anche «combobox-popup: 0» nel foglio di stile: Qt tiene la barra spenta in quel caso."""
+    from PySide6.QtCore import Qt
+    tendina.setMaxVisibleItems(righe)
+    tendina.view().setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+    return tendina
+
+
 def barra_titolo_scura(finestra) -> None:
     """Su Windows la barra del titolo nativa resta chiara anche con un tema scuro: la allinea."""
     if sys.platform != "win32":
@@ -134,6 +147,10 @@ QComboBox, QLineEdit {{
     selection-background-color: {ACCENTO}; selection-color: white;
 }}
 QLineEdit {{ padding-left: 8px; }}
+/* Elenco sotto la tendina con al massimo maxVisibleItems voci e barra di scorrimento. Senza, Fusion apre l'elenco
+   intero sopra la voce scelta: con 100 lingue occupava tutto lo schermo, tagliato e senza barra (prova 1.12.1 sul
+   portatile, schermo 1536x864). */
+QComboBox {{ combobox-popup: 0; }}
 QComboBox QLineEdit {{ background: transparent; border: none; padding: 0; min-height: 0; }}
 QComboBox:hover, QLineEdit:hover {{ border-color: #454B59; }}
 QComboBox:focus, QLineEdit:focus {{ border-color: {ACCENTO}; }}
@@ -160,8 +177,8 @@ QPushButton#primario {{ background: {ACCENTO}; border-color: {ACCENTO}; color: w
 QPushButton#primario:hover {{ background: #F0623A; border-color: #F0623A; }}
 QPushButton#primario:focus {{ border-color: white; }}
 
-QScrollBar:vertical {{ background: transparent; width: 8px; margin: 2px; }}
-QScrollBar::handle:vertical {{ background: #454B59; border-radius: 3px; min-height: 24px; }}
+QScrollBar:vertical {{ background: transparent; width: 10px; margin: 2px; }}
+QScrollBar::handle:vertical {{ background: #5A6170; border-radius: 3px; min-height: 24px; }}
 QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0; }}
 {STILE_SUGGERIMENTO}
 """

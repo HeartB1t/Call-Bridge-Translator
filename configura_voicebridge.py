@@ -39,7 +39,7 @@ from vb.configurazione_iniziale import (
 from vb.certificati import spiega_errore, usa_certificati_di_sistema
 from vb.traduzione_motori import MODELLO_SENZA_RAGIONAMENTO
 from vb.finestra_impostazioni import Casella, Tendina, dispositivi_audio, scelte_lingua_interfaccia
-from vb.tema import AMBRA, CARTA, DISATTIVO, FOGLIO_STILE, GRIGIO, SFONDO, TESTO, VERDE
+from vb.tema import AMBRA, CARTA, DISATTIVO, FOGLIO_STILE, GRIGIO, SFONDO, TESTO, VERDE, tendina_scorrevole
 from vb import interfaccia
 from vb.interfaccia import t as _t
 
@@ -582,8 +582,8 @@ class PaginaAudio(Pagina):
     def __init__(self):
         super().__init__("3. Microfono e cuffie", _t("Scegli il microfono e le cuffie che usi in call, poi fai la prova: "
                                                    "parli 3 secondi e ti riascolti in cuffia."))
-        self.microfono = QComboBox()
-        self.cuffie = QComboBox()
+        self.microfono = tendina_scorrevole(QComboBox())
+        self.cuffie = tendina_scorrevole(QComboBox())
         for etichetta, tendina in (("Microfono", self.microfono), ("Cuffie", self.cuffie)):
             riga = QHBoxLayout()
             nome = QLabel(etichetta)
@@ -869,7 +869,7 @@ class PaginaModelli(Pagina):
         for tendina in (self.mia_lingua, self.lingua_loro):
             for codice, nome in elenco_con_livello().items():   # «… (sperimentale)» sotto soglia o non misurate
                 tendina.addItem(nome, codice)
-            tendina.setMaxVisibleItems(16)
+            tendina_scorrevole(tendina)
         riga = QHBoxLayout()
         for etichetta, tendina in ((_t("Io parlo"), self.mia_lingua), (_t("Loro parlano"), self.lingua_loro)):
             riga.addWidget(QLabel(etichetta))

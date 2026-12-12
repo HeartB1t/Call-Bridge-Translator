@@ -34,7 +34,7 @@ from .sintesi_vocale_motori import CATEGORIE_VOCI, ErroreElevenLabs, VoceElevenL
 from .traduzione_motori import ModelloOllama, modelli_ollama, stesso_modello
 from .tema import (
     ACCENTO, AMBRA, CAMPO, DISATTIVO, FOGLIO_STILE, GRIGIO, ROSSO, STILE_RIQUADRO_TENDINA, TESTO, VERDE,
-    STILE_SUGGERIMENTI_TENDINA, barra_titolo_scura, colore,
+    STILE_SUGGERIMENTI_TENDINA, barra_titolo_scura, colore, tendina_scorrevole,
 )
 from . import interfaccia
 from .interfaccia import t as _t
@@ -196,6 +196,7 @@ class Tendina(QComboBox):
         super().__init__(parent)
         # Con il delegato predefinito delle tendine Qt ignora lo stile delle voci dell'elenco.
         self.setItemDelegate(QStyledItemDelegate(self))
+        tendina_scorrevole(self)
         coppie = voci.items() if isinstance(voci, dict) else ((v, v) for v in voci)
         for chiave, etichetta in coppie:
             self.addItem(etichetta, chiave)
@@ -360,6 +361,7 @@ class TendinaVoci(QComboBox):
     def __init__(self, attuale: str, parent: QWidget | None = None):
         super().__init__(parent)
         self.setItemDelegate(QStyledItemDelegate(self))
+        tendina_scorrevole(self)
         self.setEditable(True)
         self.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
         self.lineEdit().setPlaceholderText(_t("Scegli dall'elenco o incolla l'ID della voce"))
@@ -594,6 +596,7 @@ class FinestraImpostazioni(QDialog):
     anteprima_aspetto = Signal(object)
 
     DISTANZA_DALLA_BARRA = 14
+    ALTEZZA_PREFERITA = 640
 
     def __init__(self, imp: Impostazioni, parent: QWidget | None = None):
         super().__init__(parent)
@@ -634,6 +637,7 @@ class FinestraImpostazioni(QDialog):
 
         self.solo_locale.toggled.connect(self._applica_regole)
         self.consenso_clonazione.toggled.connect(self._applica_regole)
+        self.consenso_clonazione.toggled.connect(self._consenso_cambiato)
         self.motore_traduzione.currentIndexChanged.connect(self._aggiorna_avvisi)
         self.motore_voce.currentIndexChanged.connect(self._aggiorna_avvisi)
         self.indirizzo_ollama.textChanged.connect(self._aggiorna_avvisi)
@@ -837,6 +841,8 @@ class FinestraImpostazioni(QDialog):
         self.consenso_clonazione = Casella(_t("Il campione è la mia voce (o ho il consenso scritto della persona)"),
                                            self._imp.consenso_clonazione)
         self.voce_elevenlabs = TendinaVoci(self._imp.voce_elevenlabs)
+        self.voce_elevenlabs.activated.connect(self._voce_elevenlabs_scelta)
+        self._voce_scelta_ora = False
         self.pulsante_aggiorna_voci = QPushButton(self.TESTO_CERCA)
         self.pulsante_aggiorna_voci.setMinimumWidth(self.pulsante_aggiorna_voci.sizeHint().width())
         self.pulsante_aggiorna_voci.setText(self.TESTO_AGGIORNA)
@@ -851,6 +857,9 @@ class FinestraImpostazioni(QDialog):
         pagina = _Pagina()
         pagina.campo(_t("Voce in uscita"), self.motore_voce)
         self.avviso_cloud_voce = self._nota_cloud(pagina)
+        # Perché la voce ElevenLabs è grigia, in chiaro sotto la tendina (prova 1.12.1: «si capisce poco»).
+        self.perche_voce_grigia = pagina.nota("", "avviso")
+        self.perche_voce_grigia.hide()
         pagina.campo(_t("Voce Piper inglese"), self.voce_piper_en)
         pagina.campo(_t("Voce Piper italiana"), self.voce_piper_it)
         pagina.nota(_t("Le scarica la configurazione guidata (o «python scarica_voci_piper.py»)."))
@@ -877,7 +886,7 @@ class FinestraImpostazioni(QDialog):
     def _tab_resoconti(self) -> QWidget:
         self.resoconto_call = Casella(_t("Crea un resoconto di ogni call: chi ha parlato, quando, cosa ha detto e "
                                       "un riassunto"), self._imp.resoconto_call)
-        self.giorni_resoconti = QComboBox()
+        self.giorni_resoconti = tendina_scorrevole(QComboBox())
         for giorni, testo in ((7, "dopo 7 giorni"), (30, "dopo 30 giorni"), (90, "dopo 90 giorni"),
                               (365, _t("dopo un anno")), (0, "mai")):
             self.giorni_resoconti.addItem(testo, giorni)
@@ -1260,6 +1269,17 @@ class FinestraImpostazioni(QDialog):
         self.motore_traduzione.ripiega()
         for chiave in imp_mod.MOTORI_VOCE:
             self.motore_voce.imposta_abilitata(chiave, chiave in voci)
+        # La voce grigia dice perché (prova 1.12.1: senza consenso nessuno capiva come sbloccarla).
+        indice = self.motore_voce.findData("clone_cloud")
+        if indice >= 0:
+            perche = "" if "clone_cloud" in voci else (
+                self.SPIEGAZIONE_SOLO_LOCALE if solo_locale else
+                _t("Si sblocca spuntando «Il campione è la mia voce (o ho il consenso scritto della persona)», più in basso in questa scheda."))
+            self.motore_voce.setItemData(indice, perche or None, Qt.ItemDataRole.ToolTipRole)
+        if hasattr(self, "perche_voce_grigia"):
+            senza_consenso = not solo_locale and "clone_cloud" not in voci
+            self.perche_voce_grigia.setText(_t("«Mia voce, clone cloud (ElevenLabs)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.") if senza_consenso else "")
+            self.perche_voce_grigia.setVisible(senza_consenso)
         self.motore_voce.ripiega("piper")
 
         # In solo locale non esce niente, quindi non c'è niente da mascherare: la casella si mostra attiva
@@ -1332,7 +1352,9 @@ class FinestraImpostazioni(QDialog):
         if not self.isVisible() or self.layout() is None:
             return
         self.layout().invalidate()
-        voluta = self.sizeHint().height()
+        # Almeno ALTEZZA_PREFERITA: prova 1.12.1 sul portatile, la finestra si apriva alta 350 px (le schede
+        # scorrono, quindi la loro altezza minima è piccola) e in ogni scheda si vedevano 3-4 righe.
+        voluta = max(self.sizeHint().height(), self.ALTEZZA_PREFERITA)
         schermo = self.screen()
         if schermo is not None:
             bordi = self.frameGeometry().height() - self.height()
@@ -1450,6 +1472,23 @@ class FinestraImpostazioni(QDialog):
         self._cresci_se_serve()
 
     # ---- voci ElevenLabs: l'elenco si legge solo fuori da «solo locale» e solo con la chiave salvata
+
+    def _voce_elevenlabs_scelta(self, _indice: int = 0) -> None:
+        """Scegliere una voce ElevenLabs vuol dire usarla. Prova 1.12.1 sul portatile: la voce era scelta ma
+        «Voce in uscita» restava sulla voce di Windows, e «Mia voce, clone cloud (ElevenLabs)» era grigia perché
+        mancava il consenso: niente lo diceva."""
+        self._voce_scelta_ora = True
+        if self.motore_voce.abilitata("clone_cloud"):
+            self.motore_voce.scegli("clone_cloud")
+        elif self.solo_locale.isChecked():
+            self._spiega_voci()
+        else:
+            self._stato_voci(_t("Per usare questa voce spunta «Il campione è la mia voce (o ho il consenso scritto della persona)» qui sopra: «Voce in uscita» passa da sola a ElevenLabs."), True)
+
+    def _consenso_cambiato(self, attivo: bool) -> None:
+        if attivo and self._voce_scelta_ora and self.motore_voce.abilitata("clone_cloud"):
+            self.motore_voce.scegli("clone_cloud")
+            self._stato_voci("", False)
 
     def _motore_voce_cambiato(self, _indice: int) -> None:
         if (self.motore_voce.currentData() == "clone_cloud" and not self.voce_elevenlabs.count()

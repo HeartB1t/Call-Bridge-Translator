@@ -723,4 +723,10 @@ TESTI = {
     "{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video. Il modello non ci sta tutto: una parte gira sul processore.": "{gpu}（{vram_gb:g} GB）：Whisper small と 4B 翻訳モデルをグラフィックカードで実行します。モデルは全部は収まらず、一部はプロセッサで動きます。",
     "Il modello {vecchio} ragionava invece di tradurre: ora traduco con {nuovo}.": "モデル {vecchio} が翻訳ではなく考えた過程を書いていたため、{nuovo} で翻訳するようにしました。",
     "Il modello {vecchio} ragiona invece di tradurre: scarico {nuovo} (circa 2,5 GB) e lo uso appena è pronto.": "モデル {vecchio} は翻訳ではなく考えた過程を書きます。{nuovo}（約 2.5 GB）をダウンロードし、準備ができたら使います。",
+    "Per usare questa voce spunta «Il campione è la mia voce (o ho il consenso scritto della persona)» qui sopra: «Voce in uscita» passa da sola a ElevenLabs.": "この声を使うには、上の「サンプルは自分の声です（または本人の書面による同意があります）」にチェックを入れてください。「出力音声」は自動で ElevenLabs に切り替わります。",
+    "Si sblocca spuntando «Il campione è la mia voce (o ho il consenso scritto della persona)», più in basso in questa scheda.": "このタブの下にある「サンプルは自分の声です（または本人の書面による同意があります）」にチェックを入れると使えます。",
+    "«Mia voce, clone cloud (ElevenLabs)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.": "「自分の声」の「サンプルは自分の声です（または本人の書面による同意があります）」にチェックを入れるまで「自分の声、クラウドクローン（ElevenLabs）」はグレーのままです。その後 ElevenLabs の声を選ぶと、「出力音声」は自動で ElevenLabs に切り替わります。",
+    "La chiave ElevenLabs non ha il permesso «Text to Speech»: su elevenlabs.io, API Keys, modifica la chiave e attivalo, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "ElevenLabs のキーに「Text to Speech」の権限がありません。elevenlabs.io の API Keys でキーを編集して有効にし、Call Bridge を再起動してください。それまではローカルの声で話します。",
+    "ElevenLabs rifiuta la chiave: inseriscila di nuovo in Impostazioni, Voce, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "ElevenLabs がキーを拒否しました。「設定」の「声」でもう一度入力し、Call Bridge を再起動してください。それまではローカルの声で話します。",
+    "ElevenLabs: crediti finiti o troppe richieste. Per questa frase uso la voce locale.": "ElevenLabs：クレジット切れ、またはリクエストが多すぎます。この文はローカルの声を使います。",
 }

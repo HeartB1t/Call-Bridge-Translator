@@ -723,4 +723,10 @@ TESTI = {
     "{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video. Il modello non ci sta tutto: una parte gira sul processore.": "{gpu} {vram_gb:g} GB: Whisper small과 4B 번역 모델을 그래픽카드에서 실행합니다. 모델이 다 들어가지 않아 일부는 프로세서에서 실행됩니다.",
     "Il modello {vecchio} ragionava invece di tradurre: ora traduco con {nuovo}.": "모델 {vecchio}이(가) 번역 대신 추론을 써서 이제 {nuovo}(으)로 번역합니다.",
     "Il modello {vecchio} ragiona invece di tradurre: scarico {nuovo} (circa 2,5 GB) e lo uso appena è pronto.": "모델 {vecchio}은(는) 번역 대신 추론을 씁니다. {nuovo}(약 2.5 GB)을(를) 내려받고 준비되면 바로 사용합니다.",
+    "Per usare questa voce spunta «Il campione è la mia voce (o ho il consenso scritto della persona)» qui sopra: «Voce in uscita» passa da sola a ElevenLabs.": "이 목소리를 쓰려면 위의 ‘샘플은 내 목소리임(또는 당사자의 서면 동의를 받음)’에 체크하세요. ‘출력 음성’이(가) 자동으로 ElevenLabs로 바뀝니다.",
+    "Si sblocca spuntando «Il campione è la mia voce (o ho il consenso scritto della persona)», più in basso in questa scheda.": "이 탭 아래쪽의 ‘샘플은 내 목소리임(또는 당사자의 서면 동의를 받음)’에 체크하면 사용할 수 있습니다.",
+    "«Mia voce, clone cloud (ElevenLabs)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.": "‘내 목소리’ 아래의 ‘샘플은 내 목소리임(또는 당사자의 서면 동의를 받음)’에 체크할 때까지 ‘내 목소리, 클라우드 복제(ElevenLabs)’은(는) 회색으로 남아 있습니다. 그다음 ElevenLabs 목소리를 고르면 ‘출력 음성’이(가) 자동으로 ElevenLabs로 바뀝니다.",
+    "La chiave ElevenLabs non ha il permesso «Text to Speech»: su elevenlabs.io, API Keys, modifica la chiave e attivalo, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "ElevenLabs 키에 ‘Text to Speech’ 권한이 없습니다. elevenlabs.io의 API Keys에서 키를 수정해 권한을 켠 뒤 Call Bridge를 다시 시작하세요. 그동안은 로컬 목소리로 말합니다.",
+    "ElevenLabs rifiuta la chiave: inseriscila di nuovo in Impostazioni, Voce, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "ElevenLabs가 키를 거부합니다. 설정, 목소리에서 다시 입력한 뒤 Call Bridge를 다시 시작하세요. 그동안은 로컬 목소리로 말합니다.",
+    "ElevenLabs: crediti finiti o troppe richieste. Per questa frase uso la voce locale.": "ElevenLabs: 크레딧이 소진되었거나 요청이 너무 많습니다. 이 문장은 로컬 목소리로 말합니다.",
 }

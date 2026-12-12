@@ -723,4 +723,10 @@ TESTI = {
     "{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video. Il modello non ci sta tutto: una parte gira sul processore.": "{gpu}，{vram_gb:g} GB：Whisper small 和 4B 翻译模型都在显卡上。模型放不下全部：一部分在处理器上运行。",
     "Il modello {vecchio} ragionava invece di tradurre: ora traduco con {nuovo}.": "模型 {vecchio} 输出推理而不是翻译：现在改用 {nuovo} 翻译。",
     "Il modello {vecchio} ragiona invece di tradurre: scarico {nuovo} (circa 2,5 GB) e lo uso appena è pronto.": "模型 {vecchio} 输出推理而不是翻译：正在下载 {nuovo}（约 2.5 GB），准备好后立即使用。",
+    "Per usare questa voce spunta «Il campione è la mia voce (o ho il consenso scritto della persona)» qui sopra: «Voce in uscita» passa da sola a ElevenLabs.": "要使用这个声音，请勾选上方的“样本是我自己的声音（或我有本人的书面同意）”：“输出语音”会自动切换到 ElevenLabs。",
+    "Si sblocca spuntando «Il campione è la mia voce (o ho il consenso scritto della persona)», più in basso in questa scheda.": "勾选本页下方的“样本是我自己的声音（或我有本人的书面同意）”后即可使用。",
+    "«Mia voce, clone cloud (ElevenLabs)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.": "在“我的声音”下勾选“样本是我自己的声音（或我有本人的书面同意）”之前，“我的声音，云端克隆（ElevenLabs）”一直是灰色的。然后选择 ElevenLabs 声音：“输出语音”会自动切换到 ElevenLabs。",
+    "La chiave ElevenLabs non ha il permesso «Text to Speech»: su elevenlabs.io, API Keys, modifica la chiave e attivalo, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "ElevenLabs 密钥没有“Text to Speech”权限：在 elevenlabs.io 的 API Keys 中编辑密钥并开启该权限，然后重启 Call Bridge。在此之前使用本地声音。",
+    "ElevenLabs rifiuta la chiave: inseriscila di nuovo in Impostazioni, Voce, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "ElevenLabs 拒绝了密钥：请在“设置 > 声音”中重新输入，然后重启 Call Bridge。在此之前使用本地声音。",
+    "ElevenLabs: crediti finiti o troppe richieste. Per questa frase uso la voce locale.": "ElevenLabs：额度已用完或请求过多。这句话使用本地声音。",
 }
