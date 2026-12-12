@@ -96,6 +96,9 @@ class Impostazioni:
     # nell'originale). Opzione di riserva, spenta: nel collaudo non si è visto un errore così.
     conferma_cifre_capite: bool = False
     salva_trascrizioni: bool = False
+    # Resoconto di ogni call (trascrizione con orari e chi parla, più riassunto): spento di serie, dati sensibili.
+    resoconto_call: bool = False
+    giorni_resoconti: int = 30   # dopo quanti giorni si cancellano da soli (0 = mai)
     nascondi_in_condivisione: bool = True
     # Aspetto
     # Tempi di risposta sulla barra (fine della frase → sottotitolo tradotto o voce nella call). Spenti di serie per
@@ -207,6 +210,10 @@ def carica() -> Impostazioni:
         imp.volume_sottofondo = min(50, max(5, int(imp.volume_sottofondo)))
     except (TypeError, ValueError):
         imp.volume_sottofondo = Impostazioni().volume_sottofondo
+    try:
+        imp.giorni_resoconti = min(3650, max(0, int(imp.giorni_resoconti)))
+    except (TypeError, ValueError):
+        imp.giorni_resoconti = Impostazioni().giorni_resoconti
     return imp
 
 

@@ -165,7 +165,8 @@ class Controllore(QObject):
             pipeline = aperti["pipeline"] = PipelineVoiceBridge(
                 imp, motori.riconoscitore, motori.traduttore, motori.sintesi, audio.riproduci,
                 mascheratore=motori.mascheratore, eventi=self.ponte, sintesi_riserva=motori.sintesi_riserva,
-                sottotitoli_parziali=motori.riconoscitore.dispositivo == "cuda", **interprete)
+                sottotitoli_parziali=motori.riconoscitore.dispositivo == "cuda",
+                resoconto=self._prepara_resoconto(imp, motori), **interprete)
             ritardo = getattr(audio, "ritardo_mio_s", 0.0)
             pipeline.ritardo_mio_s = ritardo if isinstance(ritardo, (int, float)) else 0.0
             if generazione != self._generazione:
@@ -224,6 +225,25 @@ class Controllore(QObject):
             self.ponte.errore(f"Avvio non riuscito. {motivo} "
                               "Per sistemarlo riapri «Configura Call Bridge» dal menu Start.")
             self.ponte.stato("errore")
+
+    @staticmethod
+    def _prepara_resoconto(imp: imp_mod.Impostazioni, motori):
+        """Il registro dei resoconti del processo, col motore del riassunto di adesso (o None se è spento).
+        Spento con una call in corso: quella call si chiude e si riassume. Un problema qui non ferma mai l'avvio."""
+        try:
+            from vb import resoconto_call
+            if not imp.resoconto_call:
+                aperto = resoconto_call.registro_se_aperto()
+                if aperto is not None:
+                    aperto.chiudi_call()
+                return None
+            registro = resoconto_call.registro()
+            registro.configura(resoconto_call.riassuntore_per(imp, motori.traduttore, motori.mascheratore),
+                               imp.giorni_resoconti)
+            return registro
+        except Exception:  # noqa: BLE001
+            log.warning("resoconto della call non disponibile", exc_info=True)
+            return None
 
     def _riprova(self, imp: imp_mod.Impostazioni, generazione: int) -> None:
         if generazione == self._generazione and self.pipeline is None:
@@ -354,6 +374,29 @@ def _scrivi_stato_thread() -> None:
         log.error("thread %s:\n%s", nomi.get(ident, ident), "".join(traceback.format_stack(frame, limit=12)))
 
 
+def chiudi_resoconti() -> None:
+    """Alla chiusura della barra: la call in corso si chiude e il suo riassunto lo fa subito un processo a parte,
+    senza finestre (solo con Ollama: niente chiavi cloud fuori dall'app). Altrimenti lo fa il prossimo avvio."""
+    from vb import resoconto_call
+    registro = resoconto_call.registro_se_aperto()
+    if registro is None:
+        return
+    registro.ferma()
+    riassuntore = registro.riassuntore
+    if not isinstance(riassuntore, resoconto_call.RiassuntoreOllama) or not registro.in_attesa():
+        return
+    import subprocess
+    from pathlib import Path
+    try:
+        subprocess.Popen([sys.executable, "-m", "vb.resoconto_call", "--completa"], cwd=str(Path(__file__).parent),
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)
+                         | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
+        log.info("resoconto: riassunto affidato a un processo a parte")
+    except OSError:
+        log.warning("resoconto: processo del riassunto non avviato, si fa al prossimo avvio", exc_info=True)
+
+
 def main() -> int:
     from vb.certificati import usa_certificati_di_sistema
     usa_certificati_di_sistema()
@@ -412,6 +455,7 @@ def main() -> int:
     barra.move(schermo.center().x() - barra.width() // 2, schermo.bottom() - barra.height() - 40)
     barra.show()
     app.aboutToQuit.connect(controllore.ferma)
+    app.aboutToQuit.connect(chiudi_resoconti)
     controllore.imposta_muto(imp.muto)   # prima di aprire l'audio: col Muto salvato non esce niente, nemmeno all'avvio
     controllore.avvia(imp)
     if migrazione_nome.avviso_per_utente():

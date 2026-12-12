@@ -2,6 +2,18 @@
 
 ## 1.12.0 — 12 dicembre 2026: correzioni dalla prova 1.11.0, revisione di sicurezza, migliorie (in lavorazione)
 
+### Resoconto di ogni call (nuovo)
+- Impostazioni › **Resoconti**: «Crea un resoconto di ogni call». Spento di serie (dentro c'è tutto quello che si è
+  detto). Un file Markdown per call in `%LOCALAPPDATA%\CallBridge\resoconti` (non in Roaming): ora di ogni frase,
+  chi l'ha detta (Tu / Loro), originale e traduzione. Ogni frase si aggiunge subito, quindi un PC spento non la perde.
+- La call finisce dopo 10 minuti senza frasi o quando chiudi la barra. Poi il **riassunto** (in breve, punti salienti,
+  decisioni, cose da fare con chi le deve fare) lo fa lo stesso motore della traduzione: qwen3 su Ollama in locale,
+  nessun secondo modello in memoria e stesso contesto della traduzione (il modello non si ricarica). Con Claude il
+  testo esce mascherato. Se riparte una call, il riassunto aspetta per non rallentare le traduzioni.
+- Barra chiusa: il riassunto lo fa subito un processo a parte senza finestre (solo Ollama); se non riesce resta
+  segnato nel file e si fa al prossimo avvio. Cancellazione automatica dopo 30 giorni (7, 90, un anno o mai).
+- Idea ispirata agli appunti delle riunioni di Cicada (solo l'idea; il loro riassunto passa dal cloud).
+
 ### Sicurezza (revisione del 12 dicembre)
 - **A2, termini riservati:** le istruzioni mandate a Claude non contengono più i termini `!riservati` del
   glossario (prima partivano tutti, a ogni frase, anche quelli mai detti). Nel testo li copre il mascheramento.
