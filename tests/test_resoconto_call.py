@@ -447,7 +447,8 @@ class TestControllore(unittest.TestCase):
             rc._REGISTRO = rc.RegistroResoconti(Path(d), sorveglia=False)
             finto = SimpleNamespace(pipeline=SimpleNamespace(imp=Impostazioni(), resoconto=None),
                                     _motori=SimpleNamespace(traduttore=SimpleNamespace(cloud=False), mascheratore=None),
-                                    _prepara_resoconto=voice_bridge.Controllore._prepara_resoconto)
+                                    _prepara_resoconto=voice_bridge.Controllore._prepara_resoconto,
+                                    _ricorda=lambda **_: None)
             voice_bridge.Controllore.imposta_resoconto(finto, True)
             self.assertIs(finto.pipeline.resoconto, rc._REGISTRO)
             self.assertIsInstance(rc._REGISTRO.riassuntore, rc.RiassuntoreOllama)

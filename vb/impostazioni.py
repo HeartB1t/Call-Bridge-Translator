@@ -312,6 +312,19 @@ def carica() -> Impostazioni:
     return imp
 
 
+# Campi che cambiano solo l'aspetto della barra e delle finestre: si applicano subito alle finestre e non toccano la
+# catena audio. Prova 1.12.5: cambiare solo la lingua dell'interfaccia e premere Salva riavviava tutta la catena
+# (mezzo secondo di buco nella call) senza motivo.
+SOLO_ASPETTO = frozenset({"lingua_interfaccia", "opacita", "dimensione_testo", "mostra_originale", "mostra_tempi",
+                          "barra_nascosti", "nascondi_in_condivisione"})
+
+
+def serve_riavvio(prima: Impostazioni, dopo: Impostazioni) -> bool:
+    """True se tra `prima` e `dopo` cambia qualcosa che la catena audio usa (motori, audio, lingue, privacy...)."""
+    a, b = asdict(prima), asdict(dopo)
+    return any(a[nome] != b[nome] for nome in a if nome not in SOLO_ASPETTO)
+
+
 def salva(imp: Impostazioni) -> None:
     tmp = percorso_file().with_suffix(".tmp")
     tmp.write_text(json.dumps(asdict(imp), indent=2, ensure_ascii=False), encoding="utf-8")

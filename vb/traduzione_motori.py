@@ -462,14 +462,31 @@ class TraduttoreOllama:
         corpo = {"model": self.modello, "keep_alive": KEEP_ALIVE_OLLAMA, "options": {"num_ctx": self.contesto}}
         req = urllib.request.Request(f"{self.indirizzo}/api/generate", data=json.dumps(corpo).encode(),
                                      headers={"Content-Type": "application/json"})
+        import time
+        inizio = time.monotonic()
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 r.read(65536)
+            log.info("Ollama: %s caricato in %.1f s", self.modello, time.monotonic() - inizio)
             return True
         except Exception as e:  # noqa: BLE001
             log.warning("Precarico di %s non riuscito (%s): la prima frase sarà più lenta", self.modello,
                         type(e).__name__)
             return False
+
+    def scalda(self, direzioni: Iterable[tuple[str, str]]) -> None:
+        """Una traduzione corta per ogni direzione, all'avvio. Ollama tiene da parte le istruzioni e gli esempi già
+        letti e alla frase vera legge solo la parte nuova. Prova 1.12.5 sul portatile (4 GB, modello in parte sul
+        processore): la prima frase arrivava dopo circa 6 s, le altre in 2,5-3 s. Il testo non va nel registro."""
+        import time
+        for da, a in direzioni:
+            inizio = time.monotonic()
+            try:
+                for _ in self.traduci_stream("OK.", da, a):
+                    pass
+                log.info("Ollama pronto per %s -> %s in %.1f s", da, a, time.monotonic() - inizio)
+            except Exception as e:  # noqa: BLE001 - è solo un anticipo: la frase vera fa comunque il suo lavoro
+                log.info("riscaldamento %s -> %s non fatto (%s)", da, a, type(e).__name__)
 
     usa_contesto = True
     esempi = True  # False solo per il confronto nel collaudo (comando traduzioni --senza-esempi)

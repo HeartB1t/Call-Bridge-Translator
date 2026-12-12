@@ -4,6 +4,7 @@ Avvio:  python voice_bridge.py
 """
 from __future__ import annotations
 
+import copy
 import logging
 import sys
 import threading
@@ -51,6 +52,7 @@ class Controllore(QObject):
         self._voce_diretta: bool | None = None
         self._sottofondo: bool | None = None
         self._avvisato_microfono = False
+        self._in_uso: imp_mod.Impostazioni | None = None   # copia di quelle con cui gira la catena
         self._da_riprendere: tuple[tuple[str, str], list] | None = None   # frasi in attesa di conferma
         # Un avvio alla volta: salvare le impostazioni mentre il primo avvio è ancora in corso ne lanciava un
         # secondo in parallelo (due Whisper sulla CPU e due aperture WASAPI insieme), e la barra restava su «Avvio…».
@@ -68,11 +70,30 @@ class Controllore(QObject):
             except Exception:  # noqa: BLE001 - solo una cortesia: il riavvio va fatto comunque
                 log.debug("frasi in attesa non recuperabili", exc_info=True)
         self.ferma()
+        self._in_uso = copy.deepcopy(imp)
         self._lingue = None
         self._voce_diretta = None
         self._sottofondo = None
         self._generazione += 1
         threading.Thread(target=self._prepara, args=(imp, self._generazione), daemon=True).start()
+
+    def salvate(self, imp: imp_mod.Impostazioni) -> None:
+        """Salva dalle Impostazioni: la catena si riavvia solo se cambia qualcosa che la riguarda. Se cambia solo
+        l'aspetto (lingua dell'interfaccia, testo, tempi, comandi visibili) la call continua senza buchi."""
+        if self._in_uso is not None and self._in_uso.muto != imp.muto:
+            self.imposta_muto(imp.muto)   # il Muto vale subito per tutto il processo: non serve riavviare
+            self._ricorda(muto=imp.muto)
+        if self.pipeline is not None and self._in_uso is not None and not imp_mod.serve_riavvio(self._in_uso, imp):
+            self._in_uso = copy.deepcopy(imp)
+            log.info("salvate impostazioni dell'aspetto: la catena audio continua")
+            return
+        self.avvia(imp)
+
+    def _ricorda(self, **valori) -> None:
+        """Un interruttore della barra applicato a caldo vale anche per il confronto del prossimo Salva."""
+        if self._in_uso is not None:
+            for nome, valore in valori.items():
+                setattr(self._in_uso, nome, valore)
 
     def _prepara(self, imp: imp_mod.Impostazioni, generazione: int) -> None:
         with self._un_avvio_alla_volta:
@@ -116,9 +137,15 @@ class Controllore(QObject):
                 from vb.modello_senza_ragionamento import CorrettoreModello
                 correttore = CorrettoreModello(motori.traduttore, self.ponte.avviso_importante)
 
+                scalda = getattr(motori.traduttore, "scalda", None)
+                # Prima la direzione mia, poi la loro: di solito la prima frase della call è la loro.
+                direzioni = [(imp.mia_lingua, imp.lingua_interlocutore), (imp.lingua_interlocutore, imp.mia_lingua)]
+
                 def precarica_e_prova():
                     precarica()
                     correttore.controlla_all_avvio()   # chi aggiorna con «qwen3:4b» passa da solo al modello giusto
+                    if scalda and generazione == self._generazione:
+                        scalda(direzioni)
                 threading.Thread(target=precarica_e_prova, daemon=True, name="precarica-ollama").start()
             connetti_voce = getattr(motori.sintesi, "precarica", None)
             if connetti_voce:  # voce cloud: connessione aperta ora (la guardia è già configurata), non alla 1a frase
@@ -301,6 +328,7 @@ class Controllore(QObject):
     def imposta_lingue(self, mia: str, loro: str) -> None:
         """IT | EN sulla barra: cambia le lingue della pipeline in corso senza ricaricare i modelli.
         Whisper riconosce già tutte le lingue: basta cambiare quale lingua si chiede per ciascuna corsia."""
+        self._ricorda(mia_lingua=mia, lingua_interlocutore=loro)
         self._lingue = (mia, loro)   # anche se il clic arriva mentre la pipeline si sta ancora preparando
         if self.pipeline is not None:
             self.pipeline.imp.mia_lingua, self.pipeline.imp.lingua_interlocutore = mia, loro
@@ -309,6 +337,7 @@ class Controllore(QObject):
     def imposta_voce_diretta(self, accesa: bool) -> None:
         """Interruttore sulla barra: effetto immediato, con la rampa del mixer (niente clic nella call)."""
         self._voce_diretta = accesa
+        self._ricorda(voce_diretta=accesa)
         if self.pipeline is not None:
             self.pipeline.imp.voce_diretta = accesa
         if self.audio is not None and hasattr(self.audio, "imposta_voce_diretta"):
@@ -318,6 +347,7 @@ class Controllore(QObject):
     def imposta_sottofondo(self, acceso: bool) -> None:
         """Interruttore sulla barra: il volume resta quello scelto in ⚙ › Audio."""
         self._sottofondo = acceso
+        self._ricorda(voce_sottofondo=acceso)
         volume = imp_mod.Impostazioni().volume_sottofondo
         if self.pipeline is not None:
             self.pipeline.imp.voce_sottofondo = acceso
@@ -329,6 +359,7 @@ class Controllore(QObject):
     def imposta_resoconto(self, acceso: bool) -> None:
         """Dalla barra: il resoconto si accende o si spegne sulla catena in corso, senza riavviarla.
         Spento a call in corso: quella call si chiude e si riassume."""
+        self._ricorda(resoconto_call=acceso)
         pipeline, motori = self.pipeline, self._motori
         if pipeline is None or motori is None:
             if not acceso:
@@ -486,7 +517,7 @@ class AppBarra:
         barra = self.barra
         f = FinestraImpostazioni(barra.impostazioni, barra, valori=valori, lingua_all_apertura=lingua_all_apertura)
         f.salvate.connect(lambda nuove: self.barra.applica(nuove))
-        f.salvate.connect(self.controllore.avvia)
+        f.salvate.connect(self.controllore.salvate)
         f.lingua_in_prova.connect(lambda codice: QTimer.singleShot(0, lambda: self.cambia_lingua(codice)))
         f.finished.connect(lambda _, f=f: self._chiusa(f))
         f.tab.setCurrentIndex(scheda)
