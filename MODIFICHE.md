@@ -1,6 +1,6 @@
 # Modifiche
 
-## 1.12.4 (in lavorazione)
+## 1.12.4, 12 dicembre 2026: dalla prova della 1.12.3
 
 - La lingua dell'interfaccia cambia subito: scegli nella tendina e barra e Impostazioni sono già nella lingua nuova
   (anche arabo e urdu da destra, caratteri giusti per cinese, giapponese, coreano e lingue indiane). Salva la tiene,
