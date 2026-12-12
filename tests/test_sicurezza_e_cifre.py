@@ -208,6 +208,52 @@ class TestGlossarioAggiornato(unittest.TestCase):
             self.assertIn(blocco.splitlines()[0], testo)
 
 
+class TestGlossarioGenerale(unittest.TestCase):
+    """Chi installa da zero ha un glossario senza termini di un settore (Call Bridge è per tutti)."""
+    BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+    def test_nessun_termine_attivo_di_un_settore(self):
+        g = Glossario.da_file(os.path.join(self.BASE, "dati", "glossario_iniziale.txt"))
+        self.assertEqual((g.termini, g.varianti, g.riservati), ([], {}, []), "solo esempi commentati")
+        testo = open(os.path.join(self.BASE, "dati", "glossario_iniziale.txt"), encoding="utf-8").read()
+        for sigla in ("EDR", "SIEM", "XDR", "SOC", "CVE", "malware", "ransomware"):
+            self.assertNotIn(sigla, testo)
+        self.assertNotIn("—", testo)
+
+    def test_installazione_nuova_senza_aggiunte_vecchie(self):
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        from vb import impostazioni as imp
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(imp, "cartella_dati", lambda: Path(d)):
+            testo = imp.percorso_glossario().read_text(encoding="utf-8")
+            testo2 = imp.percorso_glossario().read_text(encoding="utf-8")
+        self.assertTrue(testo.startswith("# Glossario di Call Bridge, versione generale."))
+        self.assertNotIn("ascita", testo)
+        self.assertEqual(testo, testo2)
+
+    def test_chi_aggiorna_tiene_il_suo(self):
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        from vb import impostazioni as imp
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(imp, "cartella_dati", lambda: Path(d)):
+            (Path(d) / "glossario.txt").write_text("EDR\nSplunk = splank\n", encoding="utf-8")
+            testo = imp.percorso_glossario().read_text(encoding="utf-8")
+        self.assertTrue(testo.startswith("EDR\nSplunk = splank\n"))
+
+    def test_il_pacchetto_non_porta_il_glossario_di_settore(self):
+        testo = open(os.path.join(self.BASE, "installatore", "crea_pacchetto.py"), encoding="utf-8").read()
+        self.assertIn("dati/glossario_iniziale.txt", testo)
+        self.assertNotIn("glossario_soc", testo)
+
+    def test_testi_visibili_senza_sigle_di_settore(self):
+        from vb.interfaccia import en
+        for chiave in en.TESTI:
+            for sigla in ("EDR", "SIEM", "XDR"):
+                self.assertNotRegex(chiave, rf"\b{sigla}\b", chiave[:80])
+
+
 class TestModelliOllama(unittest.TestCase):
     def test_elenco_da_api_tags(self):
         import http.server

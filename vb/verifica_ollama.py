@@ -240,6 +240,19 @@ def controlla_disco(modello: str, rif: Riferimento, cartella: Path | None = None
         return "ignoto", f"file del modello non leggibili ({type(e).__name__})"
 
 
+_SISTEMA_TRA_VIRGOLETTE = re.compile(r'^SYSTEM[ \t]+"""(.*?)"""', re.MULTILINE | re.DOTALL)
+_SISTEMA_SU_UNA_RIGA = re.compile(r'^SYSTEM[ \t]+(.+)$', re.MULTILINE)
+
+
+def sistema_dal_modelfile(modelfile: str) -> str:
+    """Le istruzioni nascoste (righe SYSTEM) scritte nel modelfile che /api/show restituisce. Il resto del modelfile
+    (licenza, percorsi) non conta: la licenza contiene indirizzi web legittimi."""
+    pezzi = _SISTEMA_TRA_VIRGOLETTE.findall(modelfile)
+    senza = _SISTEMA_TRA_VIRGOLETTE.sub("", modelfile)
+    pezzi += [r.strip().strip('"') for r in _SISTEMA_SU_UNA_RIGA.findall(senza)]
+    return "\n".join(p for p in pezzi if p.strip())
+
+
 def controlla(indirizzo: str, modello: str, timeout: float = 5.0, cartella: Path | None = None) -> Esito:
     """Controlla il modello installato in Ollama. Solleva OSError se Ollama non risponde e LookupError se il
     modello non c'è: chi chiama li tratta come oggi (Ollama spento, modello da scaricare)."""
@@ -256,6 +269,8 @@ def controlla(indirizzo: str, modello: str, timeout: float = 5.0, cartella: Path
     scheda = _json(apri, richiesta, timeout)
     stampo = scheda.get("template") if isinstance(scheda.get("template"), str) else ""
     sistema = scheda.get("system") if isinstance(scheda.get("system"), str) else ""
+    if not sistema.strip():   # Ollama 0.40.22 non ha il campo «system»: la riga SYSTEM sta solo nel modelfile
+        sistema = sistema_dal_modelfile(scheda.get("modelfile") if isinstance(scheda.get("modelfile"), str) else "")
     parametri = leggi_parametri(scheda.get("parameters") if isinstance(scheda.get("parameters"), str) else "")
     con_indirizzi = bool(_INDIRIZZO_WEB.search(stampo) or _INDIRIZZO_WEB.search(sistema))
 

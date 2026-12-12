@@ -109,6 +109,9 @@ class TestFabbrica(unittest.TestCase):
             self.assertTrue(any("alterati" in a for a in m.avvisi))
 
     def test_glossario_nel_mascheratore(self):
+        from vb.impostazioni import percorso_glossario
+        # un glossario scritto dall'utente (quello di partenza è generale e vuoto)
+        percorso_glossario().write_text("EDR\nCrowdStrike = crowd strike\n!ProgettoRiservato\n", encoding="utf-8")
         m = fabbrica_motori.costruisci(Impostazioni())
         esito = m.mascheratore.maschera("CrowdStrike su 10.0.0.1 e ProgettoRiservato")
         self.assertIn("CrowdStrike", esito.testo)

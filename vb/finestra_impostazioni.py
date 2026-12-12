@@ -864,8 +864,7 @@ class FinestraImpostazioni(QDialog):
         pagina.nota(_t("Le chiavi stanno nel Gestore credenziali di Windows, mai nel file delle impostazioni."))
         pagina.stacco()
         pagina.campo(_t("Glossario"), _affianca(self.usa_glossario, QLabel(""), self.pulsante_glossario))
-        pagina.nota(_t("Termini come EDR, SIEM o XDR restano scritti giusti. Quelli segnati con ! sono riservati: "
-                    "con il mascheramento attivo non arrivano mai al cloud."))
+        pagina.nota(_t("Il glossario aiuta: nomi e sigle del tuo lavoro scritti lì vengono riconosciuti meglio e restano scritti giusti. Quelli che inizi con ! sono riservati: non vanno mai al cloud."))
         return pagina.chiudi()
 
     def _tab_voce(self) -> QWidget:
@@ -1321,7 +1320,7 @@ class FinestraImpostazioni(QDialog):
             self.motore_voce.setItemData(indice, perche or None, Qt.ItemDataRole.ToolTipRole)
         if hasattr(self, "perche_voce_grigia"):
             senza_consenso = not solo_locale and "clone_cloud" not in voci
-            self.perche_voce_grigia.setText(_t("«Mia voce, clone cloud (ElevenLabs)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.") if senza_consenso else "")
+            self.perche_voce_grigia.setText(_t("«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.") if senza_consenso else "")
             self.perche_voce_grigia.setVisible(senza_consenso)
         self.motore_voce.ripiega("piper")
 
@@ -1518,7 +1517,7 @@ class FinestraImpostazioni(QDialog):
 
     def _voce_elevenlabs_scelta(self, _indice: int = 0) -> None:
         """Scegliere una voce ElevenLabs vuol dire usarla. Prova 1.12.1 sul portatile: la voce era scelta ma
-        «Voce in uscita» restava sulla voce di Windows, e «Mia voce, clone cloud (ElevenLabs)» era grigia perché
+        «Voce in uscita» restava sulla voce di Windows, e «La mia voce clonata con ElevenLabs (cloud)» era grigia perché
         mancava il consenso: niente lo diceva."""
         self._voce_scelta_ora = True
         if self.motore_voce.abilitata("clone_cloud"):

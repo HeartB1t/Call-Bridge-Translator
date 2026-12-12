@@ -70,6 +70,48 @@ class ServerFinto:
         self.server.server_close()
 
 
+class _GestorePagine(BaseHTTPRequestHandler):
+    """Tre pagine come /v2/voices: has_more e next_page_token."""
+    ricevute: list = []
+
+    def do_GET(self):
+        from urllib.parse import parse_qs, urlparse
+        domanda = parse_qs(urlparse(self.path).query)
+        type(self).ricevute.append(domanda)
+        pagina = int((domanda.get("next_page_token") or ["0"])[0])
+        voci = [{"voice_id": f"Voce{pagina:02d}{i:02d}abcdefgh", "name": f"Voce {pagina}-{i}", "category": "premade"}
+                for i in range(int(domanda["page_size"][0]))]
+        corpo = {"voices": voci, "has_more": pagina < 2, "next_page_token": str(pagina + 1) if pagina < 2 else None}
+        dati = json.dumps(corpo).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        self.wfile.write(dati)
+
+    def log_message(self, *a):
+        pass
+
+
+class TestPagine(unittest.TestCase):
+    def test_tutte_le_pagine(self):
+        """Con /v2/voices ogni pagina ha al massimo 100 voci: prima se ne vedevano poche."""
+        gestore = type("G", (_GestorePagine,), {"ricevute": []})
+        server = HTTPServer(("127.0.0.1", 0), gestore)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        voci = voci_elevenlabs("chiave", url=f"http://127.0.0.1:{server.server_port}/v2/voices")
+        self.assertEqual(len(voci), 300)
+        self.assertEqual(len(gestore.ricevute), 3)
+        self.assertEqual(gestore.ricevute[0]["page_size"], ["100"])
+        self.assertNotIn("next_page_token", gestore.ricevute[0])
+        self.assertEqual(gestore.ricevute[2]["next_page_token"], ["2"])
+
+    def test_indirizzo_v2(self):
+        from vb.sintesi_vocale_motori import URL_VOCI_ELEVENLABS
+        self.assertEqual(URL_VOCI_ELEVENLABS, "https://api.elevenlabs.io/v2/voices")
+
+
 class TestLetturaVoci(unittest.TestCase):
     def servi(self, *a, **k):
         s = ServerFinto(*a, **k)
@@ -85,7 +127,7 @@ class TestLetturaVoci(unittest.TestCase):
             VoceElevenLabs("21m00Tcm4TlvDq8ikWAM", "Rachel", "premade"),
         ])
         percorso, intestazioni = s.gestore.ricevute[0]
-        self.assertEqual(percorso, "/v1/voices")
+        self.assertEqual(percorso, "/v1/voices?page_size=100&include_total_count=false")
         self.assertEqual(intestazioni.get("xi-api-key"), "chiave-di-prova")
 
     def test_chiave_rifiutata_diventa_errore_chiave(self):

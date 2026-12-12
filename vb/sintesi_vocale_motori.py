@@ -9,6 +9,7 @@ import re
 import tempfile
 import threading
 import urllib.error
+import urllib.parse
 import urllib.request
 import wave
 from typing import NamedTuple
@@ -183,7 +184,11 @@ class VoceElevenLabs(NamedTuple):
     categoria: str = ""  # "cloned", "premade", "generated", "professional"…
 
 
-URL_VOCI_ELEVENLABS = "https://api.elevenlabs.io/v1/voices"
+# /v2/voices: tutte le voci del tuo account (tue, aggiunte dalla libreria, predefinite, del workspace) a pagine di
+# 100. /v1/voices non va più usato: la documentazione rimanda a /v2. Leggere l'elenco non consuma caratteri.
+URL_VOCI_ELEVENLABS = "https://api.elevenlabs.io/v2/voices"
+_VOCI_PER_PAGINA = 100
+_MAX_PAGINE_VOCI = 20
 _MAX_RISPOSTA_VOCI = 4 * 1024 * 1024  # l'elenco porta anche descrizioni e link alle anteprime: qualche centinaio di KB
 _ID_VOCE = re.compile(r"[A-Za-z0-9]{8,64}")
 CATEGORIE_VOCI: dict[str, str] = {}
@@ -245,7 +250,8 @@ class _SenzaRinvii(urllib.request.HTTPRedirectHandler):
 
 
 def voci_elevenlabs(chiave: str, timeout: float = 8.0, url: str = URL_VOCI_ELEVENLABS) -> list[VoceElevenLabs]:
-    """Le voci del tuo account ElevenLabs (GET /v1/voices): prima le tue (clonate), poi le altre, per nome.
+    """Le voci del tuo account ElevenLabs (GET /v2/voices, tutte le pagine): prima le tue (clonate), poi le altre,
+    per nome. Le voci della libreria condivisa compaiono quando le aggiungi a «My Voices» sul sito.
 
     Solleva urllib.error.HTTPError (401 = chiave rifiutata o senza il permesso «Voices: read»), OSError se il
     servizio non risponde e ValueError se la risposta non è l'elenco atteso. Niente proxy e niente rinvii.
@@ -254,34 +260,46 @@ def voci_elevenlabs(chiave: str, timeout: float = 8.0, url: str = URL_VOCI_ELEVE
     if not chiave:
         raise ValueError(_t("chiave ElevenLabs mancante"))
     apri = urllib.request.build_opener(urllib.request.ProxyHandler({}), _SenzaRinvii).open
-    richiesta = urllib.request.Request(url, headers={"xi-api-key": chiave, "Accept": "application/json"})
-    try:
-        with apri(richiesta, timeout=timeout) as r:
-            grezzo = r.read(_MAX_RISPOSTA_VOCI + 1)
-    except urllib.error.HTTPError as e:
-        try:
-            corpo = e.read(8192)
-        except OSError:
-            corpo = b""
-        errore = spiega_errore_elevenlabs(e.code, corpo)
-        log.warning("elenco voci ElevenLabs: HTTP %s, %s %s", e.code, errore.tipo, errore.dettaglio)
-        raise errore from None
-    if len(grezzo) > _MAX_RISPOSTA_VOCI:
-        raise ValueError(_t("risposta troppo grande per essere l'elenco delle voci"))
-    dati = json.loads(grezzo)  # JSONDecodeError e UnicodeDecodeError sono ValueError
-    elenco = dati.get("voices") if isinstance(dati, dict) else None
-    if not isinstance(elenco, list):
-        raise ValueError(_t("la risposta non è l'elenco delle voci di ElevenLabs"))
     trovate: dict[str, VoceElevenLabs] = {}
-    for voce in elenco:
-        if not isinstance(voce, dict):
-            continue
-        ident, nome, categoria = voce.get("voice_id"), voce.get("name"), voce.get("category")
-        if not isinstance(ident, str) or not _ID_VOCE.fullmatch(ident):
-            continue  # un ID strano finirebbe nell'indirizzo della sintesi: si scarta
-        nome = " ".join(nome.split())[:80] if isinstance(nome, str) and nome.strip() else ident
-        categoria = categoria.strip().lower()[:30] if isinstance(categoria, str) else ""
-        trovate.setdefault(ident, VoceElevenLabs(ident, nome, categoria))
+    pagina: str | None = None
+    for _ in range(_MAX_PAGINE_VOCI):
+        domanda = {"page_size": _VOCI_PER_PAGINA, "include_total_count": "false"}
+        if pagina:
+            domanda["next_page_token"] = pagina
+        indirizzo = f"{url}?{urllib.parse.urlencode(domanda)}"
+        richiesta = urllib.request.Request(indirizzo, headers={"xi-api-key": chiave, "Accept": "application/json"})
+        try:
+            with apri(richiesta, timeout=timeout) as r:
+                grezzo = r.read(_MAX_RISPOSTA_VOCI + 1)
+        except urllib.error.HTTPError as e:
+            try:
+                corpo = e.read(8192)
+            except OSError:
+                corpo = b""
+            errore = spiega_errore_elevenlabs(e.code, corpo)
+            log.warning("elenco voci ElevenLabs: HTTP %s, %s %s", e.code, errore.tipo, errore.dettaglio)
+            raise errore from None
+        if len(grezzo) > _MAX_RISPOSTA_VOCI:
+            raise ValueError(_t("risposta troppo grande per essere l'elenco delle voci"))
+        dati = json.loads(grezzo)  # JSONDecodeError e UnicodeDecodeError sono ValueError
+        elenco = dati.get("voices") if isinstance(dati, dict) else None
+        if not isinstance(elenco, list):
+            raise ValueError(_t("la risposta non è l'elenco delle voci di ElevenLabs"))
+        for voce in elenco:
+            if not isinstance(voce, dict):
+                continue
+            ident, nome, categoria = voce.get("voice_id"), voce.get("name"), voce.get("category")
+            if not isinstance(ident, str) or not _ID_VOCE.fullmatch(ident):
+                continue  # un ID strano finirebbe nell'indirizzo della sintesi: si scarta
+            nome = " ".join(nome.split())[:80] if isinstance(nome, str) and nome.strip() else ident
+            categoria = categoria.strip().lower()[:30] if isinstance(categoria, str) else ""
+            trovate.setdefault(ident, VoceElevenLabs(ident, nome, categoria))
+        seguente = dati.get("next_page_token")
+        if not dati.get("has_more") or not isinstance(seguente, str) or not seguente or seguente == pagina:
+            break
+        pagina = seguente[:200]
+    else:
+        log.warning("elenco voci ElevenLabs: più di %d pagine, mostrate le prime", _MAX_PAGINE_VOCI)
     mie = ("cloned", "professional", "generated")
     return sorted(trovate.values(), key=lambda v: (v.categoria not in mie, v.nome.lower(), v.id))
 

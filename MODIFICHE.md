@@ -10,6 +10,13 @@
   «Riscarica», che riscarica il modello, lo ricontrolla e fa ripartire la traduzione. Per i modelli cloud il
   pulsante è «Apri Impostazioni».
 - Schede da 4 GB: le due alternative nel riquadro sono su righe separate. Testi più semplici, senza parentesi.
+- Le voci clonate hanno nomi più chiari: «La mia voce clonata con GPU (in arrivo)» e «La mia voce clonata con
+  ElevenLabs (cloud)».
+- Voci ElevenLabs: l'elenco legge tutte le pagine (100 voci per pagina). Compaiono le voci del tuo account: le
+  tue, quelle aggiunte dalla libreria a «My Voices» e le predefinite. Leggere l'elenco non consuma caratteri.
+- Glossario per tutti: chi installa da zero parte da un glossario generale, con la spiegazione di a cosa serve ed
+  esempi da adattare, senza termini di un settore. Chi aggiorna tiene il suo. Anche la nota in Impostazioni è generale.
+- Il controllo dei modelli legge anche le righe SYSTEM nel modelfile: Ollama 0.40.22 le mostra solo lì.
 
 ## 1.12.6, 12 dicembre 2026: modelli verificati e schede da 4 GB
 

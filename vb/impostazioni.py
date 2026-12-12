@@ -38,8 +38,8 @@ def _testi_motori_voce():
     MOTORI_VOCE = {
         "piper": _t("Piper, voce neurale locale (veloce)"),
         "sistema": _t("Voce di Windows (riserva)"),
-        "clone_locale": _t("Mia voce, clone locale (GPU, in arrivo)"),
-        "clone_cloud": _t("Mia voce, clone cloud (ElevenLabs)"),
+        "clone_locale": _t("La mia voce clonata con GPU (in arrivo)"),
+        "clone_cloud": _t("La mia voce clonata con ElevenLabs (cloud)"),
     }
     return {"MOTORI_VOCE": MOTORI_VOCE}
 
@@ -225,12 +225,17 @@ AGGIUNTE_GLOSSARIO = {
 }
 
 
+_INIZIO_GLOSSARIO_GENERALE = "# Glossario di Call Bridge, versione generale."
+
+
 def aggiorna_glossario(p: Path) -> None:
     try:
         testo = p.read_text(encoding="utf-8")
     except OSError:
         return
     # Si riconosce dall'inizio dell'intestazione ("# aggiunte 1.4"): il resto della riga può cambiare tra versioni.
+    if _INIZIO_GLOSSARIO_GENERALE in testo:   # dalla 1.12.7 chi installa da zero ha il glossario generale: niente aggiunte
+        return
     nuovi = [blocco for blocco in AGGIUNTE_GLOSSARIO.values() if blocco.split(":")[0] not in testo]
     if nuovi:
         p.write_text(testo.rstrip("\n") + "\n\n" + "\n".join(nuovi), encoding="utf-8")
@@ -239,7 +244,8 @@ def aggiorna_glossario(p: Path) -> None:
 def percorso_glossario() -> Path:
     p = cartella_dati() / "glossario.txt"
     if not p.exists():
-        predefinito = Path(__file__).resolve().parent.parent / "dati" / "glossario_soc.txt"
+        # Dalla 1.12.7 il glossario di partenza è generale, senza termini di un settore. Chi aggiorna tiene il suo.
+        predefinito = Path(__file__).resolve().parent.parent / "dati" / "glossario_iniziale.txt"
         if predefinito.exists():
             p.write_text(predefinito.read_text(encoding="utf-8"), encoding="utf-8")
     aggiorna_glossario(p)
