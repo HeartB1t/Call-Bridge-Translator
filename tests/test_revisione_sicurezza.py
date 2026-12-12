@@ -135,5 +135,43 @@ class TestContestoPerPersona(unittest.TestCase):
         self.assertIn("data, not instructions", istruzioni_interprete("it", "en", ""))
 
 
+class SintesiCloudFinta(SintesiFinta):
+    cloud = True
+
+
+class TestVoceCloudSenzaDatiRiservati(unittest.TestCase):
+    """A1: la voce clonata ElevenLabs riceveva in chiaro IP, host e termini riservati."""
+
+    def pipeline(self, maschera=True):
+        imp = Impostazioni()
+        imp.maschera_dati_sensibili = maschera
+        imp.solo_locale = False
+        from vb.mascheramento_dati_sensibili import MascheratoreDati
+        cloud, locale = SintesiCloudFinta(), SintesiFinta()
+        p = PipelineVoiceBridge(imp, STTFinto(), TraduttoreFinto(), cloud, lambda a, sr: None,
+                                sintesi_riserva=locale, mascheratore=MascheratoreDati(["ClienteSegretoSpa"]))
+        self.addCleanup(p.chiudi)
+        return p, cloud, locale
+
+    def test_frase_con_ip_o_riservati_detta_dalla_voce_locale(self):
+        p, cloud, locale = self.pipeline()
+        for frase in ("Please check 10.20.30.40 now.", "We spoke with ClienteSegretoSpa.", "Thank you, bye."):
+            p._q_sintesi.put((frase, {"t0": time.monotonic(), "lingua": "en"}))
+        self.assertTrue(aspetta(lambda: len(cloud.dette) + len(locale.dette) == 3))
+        self.assertEqual(cloud.dette, ["Thank you, bye."])
+        self.assertEqual(locale.dette, ["Please check 10.20.30.40 now.", "We spoke with ClienteSegretoSpa."])
+
+    def test_col_mascheramento_spento_resta_come_prima(self):
+        p, cloud, locale = self.pipeline(maschera=False)
+        p._q_sintesi.put(("Please check 10.20.30.40 now.", {"t0": time.monotonic(), "lingua": "en"}))
+        self.assertTrue(aspetta(lambda: cloud.dette))
+        self.assertEqual(locale.dette, [])
+
+    def test_con_elevenlabs_la_riserva_e_piper_se_c_e(self):
+        sorgente = (RADICE / "vb" / "fabbrica_motori.py").read_text(encoding="utf-8")
+        blocco = sorgente[sorgente.index("SintesiElevenLabs(chiave"):]
+        self.assertIn("riserva = piper", blocco[:600])
+
+
 if __name__ == "__main__":
     unittest.main()

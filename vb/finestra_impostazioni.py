@@ -835,7 +835,7 @@ class FinestraImpostazioni(QDialog):
     def _tab_privacy(self) -> QWidget:
         self.solo_locale = Casella("Solo locale: nessun audio o testo esce da questo PC", self._imp.solo_locale)
         self.maschera_dati_sensibili = Casella(
-            "Maschera IP, hostname, utenti, email e hash prima di inviarli al cloud", self._imp.maschera_dati_sensibili)
+            "Proteggi IP, hostname, utenti, email e hash dal cloud", self._imp.maschera_dati_sensibili)
         self.verifica_cifre = Casella("Blocca le frasi in cui numeri, date o orari non coincidono", self._imp.verifica_cifre)
         self.conferma_cifre_capite = Casella("Fammi confermare le cifre capite prima di dirle",
                                              self._imp.conferma_cifre_capite)
@@ -1010,8 +1010,9 @@ class FinestraImpostazioni(QDialog):
             self.maschera_dati_sensibili.setChecked(True)
         self.aiuto_maschera.setText(
             "Non serve finché «solo locale» è attivo: nulla lascia il PC." if solo_locale else
-            "Vale per la traduzione: il provider riceve solo segnaposto come [IP1] o [HOST2] e i valori veri "
-            "tornano al loro posto dopo. La voce clonata in cloud riceve invece il testo in chiaro.")
+            "Traduzione cloud: il provider riceve solo segnaposto come [IP1] o [HOST2] e i valori veri tornano al "
+            "loro posto dopo. Voce clonata cloud: deve dire i valori veri, quindi le frasi che li contengono le "
+            "dice la voce locale e al cloud non arrivano. Le altre frasi le riceve in chiaro.")
         self._aggiorna_avvisi()
 
     def _aggiorna_avvisi(self) -> None:

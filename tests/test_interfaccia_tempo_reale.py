@@ -1146,7 +1146,7 @@ class TestRegoleImpostazioni(ProvaFinestra):
     def test_testi_delle_caselle_della_privacy(self):
         f = self.apri()
         self.assertEqual(f.maschera_dati_sensibili.text(),
-                         "Maschera IP, hostname, utenti, email e hash prima di inviarli al cloud")
+                         "Proteggi IP, hostname, utenti, email e hash dal cloud")
         self.assertEqual(f.verifica_cifre.text(), "Blocca le frasi in cui numeri, date o orari non coincidono")
         self.assertEqual(f.consenso_clonazione.text(), "Il campione è la mia voce (o ho il consenso scritto della persona)")
         self.assertTrue(f.verifica_cifre.isChecked())

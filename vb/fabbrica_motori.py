@@ -77,6 +77,10 @@ def costruisci(imp: Impostazioni) -> Motori:
             else:
                 try:
                     sintesi = SintesiElevenLabs(chiave, imp.voce_elevenlabs)
+                    # Riserva locale vera (Piper) quando c'è: serve anche per le frasi con dati riservati, che
+                    # non vanno ad ElevenLabs (revisione di sicurezza A1), non solo se il cloud non risponde.
+                    if piper.disponibile(imp.lingua_interlocutore):
+                        riserva = piper
                 except RuntimeError as e:
                     avvisi.append(str(e))
     if sintesi is piper and not piper.disponibile(imp.lingua_interlocutore):

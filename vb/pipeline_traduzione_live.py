@@ -184,6 +184,7 @@ class PipelineVoiceBridge:
         self.mascheratore = mascheratore or MascheratoreDati()
         self.eventi = eventi or EventiNulli()
         self.maschera_attiva = bool(getattr(traduttore, "cloud", False) and imp.maschera_dati_sensibili)
+        self._avvisato_voce_locale = False
         self._q_loro: queue.Queue = queue.Queue()
         self._q_mio: queue.Queue = queue.Queue()
         self._q_sintesi: queue.Queue = queue.Queue()
@@ -621,15 +622,18 @@ class PipelineVoiceBridge:
             try:
                 self.eventi.stato("sintesi")
                 lingua = metrica.get("lingua", self.imp.lingua_interlocutore)
-                try:
-                    audio, sr = self.sintesi.sintetizza(frase, lingua)
-                except Exception as e:  # noqa: BLE001
-                    if not self.sintesi_riserva:
-                        raise
-                    if not isinstance(e, VoceAssente):
-                        self.eventi.avviso(f"Voce principale non disponibile ({type(e).__name__}): "
-                                           "uso la voce di riserva")
+                if self._riservata_per_la_voce_cloud(frase):
                     audio, sr = self.sintesi_riserva.sintetizza(frase, lingua)
+                else:
+                    try:
+                        audio, sr = self.sintesi.sintetizza(frase, lingua)
+                    except Exception as e:  # noqa: BLE001
+                        if not self.sintesi_riserva:
+                            raise
+                        if not isinstance(e, VoceAssente):
+                            self.eventi.avviso(f"Voce principale non disponibile ({type(e).__name__}): "
+                                               "uso la voce di riserva")
+                        audio, sr = self.sintesi_riserva.sintetizza(frase, lingua)
                 self._q_audio.put((audio, sr, metrica))
             except VoceAssente:
                 self._avvisa_senza_voce(lingua)
@@ -638,6 +642,24 @@ class PipelineVoiceBridge:
             finally:
                 self._sintetizzo = False
             self._forse_pronto()
+
+    def _riservata_per_la_voce_cloud(self, frase: str) -> bool:
+        """True se la frase va detta con la voce LOCALE invece che col clone cloud (revisione di sicurezza A1).
+
+        La voce cloud (ElevenLabs) deve pronunciare i valori veri, quindi non si può mascherare: una frase con IP,
+        nomi di host, utenti, email, hash, percorsi o termini !riservati non le si manda proprio. Vale finché
+        «Maschera … prima di inviarli al cloud» è acceso (di serie) e c'è una voce locale di riserva."""
+        if not (getattr(self.sintesi, "cloud", False) and self.imp.maschera_dati_sensibili and self.sintesi_riserva
+                and not getattr(self.sintesi_riserva, "cloud", False)):
+            return False
+        if not self.mascheratore.maschera(frase).mappa:
+            return False
+        log.info("frase con dati da proteggere: detta con la voce locale, non con la voce cloud")
+        if not self._avvisato_voce_locale:
+            self._avvisato_voce_locale = True
+            self.eventi.avviso("Frase con dati riservati (IP, host, nomi protetti…): l'ho detta con la voce locale, "
+                               "non con la voce clonata cloud, che li riceverebbe in chiaro.")
+        return True
 
     def _lavora_riproduzione(self) -> None:
         while (voce := self._q_audio.get()) is not _FINE:
