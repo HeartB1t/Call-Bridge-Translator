@@ -22,9 +22,9 @@ Traduzione in tempo reale delle chiamate **Zoom, Teams e Meet**, italiano ↔ in
 
 ## Installazione con il setup (consigliata, dalla 1.7)
 
-Lancia `CallBridge-Setup-1.10.6.exe` (non serve l'amministratore) e premi Avanti. Il setup:
+Lancia `CallBridge-Setup-1.11.0.exe` (non serve l'amministratore) e premi Avanti. Il setup:
 
-1. copia Call Bridge in `%LOCALAPPDATA%\Programs\VoiceBridge`;
+1. copia Call Bridge in `%LOCALAPPDATA%\Programs\CallBridge`;
 2. installa un **Python 3.12 privato** (pacchetto ufficiale python.org, accettato solo con la firma della Python
    Software Foundation), le librerie con le impronte SHA-256 di `requirements.lock`, le librerie CUDA **solo se c'è
    una scheda NVIDIA**, e **Ollama** se manca (firma verificata);
@@ -44,7 +44,7 @@ Si rilancia quando vuoi dal menu Start: «Configura Call Bridge».
 
 Il setup **non contiene chiavi, password, trascrizioni né dati di nessuno**: parte in «solo locale», e le funzioni
 cloud (voce ElevenLabs, traduzione Claude) restano spente finché non le attivi tu con la tua chiave. Cosa contiene,
-cosa scarica e dove salva i dati: `LEGGIMI-PRIVACY.txt`. Per ricompilarlo: `installatore/compila_setup.sh 1.10.6 <cartella>`
+cosa scarica e dove salva i dati: `LEGGIMI-PRIVACY.txt`. Per ricompilarlo: `installatore/compila_setup.sh 1.11.0 <cartella>`
 (serve `makensis`, NSIS 3; funziona anche su Linux).
 
 **Senza scheda video si può usare**, più lento. Scelte automatiche:
@@ -81,7 +81,7 @@ togliendo «solo locale».
    ```powershell
    pip install --require-hashes -r requirements-cuda.lock
    ```
-   VoiceBridge mette da solo le cartelle `site-packages\nvidia\*\bin` nel PATH del proprio processo, perché ctranslate2 cerca `cublas64_12.dll` solo lì e solo alla prima trascrizione. All'avvio fa anche una trascrizione di prova di mezzo secondo: se la GPU non funziona davvero passa a Whisper `small` su CPU e il controllo del collaudo lo segnala. Senza GPU l'app passa da sola alla CPU.
+   Call Bridge mette da solo le cartelle `site-packages\nvidia\*\bin` nel PATH del proprio processo, perché ctranslate2 cerca `cublas64_12.dll` solo lì e solo alla prima trascrizione. All'avvio fa anche una trascrizione di prova di mezzo secondo: se la GPU non funziona davvero passa a Whisper `small` su CPU e il controllo del collaudo lo segnala. Senza GPU l'app passa da sola alla CPU.
 
    **Se usi Claude desktop per lanciare comandi:** l'app Claude è un pacchetto MSIX, quindi i processi che avvia vedono un `AppData` virtualizzato (`%LOCALAPPDATA%\Packages\Claude_…\LocalCache\…`). Le voci Piper, i modelli Whisper e le impostazioni scaricati da lì non compaiono nell'`AppData` vero e un terminale normale non li vede. Scarica voci e modelli da un PowerShell normale, oppure copiali da quella cartella.
 
@@ -190,7 +190,7 @@ In entrambi i dispositivi si possono cambiare anche a riunione iniziata. Il micr
 - **Voce:** è un dato biometrico. Clona solo la tua, o quella di chi ti ha dato un consenso scritto.
 - **Cifre capite male da Whisper:** se succedesse, la traduzione ripeterebbe il numero sbagliato e nessun controllo automatico se ne accorgerebbe. Nel collaudo non è mai successo. Se vuoi una rete in più, attiva in ⚙ › Privacy "Fammi confermare le cifre capite prima di dirle": le frasi con numeri, date o orari aspettano un tuo **Invia** e ti mostrano cosa ha capito Whisper.
 - **Microfono:** se satura (picchi a fondo scala) la barra te lo dice; abbassa il livello in Windows › Suono › Input. Un microfono saturo fa sbagliare Whisper di più.
-- **Log:** in `%APPDATA%\VoiceBridge\voicebridge.log` finiscono solo stati ed errori, mai il testo delle frasi. Le trascrizioni sono spente di default.
+- **Log:** in `%APPDATA%\CallBridge\callbridge.log` finiscono solo stati ed errori, mai il testo delle frasi. Le trascrizioni sono spente di default.
 
 ## Struttura
 

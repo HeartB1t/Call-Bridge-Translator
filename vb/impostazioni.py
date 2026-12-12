@@ -1,4 +1,4 @@
-"""Impostazioni di Call Bridge: un file JSON in %APPDATA%\\VoiceBridge (o ~/.config su Linux).
+"""Impostazioni di Call Bridge: un file JSON in %APPDATA%\\CallBridge (o ~/.config su Linux).
 
 Le chiavi API NON stanno qui: vivono nel Windows Credential Manager (vedi chiavi_api_sicure.py).
 """
@@ -103,8 +103,10 @@ class Impostazioni:
 
 
 def cartella_dati() -> Path:
-    base = os.environ.get("APPDATA") or os.path.expanduser("~/.config")
-    p = Path(base) / "VoiceBridge"
+    # Dalla 1.11 «CallBridge»; la cartella «VoiceBridge» delle versioni prima viene spostata qui la prima volta
+    # (vb/migrazione_nome.py). Se lo spostamento non riesce si continua a usare quella vecchia.
+    from .migrazione_nome import cartella
+    p = cartella("APPDATA", Path(os.path.expanduser("~/.config")))
     p.mkdir(parents=True, exist_ok=True)
     return p
 

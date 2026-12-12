@@ -860,7 +860,7 @@ class FinestraImpostazioni(QDialog):
                     "Con questa opzione ogni frase con cifre ti mostra cosa ha capito e aspetta Invia.", sotto="casella")
         pagina.stacco()
         pagina.intera(self.salva_trascrizioni)
-        pagina.nota("Spento di default. Se lo attivi, le trovi in %APPDATA%\\VoiceBridge\\trascrizioni; "
+        pagina.nota("Spento di default. Se lo attivi, le trovi in %APPDATA%\\CallBridge\\trascrizioni; "
                     "nel log non finisce mai il contenuto delle frasi.", sotto="casella")
         pagina.stacco()
         pagina.intera(self.nascondi_in_condivisione)

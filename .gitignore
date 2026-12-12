@@ -4,3 +4,21 @@ __pycache__/
 .venv/
 anteprima/
 *.parziale
+# Dati personali e file di prova: mai nel repository
+impostazioni.json
+glossario.txt
+trascrizioni/
+*trascrizion*.txt
+*.wav
+*.dpapi
+*.onnx
+*.bin
+*.env
+.env
+risultati_*.csv
+installazione.log
+cavi_in_attesa.json
+VoiceBridge/
+CallBridge/
+build*/
+*.exe

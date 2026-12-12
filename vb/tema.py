@@ -157,6 +157,6 @@ def applica_icona(app) -> None:
     if sys.platform == "win32":
         try:
             import ctypes
-            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("VoiceBridge.App")
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("CallBridge.App")
         except (AttributeError, OSError):
             pass

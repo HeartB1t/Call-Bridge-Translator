@@ -2,13 +2,13 @@
 
 Instradamento (vedi README):
 
-    Zoom/Teams ──altoparlante──▶ "Hi-Fi Cable Input" ══cavo virtuale══▶ "Hi-Fi Cable Output" ──▶ VoiceBridge (cattura)
+    Zoom/Teams ──altoparlante──▶ "Hi-Fi Cable Input" ══cavo virtuale══▶ "Hi-Fi Cable Output" ──▶ Call Bridge (cattura)
                                                                                                   │
     cuffie ◀── MixerCuffie: voce tradotta (Piper) + originale a volume basso, abbassato ancora mentre parla la voce
 
 Il secondo cavo: VB-Audio Hi-Fi Cable (gratuito, consigliato) oppure VB-Cable A+B ("CABLE-A Input/Output") o un
 ingresso virtuale di Voicemeeter. L'audio della call si cattura dal secondo cavo come MICROFONO, non in loopback delle cuffie: in loopback
-VoiceBridge riascolterebbe la propria voce italiana e la ritradurrebbe (eco). Tu non senti più la call
+Call Bridge riascolterebbe la propria voce italiana e la ritradurrebbe (eco). Tu non senti più la call
 direttamente: la senti solo attraverso il mixer.
 
 Il cuore è `Mixer`, senza dispositivi e testabile ovunque; `MixerCuffie` lo collega a un'uscita WASAPI.

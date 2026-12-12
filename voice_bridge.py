@@ -27,10 +27,13 @@ TEMPO_MASSIMO_AVVIO_S = 60.0
 
 def configura_log() -> None:
     # Nel log finiscono solo stati ed errori, mai il testo delle frasi.
-    h = RotatingFileHandler(imp_mod.cartella_dati() / "voicebridge.log", maxBytes=1_000_000, backupCount=2,
-                            encoding="utf-8")
+    from vb import migrazione_nome
+    cartella = imp_mod.cartella_dati()   # qui, la prima volta, la cartella «VoiceBridge» diventa «CallBridge»
+    h = RotatingFileHandler(cartella / "callbridge.log", maxBytes=1_000_000, backupCount=2, encoding="utf-8")
     h.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
     logging.basicConfig(level=logging.INFO, handlers=[h])
+    for riga in migrazione_nome.riepilogo():
+        (log.warning if riga.startswith("problema") else log.info)("passaggio al nome Call Bridge: %s", riga)
 
 
 class Controllore(QObject):
@@ -319,6 +322,8 @@ def main() -> int:
     istanza.ascolta()
     istanza.chiudi_richiesto.connect(app.quit)
     imp = imp_mod.carica()
+    from vb import migrazione_nome
+    migrazione_nome.migra_tutto()   # chiavi nel Credential Manager sotto «CallBridge» (copiate, rilette, poi tolte)
     ponte = PonteEventi()
     barra = BarraSottotitoli(imp, ponte)
     controllore = Controllore(ponte)
@@ -355,6 +360,8 @@ def main() -> int:
     barra.show()
     app.aboutToQuit.connect(controllore.ferma)
     controllore.avvia(imp)
+    if migrazione_nome.avviso_per_utente():
+        ponte.avviso(migrazione_nome.avviso_per_utente())
     return app.exec()
 
 
