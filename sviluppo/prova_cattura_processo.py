@@ -7,7 +7,7 @@ Cosa fa:
 1. dice se Windows supporta la cattura per processo;
 2. elenca i programmi di call aperti (Zoom, Teams, …) che Call Bridge troverebbe;
 3. avvia un processo figlio che suona un tono a 440 Hz per qualche secondo sull'uscita predefinita (volume basso)
-   e cattura SOLO quel processo: il livello deve essere > 0, mentre la cattura del proprio processo deve dare 0;
+   e cattura SOLO quel processo: il livello deve essere > 0, mentre un altro processo che non suona deve dare 0;
 4. abbassa il volume del processo del tono al 20 % nel mixer di Windows e cattura di nuovo: se il livello scende
    anche lui al 20 % la cattura è «dopo il volume», se resta uguale è «prima del volume». Poi rimette il volume.
 Stampa un riassunto JSON. Niente rete, niente file scritti fuori da %LOCALAPPDATA%\\CallBridge.
@@ -69,7 +69,14 @@ def main() -> int:
     try:
         time.sleep(1.5)
         esito["tono_rms"], esito["tono_trame"] = cattura(figlio.pid, 3.0)
-        esito["proprio_processo_rms"], _ = cattura(os.getpid(), 1.0)
+        # Controprova su un processo che non suona e non ha figli che suonano (il tono è figlio di questo script,
+        # e la cattura include l'albero dei processi: il proprio pid sentirebbe anche il tono).
+        muto = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"],
+                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        try:
+            esito["processo_muto_rms"], _ = cattura(muto.pid, 1.0)
+        finally:
+            muto.kill()
         volume = cp.VolumeProgramma()
         esito["sessioni_abbassate"] = volume.imposta(figlio.pid, 0.2)
         time.sleep(0.3)

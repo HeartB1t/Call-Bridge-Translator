@@ -411,9 +411,7 @@ class PipelineVoiceBridge:
                 log.info("loro: il resto non è arrivato, traduco il pezzo da solo")
                 self._lavoro_loro = True
                 try:
-                    self._elabora_loro(tr, True, t0)
-                except Exception as e:  # noqa: BLE001
-                    self._errore("ascolto", e)
+                    self._elabora_loro_o_riprova(tr, True, t0)
                 finally:
                     self._lavoro_loro = False
                     self._forse_pronto()
@@ -448,18 +446,31 @@ class PipelineVoiceBridge:
                     log.info("loro: frase a metà (%.1f s), aspetto il resto", len(audio) / FREQ)
                     self.eventi.sottotitolo_loro("", tr.testo, False)  # si vede l'originale mentre si aspetta il resto
                     continue
-                self._elabora_loro(tr, definitivo, t0)
+                self._elabora_loro_o_riprova(tr, definitivo, t0)
             except Exception as e:  # noqa: BLE001
                 self._errore("ascolto", e)
-                if definitivo and tr is not None and self._ollama_giu(e) and self._aspetta_ollama():
-                    log.info("Ollama ora risponde: ritraduco la frase che si era persa")
-                    try:
-                        self._elabora_loro(tr, definitivo, t0)
-                    except Exception as e2:  # noqa: BLE001
-                        self._errore("ascolto", e2)
             finally:
                 self._lavoro_loro = False
                 self._forse_pronto()
+
+    def _elabora_loro_o_riprova(self, tr, definitivo: bool, t0: float) -> None:
+        """Come _elabora_loro, ma se Ollama era spento (Call Bridge lo avvia) la frase definitiva si ritraduce appena
+        risponde, invece di perderla. Prova 1.11.95: in un parlato continuo quasi tutte le frasi passano dal pezzo
+        «in sospeso» tradotto da solo, ramo che prima non riprovava. Un parziale non si riprova: arriva il finale."""
+        try:
+            self._elabora_loro(tr, definitivo, t0)
+        except Exception as e:  # noqa: BLE001
+            self._errore("ascolto", e)
+            if not (definitivo and self._ollama_giu(e)):
+                return
+            if not self._aspetta_ollama():
+                log.warning("Ollama non risponde ancora: la frase resta senza traduzione")
+                return
+            log.info("Ollama ora risponde: ritraduco la frase che si era persa")
+            try:
+                self._elabora_loro(tr, definitivo, t0)
+            except Exception as e2:  # noqa: BLE001
+                self._errore("ascolto", e2)
 
     def _elabora_loro(self, tr, definitivo: bool, t0: float) -> None:
         if tr.lingua == self.imp.mia_lingua:
@@ -745,7 +756,7 @@ class PipelineVoiceBridge:
             try:
                 modelli_ollama(self.traduttore.indirizzo, timeout=2.0)
                 return True
-            except (OSError, ValueError):
+            except Exception:  # noqa: BLE001 - qualunque risposta storta vale «non ancora»: mai fermare la corsia
                 time.sleep(1.0)
         return False
 

@@ -46,6 +46,16 @@
   «tu» accanto al tuo microfono diventa verde quando la tua voce dal vivo va nella call (Diretta accesa, tasto non
   premuto), e la fase diventa «Nella call» col pallino verde mentre suona la tua frase tradotta.
 
+### Setup
+- Niente più pagina finale «Installazione completata» rimasta aperta. Aggiornando (impostazioni già presenti) la
+  configurazione guidata non si riapre e alla fine si riapre la barra; alla prima installazione resta com'era.
+
+### Dalla prova della 1.11.95 sul PC
+- La ritraduzione dopo l'avvio di Ollama valeva solo per un ramo: in un parlato continuo le frasi passano dal pezzo
+  in sospeso tradotto da solo, che non riprovava. Ora riprovano tutte le frasi definitive.
+- Cattura per programma: misurato che sente il programma dopo il suo volume nel mixer (0,2 → 0,2): il guadagno
+  compensato era già attivo. Prova di supporto robusta se COM è già inizializzato nel thread.
+
 ### Dalla prova della 1.11.90 sul PC
 - Chi aggiorna da una versione che il Muto non lo salvava e ha la Diretta accesa riparte col Muto, con un avviso
   sulla barra (prima ripartiva smutato: la voce dal vivo andava subito nella call).

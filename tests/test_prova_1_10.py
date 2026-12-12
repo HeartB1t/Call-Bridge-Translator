@@ -149,6 +149,24 @@ class TestPipeline(unittest.TestCase):
         self.assertTrue(_attendi(lambda: len(trad.chiamate) == 2, 5))
         self.assertIn("lo sto avviando", self.eventi.errori[0])
 
+    def test_ollama_avviato_anche_il_pezzo_tradotto_da_solo_si_ritraduce(self):
+        """Prova 1.11.95: in un parlato continuo la frase passa dal pezzo in sospeso tradotto da solo."""
+        from vb.riconoscimento_whisper import Trascrizione
+        trad = self._spento_poi_acceso("Dimmi del problema")
+        p = self.pipeline(_STT([], "en"), trad)
+        p._elabora_loro_o_riprova(Trascrizione("Tell me about the problem", "en"), True, 0.0)
+        self.assertEqual(len(trad.chiamate), 2)
+
+    def test_parziale_fallito_non_aspetta_ollama(self):
+        from unittest import mock
+
+        from vb.riconoscimento_whisper import Trascrizione
+        trad = self._spento_poi_acceso("x")
+        p = self.pipeline(_STT([], "en"), trad)
+        with mock.patch.object(p, "_aspetta_ollama") as aspetta:
+            p._elabora_loro_o_riprova(Trascrizione("Tell me", "en"), False, 0.0)
+        aspetta.assert_not_called()
+
     def test_ollama_avviato_la_tua_frase_si_rifa_una_volta(self):
         trad = self._spento_poi_acceso("Hi everyone.")
         p = self.pipeline(_STT(["Ciao a tutti."] * 2, "it"), trad)   # la frase si riascolta da capo

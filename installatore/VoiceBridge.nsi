@@ -57,13 +57,13 @@ VIAddVersionKey /LANG=1040 "LegalCopyright" "${NOME}"
 !define MUI_UNICON "${SORGENTE}/dati/voicebridge.ico"
 !define MUI_WELCOMEPAGE_TITLE "Installazione di ${NOME}"
 !define MUI_WELCOMEPAGE_TEXT "Call Bridge traduce le tue videochiamate in tempo reale, sul tuo PC.$\r$\n$\r$\nIl setup installa i componenti che servono (scaricandoli dai siti ufficiali e controllandone la firma digitale) e poi apre la configurazione guidata: microfono, cuffie, cavi audio virtuali, modello di traduzione e istruzioni per Zoom, Teams e Meet.$\r$\n$\r$\nServe la connessione a Internet durante l'installazione. Dopo, Call Bridge lavora in «solo locale»: niente esce dal PC."
+Var Aggiornamento
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
-; Niente "Avvia" qui: lo offre già l'ultimo passo della configurazione guidata.
-!define MUI_FINISHPAGE_TEXT "Call Bridge è installato e configurato.$\r$\n$\r$\nLo trovi nel menu Start. Per rifare la configurazione: «Configura Call Bridge». Per un controllo completo: «Controllo di Call Bridge»."
-!insertmacro MUI_PAGE_FINISH
+; Niente pagina finale (1.12): a installazione finita non resta aperta nessuna finestra del setup. Prima la
+; pagina «Installazione completata» restava lì sopra la barra già avviata.
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "Italian"
@@ -211,9 +211,20 @@ Section "-Componenti e configurazione"
 
   ; 3. Configurazione guidata: fa parte del setup, si apre qui e il setup aspetta che finisca. Scarica Whisper,
   ;    voci ed eventualmente CUDA: per questo la regola del firewall arriva DOPO.
-  DetailPrint "Configurazione guidata…"
+  ;    Dalla 1.12, aggiornando (impostazioni già presenti) non si riapre: la configurazione c'è già e resta com'era;
+  ;    si rifà quando si vuole da «Configura Call Bridge» nel menu Start. Alla fine si riapre la barra.
   SetOutPath "$INSTDIR"
-  ExecWait '"$INSTDIR\python\pythonw.exe" "$INSTDIR\configura_voicebridge.py"'
+  StrCpy $Aggiornamento "0"
+  ${If} ${FileExists} "$APPDATA\CallBridge\impostazioni.json"
+  ${OrIf} ${FileExists} "$APPDATA\VoiceBridge\impostazioni.json"
+    StrCpy $Aggiornamento "1"
+  ${EndIf}
+  ${If} $Aggiornamento == "1"
+    DetailPrint "Aggiornamento: configurazione già fatta, la tengo com'era"
+  ${Else}
+    DetailPrint "Configurazione guidata…"
+    ExecWait '"$INSTDIR\python\pythonw.exe" "$INSTDIR\configura_voicebridge.py"'
+  ${EndIf}
 
   ; 4. Firewall (facoltativo, amministratore), per ultimo. Prima della 1.7.10 si creava prima della configurazione
   ;    e copriva solo python.exe: bloccava pip (CUDA non installabile) ma non l'app, che gira con pythonw.exe.
@@ -225,6 +236,13 @@ Section "-Componenti e configurazione"
     nsExec::ExecToLog '"$PowerShell" -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File "$INSTDIR\installatore\regola_firewall.ps1" -Modalita Locale -Cartella "$INSTDIR"'
     Pop $0
   ${EndIf}
+
+  ; 5. Aggiornamento: si riapre la barra (il setup l'aveva chiusa). Alla prima installazione la apre la
+  ;    configurazione guidata, se l'utente lascia «Avvia Call Bridge adesso».
+  ${If} $Aggiornamento == "1"
+    Exec '"$INSTDIR\python\pythonw.exe" "$INSTDIR\voice_bridge.py"'
+  ${EndIf}
+  SetAutoClose true
 SectionEnd
 
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
