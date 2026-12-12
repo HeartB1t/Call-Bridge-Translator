@@ -791,6 +791,7 @@ class FinestraImpostazioni(QDialog):
         self.rileva_lingua_auto = Casella(_t("Rileva automaticamente la lingua di chi parla"), self._imp.rileva_lingua_auto)
         self.lingua_interfaccia = Tendina(scelte_lingua_interfaccia(), self._imp.lingua_interfaccia)
         self.sottotitoli_provvisori = Tendina(imp_mod.SOTTOTITOLI_PROVVISORI, self._imp.sottotitoli_provvisori)
+        self.ambito = Tendina(imp_mod.AMBITI, self._imp.ambito)
 
         pagina = _Pagina()
         pagina.campo(_t("La mia lingua"), self.mia_lingua)
@@ -800,6 +801,8 @@ class FinestraImpostazioni(QDialog):
                     "Quello che dicono loro lo leggi nei sottotitoli. Sulla barra, «IT | EN» inverte la coppia."))
         # Cosa funziona davvero con la coppia scelta (vb/lingue.py): una lingua non passa per equivalente.
         self.livello_lingue = pagina.nota("", "aiuto")
+        pagina.campo(_t("Tipo di call"), self.ambito)
+        pagina.nota(_t("Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro."))
         pagina.stacco()
         pagina.intera(self.rileva_lingua_auto)
         pagina.stacco()
@@ -1726,6 +1729,7 @@ class FinestraImpostazioni(QDialog):
             lingua_interfaccia=self.lingua_interfaccia.currentData(),
             opacita=self.opacita.value(),
             dimensione_testo=self.dimensione_testo.value(),
+            ambito=self.ambito.currentData(),
             mostra_originale=self.mostra_originale.isChecked(),
         )
 

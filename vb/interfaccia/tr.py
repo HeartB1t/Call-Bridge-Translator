@@ -764,4 +764,8 @@ TESTI = {
     "{modello} riscaricato e verificato. La traduzione riparte.": "{modello} yeniden indirildi ve doğrulandı. Çeviri yeniden başlıyor.",
     "Riscarico {modello}:{percento}": "Yeniden indiriliyor: {modello}:{percento}",
     "Riscaricamento di {modello} non riuscito: {errore} Riprova, oppure riapri Configura Call Bridge.": "{modello} yeniden indirilemedi: {errore} Yeniden deneyin ya da Configura Call Bridge'i yeniden açın.",
+    "Generale": "Genel",
+    "Informatica e sicurezza": "BT ve güvenlik",
+    "Tipo di call": "Arama türü",
+    "Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.": "Çevirmeni aramalarına uyarlar. Genel herkese uygundur; BT ve güvenlik o işin terimlerini bilir.",
 }

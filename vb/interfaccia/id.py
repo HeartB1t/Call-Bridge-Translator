@@ -764,4 +764,8 @@ TESTI = {
     "{modello} riscaricato e verificato. La traduzione riparte.": "{modello} sudah diunduh ulang dan diverifikasi. Terjemahan dimulai lagi.",
     "Riscarico {modello}:{percento}": "Mengunduh ulang {modello}:{percento}",
     "Riscaricamento di {modello} non riuscito: {errore} Riprova, oppure riapri Configura Call Bridge.": "Gagal mengunduh ulang {modello}: {errore} Coba lagi, atau buka lagi Configura Call Bridge.",
+    "Generale": "Umum",
+    "Informatica e sicurezza": "TI dan keamanan",
+    "Tipo di call": "Jenis panggilan",
+    "Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.": "Menyesuaikan penerjemah dengan panggilanmu. Umum cocok untuk semua; TI dan keamanan mengenal istilah pekerjaan itu.",
 }

@@ -764,4 +764,8 @@ TESTI = {
     "{modello} riscaricato e verificato. La traduzione riparte.": "{modello} 모델을 다시 받아 검증했습니다. 번역을 다시 시작합니다.",
     "Riscarico {modello}:{percento}": "다시 다운로드 중 {modello}:{percento}",
     "Riscaricamento di {modello} non riuscito: {errore} Riprova, oppure riapri Configura Call Bridge.": "{modello} 모델을 다시 다운로드하지 못했습니다: {errore} 다시 시도하거나 Configura Call Bridge를 다시 여세요.",
+    "Generale": "일반",
+    "Informatica e sicurezza": "IT 및 보안",
+    "Tipo di call": "통화 유형",
+    "Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.": "번역기를 통화에 맞춥니다. 일반은 누구에게나 맞고, IT 및 보안은 그 분야의 용어를 압니다.",
 }

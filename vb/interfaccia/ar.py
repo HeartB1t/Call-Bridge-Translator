@@ -764,4 +764,8 @@ TESTI = {
     "{modello} riscaricato e verificato. La traduzione riparte.": "تم تنزيل {modello} من جديد والتحقق منه. تُستأنف الترجمة الآن.",
     "Riscarico {modello}:{percento}": "جارٍ إعادة تنزيل {modello}:{percento}",
     "Riscaricamento di {modello} non riuscito: {errore} Riprova, oppure riapri Configura Call Bridge.": "تعذّرت إعادة تنزيل {modello}: {errore} حاول مرة أخرى، أو افتح Configura Call Bridge من جديد.",
+    "Generale": "عام",
+    "Informatica e sicurezza": "تقنية المعلومات والأمن",
+    "Tipo di call": "نوع المكالمة",
+    "Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.": "يكيّف المترجم مع مكالماتك. «عام» يناسب الجميع؛ «تقنية المعلومات والأمن» يعرف مصطلحات ذلك العمل.",
 }

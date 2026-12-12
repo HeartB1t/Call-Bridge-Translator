@@ -764,4 +764,8 @@ TESTI = {
     "{modello} riscaricato e verificato. La traduzione riparte.": "{modello} दोबारा डाउनलोड और सत्यापित हो गया। अनुवाद फिर से शुरू हो रहा है।",
     "Riscarico {modello}:{percento}": "दोबारा डाउनलोड हो रहा है: {modello}:{percento}",
     "Riscaricamento di {modello} non riuscito: {errore} Riprova, oppure riapri Configura Call Bridge.": "{modello} दोबारा डाउनलोड नहीं हो सका: {errore} फिर से कोशिश करें, या Configura Call Bridge फिर से खोलें।",
+    "Generale": "सामान्य",
+    "Informatica e sicurezza": "आईटी और सुरक्षा",
+    "Tipo di call": "कॉल का प्रकार",
+    "Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.": "अनुवादक को आपकी कॉल के अनुसार ढालता है। सामान्य सबके लिए ठीक है; आईटी और सुरक्षा उस काम के शब्द जानता है।",
 }

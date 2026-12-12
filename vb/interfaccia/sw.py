@@ -764,4 +764,8 @@ TESTI = {
     "{modello} riscaricato e verificato. La traduzione riparte.": "{modello} umepakuliwa upya na kuthibitishwa. Tafsiri inaanza tena.",
     "Riscarico {modello}:{percento}": "Napakua upya {modello}:{percento}",
     "Riscaricamento di {modello} non riuscito: {errore} Riprova, oppure riapri Configura Call Bridge.": "Imeshindikana kupakua upya {modello}: {errore} Jaribu tena, au fungua tena Configura Call Bridge.",
+    "Generale": "Jumla",
+    "Informatica e sicurezza": "TEHAMA na usalama",
+    "Tipo di call": "Aina ya simu",
+    "Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.": "Hurekebisha mtafsiri kwa simu zako. Jumla inafaa kwa wote; TEHAMA na usalama inajua istilahi za kazi hiyo.",
 }

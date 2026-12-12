@@ -764,4 +764,8 @@ TESTI = {
     "{modello} riscaricato e verificato. La traduzione riparte.": "{modello} మళ్లీ డౌన్‌లోడ్ అయింది, తనిఖీ కూడా పూర్తయింది. అనువాదం మళ్లీ మొదలవుతోంది.",
     "Riscarico {modello}:{percento}": "మళ్లీ డౌన్‌లోడ్ అవుతోంది: {modello}:{percento}",
     "Riscaricamento di {modello} non riuscito: {errore} Riprova, oppure riapri Configura Call Bridge.": "{modello} మళ్లీ డౌన్‌లోడ్ కాలేదు: {errore} మళ్లీ ప్రయత్నించండి, లేదా Configura Call Bridge మళ్లీ తెరవండి.",
+    "Generale": "సాధారణం",
+    "Informatica e sicurezza": "ఐటీ మరియు భద్రత",
+    "Tipo di call": "కాల్ రకం",
+    "Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.": "అనువాదకాన్ని మీ కాల్స్‌కు అనుగుణంగా మారుస్తుంది. సాధారణం అందరికీ సరిపోతుంది; ఐటీ మరియు భద్రత ఆ పనిలోని పదాలు తెలుసు.",
 }
