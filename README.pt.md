@@ -1,0 +1,86 @@
+# Call Bridge
+
+[English](README.md) · [Italiano](README.it.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · **Português** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+
+Tradução em tempo real das suas videochamadas (Zoom, Teams, Meet, WhatsApp para Windows). Você fala no seu
+idioma e do outro lado ouvem o deles. Por padrão, tudo roda no seu próprio PC.
+
+## Para que serve
+
+O Call Bridge é para quem precisa trabalhar num idioma que não é o seu: chamadas de suporte, reuniões com colegas
+de outros países, chamadas mistas em que uns falam o seu idioma e outros não. Ele não entra na reunião como um bot
+e não exige nada do outro lado: para o aplicativo da chamada, é apenas um microfone.
+
+## Como funciona
+
+1. **Escuta.** O Call Bridge captura o áudio da chamada e o transcreve com o Whisper. A tradução aparece como
+   legenda numa pequena barra que fica por cima das outras janelas.
+2. **Tradução.** Cada frase é traduzida por um modelo de linguagem que roda no seu PC (Ollama), uma frase de cada
+   vez, para que as primeiras palavras cheguem sem esperar o fim de uma fala longa.
+3. **Voz.** Mantenha uma tecla pressionada, fale no seu idioma e solte: a tradução é dita por uma voz sintética
+   (Piper) num microfone virtual (VB-CABLE) que você escolhe no aplicativo da chamada.
+
+Opcionais: **modo intérprete** (você também *ouve* a tradução nos fones, com a voz original baixa por baixo),
+**voz direta** (sem a tecla, a sua voz real vai para a chamada, para quem fala o seu idioma), **voz de fundo** (a
+sua voz real fica baixa por baixo da tradução) e **Mudo**. Todos são interruptores na barra, explicados pelo botão
+(i).
+
+## Privacidade
+
+- **Local por padrão.** O reconhecimento, a tradução e a voz rodam no seu PC. Nada sai dele a menos que você
+  mesmo ative um serviço em nuvem (Claude para a tradução, ElevenLabs para a voz) com a sua própria chave.
+- Com a tradução do Claude ativa, endereços IP, nomes de host, usuários, e-mails, hashes e caminhos são mascarados
+  antes do envio e restaurados depois da tradução.
+- **A voz ElevenLabs recebe o texto sem máscara**, porque precisa dizer os valores reais. Não a use em chamadas
+  com dados confidenciais.
+- As chaves ficam no Gerenciador de Credenciais do Windows. As transcrições vêm desativadas. O registro contém
+  estados e erros, nunca o que foi dito.
+- Modelos, vozes e instaladores baixados são verificados com impressões digitais SHA-256 fixas ou assinaturas
+  digitais.
+
+## Idiomas
+
+Os 100 idiomas reconhecidos pelo Whisper, em níveis declarados: **completo** (voz local e verificação de números
+e datas) para italiano, inglês, francês, alemão, espanhol e português; **voz local** para mais 52; **legendas e
+tradução** para os demais. As configurações dizem o que falta para o par escolhido. A qualidade da tradução fora
+de italiano ↔ inglês ainda não foi medida.
+
+## Requisitos
+
+- Windows 10 ou 11, 64 bits.
+- Recomenda-se uma placa de vídeo NVIDIA (cerca de 1 s por frase). Sem ela funciona no processador, mais devagar
+  (cerca de 2–4 s por frase).
+- Fones de ouvido (com alto-falantes a tradução voltaria para a chamada).
+- Conexão à Internet apenas durante a instalação.
+
+## Instalação
+
+Baixe `CallBridge-Setup-<versão>.exe` da página Releases e execute-o (não precisa de direitos de administrador,
+exceto para o driver de áudio). Ele instala um Python privado, as bibliotecas, o Ollama e o driver VB-CABLE, e
+depois abre uma configuração guiada passo a passo: microfone e fones, modelo de tradução, vozes e o que escolher
+no Zoom, Teams ou Meet. O instalador ainda não tem assinatura digital, por isso o Windows SmartScreen pede
+confirmação.
+
+## Limitações
+
+- Somente Windows.
+- A tradução automática e o reconhecimento de voz cometem erros: números e datas são verificados (nos idiomas de
+  nível completo) e uma frase duvidosa espera o seu OK, mas confira sempre o que é importante.
+- O modo intérprete precisa de um segundo cabo virtual (Hi-Fi Cable), que você mesmo instala.
+- O uso profissional do VB-CABLE exige uma licença da VB-Audio (veja abaixo).
+
+## Créditos
+
+- Inspirado no [Cicada](https://github.com/wquguru/cicada).
+- Reconhecimento de voz: [faster-whisper](https://github.com/SYSTRAN/faster-whisper) com os modelos Whisper da OpenAI.
+- Tradução: [Ollama](https://ollama.com) com modelos Qwen; opcionalmente Claude (Anthropic).
+- Vozes: [Piper](https://github.com/rhasspy/piper) e as suas vozes; opcionalmente ElevenLabs.
+- Microfone virtual: VB-CABLE da VB-Audio Software ([www.vb-cable.com](https://www.vb-cable.com)), donationware;
+  o uso profissional exige uma licença da VB-Audio.
+
+## Mais
+
+- Guia técnico (em italiano): [docs/GUIDA-TECNICA.md](docs/GUIDA-TECNICA.md)
+- Notas de versão (em italiano): [MODIFICHE.md](MODIFICHE.md)
+- O que o instalador contém e onde guarda os dados (em italiano): [LEGGIMI-PRIVACY.txt](LEGGIMI-PRIVACY.txt)
+- Licença: ainda não escolhida.

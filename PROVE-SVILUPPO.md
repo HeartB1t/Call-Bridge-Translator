@@ -4,7 +4,7 @@ Elenco delle idee da verificare in sviluppo. Nessuna è nel setup finché non su
 
 ## 1. Modalità interprete senza secondo cavo (process loopback di WASAPI) — priorità ALTA
 
-Richiesta di Utente (4/12/2026), dall'idea emersa nel confronto con Cicada.
+Idea emersa il 4/12/2026 nel confronto con Cicada.
 
 - **Idea:** catturare l'audio della call con il «process loopback» di WASAPI
   (`ActivateAudioInterfaceAsync` con `AUDIOCLIENT_ACTIVATION_TYPE_PROCESS_LOOPBACK`). Si cattura l'audio di
@@ -21,7 +21,7 @@ Richiesta di Utente (4/12/2026), dall'idea emersa nel confronto con Cicada.
         resta Hi-Fi Cable. Va rilevata e detta in chiaro nella configurazione.
   - [ ] **Libreria:** la libreria audio di oggi (soundcard) non lo espone. Serve una chiamata COM diretta (ctypes o
         comtypes, senza nuove dipendenze se possibile) o un piccolo modulo nativo. Formato e frequenza in uscita.
-  - [ ] **Latenza e buchi** rispetto a Hi-Fi Cable, con la stessa prova (conversazione.py con «Interlocutrice»).
+  - [ ] **Latenza e buchi** rispetto a Hi-Fi Cable, con la stessa prova (interlocutore simulato).
   - [ ] **Volume dell'originale in cuffia:** oggi l'originale passa dal mixer al 20%. Con il loopback la call
         suona già in cuffia a volume pieno: serve abbassarla (volume della sessione audio dell'app di call?) o
         accettare il doppio audio.

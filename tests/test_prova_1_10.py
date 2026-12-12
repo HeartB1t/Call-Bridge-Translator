@@ -35,7 +35,7 @@ class TestNumeriEdEco(unittest.TestCase):
         self.assertEqual(togli_eco_del_contesto("Yes, yes, I see.", contesto), "Yes, yes, I see.")
 
     def test_ripetizione_vera_dell_interlocutore_resta(self):
-        # Giro 3 della 1.10.3: Interlocutrice ripeteva metà della frase prima; in 5 s di audio 20 parole sono plausibili.
+        # Giro 3 della 1.10.3: l'interlocutrice simulata ripeteva metà della frase prima; in 5 s di audio 20 parole sono plausibili.
         contesto = "The logs aren't showing up in the console. Can you check the agent?"
         frase = ("Got it. The logs aren't showing up in the console. Are you seeing any specific error messages, "
                  "like log not found?")
