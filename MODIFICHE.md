@@ -30,6 +30,17 @@
 - Prove simulate: eco tolta di 30-40 dB; con orologi di casse e microfono diversi di 20 parti per milione circa
   25 dB; la tua voce passa intatta quando parlate in due. Non ancora provata con casse vere.
 
+### Dalla prova della 1.11.90 sul PC
+- Chi aggiorna da una versione che il Muto non lo salvava e ha la Diretta accesa riparte col Muto, con un avviso
+  sulla barra (prima ripartiva smutato: la voce dal vivo andava subito nella call).
+- La frase che fa scoprire Ollama spento non si perde più: appena Ollama risponde (fino a 30 s) si ritraduce.
+  La tua frase si rifà solo se nella call non era uscito ancora niente.
+- L'avviso «uscita predefinita di Windows = microfono virtuale» arriva dopo «Pronto» e resta 30 s (prima
+  spariva mentre la barra finiva di avviarsi).
+- Log dei buchi: «wasapi» può essere anche il driver (Hi-Fi Cable); scritto una volta per thread se la priorità
+  audio di Windows (MMCSS) è attiva.
+- Aggiornamento: se il controllo non riesce, il messaggio ricorda la regola del firewall «solo questo PC».
+
 ### Dispositivi audio
 - Dopo l'installazione di VB-Cable o Hi-Fi Cable, se Windows ha reso predefinito il cavo, la configurazione rimette
   l'uscita e l'ingresso di prima (non se l'utente aveva scelto lui un cavo).

@@ -154,6 +154,16 @@ def percorso_glossario() -> Path:
     return p
 
 
+_AVVISI: list[str] = []
+
+
+def avvisi_caricamento() -> list[str]:
+    """Avvisi nati leggendo le impostazioni (una volta sola: poi la lista si svuota)."""
+    avvisi = list(_AVVISI)
+    _AVVISI.clear()
+    return avvisi
+
+
 def carica() -> Impostazioni:
     try:
         dati = json.loads(percorso_file().read_text(encoding="utf-8"))
@@ -161,6 +171,13 @@ def carica() -> Impostazioni:
         return Impostazioni()
     noti = {f.name for f in fields(Impostazioni)}
     imp = Impostazioni(**{k: v for k, v in dati.items() if k in noti})
+    if isinstance(dati, dict) and "muto" not in dati and imp.voce_diretta:
+        # Impostazioni di una versione fino alla 1.11.0, che il Muto non lo salvava: non sappiamo se era acceso.
+        # Con la Diretta accesa, ripartire smutati manderebbe subito la voce nella call: si parte col Muto e lo si
+        # dice sulla barra. Senza Diretta dal vivo non passa niente, quindi si lascia com'è.
+        imp.muto = True
+        _AVVISI.append("Dopo l'aggiornamento Call Bridge è ripartito col Muto acceso: nella call non esce niente "
+                       "finché non lo spegni.")
     if imp.motore_voce not in MOTORI_VOCE:
         imp.motore_voce = "piper"
     if not isinstance(imp.voci_piper, dict):

@@ -139,12 +139,13 @@ class Controllore(QObject):
                                                        imp.microfono_virtuale, **voce_live)
             log.info("audio aperto; preparo la pipeline")
             virtuale = getattr(getattr(audio, "virtuale", None), "name", "")
+            avvisi_importanti = list(imp_mod.avvisi_caricamento())
             if virtuale:
                 from vb.dispositivi_predefiniti import avviso_cavo_predefinito
                 avviso = avviso_cavo_predefinito(virtuale)
                 if avviso:
                     log.warning("uscita predefinita di Windows = microfono virtuale")
-                    self.ponte.avviso(avviso)
+                    avvisi_importanti.append(avviso)
             pipeline = aperti["pipeline"] = PipelineVoiceBridge(
                 imp, motori.riconoscitore, motori.traduttore, motori.sintesi, audio.riproduci,
                 mascheratore=motori.mascheratore, eventi=self.ponte, sintesi_riserva=motori.sintesi_riserva,
@@ -175,6 +176,9 @@ class Controllore(QObject):
                 self.ponte.avviso("Microfono trovato: traduzione pronta.")
                 self._avvisato_microfono = False
             self.ponte.stato("pronto")
+            # Dopo «pronto»: detti prima, la barra li mostrava mentre stava ancora avviando e sparivano subito.
+            for avviso in avvisi_importanti:
+                self.ponte.avviso_importante(avviso)
             if getattr(audio, "senza_cavo", False):
                 from vb.cavi_in_attesa import messaggio_senza_cavo
                 self.ponte.avviso(messaggio_senza_cavo())

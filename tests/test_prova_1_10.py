@@ -117,5 +117,45 @@ class TestPipeline(unittest.TestCase):
         self.assertNotIn("URLError", self.eventi.errori[0])
 
 
+    def _spento_poi_acceso(self, uscita):
+        class Avviato:
+            """Ollama spento alla prima richiesta, acceso dopo che la barra l'ha avviato."""
+            cloud = False
+            indirizzo = "http://127.0.0.1:11434"
+
+            def __init__(self):
+                self.chiamate = []
+
+            def traduci_stream(self, testo, da, a, **_):
+                self.chiamate.append(testo)
+                if len(self.chiamate) == 1:
+                    raise urllib.error.URLError(ConnectionRefusedError(10061, "rifiutata"))
+                yield uscita
+
+        from unittest import mock
+
+        from vb import pipeline_traduzione_live as pl
+        for p in (mock.patch.object(pl, "_avvia_ollama_nascosto", return_value=True),
+                  mock.patch("vb.traduzione_motori.modelli_ollama", return_value=[])):
+            p.start()
+            self.addCleanup(p.stop)
+        return Avviato()
+
+    def test_ollama_avviato_la_frase_loro_non_si_perde(self):
+        """Prova del 12/12 sulla 1.11.90: la frase che faceva scoprire Ollama spento andava persa."""
+        trad = self._spento_poi_acceso("Ciao a tutti.")
+        p = self.pipeline(_STT(["Hello everyone."], "en"), trad)
+        p._q_loro.put(("finale", np.zeros(FREQ, np.float32)))
+        self.assertTrue(_attendi(lambda: len(trad.chiamate) == 2, 5))
+        self.assertIn("lo sto avviando", self.eventi.errori[0])
+
+    def test_ollama_avviato_la_tua_frase_si_rifa_una_volta(self):
+        trad = self._spento_poi_acceso("Hi everyone.")
+        p = self.pipeline(_STT(["Ciao a tutti."] * 2, "it"), trad)   # la frase si riascolta da capo
+        p._q_mio.put((0.0, np.full(FREQ, 0.2, np.float32)))
+        self.assertTrue(_attendi(lambda: self.eventi.frasi_mie, 5))
+        self.assertEqual(len(trad.chiamate), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

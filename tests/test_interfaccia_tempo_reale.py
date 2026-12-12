@@ -2136,6 +2136,37 @@ class TestMutoRicordato(ProvaFinestra):
         self.assertLess(sorgente.index("controllore.imposta_muto(imp.muto)"), sorgente.index("controllore.avvia(imp)"))
         self.assertIn("barra.muto_scelto.connect(lambda *_: imp_mod.salva(barra.impostazioni))", sorgente)
 
+    def test_aggiornamento_da_versione_senza_muto_con_diretta_riparte_muta(self):
+        """Prova della 1.11.90: la 1.11.0 chiusa col Muto non lo salvava e la 1.12 ripartiva smutata."""
+        imp_mod.avvisi_caricamento()
+        imp_mod.percorso_file().write_text('{"voce_diretta": true}', encoding="utf-8")
+        self.assertTrue(imp_mod.carica().muto)
+        avvisi = imp_mod.avvisi_caricamento()
+        self.assertEqual(len(avvisi), 1)
+        self.assertIn("Muto acceso", avvisi[0])
+        self.assertEqual(imp_mod.avvisi_caricamento(), [], "l'avviso si dà una volta sola")
+
+    def test_senza_diretta_o_col_muto_salvato_non_cambia_niente(self):
+        imp_mod.avvisi_caricamento()
+        for testo, muto in (('{"voce_diretta": false}', False), ('{"voce_diretta": true, "muto": false}', False),
+                            ('{"voce_diretta": true, "muto": true}', True)):
+            imp_mod.percorso_file().write_text(testo, encoding="utf-8")
+            self.assertEqual(imp_mod.carica().muto, muto, testo)
+        self.assertEqual(imp_mod.avvisi_caricamento(), [])
+
+    def test_avviso_importante_resta_trenta_secondi(self):
+        ponte = PonteEventi()
+        barra = self.chiudi_alla_fine(BarraSottotitoli(Impostazioni(), ponte))
+        with mock.patch.object(barra.riga_avviso, "congeda") as congeda:
+            ponte.avviso_importante("L'uscita predefinita è il cavo")
+            self.app.processEvents()
+        congeda.assert_called_once_with(30000, barra.durata_dissolvenza_ms)
+
+    def test_avvisi_importanti_dopo_pronto(self):
+        sorgente = (Path(__file__).resolve().parents[1] / "voice_bridge.py").read_text(encoding="utf-8")
+        self.assertLess(sorgente.index('self.ponte.stato("pronto")'),
+                        sorgente.index("self.ponte.avviso_importante(avviso)"))
+
 
 if __name__ == "__main__":
     unittest.main()

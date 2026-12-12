@@ -751,6 +751,7 @@ class BarraSottotitoli(QWidget):
         self.setFixedWidth(self.LARGHEZZA)
 
         self.durata_avviso_ms = 6000
+        self.durata_avviso_importante_ms = 30000
         self.durata_dissolvenza_ms = 450
         self.durata_altezza_ms = 150
 
@@ -858,6 +859,7 @@ class BarraSottotitoli(QWidget):
         ponte.segnale_frase_mia.connect(self.aggiungi_frase_mia)
         ponte.segnale_avviso_cifre.connect(self.trattieni_frase)
         ponte.segnale_avviso.connect(self.mostra_avviso)
+        ponte.segnale_avviso_importante.connect(self.mostra_avviso_importante)
         ponte.segnale_latenza.connect(self.mostra_latenza)
         ponte.segnale_errore.connect(self.mostra_errore)
 
@@ -1006,6 +1008,16 @@ class BarraSottotitoli(QWidget):
     @Slot(str)
     def mostra_avviso(self, testo: str) -> None:
         self._mostra_riga_avviso(testo, errore=False)
+
+    @Slot(str)
+    def mostra_avviso_importante(self, testo: str) -> None:
+        """Per esempio «l'uscita predefinita di Windows è il microfono virtuale»: sei secondi non bastano per
+        leggerlo e capirlo, resta trenta."""
+        if not testo.strip():
+            return
+        self.riga_avviso.mostra(testo, False)
+        self.riga_avviso.congeda(self.durata_avviso_importante_ms, self.durata_dissolvenza_ms)
+        self._pianifica_altezza()
 
     @Slot(str)
     def mostra_errore(self, testo: str) -> None:

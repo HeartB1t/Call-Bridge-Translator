@@ -134,7 +134,9 @@ def cerca(installata: str | None = None, apri=None) -> Versione | None:
         except AggiornamentoRifiutato:
             raise
         except OSError as e:
-            raise AggiornamentoRifiutato(f"controllo non riuscito ({type(e).__name__}): riprova più tardi") from None
+            # La regola del firewall «solo questo PC» (facoltativa nel setup) blocca anche questo: va detto.
+            raise AggiornamentoRifiutato(f"controllo non riuscito ({type(e).__name__}): controlla la connessione "
+                                         "o la regola del firewall «solo questo PC» scelta nel setup") from None
     return controlla_manifesto(grezzo, installata)
 
 

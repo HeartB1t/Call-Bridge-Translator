@@ -24,6 +24,7 @@ class PonteEventi(QObject):
     segnale_frase_mia = Signal(str, str)
     segnale_avviso_cifre = Signal(int, str, str)
     segnale_avviso = Signal(str)
+    segnale_avviso_importante = Signal(str)
     segnale_latenza = Signal(object)
     segnale_errore = Signal(str)
 
@@ -63,6 +64,10 @@ class PonteEventi(QObject):
     def avviso(self, testo: str) -> None:
         """Avviso non bloccante, una riga."""
         self._emetti("segnale_avviso", testo)
+
+    def avviso_importante(self, testo: str) -> None:
+        """Avviso che riguarda cosa sente la call (sicurezza): resta in vista più a lungo di quelli normali."""
+        self._emetti("segnale_avviso_importante", testo)
 
     def latenza(self, ms: dict) -> None:
         """Tempi in millisecondi, per esempio {"riconoscimento": 420, "prima_frase": 1100, "primo_audio": 1800}."""

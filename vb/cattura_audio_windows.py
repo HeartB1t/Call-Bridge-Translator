@@ -62,7 +62,9 @@ class ContatoreBuchi:
             recenti, self._dall_ultimo, self._ultimo = self._dall_ultimo, {}, adesso
         dettaglio = ", ".join(f"{o}/{t}: {n}" for (o, t), n in sorted(recenti.items()))
         log.warning("cattura audio: buchi dall'ultimo avviso (%s), %d in tutto. «wasapi» = il lettore non ha letto "
-                    "in tempo (PC occupato); «coda» = elaborazione ferma.", dettaglio, self.totale)
+                    "in tempo o il dispositivo ha saltato dati (anche un driver virtuale, per esempio Hi-Fi Cable: prova 1.11.90, "
+                    "buchi solo su call-dal-cavo e visti anche da un lettore esterno); «coda» = elaborazione ferma.",
+                    dettaglio, self.totale)
 
 
 BUCHI = ContatoreBuchi()
@@ -95,12 +97,19 @@ def priorita_audio() -> bool:
     try:
         import ctypes
         from ctypes import wintypes
-        avrt = ctypes.WinDLL("avrt")
+        avrt = ctypes.WinDLL("avrt", use_last_error=True)
         avrt.AvSetMmThreadCharacteristicsW.argtypes = [wintypes.LPCWSTR, ctypes.POINTER(wintypes.DWORD)]
         avrt.AvSetMmThreadCharacteristicsW.restype = wintypes.HANDLE
         indice = wintypes.DWORD(0)
-        return bool(avrt.AvSetMmThreadCharacteristicsW("Pro Audio", ctypes.byref(indice)))
+        ok = bool(avrt.AvSetMmThreadCharacteristicsW("Pro Audio", ctypes.byref(indice)))
+        if ok:
+            log.info("cattura %s: priorità audio di Windows (MMCSS «Pro Audio») attiva", threading.current_thread().name)
+        else:
+            log.warning("cattura %s: priorità audio di Windows non ottenuta (errore %d)",
+                        threading.current_thread().name, ctypes.get_last_error())
+        return ok
     except Exception:  # noqa: BLE001 - solo un aiuto: senza, si cattura come prima
+        log.warning("cattura %s: priorità audio di Windows non disponibile", threading.current_thread().name)
         return False
 
 

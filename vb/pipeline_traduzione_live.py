@@ -135,6 +135,9 @@ def frase_incompleta(testo: str, lingua: str) -> bool:
 
 
 
+OLLAMA_ATTESA_S = 30.0   # quanto si aspetta Ollama appena avviato prima di ritradurre la frase persa
+
+
 def _ollama_su_questo_pc(indirizzo: str) -> bool:
     from urllib.parse import urlparse
     host = (urlparse(indirizzo if "://" in indirizzo else "http://" + indirizzo).hostname or "").lower()
@@ -197,6 +200,7 @@ class PipelineVoiceBridge:
         # Con la cancellazione dell'eco il microfono arriva in ritardo fisso (il filtro aspetta l'audio delle casse):
         # al rilascio del tasto si raccoglie ancora questo tanto, se no si perderebbe la fine della frase.
         self.ritardo_mio_s = 0.0
+        self._chiudendo = False
         self._coda_dopo_tasto = 0          # campioni ancora da raccogliere dopo il rilascio
         self._chiusura: threading.Timer | None = None
         self._pre_roll: deque = deque(maxlen=20)
@@ -328,6 +332,7 @@ class PipelineVoiceBridge:
             self.eventi.stato("pronto")
 
     def chiudi(self) -> None:
+        self._chiudendo = True
         with self._lock:
             if self._chiusura is not None:
                 self._chiusura.cancel()
@@ -423,6 +428,7 @@ class PipelineVoiceBridge:
                     self._sospeso = None
             self._lavoro_loro = True
             t0 = time.monotonic()
+            tr = None
             try:
                 self._stato_loro("riconoscimento" if definitivo else "ascolto_loro")
                 lingua = None if self.imp.rileva_lingua_auto else self.imp.lingua_interlocutore
@@ -445,6 +451,12 @@ class PipelineVoiceBridge:
                 self._elabora_loro(tr, definitivo, t0)
             except Exception as e:  # noqa: BLE001
                 self._errore("ascolto", e)
+                if definitivo and tr is not None and self._ollama_giu(e) and self._aspetta_ollama():
+                    log.info("Ollama ora risponde: ritraduco la frase che si era persa")
+                    try:
+                        self._elabora_loro(tr, definitivo, t0)
+                    except Exception as e2:  # noqa: BLE001
+                        self._errore("ascolto", e2)
             finally:
                 self._lavoro_loro = False
                 self._forse_pronto()
@@ -531,9 +543,10 @@ class PipelineVoiceBridge:
     # ---- corsia mio ----
     def _lavora_mio(self) -> None:
         while (voce := self._q_mio.get()) is not _FINE:
-            t0, audio = voce
+            t0, audio, *ripetuta = voce
             metrica: dict = {"t0": t0}
             self._lavoro_mio = True
+            tradotte: list[str] = []
             try:
                 if len(audio) < 0.25 * FREQ:
                     continue
@@ -631,6 +644,11 @@ class PipelineVoiceBridge:
                     self.trascrizioni.scrivi("tu", tr.testo, " ".join(tradotte))
             except Exception as e:  # noqa: BLE001
                 self._errore("parlato", e)
+                # Ollama era spento e nella call non è uscito ancora niente: appena risponde la frase si rifà
+                # (una volta sola). Se qualche pezzo era già uscito non si ripete: si direbbe due volte.
+                if not ripetuta and not tradotte and self._ollama_giu(e) and self._aspetta_ollama():
+                    log.info("Ollama ora risponde: ritraduco la tua frase")
+                    self._q_mio.put((t0, audio, True))
             finally:
                 self._lavoro_mio = False
                 self._forse_pronto()
@@ -713,6 +731,23 @@ class PipelineVoiceBridge:
             finally:
                 self._riproduco = False
             self._forse_pronto()
+
+    def _ollama_giu(self, e: Exception) -> bool:
+        return bool(getattr(self.traduttore, "indirizzo", None)) and isinstance(
+            e, (urllib.error.URLError, ConnectionError, TimeoutError))
+
+    def _aspetta_ollama(self, limite: float = OLLAMA_ATTESA_S) -> bool:
+        """Dopo un avvio di Ollama: aspetta che risponda (al massimo `limite` secondi), per ritradurre la frase
+        che l'ha fatto scoprire spento. Prima quella frase andava persa."""
+        from .traduzione_motori import modelli_ollama
+        fine = time.monotonic() + limite
+        while time.monotonic() < fine and not self._chiudendo:
+            try:
+                modelli_ollama(self.traduttore.indirizzo, timeout=2.0)
+                return True
+            except (OSError, ValueError):
+                time.sleep(1.0)
+        return False
 
     def _errore(self, dove: str, e: Exception) -> None:
         indirizzo = getattr(self.traduttore, "indirizzo", None)
