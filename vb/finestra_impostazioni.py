@@ -422,6 +422,11 @@ class _EsitoModelli(QObject):
     pronto = Signal(int, object, str)
 
 
+class _EsitoAggiornamento(QObject):
+    # Emesso dal thread del controllo aggiornamenti: (fase, versione o None, messaggio)
+    pronto = Signal(str, object, str)
+
+
 class SelettoreFile(QWidget):
     def __init__(self, percorso: str, segnaposto: str, titolo: str, filtro: str, cartella: str = "",
                  parent: QWidget | None = None):
@@ -866,7 +871,83 @@ class FinestraImpostazioni(QDialog):
         pagina.intera(self.nascondi_in_condivisione)
         pagina.nota("Tu la vedi, chi guarda il tuo schermo condiviso no: sulla barra passano frasi e dati della call.",
                     sotto="casella")
+        self.pulsante_aggiornamenti = QPushButton("Controlla aggiornamenti")
+        self.pulsante_aggiornamenti.clicked.connect(self._controlla_aggiornamenti)
+        self.pulsante_installa_aggiornamento = QPushButton("Scarica e installa")
+        self.pulsante_installa_aggiornamento.clicked.connect(self._installa_aggiornamento)
+        self.pulsante_installa_aggiornamento.hide()
+        riga = QWidget()
+        disposizione = QHBoxLayout(riga)
+        disposizione.setContentsMargins(0, 0, 0, 0)
+        disposizione.addWidget(self.pulsante_aggiornamenti)
+        disposizione.addWidget(self.pulsante_installa_aggiornamento)
+        pagina.intera(riga)
+        self.stato_aggiornamento = QLabel("Solo con firma e impronta verificate, e dopo il tuo clic.")
+        self.stato_aggiornamento.setObjectName("aiuto")
+        self.stato_aggiornamento.setWordWrap(True)
+        disposizione.insertWidget(2, self.stato_aggiornamento, 1)
+        self._esito_aggiornamento = _EsitoAggiornamento(self)
+        self._esito_aggiornamento.pronto.connect(self._aggiornamento_pronto)
+        self._versione_nuova = None
         return pagina.chiudi()
+
+    def _lancia_aggiornamento(self, fase: str, lavoro) -> None:
+        esito = self._esito_aggiornamento
+        self.pulsante_aggiornamenti.setEnabled(False)
+        self.pulsante_installa_aggiornamento.setEnabled(False)
+
+        def corpo():
+            from vb.aggiornamento import AggiornamentoRifiutato
+            try:
+                risultato, messaggio = lavoro(), ""
+            except AggiornamentoRifiutato as e:
+                risultato, messaggio = None, str(e)
+            except Exception as e:  # noqa: BLE001
+                risultato, messaggio = None, f"non riuscito ({type(e).__name__})"
+            try:
+                esito.pronto.emit(fase, risultato, messaggio)
+            except RuntimeError:   # finestra chiusa
+                pass
+
+        threading.Thread(target=corpo, daemon=True, name=f"aggiornamento-{fase}").start()
+
+    def _controlla_aggiornamenti(self) -> None:
+        from vb import aggiornamento
+        self.stato_aggiornamento.setText("Controllo…")
+        self._lancia_aggiornamento("cerca", aggiornamento.cerca)
+
+    def _installa_aggiornamento(self) -> None:
+        from vb import aggiornamento
+        v = self._versione_nuova
+        if v is None:
+            return
+        self.stato_aggiornamento.setText(f"Scarico la {v.versione} e controllo l'impronta…")
+
+        def lavoro():
+            percorso = aggiornamento.scarica_e_verifica(v)
+            aggiornamento.avvia_setup(percorso, v)
+            return v
+        self._lancia_aggiornamento("installa", lavoro)
+
+    def _aggiornamento_pronto(self, fase: str, risultato, messaggio: str) -> None:
+        self.pulsante_aggiornamenti.setEnabled(True)
+        self.pulsante_installa_aggiornamento.setEnabled(True)
+        if messaggio:
+            self.stato_aggiornamento.setText(f"Aggiornamento: {messaggio}.")
+            self.pulsante_installa_aggiornamento.hide()
+            return
+        if fase == "cerca":
+            self._versione_nuova = risultato
+            if risultato is None:
+                self.stato_aggiornamento.setText("Call Bridge è aggiornato.")
+                self.pulsante_installa_aggiornamento.hide()
+            else:
+                self.stato_aggiornamento.setText(f"C'è la versione {risultato.versione}, con firma verificata. "
+                                                 "Il setup chiude la barra e la riapre alla fine.")
+                self.pulsante_installa_aggiornamento.show()
+        else:
+            self.stato_aggiornamento.setText(f"Setup della {risultato.versione} avviato (impronta verificata).")
+            self.pulsante_installa_aggiornamento.hide()
 
     def _tab_aspetto(self) -> QWidget:
         self.opacita = QSlider(Qt.Orientation.Horizontal)

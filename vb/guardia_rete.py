@@ -31,6 +31,9 @@ from urllib.parse import urlparse
 log = logging.getLogger("voicebridge.rete")
 
 HOST_DOWNLOAD = ("huggingface.co", "hf.co")
+# Controllo degli aggiornamenti (vb/aggiornamento.py): GitHub e i suoi host dei file delle release, solo dentro
+# `consenti_aggiornamenti()`, cioè quando lo chiedi tu dalle impostazioni.
+HOST_AGGIORNAMENTI = ("github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com")
 HOST_PROVIDER = {"claude": "api.anthropic.com", "elevenlabs": "api.elevenlabs.io"}
 VARIABILI_PROXY = ("http_proxy", "https_proxy", "all_proxy", "ftp_proxy", "ws_proxy", "wss_proxy")
 # Prima riga di una richiesta verso un proxy: "CONNECT host:443 HTTP/1.1" o "GET http://host/percorso HTTP/1.1".
@@ -81,6 +84,7 @@ class GuardiaRete:
         self._host: set[str] = set()
         self._ip_risolti: set[str] = set()
         self._download = 0
+        self._aggiornamenti = 0
         self._provisori: dict[str, int] = {}
         self._lock = threading.Lock()
         self._originali = None
@@ -109,6 +113,8 @@ class GuardiaRete:
             return True, "host permesso"
         if self._download and any(_corrisponde(host, d) for d in HOST_DOWNLOAD):
             return True, "download modelli"
+        if self._aggiornamenti and any(host == d for d in HOST_AGGIORNAMENTI):
+            return True, "controllo aggiornamenti"
         if any(_corrisponde(host, h) for h in self._provisori):
             return True, "richiesta dalle impostazioni"
         return False, f"non permesso in modalità {self.modalita}"
@@ -130,6 +136,16 @@ class GuardiaRete:
         finally:
             with self._lock:
                 self._download -= 1
+
+    @contextmanager
+    def consenti_aggiornamenti(self):
+        with self._lock:
+            self._aggiornamenti += 1
+        try:
+            yield
+        finally:
+            with self._lock:
+                self._aggiornamenti -= 1
 
     @contextmanager
     def consenti_provider(self, provider: str):
