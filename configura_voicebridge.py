@@ -425,17 +425,28 @@ def _nel_registro(titolo: str, *testi: str) -> None:
         pass
 
 
+COMANDO_TOGLI_REGOLE = ("foreach ($N in @('Call Bridge - blocco uscita non locale', 'VoiceBridge - blocco uscita non locale')) "
+                        "{ Get-NetFirewallRule -DisplayName $N -ErrorAction SilentlyContinue | Remove-NetFirewallRule }")
+
+
+def comando_codificato(testo: str) -> str:
+    """Per powershell -EncodedCommand: UTF-16LE in base64 (niente apici o virgolette da sistemare)."""
+    import base64
+    return base64.b64encode(testo.encode("utf-16-le")).decode("ascii")
+
+
 def togli_regola_firewall(avanza) -> bool:
     """Toglie la regola «solo locale» di Call Bridge (serve l'amministratore: Windows chiede il permesso).
     True se tolta."""
-    script = CARTELLA / "regole_firewall_voicebridge.ps1"
-    if sys.platform != "win32" or not script.is_file():
+    if sys.platform != "win32":
         return False
     avanza("Il firewall di Windows blocca lo scaricamento (regola «solo locale» di Call Bridge): la tolgo. "
            "Windows ti chiede il permesso: rispondi Sì.")
-    comando = ["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command",
+    # Da amministratore gira solo un comando fisso scritto qui, mai script o python.exe della cartella del
+    # programma (scrivibile da ogni programma dell'utente: revisione di sicurezza M2).
+    comando = ["powershell", "-NoProfile", "-NonInteractive", "-Command",
                f"try {{ $p = Start-Process powershell -Verb RunAs -WindowStyle Hidden -PassThru -ArgumentList "
-               f"'-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File','\"{script}\"','-Modalita','Rimuovi' }} "
+               f"'-NoProfile','-NonInteractive','-EncodedCommand','{comando_codificato(COMANDO_TOGLI_REGOLE)}' }} "
                f"catch {{ exit 2 }}; if (-not $p.WaitForExit(120000)) {{ exit 3 }}; exit $p.ExitCode"]
     try:
         esito = subprocess.run(comando, timeout=180, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))

@@ -612,18 +612,42 @@ class TestFileDelSetup(unittest.TestCase):
         dipendenze = (self.CARTELLA / "installa_dipendenze.ps1").read_text(encoding="utf-8-sig")
         self.assertLess(dipendenze.index("Togli-Regola-Firewall $Cartella"), dipendenze.index("# ---- 1. Python"))
         comune = (self.CARTELLA / "comune.ps1").read_text(encoding="utf-8-sig")
-        for pezzo in ("function Togli-Regola-Firewall", "-Verb RunAs", "-Modalita\", \"Rimuovi\"",
+        for pezzo in ("function Togli-Regola-Firewall", "-Verb RunAs", "-EncodedCommand",
                       "non concesso", "Regola del firewall tolta", "nessuna regola"):
             self.assertIn(pezzo, comune)
-        regola = (RADICE / "regole_firewall_voicebridge.ps1").read_text(encoding="utf-8-sig")
+        regola = (self.CARTELLA / "regola_firewall.ps1").read_text(encoding="utf-8-sig")
         self.assertIn('"pythonw.exe"', regola)
         self.assertIn('"$PowerShell"', nsi)
         self.assertNotIn("'powershell.exe", nsi)
 
+    def test_da_amministratore_niente_file_della_cartella_utente(self):
+        """Revisione di sicurezza M2: da amministratore giravano script e python.exe di una cartella che ogni
+        programma dell'utente può modificare. Ora solo comandi fissi (-EncodedCommand) e una cartella protetta."""
+        nsi = (self.CARTELLA / "VoiceBridge.nsi").read_text(encoding="utf-8")
+        self.assertNotIn('"runas"', nsi)
+        regola = (self.CARTELLA / "regola_firewall.ps1").read_text(encoding="utf-8-sig")
+        comune = (self.CARTELLA / "comune.ps1").read_text(encoding="utf-8-sig")
+        for testo in (regola, comune):
+            for riga in testo.splitlines():
+                if "-Verb RunAs" in riga or "-ArgumentList" in riga:
+                    self.assertNotIn("-File", riga)
+        self.assertNotIn("sys._base_executable", regola)
+        import configura_voicebridge as cv
+        sorgente = (RADICE / "configura_voicebridge.py").read_text(encoding="utf-8")
+        blocco = sorgente[sorgente.index("def togli_regola_firewall"):sorgente.index("def installa_librerie_cuda")]
+        self.assertNotIn("'-File'", blocco)
+        import base64
+        self.assertIn("Remove-NetFirewallRule",
+                      base64.b64decode(cv.comando_codificato(cv.COMANDO_TOGLI_REGOLE)).decode("utf-16-le"))
+        driver = (self.CARTELLA / "installa_driver.ps1").read_text(encoding="utf-8-sig")
+        self.assertNotIn("$env:TEMP", driver)
+        self.assertIn("/inheritance:r", driver)
+        self.assertIn("S-1-5-32-544", driver)
+
     def test_i_file_citati_esistono(self):
         nsi = (self.CARTELLA / "VoiceBridge.nsi").read_text(encoding="utf-8")
         for citato in ("installatore\\installa_dipendenze.ps1", "configura_voicebridge.py", "voice_bridge.py",
-                       "regole_firewall_voicebridge.ps1", "collaudo\\collaudo_voicebridge.py"):
+                       "installatore\\regola_firewall.ps1", "collaudo\\collaudo_voicebridge.py"):
             self.assertIn(citato, nsi)
             self.assertTrue((RADICE / citato.replace("\\", "/")).is_file(), citato)
         self.assertIn("RequestExecutionLevel user", nsi)

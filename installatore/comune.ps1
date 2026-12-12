@@ -150,6 +150,15 @@ function Regola-Con-Nome([string]$NomeRegolaFirewall) {
     return $null
 }
 
+function Codifica-Comando([string]$Testo) {
+    [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($Testo))
+}
+
+function Comando-Togli-Regole {
+    "foreach (`$N in @('$NomeRegolaFirewall', '$NomeRegolaFirewallVecchio')) { " +
+    "Get-NetFirewallRule -DisplayName `$N -ErrorAction SilentlyContinue | Remove-NetFirewallRule }"
+}
+
 function Togli-Regola-Firewall([string]$CartellaApp) {
     $Presente = Regola-Firewall-Presente
     if ($Presente -eq $false) {
@@ -161,10 +170,12 @@ function Togli-Regola-Firewall([string]$CartellaApp) {
     } else {
         Scrivi "0/4 Firewall: non riesco a sapere se c'e' la regola di Call Bridge, provo a toglierla (Windows chiede il permesso)." "Yellow"
     }
-    $Script = Join-Path $CartellaApp "regole_firewall_voicebridge.ps1"
+    # Da amministratore gira SOLO questo comando fisso, scritto qui: nessuno script né python.exe presi dalla
+    # cartella del programma, che qualunque programma dell'utente può modificare (revisione di sicurezza, M2).
+    $Comando = Comando-Togli-Regole
     try {
         $Processo = Start-Process (Join-Path $PSHOME "powershell.exe") -Verb RunAs -WindowStyle Hidden -PassThru `
-            -ArgumentList @("-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", "`"$Script`"", "-Modalita", "Rimuovi")
+            -ArgumentList @("-NoProfile", "-NonInteractive", "-EncodedCommand", (Codifica-Comando $Comando))
     } catch {
         Scrivi "  Permesso di amministratore non concesso: la regola resta e gli scaricamenti saranno bloccati." "Yellow"
         return "rifiutato"

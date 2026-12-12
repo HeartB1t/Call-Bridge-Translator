@@ -23,6 +23,7 @@ ELENCO = [
     "requirements.lock", "requirements-cuda.lock", "README.md", "README.it.md", "LEGGIMI-PRIVACY.txt",
     "vb/*.py", "dati/glossario_soc.txt", "dati/voicebridge.ico",
     "installatore/comune.ps1", "installatore/installa_dipendenze.ps1", "installatore/installa_driver.ps1",
+    "installatore/regola_firewall.ps1",
     "collaudo/collaudo_voicebridge.py", "collaudo/casi_cifre.csv", "collaudo/frasi_prova_it_en.csv",
     "collaudo/frasi_traduzioni.csv",
 ]

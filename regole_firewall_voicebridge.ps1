@@ -28,8 +28,18 @@ switch ($Modalita) {
         if (-not (Test-Path $Python)) { throw "python.exe non trovato: $Python (crea prima il venv)" }
         $Reale = (Get-Item $Python).FullName
         foreach ($N in $Nomi) { Get-NetFirewallRule -DisplayName $N -ErrorAction SilentlyContinue | Remove-NetFirewallRule }
-        # Il python.exe del venv è un launcher: blocchiamo anche l'interprete base che esegue davvero il codice.
-        $Base = & $Reale -c "import sys; print(sys._base_executable)"
+        # Il python.exe di un venv è un launcher: blocchiamo anche l'interprete base che esegue davvero il codice.
+        # Lo si legge da pyvenv.cfg, senza eseguire Python: questo script gira da amministratore e Python all'avvio
+        # esegue i file .pth della cartella (revisione di sicurezza M2). Il setup usa installatore\regola_firewall.ps1.
+        $Base = $null
+        $Cfg = Join-Path (Split-Path -Parent (Split-Path -Parent $Reale)) "pyvenv.cfg"
+        if (Test-Path -LiteralPath $Cfg) {
+            $Casa = (Get-Content -LiteralPath $Cfg | Where-Object { $_ -match '^\s*home\s*=' } | Select-Object -First 1)
+            if ($Casa) {
+                $Candidato = Join-Path ($Casa -replace '^\s*home\s*=\s*', '').Trim() "python.exe"
+                if (Test-Path -LiteralPath $Candidato) { $Base = (Get-Item -LiteralPath $Candidato).FullName }
+            }
+        }
         # E pythonw.exe accanto a ciascuno: è quello con cui girano la barra e la configurazione. Prima della
         # 1.7.10 la regola copriva solo python.exe, cioè pip e il collaudo, e non l'app.
         $Programmi = @($Reale, $Base)

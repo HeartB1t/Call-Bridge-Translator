@@ -220,7 +220,10 @@ Section "-Componenti e configurazione"
   ${If} ${SectionIsSelected} ${SecFirewall}
     DetailPrint "Regola del firewall…"
     ; L'unico passo da amministratore, e solo se scelto: Windows chiede il permesso, nessuna finestra di comandi.
-    ExecShellWait "runas" "$PowerShell" '-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File "$INSTDIR\regole_firewall_voicebridge.ps1" -Modalita Locale -Python "$INSTDIR\python\python.exe"' SW_HIDE
+    ; Lo script gira senza privilegi e da amministratore fa girare solo un comando fisso (niente python.exe né
+    ; script della cartella del programma: revisione di sicurezza M2).
+    nsExec::ExecToLog '"$PowerShell" -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File "$INSTDIR\installatore\regola_firewall.ps1" -Modalita Locale -Cartella "$INSTDIR"'
+    Pop $0
   ${EndIf}
 SectionEnd
 

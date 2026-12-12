@@ -56,8 +56,15 @@ function Trova-Pacchetti($C) {
 }
 $Firmatario = "^CN=(`"?)(VB-Audio|BUREL VINCENT|Vincent Burel)"
 $FirmatarioCatalogo = "^CN=Microsoft Windows Hardware Compatibility Publisher,|$Firmatario"
-$Lavoro = Join-Path $env:TEMP ("callbridge-" + $Componente + "-" + [guid]::NewGuid().ToString("N").Substring(0, 8))
-New-Item -ItemType Directory -Force -Path $Lavoro | Out-Null
+# Scaricamento, verifica ed esecuzione in una cartella che può toccare SOLO l'amministratore (revisione di
+# sicurezza, M2): in %TEMP% dell'utente un altro suo programma poteva cambiare il file o metterci una DLL tra la
+# verifica della firma e l'avvio da amministratore. Nome a caso sotto C:\Windows\Temp, eredità tolta, accesso solo
+# ad Amministratori e SYSTEM; si controlla che sia una cartella nuova e vera (non un collegamento).
+$Lavoro = Join-Path $env:SystemRoot ("Temp\callbridge-" + $Componente + "-" + [guid]::NewGuid().ToString("N"))
+$Cartella = New-Item -ItemType Directory -Path $Lavoro -ErrorAction Stop
+if ($Cartella.Attributes -band [IO.FileAttributes]::ReparsePoint) { Scrivi "ERRORE: cartella di lavoro non sicura" "Red"; exit 1 }
+& icacls.exe $Lavoro /inheritance:r /grant:r "*S-1-5-32-544:(OI)(CI)F" "*S-1-5-18:(OI)(CI)F" | Out-Null
+if ($LASTEXITCODE -ne 0) { Scrivi "ERRORE: non riesco a proteggere la cartella di lavoro" "Red"; Remove-Item -Recurse -Force $Lavoro -ErrorAction SilentlyContinue; exit 1 }
 try {
     Scrivi "Installo $($C.Nome)…" "Cyan"
     Controlla-Prerequisiti
