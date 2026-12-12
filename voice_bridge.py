@@ -53,6 +53,9 @@ class Controllore(QObject):
         self._sottofondo: bool | None = None
         self._avvisato_microfono = False
         self._in_uso: imp_mod.Impostazioni | None = None   # copia di quelle con cui gira la catena
+        self._pronta = False                # la catena in corso ha già detto «Pronto»
+        self._avviso_modello = None         # esito del controllo del modello arrivato prima di «Pronto»
+        self._lucchetto_avviso_modello = threading.Lock()
         self._da_riprendere: tuple[tuple[str, str], list] | None = None   # frasi in attesa di conferma
         # Un avvio alla volta: salvare le impostazioni mentre il primo avvio è ancora in corso ne lanciava un
         # secondo in parallelo (due Whisper sulla CPU e due aperture WASAPI insieme), e la barra restava su «Avvio…».
@@ -71,11 +74,39 @@ class Controllore(QObject):
                 log.debug("frasi in attesa non recuperabili", exc_info=True)
         self.ferma()
         self._in_uso = copy.deepcopy(imp)
+        with self._lucchetto_avviso_modello:
+            self._pronta, self._avviso_modello = False, None
         self._lingue = None
         self._voce_diretta = None
         self._sottofondo = None
         self._generazione += 1
         threading.Thread(target=self._prepara, args=(imp, self._generazione), daemon=True).start()
+
+    def _avvisa_modello(self, traduttore) -> None:
+        """Esito del controllo del modello (vb/verifica_ollama) all'avvio, ben visibile sulla barra: in rosso se il
+        modello non si usa, come avviso lungo se è un modello dell'utente che Call Bridge non sa verificare."""
+        from vb.verifica_ollama import testo_modello_bloccato, testo_non_verificato
+        esito, modello = getattr(traduttore, "esito", None), getattr(traduttore, "modello", "")
+        if esito is None:
+            return
+        if not esito.utilizzabile:
+            avviso = (self.ponte.errore, testo_modello_bloccato(modello, esito))
+        elif esito.stato == "non_verificato":
+            avviso = (self.ponte.avviso_importante, testo_non_verificato(modello, esito))
+        else:
+            return
+        with self._lucchetto_avviso_modello:
+            if not self._pronta:   # detto prima di «Pronto» sparirebbe: lo dice la catena appena è pronta
+                self._avviso_modello = avviso
+                return
+        avviso[0](avviso[1])
+
+    def _dopo_pronto(self) -> None:
+        with self._lucchetto_avviso_modello:
+            self._pronta = True
+            avviso, self._avviso_modello = self._avviso_modello, None
+        if avviso:
+            avviso[0](avviso[1])
 
     def salvate(self, imp: imp_mod.Impostazioni) -> None:
         """Salva dalle Impostazioni: la catena si riavvia solo se cambia qualcosa che la riguarda. Se cambia solo
@@ -143,6 +174,7 @@ class Controllore(QObject):
 
                 def precarica_e_prova():
                     precarica()
+                    self._avvisa_modello(motori.traduttore)
                     correttore.controlla_all_avvio()   # chi aggiorna con «qwen3:4b» passa da solo al modello giusto
                     if scalda and generazione == self._generazione:
                         scalda(direzioni)
@@ -239,6 +271,7 @@ class Controllore(QObject):
             # Dopo «pronto»: detti prima, la barra li mostrava mentre stava ancora avviando e sparivano subito.
             for avviso in avvisi_importanti:
                 self.ponte.avviso_importante(avviso)
+            self._dopo_pronto()
             if getattr(audio, "senza_cavo", False):
                 from vb.cavi_in_attesa import messaggio_senza_cavo
                 self.ponte.avviso(messaggio_senza_cavo())

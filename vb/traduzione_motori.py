@@ -448,6 +448,9 @@ def _limite_uscita(testo: str, a: str = "") -> int:
 
 class TraduttoreOllama:
     cloud = False
+    # Controllo del modello prima della prima frase (vb/verifica_ollama). Spento solo nei test che simulano Ollama
+    # senza /api/tags e /api/show (tests/conftest.py); l'app e il collaudo lo tengono sempre acceso.
+    controlla_modello = True
 
     def __init__(self, modello: str = "qwen3:8b", indirizzo: str = "http://127.0.0.1:11434", termini: str = "",
                  timeout: float = 30.0, senza_sistema: bool | None = None):
@@ -455,6 +458,35 @@ class TraduttoreOllama:
         self.contesto = contesto_ollama(termini if isinstance(termini, str) else ", ".join(termini))
         # None = deciso dal nome del modello (SENZA_SISTEMA); il collaudo può forzarlo per confrontare.
         self.senza_sistema = vuole_senza_sistema(modello) if senza_sistema is None else senza_sistema
+        self.esito = None            # ultimo controllo del modello (vb/verifica_ollama), per l'avviso sulla barra
+        self._controllato = None     # nome del modello già controllato in questa catena
+
+    def verifica(self, timeout: float = 5.0):
+        """Il modello è quello ufficiale? Una volta per modello (anche dopo un cambio). Solleva ModelloManomesso
+        se non va usato; OSError se Ollama non risponde (la pipeline lo tratta come Ollama spento)."""
+        from .verifica_ollama import Esito, ModelloManomesso, controlla
+        if not self.controlla_modello:
+            return None
+        if self._controllato == self.modello and self.esito is not None:
+            if not self.esito.utilizzabile:
+                raise ModelloManomesso(self.modello, self.esito)
+            return self.esito
+        modello = self.modello
+        try:
+            esito = controlla(self.indirizzo, modello, timeout)
+        except LookupError:
+            return None   # modello non installato: Ollama risponde «not found» e la pipeline lo dice già
+        except ValueError:
+            esito = Esito("manomesso", "Ollama ha risposto in modo inatteso al controllo")
+        self.esito, self._controllato = esito, modello
+        if esito.stato == "verificato":
+            log.info("modello %s verificato: impronta, stampo e parametri originali", modello)
+        elif esito.stato == "non_verificato":
+            log.warning("modello %s non verificato: non è tra quelli che Call Bridge conosce %s", modello, esito.motivo)
+        else:
+            log.error("modello %s NON usato: %s", modello, esito.motivo or esito.stato)
+            raise ModelloManomesso(modello, esito)
+        return esito
 
     def precarica(self, timeout: float = 120.0) -> bool:
         """Fa caricare il modello a Ollama adesso, all'avvio, invece che alla prima frase.
@@ -463,7 +495,14 @@ class TraduttoreOllama:
         req = urllib.request.Request(f"{self.indirizzo}/api/generate", data=json.dumps(corpo).encode(),
                                      headers={"Content-Type": "application/json"})
         import time
+        from .verifica_ollama import ModelloManomesso
         inizio = time.monotonic()
+        try:
+            self.verifica()   # un modello manomesso non si carica nemmeno
+        except ModelloManomesso:
+            return False
+        except Exception:  # noqa: BLE001 - Ollama non ancora acceso: il controllo si rifà alla prima frase
+            log.info("controllo del modello rimandato: Ollama non risponde ancora")
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 r.read(65536)
@@ -492,6 +531,7 @@ class TraduttoreOllama:
     esempi = True  # False solo per il confronto nel collaudo (comando traduzioni --senza-esempi)
 
     def traduci_stream(self, testo: str, da: str, a: str, contesto: list[str] | None = None) -> Iterator[str]:
+        self.verifica()
         istruzioni = _senza_ragionamento(self.modello, istruzioni_interprete(da, a, self.termini))
         messaggi = messaggi_interprete(testo, da, a, contesto, self.esempi)
         if self.senza_sistema:

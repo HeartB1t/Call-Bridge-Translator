@@ -139,6 +139,9 @@ class SceltaMotori:
     modello_ollama: str
     spiegazione: str
     avviso: str = ""
+    # Un Whisper più grande che su questa scheda ci sta lo stesso, se l'utente lo sceglie in Impostazioni: per lui
+    # nessun avviso sulla memoria (4 GB: large-v3-turbo compresso, 3,6 GB misurati col modello 4B).
+    whisper_alternativo: str = ""
 
 
 # Memoria video occupata (GB, misure indicative con il contesto di Ollama fisso a 4096: vedi traduzione_motori).
@@ -192,6 +195,9 @@ def avviso_memoria_video(imp, pc: ProfiloPC) -> str:
     consiglio = scegli_motori(pc)
     serve_consiglio = memoria_video_necessaria(consiglio.modello_whisper, consiglio.whisper_su_gpu,
                                                consiglio.modello_ollama, locale, compresso)
+    if (consiglio.whisper_alternativo and imp.whisper_su_gpu and imp.modello_whisper == consiglio.whisper_alternativo
+            and (not locale or modello_ollama.lower() == consiglio.modello_ollama.lower())):
+        return ""   # scelta ammessa per questa scheda (Impostazioni, Motori): misurata, ci sta
     if serve <= serve_consiglio:
         # Quello che si consiglierebbe non occupa meno: l'avviso direbbe «troppo grande, prendi più grande».
         return ""
@@ -219,11 +225,13 @@ def scegli_motori(pc: ProfiloPC) -> SceltaMotori:
         # 4B resta comunque per un terzo sul processore (ollama ps: 34 % CPU, 66 % GPU) anche con Whisper sul
         # processore. Whisper small sulla scheda non cambia quella divisione e porta la voce da 4,0 a 2,5 s
         # (mediana su 20 frasi). Quindi tutti e due sulla scheda.
-        # 1.12.4: large-v3-turbo compresso (int8_float16, precisione «auto») al posto di small. Banco sul portatile:
-        # 3,6 GB in tutto col modello 4B, riconoscimento sbagliato dal 28 al 16 %, sigle giuste; voce 2,8 s invece di 2,5.
-        return SceltaMotori("large-v3-turbo", True, MODELLO_4B,
-                            _t('{gpu} con {vram_gb:g} GB: Whisper large-v3-turbo compresso e il modello di traduzione 4B sulla scheda video.', gpu=pc.gpu, vram_gb=pc.vram_gb),
-                            _t("Con poca memoria video il riconoscimento è un po' meno preciso dei PC più grandi."))
+        # 1.12.4 e 1.12.5: large-v3-turbo compresso. Banco 1.12.5 sul portatile: riconoscimento sbagliato 15 % contro
+        # 28 % di small, ma sottotitoli dell'altra parte 4,3-5,1 s invece di 2,7-3,0. Scelta del 12/12: di serie
+        # small, turbo resta una scelta in Impostazioni, e l'utente lo sa con un avviso chiaro.
+        return SceltaMotori("small", True, MODELLO_4B,
+                            _t('{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.', gpu=pc.gpu, vram_gb=pc.vram_gb),
+                            _t("Attenzione: con 4 GB di memoria video il riconoscimento della voce è quello leggero (Whisper small) e sbaglia più parole: circa 28 su 100, contro 15 su 100 del modello più grande. Se ti serve più precisione hai due strade. 1) In Impostazioni, Motori, scegli Whisper large-v3-turbo: sbaglia meno, ma i sottotitoli arrivano circa 2 secondi più tardi. 2) In Impostazioni, Traduzione, scegli la traduzione cloud (Claude): traduce meglio e lascia tutta la scheda video al riconoscimento, ma il testo delle frasi esce dal PC e va al servizio cloud. La tua voce resta sul PC."),
+                            whisper_alternativo="large-v3-turbo")
     if pc.gpu and pc.vram_gb >= 2.5:
         return SceltaMotori("small", False, "qwen3:1.7b",
                             _t('{gpu} con {vram_gb:g} GB: modello piccolo 1.7B sulla scheda video, Whisper small sul processore.', gpu=pc.gpu, vram_gb=pc.vram_gb),
@@ -506,3 +514,10 @@ def scarica_modello_ollama(indirizzo: str, modello: str, avanzamento=None, timeo
                 avanzamento(testo_scaricamento(str(ultimo.get("status", "")), fatto, totale), frazione)
     if ultimo.get("status") != "success":
         raise RuntimeError(_t("Ollama ha chiuso lo scaricamento senza confermarlo"))
+    # Appena scaricato, un modello che Call Bridge conosce deve essere identico a quello ufficiale
+    # (vb/verifica_ollama): impronta del manifest, stampo, niente SYSTEM, parametri.
+    from .verifica_ollama import controlla, riferimento, testo_modello_bloccato
+    if riferimento(modello) is not None:
+        esito = controlla(indirizzo, modello)
+        if not esito.utilizzabile:
+            raise RuntimeError(testo_modello_bloccato(modello, esito))

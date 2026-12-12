@@ -148,8 +148,8 @@ IMPRONTE_VOCI: dict[str, str] = {
     "hu_HU-anna-medium.onnx.json": "29471452aad97f5d6143c2fe346bf205cb0e42acdb7b6595413695d792efe5e5",
     "hy_AM-gor-medium.onnx": "1c91fc33fecbbfc6b7921f9d11fd7487a859053a3a1987147f5c361155b89e7c",  # 63511038 B
     "hy_AM-gor-medium.onnx.json": "01a8458d4ff226fac1b7dc7b1f619851fdbc8a9bd09d6a604e65e304c9600c2e",
-    "id_ID-news_tts-medium.onnx": "ed8f02aa593f7af6b19acbdb8142e0da0dd72f46194eb33d38e0eb10a52597e8",  # 62950044 B
-    "id_ID-news_tts-medium.onnx.json": "1ef677072668a5e172e0759b1d3871f129009d1167f093325a17607f7add5ad7",
+    "id_ID-news_tts-medium.onnx": "8c57c071ceef15308b56d7a6860b096d4c85d18195ad62fb118bfa7e7e48163f",  # 63221984 B, rifatta dall'autore il 12/12/2026
+    "id_ID-news_tts-medium.onnx.json": "aaf5db003f2cfcd478340b52abe7cdea2f68dbdfe503c677f03470fa4f90b8fd",
     "is_IS-bui-medium.onnx": "3a645b2d2850e4098f01f3765cece931836c03741e01a5cc514d09d39d37c05c",  # 76495465 B
     "is_IS-bui-medium.onnx.json": "3cae728572fbb397713d047f2299247bb76b62639d9dfdcd65b26c578b8aba45",
     "ja_JP-hi_fi_captain-medium.onnx": "03353b7ccece261223ad74de482eb7fcc7477214eae481e4202350529082258c",  # 76753841 B
@@ -206,8 +206,8 @@ IMPRONTE_VOCI: dict[str, str] = {
     "te_IN-maya-medium.onnx.json": "645ac8f3810429be4d179f7d1d1927411ef0c1cfd05cbdd959e14fac3256bd92",
     "th_TH-tsync2-medium.onnx": "9ffac13ddf0996c0016e0447c40017562221fd8ecd6f2a7682100d7b43d5aede",  # 63221984 B
     "th_TH-tsync2-medium.onnx.json": "e0585782a8e6aa10d4ef290a8f41baf4b047feb0ff2dfda602773823142350d4",
-    "tr_TR-dfki-medium.onnx": "2844717f524ab965d3fe86e60562cbb601d3e456836efcc2196cc3a14112a8fb",  # 63201294 B
-    "tr_TR-dfki-medium.onnx.json": "13ebd7810f1b61b5027583cf3131a0a233b6ea81c38f2200ebc4ff41c3cca039",
+    "tr_TR-dfki-medium.onnx": "2a1eeca0c95bbd0b941544c78f2e70403c12498f6f19a6b61c3f95aa2fed8e25",  # 63221984 B, rifatta dall'autore l'11/12/2026
+    "tr_TR-dfki-medium.onnx.json": "78a1d043af1f005527a76cccdde27bd628264db66069f179631288cfc7c92094",
     "uk_UA-ukrainian_tts-medium.onnx": "7920419ac5f6fd8b6450520f24b52ed5a319cb53dd018fbcd71c9e079cbac84f",  # 76735663 B
     "uk_UA-ukrainian_tts-medium.onnx.json": "4e96e72917ca9b94edc77d6ccfee03a73f450ba2fc1ca93c2e562bc014e5aa55",
     "ur_PK-aegis_female-medium.onnx": "3ec306035cfd0bbc22342fee5890450708a16dd231809522731678aa583c961f",  # 63515589 B

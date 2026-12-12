@@ -45,10 +45,16 @@ class TestScelte(unittest.TestCase):
         self.assertTrue(sottotitoli_provvisori("si", PORTATILE, True))
         self.assertFalse(sottotitoli_provvisori("no", FISSO, True))
 
-    def test_quattro_giga_turbo_compresso_senza_avviso(self):
+    def test_quattro_giga_small_di_serie_turbo_ammesso_senza_avviso(self):
+        # Scelta dopo il banco 1.12.5: small di serie, con un avviso chiaro; turbo resta una scelta.
         scelta = scegli_motori(PORTATILE)
         self.assertEqual((scelta.modello_whisper, scelta.whisper_su_gpu, scelta.modello_ollama),
-                         ("large-v3-turbo", True, MODELLO_4B))
+                         ("small", True, MODELLO_4B))
+        self.assertIn("28", scelta.avviso)
+        self.assertIn("large-v3-turbo", scelta.avviso)
+        self.assertIn("cloud", scelta.avviso)
+        self.assertEqual(avviso_memoria_video(Impostazioni(modello_whisper="small", whisper_su_gpu=True,
+                                                           modello_ollama=MODELLO_4B), PORTATILE), "")
         imp = Impostazioni(modello_whisper="large-v3-turbo", whisper_su_gpu=True, modello_ollama=MODELLO_4B)
         self.assertEqual(avviso_memoria_video(imp, PORTATILE), "")
         self.assertLess(memoria_video_necessaria("large-v3-turbo", True, MODELLO_4B, compresso=True), 4.5)

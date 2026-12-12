@@ -923,6 +923,15 @@ class PipelineVoiceBridge:
 
     def _errore(self, dove: str, e: Exception) -> None:
         from .traduzione_motori import ModelloCheRagiona, RispostaDiServizio
+        from .verifica_ollama import ModelloManomesso, testo_modello_bloccato
+        if isinstance(e, ModelloManomesso):
+            # Il modello non è quello originale: la frase non esce e la barra lo dice in rosso, ogni 30 s, finché
+            # non si rimette a posto (Configura Call Bridge, «Riscarica»).
+            log.warning("traduzione bloccata: %s", e)
+            if time.monotonic() - self._ultimo_avviso_ollama > 30:
+                self._ultimo_avviso_ollama = time.monotonic()
+                self.eventi.errore(testo_modello_bloccato(e.modello, e.esito))
+            return
         if isinstance(e, RispostaDiServizio):
             # «I don't understand.», «(No translation provided…)»: frasi del modello, non della persona. Non escono.
             log.warning("traduzione scartata: %s", e)

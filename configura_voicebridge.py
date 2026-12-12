@@ -38,8 +38,9 @@ from vb.configurazione_iniziale import (
 )
 from vb.certificati import spiega_errore, usa_certificati_di_sistema
 from vb.traduzione_motori import MODELLO_SENZA_RAGIONAMENTO
+from vb.verifica_ollama import testo_modello_bloccato
 from vb.finestra_impostazioni import Casella, Tendina, dispositivi_audio, scelte_lingua_interfaccia
-from vb.tema import AMBRA, CARTA, DISATTIVO, FOGLIO_STILE, GRIGIO, SFONDO, TESTO, VERDE, tendina_scorrevole
+from vb.tema import AMBRA, CARTA, DISATTIVO, FOGLIO_STILE, GRIGIO, ROSSO, SFONDO, TESTO, VERDE, tendina_scorrevole
 from vb import interfaccia
 from vb.interfaccia import t as _t
 
@@ -145,7 +146,11 @@ class PaginaPC(Pagina):
         self.corpo.addSpacing(6)
         self.descrizione = _nota()
         self.scelta = _nota()
+        # Riquadro ben visibile, non una riga piccola: su 4 GB dice che il riconoscimento è quello leggero e quali
+        # sono le alternative (richiesta del 12/12 dopo il banco della 1.12.5).
         self.avviso = _nota("", AMBRA)
+        self.avviso.setStyleSheet(f"color: {AMBRA}; border: 2px solid {AMBRA}; border-radius: 6px; padding: 10px;"
+                                  " font-weight: 600;")
         self.cuda = _nota()
         self.barra = QProgressBar()
         self.barra.hide()
@@ -776,6 +781,8 @@ class PaginaOllama(Pagina):
 
     def _prova_traduzione(self, modello: str) -> None:
         from vb.traduzione_motori import ModelloCheRagiona, prova_traduzione
+        from vb.verifica_ollama import ModelloManomesso
+        self._manomesso = False
         self._provato = modello
         self.prova.setText(_t("Provo una traduzione…"))
         self.prova.setStyleSheet(f"color: {GRIGIO};")
@@ -787,6 +794,10 @@ class PaginaOllama(Pagina):
                 testo = (_t("✓ Traduzione di prova riuscita in {secondi} s: «{tradotto}»", secondi=_numero(round(secondi, 1)), tradotto=tradotto) if secondi <= 8
                          else _t("Traduzione di prova riuscita ma lenta ({secondi} s): in call le frasi arriveranno in ritardo.", secondi=_numero(round(secondi, 1))))
                 self._segnali_prova.fine.emit(secondi <= 8, testo)
+            except ModelloManomesso as e:
+                # Stesso nome, contenuto diverso da quello ufficiale: si toglie e si riscarica pulito.
+                self._manomesso = e.esito.stato == "manomesso"
+                self._segnali_prova.fine.emit(False, testo_modello_bloccato(modello, e.esito))
             except ModelloCheRagiona:
                 self._segnali_prova.fine.emit(False, _t("✗ Il modello {modello} scrive il suo ragionamento invece della traduzione: in call non va. Da PowerShell «ollama pull {consigliato}», poi sceglilo in Impostazioni, Traduzione.", modello=modello, consigliato=MODELLO_SENZA_RAGIONAMENTO))
             except Exception as e:  # noqa: BLE001 - il messaggio va all'utente, in parole semplici
@@ -796,7 +807,13 @@ class PaginaOllama(Pagina):
 
     def _fine_prova(self, ok: bool, testo: str) -> None:
         self.prova.setText(testo)
-        self.prova.setStyleSheet(f"color: {VERDE if ok else AMBRA};")
+        self.prova.setStyleSheet(f"color: {VERDE if ok else ROSSO if getattr(self, '_manomesso', False) else AMBRA};")
+        if getattr(self, "_manomesso", False):
+            self._stato = "manomesso"
+            self.azione.setText(_t("Riscarica {modello} pulito", modello=self.guida.motori.modello_ollama))
+            self.azione.setVisible(True)
+            self.azione.setEnabled(True)
+            self.completeChanged.emit()
 
     def _azione(self):
         g = self.guida
@@ -812,6 +829,16 @@ class PaginaOllama(Pagina):
             self.azione.setEnabled(False)
             modello = g.motori.modello_ollama
             self.lavoro.avvia(lambda av: scarica_modello_ollama(g.imp.indirizzo_ollama, modello, av, timeout=60))
+        elif self._stato == "manomesso":
+            from vb.verifica_ollama import elimina
+            self.azione.setEnabled(False)
+            modello = g.motori.modello_ollama
+            self._provato = ""   # a scaricamento finito si rifà la traduzione di prova, col controllo
+
+            def riscarica(av):
+                elimina(g.imp.indirizzo_ollama, modello)
+                scarica_modello_ollama(g.imp.indirizzo_ollama, modello, av, timeout=60)
+            self.lavoro.avvia(riscarica)
 
     def aggiorna_da_solo(self):
         if self.lavoro.in_corso or not self.azione.isEnabled():

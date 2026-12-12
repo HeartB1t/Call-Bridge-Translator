@@ -177,10 +177,10 @@
  },
  "id": {
   "voce": "id_ID-news_tts-medium",
-  "byte": 62950044,
+  "byte": 63221984,
   "impronte": {
-   "id_ID-news_tts-medium.onnx": "ed8f02aa593f7af6b19acbdb8142e0da0dd72f46194eb33d38e0eb10a52597e8",
-   "id_ID-news_tts-medium.onnx.json": "1ef677072668a5e172e0759b1d3871f129009d1167f093325a17607f7add5ad7"
+   "id_ID-news_tts-medium.onnx": "8c57c071ceef15308b56d7a6860b096d4c85d18195ad62fb118bfa7e7e48163f",
+   "id_ID-news_tts-medium.onnx.json": "aaf5db003f2cfcd478340b52abe7cdea2f68dbdfe503c677f03470fa4f90b8fd"
   }
  },
  "is": {
@@ -417,10 +417,10 @@
  },
  "tr": {
   "voce": "tr_TR-dfki-medium",
-  "byte": 63201294,
+  "byte": 63221984,
   "impronte": {
-   "tr_TR-dfki-medium.onnx": "2844717f524ab965d3fe86e60562cbb601d3e456836efcc2196cc3a14112a8fb",
-   "tr_TR-dfki-medium.onnx.json": "13ebd7810f1b61b5027583cf3131a0a233b6ea81c38f2200ebc4ff41c3cca039"
+   "tr_TR-dfki-medium.onnx": "2a1eeca0c95bbd0b941544c78f2e70403c12498f6f19a6b61c3f95aa2fed8e25",
+   "tr_TR-dfki-medium.onnx.json": "78a1d043af1f005527a76cccdde27bd628264db66069f179631288cfc7c92094"
   }
  },
  "uk": {
