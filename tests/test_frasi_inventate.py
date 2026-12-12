@@ -24,8 +24,8 @@ from vb.traduzione_motori import ESEMPI, istruzioni_interprete, nomi_aggiunti, r
 
 class TestNomiAggiunti(unittest.TestCase):
     def test_caso_della_prova(self):
-        self.assertEqual(nomi_aggiunti("Ciao. Sì, ti sento bene.", "Hi Interlocutrice, this is John. I can hear you well."),
-                         ["Interlocutrice", "John"])
+        self.assertEqual(nomi_aggiunti("Ciao. Sì, ti sento bene.", "Hi Anna, this is John. I can hear you well."),
+                         ["Anna", "John"])
 
     def test_nomi_detti_sigle_giorni_e_glossario_vanno_bene(self):
         self.assertEqual(nomi_aggiunti("Ci sentiamo lunedì con Marco", "Talk to you Monday with Marco."), [])
@@ -43,15 +43,15 @@ class TestFraseConNomiTrattenuta(unittest.TestCase):
     def test_non_va_nella_call_senza_il_tuo_invia(self):
         reg = Registro()
         riprodotte = []
-        trad = TraduttoreFinto("Hi Interlocutrice, this is John. I can hear you well.")
+        trad = TraduttoreFinto("Hi Anna, this is John. I can hear you well.")
         p = PipelineVoiceBridge(Impostazioni(), STTFinto("Ciao. Sì, ti sento bene."), trad, SintesiFinta(),
                                 lambda a, s: riprodotte.append(1), eventi=reg)
         self.addCleanup(p.chiudi)
         parla(p)
         self.assertTrue(attendi(lambda: reg.di("avviso_cifre") and reg.di("frase_mia")))
         trattenuta = reg.di("avviso_cifre")[0]
-        self.assertEqual(trattenuta[1], "Hi Interlocutrice, this is John.")
-        self.assertIn("parole che non hai detto: Interlocutrice, John", trattenuta[2])
+        self.assertEqual(trattenuta[1], "Hi Anna, this is John.")
+        self.assertIn("parole che non hai detto: Anna, John", trattenuta[2])
         self.assertEqual([f[0] for f in reg.di("frase_mia")], ["I can hear you well."])
 
 
@@ -68,7 +68,7 @@ class TestSigle(unittest.TestCase):
     def test_sigle_con_numero(self):
         self.assertEqual(pronuncia_sigle("Lo SHA256 coincide"), "Lo S H A 256 coincide")
         self.assertEqual(pronuncia_sigle("SHA-256 e MD5"), "S H A 256 e M D 5")
-        self.assertEqual(pronuncia_sigle("ticket 402357, IP e EDR"), "ticket 402357, IP e EDR")
+        self.assertEqual(pronuncia_sigle("ticket 123456, IP e EDR"), "ticket 123456, IP e EDR")
 
 
 class _TTS(BaseHTTPRequestHandler):

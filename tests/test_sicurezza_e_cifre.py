@@ -11,17 +11,17 @@ from vb.verifica_cifre_date import confronta  # noqa: E402
 
 class TestMascheramento(unittest.TestCase):
     def setUp(self):
-        self.m = MascheratoreDati(termini_riservati=["ProgettoAquila"], da_non_mascherare=["Azienda"])
+        self.m = MascheratoreDati(termini_riservati=["ProgettoAquila"], da_non_mascherare=["Splunk"])
 
     def _maschera(self, testo):
         esito = self.m.maschera(testo)
         return esito.testo, esito.mappa
 
     def test_ip_host_utente_email(self):
-        t, mappa = self._maschera("Riavvia SRV-DC01 su 10.20.1.5 per l'utente mrossi, scrivi a soc@banca.it")
-        for segreto in ("SRV-DC01", "10.20.1.5", "mrossi", "soc@banca.it"):
+        t, mappa = self._maschera("Riavvia SRV-DC01 su 10.20.1.5 per l'utente mrossi, scrivi a soc@banca.example")
+        for segreto in ("SRV-DC01", "10.20.1.5", "mrossi", "soc@banca.example"):
             self.assertNotIn(segreto, t)
-        self.assertEqual(set(mappa.values()), {"SRV-DC01", "10.20.1.5", "mrossi", "soc@banca.it"})
+        self.assertEqual(set(mappa.values()), {"SRV-DC01", "10.20.1.5", "mrossi", "soc@banca.example"})
 
     def test_dominio_utente_percorso_hash_mac(self):
         h = "d41d8cd98f00b204e9800998ecf8427e"
@@ -35,9 +35,9 @@ class TestMascheramento(unittest.TestCase):
         self.assertNotIn("web01.intra.local", t)
 
     def test_cve_e_consentiti_restano(self):
-        t, mappa = self._maschera("CVE-2024-3400 rilevata da Azienda")
+        t, mappa = self._maschera("CVE-2024-3400 rilevata da Splunk")
         self.assertIn("CVE-2024-3400", t)
-        self.assertIn("Azienda", t)
+        self.assertIn("Splunk", t)
         self.assertEqual(mappa, {})
 
     def test_riservati(self):
@@ -69,17 +69,17 @@ class TestMascheramento(unittest.TestCase):
 
 
 class TestGlossario(unittest.TestCase):
-    TESTO = "# commento\nAzienda\nePO = console, e-po\nQRadar = cu radar\n!ProgettoAquila\n"
+    TESTO = "# commento\nSplunk\nIntune = intiun, in tune\nQRadar = cu radar\n!ProgettoAquila\n"
 
     def test_parsing(self):
         g = Glossario.da_testo(self.TESTO)
-        self.assertEqual(g.termini, ["Azienda", "console", "QRadar"])
+        self.assertEqual(g.termini, ["Splunk", "Intune", "QRadar"])
         self.assertEqual(g.riservati, ["ProgettoAquila"])
 
     def test_correzione(self):
         g = Glossario.da_testo(self.TESTO)
-        testo, n = g.correggi("apri la console console e controlla cu radar")
-        self.assertEqual(testo, "apri la console console e controlla QRadar")
+        testo, n = g.correggi("apri la console intiun e controlla cu radar")
+        self.assertEqual(testo, "apri la console Intune e controlla QRadar")
         self.assertEqual(n, 2)
 
     def test_non_tocca_parole_simili(self):
@@ -89,7 +89,7 @@ class TestGlossario(unittest.TestCase):
 
     def test_prompt_whisper(self):
         g = Glossario.da_testo(self.TESTO)
-        self.assertIn("console", g.prompt_whisper())
+        self.assertIn("Intune", g.prompt_whisper())
         self.assertNotIn("ProgettoAquila", g.prompt_whisper())
 
     def test_file_predefinito(self):
@@ -180,7 +180,7 @@ class TestCifreDate(unittest.TestCase):
 
 
 class TestGlossarioAggiornato(unittest.TestCase):
-    def test_errori_di_whisper_sulla_voce_di_utente(self):
+    def test_errori_di_whisper_sulla_voce_vera(self):
         g = Glossario.da_file(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                                            "dati", "glossario_soc.txt"))
         self.assertEqual(g.correggi("Calcola l'ascita del file.")[0], "Calcola l'hash del file.")
@@ -192,11 +192,11 @@ class TestGlossarioAggiornato(unittest.TestCase):
         from vb.impostazioni import AGGIUNTE_GLOSSARIO, aggiorna_glossario
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "glossario.txt"
-            p.write_text("# mio\nAzienda\nhash\n", encoding="utf-8")
+            p.write_text("# mio\nSplunk\nhash\n", encoding="utf-8")
             aggiorna_glossario(p)
             aggiorna_glossario(p)  # una volta sola
             testo = p.read_text(encoding="utf-8")
-        self.assertTrue(testo.startswith("# mio\nAzienda\nhash\n"), "le voci dell'utente restano")
+        self.assertTrue(testo.startswith("# mio\nSplunk\nhash\n"), "le voci dell'utente restano")
         self.assertEqual(testo.count(AGGIUNTE_GLOSSARIO["1.4"].splitlines()[0]), 1)
         self.assertEqual(Glossario.da_testo(testo).correggi("quelli P")[0], "quell'IP")
 

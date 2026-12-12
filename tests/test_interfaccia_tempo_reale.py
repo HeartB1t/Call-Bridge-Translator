@@ -1709,7 +1709,7 @@ class TestSalvataggio(ProvaFinestra):
         f.motore_voce.scegli("clone_cloud")
         f.voce_piper_en.campo.setText(r"C:\voci\en_US-ryan-high.onnx")
         f.voce_piper_it.campo.setText(r"C:\voci\it_IT-paola-medium.onnx")
-        f.voce_elevenlabs.setText(" VoceUtente123 ")
+        f.voce_elevenlabs.setText(" VoceMario123 ")
         f.maschera_dati_sensibili.setChecked(False)
         f.verifica_cifre.setChecked(False)
         f.conferma_cifre_capite.setChecked(True)
@@ -1727,7 +1727,7 @@ class TestSalvataggio(ProvaFinestra):
             modello_whisper="small", whisper_su_gpu=False, motore_traduzione="claude", modello_ollama="gemma3:12b",
             indirizzo_ollama="http://192.168.1.20:11434", usa_glossario=False,
             motore_voce="clone_cloud", voce_piper_en=r"C:\voci\en_US-ryan-high.onnx",
-            voce_piper_it=r"C:\voci\it_IT-paola-medium.onnx", voce_elevenlabs="VoceUtente123", campione_voce="",
+            voce_piper_it=r"C:\voci\it_IT-paola-medium.onnx", voce_elevenlabs="VoceMario123", campione_voce="",
             consenso_clonazione=True, solo_locale=False, maschera_dati_sensibili=False, verifica_cifre=False,
             conferma_cifre_capite=True,
             salva_trascrizioni=True, nascondi_in_condivisione=False, opacita=64, dimensione_testo=21,
@@ -1920,7 +1920,7 @@ class TestChiaviApi(ProvaFinestra):
         f.consenso_clonazione.setChecked(True)
         f.motore_traduzione.scegli("claude")
         f.motore_voce.scegli("clone_cloud")
-        f.voce_elevenlabs.setText("VoceUtente123")
+        f.voce_elevenlabs.setText("VoceMario123")
         ricevute = []
         f.salvate.connect(ricevute.append)
         f._salva()

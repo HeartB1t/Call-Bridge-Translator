@@ -28,7 +28,7 @@ from vb.sintesi_vocale_motori import ErroreElevenLabs, VoceElevenLabs, voci_elev
 
 RISPOSTA = {"voices": [
     {"voice_id": "21m00Tcm4TlvDq8ikWAM", "name": "Rachel", "category": "premade"},
-    {"voice_id": "UtenteClone0123456789", "name": "  Utente   lavoro ", "category": "cloned"},
+    {"voice_id": "MarioClone0123456789", "name": "  Mario   lavoro ", "category": "cloned"},
     {"voice_id": "../../v1/user", "name": "Trappola", "category": "cloned"},
     {"voice_id": "abc", "name": "Corto"},
     "non un oggetto",
@@ -81,7 +81,7 @@ class TestLetturaVoci(unittest.TestCase):
         voci = voci_elevenlabs("chiave-di-prova", url=s.url)
         self.assertEqual(voci, [
             VoceElevenLabs("AAAAbbbbCCCCdddd1234", "AAAAbbbbCCCCdddd1234", "generated"),
-            VoceElevenLabs("UtenteClone0123456789", "Utente lavoro", "cloned"),
+            VoceElevenLabs("MarioClone0123456789", "Mario lavoro", "cloned"),
             VoceElevenLabs("21m00Tcm4TlvDq8ikWAM", "Rachel", "premade"),
         ])
         percorso, intestazioni = s.gestore.ricevute[0]
@@ -95,7 +95,7 @@ class TestLetturaVoci(unittest.TestCase):
         self.assertEqual(_tipo_errore_voci(e.exception), "chiave")
 
     def test_id_della_chiave_al_posto_della_chiave(self):
-        # Risposta vera vista il 3/12 sul PC di Utente.
+        # Risposta vera vista il 3/12 sul PC del collaudo.
         s = self.servi({"detail": {"type": "authentication_error", "code": "invalid_api_key",
                                    "status": "api_key_id_used_as_api_key",
                                    "message": "You used an API key ID. Valid keys start with sk_."}}, codice=400)
@@ -177,7 +177,7 @@ class TestGuardiaPerElenco(unittest.TestCase):
 
 
 class TestFinestraVoci(ProvaFinestra):
-    VOCI = [VoceElevenLabs("UtenteClone0123456789", "Utente", "cloned"),
+    VOCI = [VoceElevenLabs("MarioClone0123456789", "Mario", "cloned"),
             VoceElevenLabs("21m00Tcm4TlvDq8ikWAM", "Rachel", "premade")]
 
     def aspetta(self, condizione, limite=3.0):
@@ -191,12 +191,12 @@ class TestFinestraVoci(ProvaFinestra):
         return self.apri(Impostazioni(solo_locale=False, **k))
 
     def test_tendina_restituisce_sempre_l_id(self):
-        t = TendinaVoci("UtenteClone0123456789")
+        t = TendinaVoci("MarioClone0123456789")
         self.addCleanup(t.deleteLater)
-        self.assertEqual(t.text(), "UtenteClone0123456789")
+        self.assertEqual(t.text(), "MarioClone0123456789")
         t.imposta_elenco(self.VOCI)
-        self.assertEqual(t.currentText(), "Utente (clonata)")
-        self.assertEqual(t.text(), "UtenteClone0123456789")
+        self.assertEqual(t.currentText(), "Mario (clonata)")
+        self.assertEqual(t.text(), "MarioClone0123456789")
         t.setCurrentIndex(1)
         self.assertEqual(t.text(), "21m00Tcm4TlvDq8ikWAM")
         t.setText("IdIncollatoAMano123")
@@ -234,12 +234,12 @@ class TestFinestraVoci(ProvaFinestra):
     def test_aggiorna_riempie_l_elenco_e_il_salvataggio_tiene_l_id(self):
         self.usa_portachiavi_in_memoria()
         imposta_chiave("elevenlabs", CHIAVE_ELEVENLABS)
-        f = self.finestra_cloud(voce_elevenlabs="UtenteClone0123456789")
+        f = self.finestra_cloud(voce_elevenlabs="MarioClone0123456789")
         with mock.patch("vb.finestra_impostazioni.voci_elevenlabs", return_value=self.VOCI) as lettura:
             f.pulsante_aggiorna_voci.click()
             self.aspetta(lambda: f.voce_elevenlabs.count() == 2)
         lettura.assert_called_once_with(CHIAVE_ELEVENLABS)
-        self.assertEqual(f.voce_elevenlabs.currentText(), "Utente (clonata)")
+        self.assertEqual(f.voce_elevenlabs.currentText(), "Mario (clonata)")
         self.assertIn("2 voci", f.stato_voci.text())
         self.assertNotIn(CHIAVE_ELEVENLABS, f.stato_voci.text())
         f.voce_elevenlabs.setCurrentIndex(1)
