@@ -4,7 +4,8 @@ from .interfaccia import t as _t
 
 SERVIZIO = "CallBridge"
 SERVIZIO_VECCHIO = "VoiceBridge"   # prima della 1.11: vb/migrazione_nome.py le sposta; finché non riesce si leggono qui
-SERVIZI = {"anthropic": "Claude API (Anthropic)", "elevenlabs": "ElevenLabs"}
+SERVIZI = {"anthropic": "Claude API (Anthropic)", "elevenlabs": "ElevenLabs", "openai": "OpenAI", "deepl": "DeepL",
+           "google": "Google Cloud Translation"}
 
 
 def leggi_chiave(servizio: str) -> str | None:

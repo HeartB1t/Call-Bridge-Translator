@@ -20,6 +20,11 @@
 - Nuova impostazione «Tipo di call» (scheda Lingue): Generale oppure Informatica e sicurezza. Chi installa da zero
   parte da Generale: istruzioni ed esempi del traduttore senza termini di un settore. Chi aggiorna resta su
   Informatica e sicurezza, con le istruzioni di prima identiche.
+- Traduzione cloud a scelta: oltre a Claude ci sono OpenAI, DeepL e Google Traduttore, ognuno con la tua chiave
+  (Impostazioni, Motori). Stesse garanzie di Claude: chiave nel Gestore credenziali, inviata solo nell'intestazione;
+  la guardia di rete apre solo l'host del servizio scelto; dati sensibili mascherati e termini riservati mai inviati;
+  con «solo locale» acceso si resta su Ollama. Gli errori (chiave, credito, lingua non coperta) sono spiegati
+  sulla barra.
 
 ## 1.12.8, 13 dicembre 2026: modelli con Ollama 0.40 e anteprima dell'aspetto
 

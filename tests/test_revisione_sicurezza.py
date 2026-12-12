@@ -106,7 +106,7 @@ class TestRiservatiMaiAlCloud(unittest.TestCase):
 
     def test_la_fabbrica_passa_a_claude_solo_i_termini(self):
         sorgente = (RADICE / "vb" / "fabbrica_motori.py").read_text(encoding="utf-8")
-        self.assertIn("TraduttoreClaude(chiave, termini=glossario.per_traduttore(cloud=True))", sorgente)
+        self.assertIn("_traduttore_cloud(imp.motore_traduzione, chiave, glossario.per_traduttore(cloud=True))", sorgente)
 
 
 class TestContestoPerPersona(unittest.TestCase):

@@ -967,6 +967,14 @@ class PipelineVoiceBridge:
                 else:
                     self.eventi.errore(_t('Traduzione non disponibile: Ollama non risponde ({indirizzo}). Riparte da sola appena risponde.', indirizzo=indirizzo))
             return
+        from .traduttori_cloud import ErroreTraduttoreCloud
+        if isinstance(e, ErroreTraduttoreCloud):
+            # Chiave sbagliata, credito finito, lingua non tradotta: un messaggio che dice cosa fare, ogni 30 s.
+            log.warning("traduzione cloud non riuscita: %s", e)
+            if time.monotonic() - self._ultimo_avviso_ollama > 30:
+                self._ultimo_avviso_ollama = time.monotonic()
+                self.eventi.errore(str(e))
+            return
         log.exception("errore nella corsia %s", dove)
         self.eventi.errore(f"{dove}: {type(e).__name__}: {e}"[:200])
         self.eventi.stato("errore")
