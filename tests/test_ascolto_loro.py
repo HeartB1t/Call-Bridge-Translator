@@ -109,7 +109,7 @@ class _Segmento:
 class TestRiconoscitore(unittest.TestCase):
     def riconoscitore(self, testo):
         from vb.glossario_termini_soc import Glossario
-        r = RiconoscitoreWhisper(glossario=Glossario(["IP", "ePO"], {}))
+        r = RiconoscitoreWhisper(glossario=Glossario(["IP", "XDR"], {}))
         r.carica = lambda: None
         r._modello = mock.Mock()
         r._modello.transcribe.return_value = ([_Segmento(testo)], mock.Mock(language="it", language_probability=0.6))
@@ -131,7 +131,7 @@ class TestRiconoscitore(unittest.TestCase):
         r = self.riconoscitore("Did you try uninstalling it?")
         r.trascrivi(np.zeros(FREQ, np.float32), "en", contesto="You need to uninstall the agent.")
         prompt = r._modello.transcribe.call_args.kwargs["initial_prompt"]
-        self.assertTrue(prompt.startswith("Glossario: IP, ePO."))
+        self.assertTrue(prompt.startswith("Glossario: IP, XDR."))
         self.assertTrue(prompt.endswith("You need to uninstall the agent."))
 
 

@@ -20,7 +20,7 @@ RADICE = Path(__file__).resolve().parent.parent
 
 ELENCO = [
     "voice_bridge.py", "configura_voicebridge.py", "scarica_voci_piper.py", "regole_firewall_voicebridge.ps1",
-    "requirements.lock", "requirements-cuda.lock", "README.md", "LEGGIMI-PRIVACY.txt",
+    "requirements.lock", "requirements-cuda.lock", "README.md", "README.it.md", "LEGGIMI-PRIVACY.txt",
     "vb/*.py", "dati/glossario_soc.txt", "dati/voicebridge.ico",
     "installatore/comune.ps1", "installatore/installa_dipendenze.ps1", "installatore/installa_driver.ps1",
     "collaudo/collaudo_voicebridge.py", "collaudo/casi_cifre.csv", "collaudo/frasi_prova_it_en.csv",
@@ -48,12 +48,35 @@ PERSONALI = [
     (r"/home/(?!<)[a-z0-9._-]+", "percorso di un utente Linux"),
     (r"/tmp/claude", "percorso di lavoro"),
     (r"[A-Za-z0-9._%+-]+@(?!example\.)[A-Za-z0-9.-]+\.[a-z]{2,}", "indirizzo email"),
-    (r"(?i)\bfabio\b", "nome di persona del collaudo"),
-    (r"(?i)\bsarah\b", "nome dell'interlocutore simulato del collaudo"),
-    (r"(?i)\btrellix\b|\bmcafee\b|\bePO\b|\bENS\b", "riferimento a un fornitore specifico"),
     (r"(?i)\bvboxuser\b|\bAdmin\\", "nome utente"),
-    (r"\b402357\b", "numero di ticket della prova"),
 ]
+
+# Parole che non devono mai finire nel setup (nomi delle persone dei collaudi, fornitori dell'ambiente di prova,
+# numeri di ticket veri), scritte come impronta SHA-256 della parola in minuscolo: così l'elenco si può pubblicare
+# senza ripetere le parole che vuole tenere fuori. Non è un segreto (una parola corta si ritrova provando un
+# dizionario): serve solo a non scriverle in chiaro. Per aggiungerne una:
+#   python -c "import hashlib; print(hashlib.sha256('parola'.encode()).hexdigest())"
+PAROLE_BLOCCATE = {
+    "26ef33af3f99c756154f03b275c8ee4244ddd82cf0fb046dd84b7b9f0242e9fa": "nome di persona del collaudo",
+    "d233633d9524e84c71d6fe45eb3836f8919148e4a5fc2234cc9e6494ec0f11c2": "nome dell'interlocutore simulato del collaudo",
+    "734cf70f6fe855ca748286241912038fd1ccb815b4ca81fcd30a72fe10a69fdc": "riferimento a un fornitore specifico",
+    "b2b5f6edf0c817415174eabe1ac2e17dc72a3d09db202d91f9a1d8d85e73f2c9": "riferimento a un fornitore specifico",
+    "83e1afedfca86f152655ddcdf9d367ea9f5be220e10142ff7119b434179cce8b": "riferimento a un fornitore specifico",
+    "d694d81e0716ed3837f317c1defe1747e30ef895531a772f621a908ca1a5d6b1": "riferimento a un fornitore specifico",
+    "6f7fc0f835dcba56c52b527e4c1bd0a474fe9bbaad9c83a01bb29c1b4b80eb27": "numero di ticket della prova",
+}
+_PAROLA = re.compile(r"[A-Za-z0-9]+")
+
+
+def parole_bloccate(testo: str, bloccate: dict[str, str] | None = None) -> list[tuple[int, str, str]]:
+    """(posizione, parola, motivo) per ogni parola del testo la cui impronta è nell'elenco."""
+    bloccate = PAROLE_BLOCCATE if bloccate is None else bloccate
+    trovate = []
+    for m in _PAROLA.finditer(testo):
+        motivo = bloccate.get(hashlib.sha256(m.group(0).lower().encode()).hexdigest())
+        if motivo:
+            trovate.append((m.start(), m.group(0), motivo))
+    return trovate
 
 
 def _file_scelti() -> list[Path]:
@@ -66,16 +89,18 @@ def _file_scelti() -> list[Path]:
     return scelti
 
 
-def controlla_testo(nome: str, testo: str) -> list[str]:
+def controlla_testo(nome: str, testo: str, bloccate: dict[str, str] | None = None) -> list[str]:
     problemi = []
     for schema, cosa in SEGRETI + PERSONALI:
         for m in re.finditer(schema, testo):
             riga = testo.count("\n", 0, m.start()) + 1
             problemi.append(f"{nome}:{riga}: {cosa} («{m.group(0)[:40]}»)")
+    for pos, parola, cosa in parole_bloccate(testo, bloccate):
+        problemi.append(f"{nome}:{testo.count(chr(10), 0, pos) + 1}: {cosa} («{parola}»)")
     return problemi
 
 
-def controlla_cartella(cartella: Path) -> list[str]:
+def controlla_cartella(cartella: Path, bloccate: dict[str, str] | None = None) -> list[str]:
     problemi = []
     for p in sorted(cartella.rglob("*")):
         if not p.is_file():
@@ -95,7 +120,7 @@ def controlla_cartella(cartella: Path) -> list[str]:
         except UnicodeDecodeError:
             problemi.append(f"{nome}: file non di testo")
             continue
-        problemi += controlla_testo(nome, testo)
+        problemi += controlla_testo(nome, testo, bloccate)
     return problemi
 
 

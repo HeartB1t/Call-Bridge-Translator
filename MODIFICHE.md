@@ -229,7 +229,7 @@ Per le call miste (colleghi che parlano la tua lingua + interlocutori stranieri)
 
 ## 1.7.4 — 4 dicembre 2026 (icona)
 
-- **Icona di Voice Bridge** (scelta da Fabio tra tre proposte: cuffie arancione e blu con due frecce opposte, le
+- **Icona di Voice Bridge** (scelta tra tre proposte: cuffie arancione e blu con due frecce opposte, le
   due direzioni della traduzione) su setup, disinstallatore, «App installate», collegamenti del menu Start e del
   desktop, finestra di configurazione e barra. Su Windows la barra delle applicazioni mostra l'icona di Voice
   Bridge invece di quella di Python (AppUserModelID proprio).
@@ -274,7 +274,7 @@ Per le call miste (colleghi che parlano la tua lingua + interlocutori stranieri)
   processi figli, e l'installatore di Ollama alla fine apre l'app Ollama, che resta accesa. Ora si aspetta solo
   l'installatore (`WaitForExit`), con un massimo di 10 minuti; lo stesso per il driver VB-Audio (15 minuti).
 - Nel riquadro «Dettagli» le lettere accentate diventano apostrofi ("usera'" invece di "usera").
-- **Cavi audio, passo 2 della configurazione** (Fabio: "installazione al 100% automatizzata, l'utente non deve
+- **Cavi audio, passo 2 della configurazione** (richiesta: "installazione al 100% automatizzata, l'utente non deve
   andare sul sito"):
   - il catalogo del driver VB-Cable (`.cat`) è firmato da «Microsoft Windows Hardware Compatibility Publisher»
     (attestazione WHQL, normale per i driver di Windows 10/11) e veniva rifiutato: ora è accettato solo per i
@@ -304,33 +304,34 @@ Per le call miste (colleghi che parlano la tua lingua + interlocutori stranieri)
 
 ## 1.7 — 3 dicembre 2026 (setup.exe pulito, compilato nel cloud)
 
-Richiesta di Fabio: un setup installabile senza chiavi, password, trascrizioni private né riferimenti a Trellix.
+Richiesta: un setup installabile senza chiavi, password, trascrizioni private né riferimenti all'ambiente di prova.
 
 **Cosa è stato trovato e tolto o reso generico** (controllo su tutto il sorgente):
-- prompt di traduzione: esempi con Trellix/ePO/ENS → "SOC, EDR, IT support, tickets"; esempio "Hi Sarah, this is
-  Fabio" → "Hi Anna, this is Mark";
-- `dati/glossario_soc.txt`: tolti Trellix, ePO, ENS; intestazione e commenti senza il nome di Fabio né il PC del collaudo;
-- nota nella scheda impostazioni: "ePO" → "EDR, SIEM o XDR";
-- `collaudo/frasi_*.csv`: frasi con Trellix/ePO riscritte su "console EDR" e "supporto del produttore";
+- prompt di traduzione: esempi con prodotti di un fornitore specifico → "SOC, EDR, IT support, tickets"; esempi con
+  nomi di persona → "Hi Anna, this is Mark";
+- `dati/glossario_soc.txt`: tolti i prodotti di un fornitore specifico; intestazione e commenti senza nomi di persona
+  né il PC del collaudo;
+- nota nella scheda impostazioni: nome di un prodotto → "EDR, SIEM o XDR";
+- `collaudo/frasi_*.csv`: frasi con prodotti specifici riscritte su "console EDR" e "supporto del produttore";
 - commenti con il modello delle cuffie e il PC del collaudo resi generici.
 
 **Cosa NON entra nel setup** (elenco chiuso di 43 file in `installatore/crea_pacchetto.py`): test, collaudo,
 MODIFICHE, anteprima, impostazioni, trascrizioni, log, CSV dei risultati, campioni di voce, modelli scaricati.
 Prima di compilare un controllo cerca chiavi (sk_, sk-ant-, token), percorsi personali, email e nomi
-(Fabio, Sarah, Trellix, McAfee, ePO, ENS, Admin) e **ferma la compilazione** se ne trova uno.
+delle persone e dei fornitori dell'ambiente di prova e **ferma la compilazione** se ne trova uno.
 Il setup parte in «solo locale», senza chiavi: ElevenLabs e Claude restano spenti finché l'utente non li attiva e
 mette la sua chiave (salvata nel Credential Manager di Windows). Vedi `LEGGIMI-PRIVACY.txt`.
 
-**Dalla prova con "Sarah" sulla 1.7 beta:**
+**Dalla prova con l'interlocutrice simulata sulla 1.7 beta:**
 - **parole non dette**: se la traduzione contiene nomi con la maiuscola che non c'erano nell'originale
-  ("Hi Sarah, this is Fabio" da "Ciao, sì") la frase viene trattenuta in giallo (Invia o Scarta);
+  ("Hi Anna, this is Mark" da "Ciao, sì") la frase viene trattenuta in giallo (Invia o Scarta);
 - "Fammi/Fatemi sapere" → "Let me know"; sigle con numero lette lettera per lettera ("SHA256" → "S H A 256");
 - chiusura: niente più "Signal source has been deleted";
 - ElevenLabs: connessione tenuta aperta e scaldata all'avvio, la prima frase non paga più l'apertura.
 
 ## 1.7 (beta) — 3 dicembre 2026 (setup.exe con configurazione guidata)
 
-Richiesta di Fabio: un setup.exe che configuri passo per passo tutto, anche per altri utenti, con o senza scheda video.
+Richiesta: un setup.exe che configuri passo per passo tutto, anche per altri utenti, con o senza scheda video.
 
 - **`installatore/`**: `VoiceBridge.nsi` (NSIS 3, per utente, niente amministratore; si compila anche su Linux),
   `installa_dipendenze.ps1` (Python privato, librerie con impronte, CUDA solo con NVIDIA, Ollama),
@@ -342,7 +343,7 @@ Richiesta di Fabio: un setup.exe che configuri passo per passo tutto, anche per 
 - **Driver VB-Audio non inclusi** nel setup: la licenza (donationware) non lo permette. Si scaricano durante la
   configurazione e serve premere «Install Driver» nel loro installatore.
 - **`configura_voicebridge.py`**: configurazione guidata in 7 passi (vedi README), aperta dal setup e rilanciabile.
-- **`vb/configurazione_iniziale.py`**: logica senza interfaccia, provata con i nomi veri del PC di Fabio:
+- **`vb/configurazione_iniziale.py`**: logica senza interfaccia, provata con i nomi veri dei dispositivi del PC del collaudo:
   - profilo del PC (nvidia-smi, memoria) e scelta di Whisper e del modello Ollama;
   - microfono e cuffie dello stesso dispositivo; scarta cavi virtuali, HDMI/monitor e «Missaggio stereo»;
     avvisa con più cuffie collegate, senza cuffie o col vivavoce Bluetooth;
@@ -366,7 +367,7 @@ Richiesta di Fabio: un setup.exe che configuri passo per passo tutto, anche per 
 - "durante l'uninstall" → "durante la disinstallazione" (istruzione e rifinitura).
 - Collaudo traduzioni: aggiunte le varianti giuste viste nella misura della 1.6.1 (e01, e06, e07, e10, i03).
 
-**Voci ElevenLabs** (dalla prova di Fabio con la 1.6.1):
+**Voci ElevenLabs** (dalla prova con la 1.6.1):
 - Con «Solo locale» acceso la scheda Voce **spiega subito** perché l'elenco è vuoto e cosa comporta spegnerlo,
   senza dover premere Aggiorna; se lo togli, dice di salvare e riaprire. Con «Solo locale» spento e la chiave
   salvata, l'elenco si legge da solo all'apertura delle impostazioni.
@@ -386,7 +387,7 @@ Richiesta di Fabio: un setup.exe che configuri passo per passo tutto, anche per 
 
 ## 1.6.1 — 3 dicembre 2026 (dalla misura della 1.6 sulla RTX 3090)
 
-Misura di Fabio (`traduzioni --ripeti 3`, 72 traduzioni): 1.5 OK 31 / KO 9; 1.6 OK 38 / KO 3, mediana 125 ms.
+Misura sul PC del collaudo (`traduzioni --ripeti 3`, 72 traduzioni): 1.5 OK 31 / KO 9; 1.6 OK 38 / KO 3, mediana 125 ms.
 Restavano: "Sounds good" -> "Suona bene" (3/3), e con gli esempi "la stessa hash", "sta reportando",
 "false positive" non tradotto.
 
@@ -423,7 +424,7 @@ Contiene tutto il 1.5.1 qui sotto (traduzioni) e in più:
 
 ## 1.5.1 — 3 dicembre 2026 (dalla prova dal vivo della 1.5: traduzioni migliori)
 
-Prova dal vivo di Fabio il 3/12 (RTX 3090, qwen3:8b, solo locale): funziona nei due versi, ~1 s di ritardo, zero
+Prova dal vivo il 3/12 (RTX 3090, qwen3:8b, solo locale): funziona nei due versi, ~1 s di ritardo, zero
 connessioni esterne. Italiano -> inglese tutto corretto. Gli errori erano nell'inglese -> italiano che si sente in cuffia:
 "Let me check that" -> "Fatelo controllare", "You're welcome" -> "Piacere", "Fine, thanks." -> "Prego, grazie.",
 "10 hosts" -> "10 hosti", "l' problema", "within the last week" -> "nelle ultime settimane".
@@ -504,7 +505,7 @@ Spenta di default: con la casella non spuntata niente cambia rispetto alla 1.4.
   20 ms senza buchi, ritardo reale dell'originale, deriva vera tra cavo e cuffie, livello della voce Piper rispetto
   all'originale.
 
-## 1.4 — 1 dicembre 2026 (dalla misura sulla voce vera di Fabio)
+## 1.4 — 1 dicembre 2026 (dalla misura su una voce vera)
 
 Latenza p90 sulla voce vera: 390 ms.
 
@@ -520,7 +521,7 @@ Latenza p90 sulla voce vera: 390 ms.
 - **Opzione di riserva "Fammi confermare le cifre capite prima di dirle"** (⚙ › Privacy, **spenta** di default).
   Quando è attiva, ogni frase detta che contiene numeri, date o orari resta sulla barra con la traduzione intera e con
   «quello che ha capito Whisper», e parte solo con Invia. Se anche la traduzione ha un problema, compare ATTENZIONE.
-  - Correzione rispetto alla prima stesura della 1.4: il "200" della frase 05 Fabio l'aveva detto davvero, quindi
+  - Correzione rispetto alla prima stesura della 1.4: il "200" della frase 05 era stato detto davvero, quindi
     Whisper aveva trascritto giusto. **Nel collaudo nessun errore di Whisper sulle cifre**: per questo l'opzione è spenta.
     Serve solo se un errore del genere comparirà in futuro. Il controllo automatico cifre/date sulla traduzione resta attivo come prima.
 - **Glossario**: "l'ascita" → "l'hash", "quelli P" → "quell'IP", "indirizzo i p" → "indirizzo IP". Nel glossario già
@@ -573,7 +574,7 @@ allarmi, latenza (voce Piper, 3 ripetizioni) mediana 359 ms e p90 422 ms.
 
 ## 1.2 — 1 dicembre 2026 (dal primo collaudo su Windows 10, VM VirtualBox)
 
-Il collaudo di Fabio: 217 test, 4 falliti, 1 errore. Riprodotti tutti su Linux togliendo i caratteri a Qt
+Il collaudo sul PC Windows: 217 test, 4 falliti, 1 errore. Riprodotti tutti su Linux togliendo i caratteri a Qt
 e simulando l'ambiente di Windows.
 
 **Difetti veri, corretti**

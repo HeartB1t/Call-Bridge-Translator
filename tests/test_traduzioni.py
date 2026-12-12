@@ -43,7 +43,7 @@ class TestRifinitura(unittest.TestCase):
 
     def test_errori_della_misura_v1_6(self):
         self.assertEqual(rifinisci_italiano("Suona bene."), "Va bene.")
-        self.assertEqual(rifinisci_italiano("L'agent non sta reportando a ePO."), "L'agent non sta segnalando a ePO.")
+        self.assertEqual(rifinisci_italiano("L'agent non sta reportando alla console."), "L'agent non sta segnalando alla console.")
         self.assertEqual(rifinisci_italiano("È un false positive?"), "È un falso positivo?")
         self.assertEqual(rifinisci_italiano("Sono false positives."), "Sono falsi positivi.")
         self.assertEqual(rifinisci_italiano("10 host con la stessa hash."), "10 host con lo stesso hash.")

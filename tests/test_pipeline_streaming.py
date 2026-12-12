@@ -18,7 +18,7 @@ from vb.segmentatore_vad import FREQ, SegmentatoreVAD  # noqa: E402
 from vb.sintesi_vocale_motori import ricampiona  # noqa: E402
 from vb.traduzione_motori import _senza_pensieri, frasi_in_streaming  # noqa: E402
 
-CAMPIONE_CICADA = "/home/claude/cicada-lab/work/sample16k.wav"
+CAMPIONE_CICADA = os.environ.get("VB_CAMPIONE_CICADA", "")  # un wav a 16 kHz, facoltativo
 
 
 class STTFinto:
@@ -367,11 +367,11 @@ class TestSegmentatoreEWhisper(unittest.TestCase):
         self.__class__.risultato_reale = [round(len(f) / FREQ, 2) for f in frasi]
 
     def test_filtro_frasi_fantasma(self):
-        r = RiconoscitoreWhisper(glossario=Glossario.da_testo("ePO = epo"))
+        r = RiconoscitoreWhisper(glossario=Glossario.da_testo("Intune = intiun"))
         for fantasma in ("Grazie per la visione!", "Sottotitoli a cura di QTSS", "Thank you.", "..."):
             self.assertEqual(r.pulisci(fantasma, "it").testo, "", fantasma)
-        t = r.pulisci("apri la console epo", "it")
-        self.assertEqual((t.testo, t.correzioni_glossario), ("apri la console ePO", 1))
+        t = r.pulisci("apri la console intiun", "it")
+        self.assertEqual((t.testo, t.correzioni_glossario), ("apri la console Intune", 1))
 
     def test_fantasmi_visti_dal_vivo(self):
         r = RiconoscitoreWhisper()
@@ -426,7 +426,7 @@ class TestSegmentatoreEWhisper(unittest.TestCase):
 
 
 class TestTastoAVuoto(unittest.TestCase):
-    """Sulla voce di Fabio: premere il tasto senza parlare faceva dire "Thank you all." nella call."""
+    """Sulla voce vera del collaudo: premere il tasto senza parlare faceva dire "Thank you all." nella call."""
 
     def test_energia_voce(self):
         from vb.riconoscimento_whisper import SOGLIA_VOCE_RMS, energia_voce

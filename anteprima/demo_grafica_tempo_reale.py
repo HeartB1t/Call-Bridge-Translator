@@ -60,8 +60,8 @@ MARGINE_SCHERMATA = 30
 PASSO_AUDIO_S = 0.04
 
 LORO_APERTURA = (
-    "Hi Fabio, we're seeing a spike of failed logins on the domain controller since 9 this morning.",
-    "Ciao Fabio, vediamo un picco di accessi falliti sul domain controller da stamattina alle 9.",
+    "Hi Luca, we're seeing a spike of failed logins on the domain controller since 9 this morning.",
+    "Ciao Luca, vediamo un picco di accessi falliti sul domain controller da stamattina alle 9.",
 )
 LORO_RICHIESTA = (
     "Can you check the EDR alerts and tell me if it looks like a brute force?",
@@ -75,8 +75,8 @@ LORO_REPORT = (
     "Good. Can you isolate the host and send me a short report today?",
     "Bene. Puoi isolare l'host e mandarmi un breve report oggi?",
 )
-MIA_PROMESSA = "Lo isolo subito da ePO. Ti mando il report entro le 15."
-MIA_PROMESSA_TRADOTTA = "I'll isolate it from ePO right away."
+MIA_PROMESSA = "Lo isolo subito dalla console EDR. Ti mando il report entro le 15."
+MIA_PROMESSA_TRADOTTA = "I'll isolate it from the EDR console right away."
 MIA_PROMESSA_SBAGLIATA = "I'll send you the report by 5 PM."
 LORO_INDIRIZZO = (
     "One more thing: the source is 10.20.1.5, can you block it on the firewall?",

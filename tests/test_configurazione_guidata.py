@@ -19,10 +19,10 @@ from vb.configurazione_iniziale import (  # noqa: E402
 )
 from vb.impostazioni import Impostazioni  # noqa: E402
 
-INGRESSI_FABIO = ["Microfono (Jabra Link 370)", "Microfono (Realtek(R) Audio)", "CABLE Output (VB-Audio Virtual Cable)",
+INGRESSI_PC_PROVA = ["Microfono (Jabra Link 370)", "Microfono (Realtek(R) Audio)", "CABLE Output (VB-Audio Virtual Cable)",
                   "Hi-Fi Cable Output (VB-Audio Hi-Fi Cable)", "Cuffie con microfono (Jabra Evolve 75e Hands-Free)",
                   "Missaggio stereo (Realtek(R) Audio)"]
-USCITE_FABIO = ["Altoparlanti (Realtek(R) Audio)", "Altoparlanti (Jabra Link 370)", "CABLE Input (VB-Audio Virtual Cable)",
+USCITE_PC_PROVA = ["Altoparlanti (Realtek(R) Audio)", "Altoparlanti (Jabra Link 370)", "CABLE Input (VB-Audio Virtual Cable)",
                 "Hi-Fi Cable Input (VB-Audio Hi-Fi Cable)", "LG ULTRAGEAR (NVIDIA High Definition Audio)",
                 "Cuffie (Jabra Evolve 75e Stereo)"]
 
@@ -62,8 +62,8 @@ class TestProfiloPC(unittest.TestCase):
 
 
 class TestDispositivi(unittest.TestCase):
-    def test_pc_di_fabio(self):
-        p = proponi_dispositivi(INGRESSI_FABIO, USCITE_FABIO)
+    def test_pc_di_prova(self):
+        p = proponi_dispositivi(INGRESSI_PC_PROVA, USCITE_PC_PROVA)
         self.assertEqual(p.microfono, "Microfono (Jabra Link 370)")
         self.assertEqual(p.cuffie, "Altoparlanti (Jabra Link 370)")
         self.assertEqual(p.microfono_virtuale, "CABLE Input (VB-Audio Virtual Cable)")
@@ -98,7 +98,7 @@ class TestDispositivi(unittest.TestCase):
         self.assertEqual(v.cattura_loro, "Voicemeeter Out B2 (VB-Audio Voicemeeter AUX VAIO)")
 
     def test_mai_un_cavo_come_cuffie_o_microfono(self):
-        p = proponi_dispositivi(INGRESSI_FABIO, USCITE_FABIO)
+        p = proponi_dispositivi(INGRESSI_PC_PROVA, USCITE_PC_PROVA)
         for nome in (p.microfono, p.cuffie):
             self.assertNotIn("cable", nome.lower())
 
@@ -108,12 +108,12 @@ class TestDispositivi(unittest.TestCase):
 
     def test_scelte_salvate_vincono_se_esistono(self):
         imp = Impostazioni(microfono="Microfono (Realtek(R) Audio)", uscita_cuffie="Sparito (USB)")
-        p = proponi_dispositivi(INGRESSI_FABIO, USCITE_FABIO, imp)
+        p = proponi_dispositivi(INGRESSI_PC_PROVA, USCITE_PC_PROVA, imp)
         self.assertEqual(p.microfono, "Microfono (Realtek(R) Audio)")
         self.assertEqual(p.cuffie, "Altoparlanti (Jabra Link 370)")
 
     def test_impostazioni_proposte_non_toccano_la_privacy(self):
-        p = proponi_dispositivi(INGRESSI_FABIO, USCITE_FABIO)
+        p = proponi_dispositivi(INGRESSI_PC_PROVA, USCITE_PC_PROVA)
         nuove = impostazioni_proposte(Impostazioni(), p, scegli_motori(ProfiloPC("", 0, 16)))
         self.assertEqual(nuove.microfono, "Microfono (Jabra Link 370)")
         self.assertEqual(nuove.uscita_cuffie, "Altoparlanti (Jabra Link 370)")
@@ -123,7 +123,7 @@ class TestDispositivi(unittest.TestCase):
         self.assertEqual(nuove.motore_traduzione, "ollama")
 
     def test_istruzioni_zoom_teams(self):
-        p = proponi_dispositivi(INGRESSI_FABIO, USCITE_FABIO)
+        p = proponi_dispositivi(INGRESSI_PC_PROVA, USCITE_PC_PROVA)
         con = istruzioni_videochiamata(p, interprete=True)
         self.assertEqual(set(con), {"Zoom", "Teams", "Google Meet"})
         testo = " ".join(con["Zoom"])
@@ -212,7 +212,7 @@ class TestProceduraGuidata(unittest.TestCase):
         with mock.patch.object(cv, "stato_ollama", return_value=("pronto", ["qwen3:8b"])), \
                 mock.patch.object(cv.PaginaModelli, "_scarica"):
             g = cv.ConfigurazioneGuidata(pc=ProfiloPC("RTX 3090", 24, 32),
-                                         dispositivi=lambda: (INGRESSI_FABIO, USCITE_FABIO))
+                                         dispositivi=lambda: (INGRESSI_PC_PROVA, USCITE_PC_PROVA))
             self.addCleanup(g.deleteLater)
             g.show()
             for _ in range(len(g.pagine) - 1):
@@ -645,14 +645,20 @@ class TestFileDelSetup(unittest.TestCase):
                     "eleven.py": 'K = "sk_0123456789abcdef0123456789"',
                     "percorso.txt": r"C:\Users\Mario\Desktop\log.txt",
                     "mail.txt": "scrivi a mario.rossi@azienda.it",
-                    "fornitore.csv": "Aggiorna la policy di Trellix",
+                    "fornitore.csv": "Aggiorna la policy di Fornitorezeta",
                     "impostazioni.json": "{}", "campione.wav": "RIFF", "trascrizioni_2026.txt": "ciao"}
         with tempfile.TemporaryDirectory() as t:
             for nome, testo in piantati.items():
                 (Path(t) / nome).write_text(testo, encoding="utf-8")
-            problemi = " ".join(cp.controlla_cartella(Path(t)))
+            # Le parole vere sono nell'elenco come impronte; qui se ne aggiunge una di prova allo stesso modo.
+            import hashlib
+            bloccate = {**cp.PAROLE_BLOCCATE,
+                        hashlib.sha256(b"fornitorezeta").hexdigest(): "riferimento a un fornitore specifico"}
+            problemi = " ".join(cp.controlla_cartella(Path(t), bloccate))
         for nome in piantati:
             self.assertIn(nome, problemi)
+        self.assertIn("Fornitorezeta", problemi)
+        self.assertGreaterEqual(len(cp.PAROLE_BLOCCATE), 7)
 
     def test_ogni_eseguibile_scaricato_e_verificato_prima_di_partire(self):
         for nome in ("installa_dipendenze.ps1", "installa_driver.ps1"):
