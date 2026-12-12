@@ -1,5 +1,15 @@
 # Modifiche
 
+## 1.12.3 (in lavorazione): dalla prova della 1.12.2 sul portatile
+
+- Il ragionamento di qwen3:4b cominciava in un modo nuovo («We are translating from English to Italian…») ed è
+  finito nei sottotitoli. Ora si riconosce anche da com'è fatto, non solo da come comincia: una risposta che parla
+  di «tradurre» quando la frase non lo fa, o che è troppo lunga per essere una traduzione, non esce. Vale per la
+  voce e per i sottotitoli. Provato su 88 traduzioni di riferimento del collaudo: nessuna scartata per sbaglio.
+- La traduzione di prova all'avvio trattava il ragionamento troncato come un errore qualsiasi e non cambiava
+  modello: ora lo riconosce e passa al modello instruct.
+- Il limite di lunghezza della risposta è più stretto (sul portatile il ragionamento durava ancora 16 s).
+
 ## 1.12.2, 12 dicembre 2026: dalla prova finale della 1.12.1 sul portatile
 
 - Chi aggiorna con «qwen3:4b» nelle impostazioni non deve più riaprire la configurazione: all'avvio la barra fa

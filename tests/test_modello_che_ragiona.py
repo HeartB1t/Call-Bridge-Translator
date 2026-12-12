@@ -155,5 +155,69 @@ class TestRispostaDiServizio(unittest.TestCase):
         self.assertEqual(self.traduci("Sorry, I'm late.", "Scusa, sono in ritardo."), "Sorry, I'm late.")
 
 
+
+class TestRagionamentoDellaProva122(unittest.TestCase):
+    """Prova 1.12.2 sul portatile: il ragionamento cominciava in un modo nuovo ed è finito nei sottotitoli; la prova
+    all'avvio dava ValueError e il modello non cambiava."""
+    RAGIONAMENTO = ("We are translating from English to Italian. The context is a work call for a cybersecurity "
+                    "team. We note: - The phrase \"send me the report\" is a request. - \"by Friday\" is a deadline.")
+
+    def pipeline(self):
+        from vb.mascheramento_dati_sensibili import MascheratoreDati
+        from vb.pipeline_traduzione_live import PipelineVoiceBridge
+        p = PipelineVoiceBridge.__new__(PipelineVoiceBridge)
+        p.maschera_attiva, p.mascheratore, p._contesti = False, MascheratoreDati(), {}
+        p.traduttore = TraduttoreOllama("qwen3:4b")
+        return p
+
+    def test_sottotitoli_della_corsia_loro(self):
+        p = self.pipeline()
+        visti = []
+        with _finto_ollama([self.RAGIONAMENTO[i:i + 7] for i in range(0, len(self.RAGIONAMENTO), 7)]), \
+                self.assertRaises(ModelloCheRagiona):
+            for sottotitolo in p._traduzione_progressiva("Can you send me the report by Friday?", "en", "it"):
+                visti.append(sottotitolo)
+        self.assertEqual(visti, [], "nessun pezzo di ragionamento nei sottotitoli")
+
+    def test_voce_della_corsia_tu(self):
+        p = self.pipeline()
+        visti = []
+        with _finto_ollama([self.RAGIONAMENTO]), self.assertRaises(ModelloCheRagiona):
+            for frase, _ in p._frasi_tradotte("Mi mandi il report entro venerdì?", "it", "en"):
+                visti.append(frase)
+        self.assertEqual(visti, [])
+
+    def test_risposta_lunga_senza_parole_note(self):
+        lunga = "Ciao. " + "Questa è una frase che continua e continua senza fine. " * 6
+        with _finto_ollama([lunga[i:i + 10] for i in range(0, len(lunga), 10)]), self.assertRaises(ModelloCheRagiona):
+            list(TraduttoreOllama("qwen3:4b").traduci_stream("Hello.", "en", "it"))
+
+    def test_prova_all_avvio_cambia_il_modello(self):
+        from vb.impostazioni import Impostazioni
+        from vb.modello_senza_ragionamento import CorrettoreModello
+        traduttore = TraduttoreOllama("qwen3:4b")
+        traduttore.precarica = lambda *a, **k: True
+        salvate = []
+        c = CorrettoreModello(traduttore, lambda _t: None, carica_impostazioni=lambda: Impostazioni(modello_ollama="qwen3:4b"),
+                              salva_impostazioni=salvate.append, scarica=lambda *a, **k: None,
+                              elenca=lambda *a: [MODELLO_SENZA_RAGIONAMENTO])
+        # troncato dal limite di lunghezza: nessuna parola nota, solo troppo lungo
+        troncato = "Ci sentiamo domani alle dieci, ma prima vediamo bene ogni parola della frase e il suo tono, " * 2
+        with _finto_ollama([troncato]):
+            c.controlla_all_avvio()
+        self.assertEqual(traduttore.modello, MODELLO_SENZA_RAGIONAMENTO)
+        self.assertEqual(salvate[0].modello_ollama, MODELLO_SENZA_RAGIONAMENTO)
+
+    def test_traduzioni_che_parlano_di_tradurre(self):
+        with _finto_ollama(["Can you translate this document for me?"]):
+            self.assertEqual("".join(TraduttoreOllama("qwen3:4b").traduci_stream(
+                "Puoi tradurmi questo documento?", "it", "en")), "Can you translate this document for me?")
+
+    def test_limite_piu_stretto(self):
+        from vb.traduzione_motori import _limite_uscita
+        self.assertLess(_limite_uscita("Can you send me the report by Friday?", "it"), 80)
+        self.assertGreater(_limite_uscita("x" * 100, "ja"), 140)
+
+
 if __name__ == "__main__":
     unittest.main()
