@@ -209,7 +209,8 @@ class PipelineVoiceBridge:
     def __init__(self, imp: Impostazioni, riconoscitore, traduttore, sintesi, riproduci: Callable[[np.ndarray, int], None],
                  mascheratore: MascheratoreDati | None = None, eventi=None, sintesi_riserva=None,
                  sottotitoli_parziali: bool = False, sintesi_loro=None,
-                 riproduci_loro: Callable[[np.ndarray, int], object] | None = None, sintesi_loro_riserva=None):
+                 riproduci_loro: Callable[[np.ndarray, int], object] | None = None, sintesi_loro_riserva=None,
+                 resoconto=None):
         if imp.solo_locale and (getattr(traduttore, "cloud", False) or getattr(sintesi, "cloud", False)):
             raise ValueError("Modalità solo locale: un motore cloud non può essere usato")
         if getattr(sintesi_loro, "cloud", False) or getattr(sintesi_loro_riserva, "cloud", False):
@@ -270,6 +271,8 @@ class PipelineVoiceBridge:
         self._ultimo_avviso_ritardo = -1e9
         self.metriche_loro: list[dict] = []
         self.trascrizioni = RegistroTrascrizioni() if imp.salva_trascrizioni else None
+        # Resoconto della call (vb.resoconto_call): vive nel processo, non nella catena, che riparte a ogni salvataggio.
+        self.resoconto = resoconto
         self.vad = SegmentatoreVAD(
             lambda a: self._q_loro.put(("finale", a)),
             on_parziale=(lambda a: self._q_loro.put(("parziale", a))) if sottotitoli_parziali else None)
@@ -352,10 +355,20 @@ class PipelineVoiceBridge:
             self.eventi.frase_mia(frase, "")
             self._q_sintesi.put((frase, metrica))
             # Dalla prova della 1.10.0: le frasi mandate con Invia non finivano nelle trascrizioni.
-            if self.trascrizioni:
-                self.trascrizioni.scrivi("tu", originale, frase)
+            self._registra("tu", originale, frase)
         else:
             self._forse_pronto()
+
+    def _registra(self, chi: str, originale: str, traduzione: str) -> None:
+        """La frase nelle trascrizioni del giorno e nel resoconto della call, se attivi. Mai un errore verso la call."""
+        for registro, argomenti in ((self.trascrizioni, {}),
+                                    (self.resoconto, {"lingue": (self.imp.mia_lingua, self.imp.lingua_interlocutore)})):
+            if registro is None:
+                continue
+            try:
+                registro.scrivi(chi, originale, traduzione, **argomenti)
+            except Exception:  # noqa: BLE001
+                log.warning("registrazione della frase non riuscita", exc_info=True)
 
     # ---- stato condiviso dalle due corsie ----
     def _mio_impegnato(self) -> bool:
@@ -568,8 +581,8 @@ class PipelineVoiceBridge:
             _registra_tempi("loro", tempi)
             self._ricorda(tr.testo, tr.lingua, "loro")
             self._detto_loro.append(tr.testo.strip())
-        if definitivo and self.trascrizioni:
-            self.trascrizioni.scrivi("loro", tr.testo, ultimo)
+        if definitivo:
+            self._registra("loro", tr.testo, ultimo)
 
     def _provvisoria_sicura(self, originale: str, da: str, traduzione: str) -> bool:
         """Una traduzione provvisoria (sottotitolo che cambierà) con una cifra, un orario o un giorno che
@@ -745,8 +758,8 @@ class PipelineVoiceBridge:
                 self.metriche.append(metrica)
                 del self.metriche[:-200]      # una call di ore non deve accumularle tutte
                 self._ricorda(tr.testo, da, "mio")
-                if self.trascrizioni and tradotte:
-                    self.trascrizioni.scrivi("tu", tr.testo, " ".join(tradotte))
+                if tradotte:
+                    self._registra("tu", tr.testo, " ".join(tradotte))
             except Exception as e:  # noqa: BLE001
                 self._errore("parlato", e)
                 # Ollama era spento e nella call non è uscito ancora niente: appena risponde la frase si rifà

@@ -597,7 +597,7 @@ class FinestraImpostazioni(QDialog):
         self.tab = QTabWidget()
         for titolo, crea in (("Audio", self._tab_audio), ("Lingue", self._tab_lingue), ("Motori", self._tab_motori),
                              ("Voce", self._tab_voce), ("Privacy", self._tab_privacy), ("Aspetto", self._tab_aspetto),
-                             ("Interprete", self._tab_interprete)):
+                             ("Interprete", self._tab_interprete), ("Resoconti", self._tab_resoconti)):
             self.tab.addTab(_Scorrevole(crea()), titolo)
 
         self.errore_salvataggio = QLabel("")
@@ -857,6 +857,41 @@ class FinestraImpostazioni(QDialog):
         self._aggiorna_stato_campione()
         return pagina.chiudi()
 
+    def _tab_resoconti(self) -> QWidget:
+        self.resoconto_call = Casella("Crea un resoconto di ogni call: chi ha parlato, quando, cosa ha detto e "
+                                      "un riassunto", self._imp.resoconto_call)
+        self.giorni_resoconti = QComboBox()
+        for giorni, testo in ((7, "dopo 7 giorni"), (30, "dopo 30 giorni"), (90, "dopo 90 giorni"),
+                              (365, "dopo un anno"), (0, "mai")):
+            self.giorni_resoconti.addItem(testo, giorni)
+        indice = self.giorni_resoconti.findData(self._imp.giorni_resoconti)
+        if indice < 0:   # un numero scritto a mano in impostazioni.json: lo si tiene
+            self.giorni_resoconti.addItem(f"dopo {self._imp.giorni_resoconti} giorni", self._imp.giorni_resoconti)
+            indice = self.giorni_resoconti.count() - 1
+        self.giorni_resoconti.setCurrentIndex(indice)
+        # Il resoconto si accende e spegne anche dalla barra: con questa finestra aperta la casella la segue
+        # (salvando non deve tornare come all'apertura, come per il Muto).
+        segnale = getattr(self.parent(), "resoconto_scelto", None)
+        if segnale is not None:
+            segnale.connect(self.resoconto_call.setChecked)
+        self.pulsante_resoconti = QPushButton("Apri cartella resoconti")
+        self.pulsante_resoconti.clicked.connect(self._apri_resoconti)
+
+        pagina = _Pagina()
+        pagina.intera(self.resoconto_call)
+        pagina.nota("Spento di default: dentro c'è tutto quello che si è detto. Un file Markdown per call, con l'ora "
+                    "di ogni frase, chi l'ha detta (tu o loro), l'originale e la traduzione.", sotto="casella")
+        pagina.nota("La call finisce dopo 10 minuti senza frasi o quando chiudi la barra. Allora il riassunto (in "
+                    "breve, punti salienti, decisioni, cose da fare) lo fa il motore della traduzione: con Ollama "
+                    "resta su questo PC; con Claude il testo esce con IP, host, utenti ed email mascherati. Si fa a "
+                    "call finita, così non rallenta la traduzione.", sotto="casella")
+        pagina.stacco()
+        pagina.campo("Cancella i resoconti", self.giorni_resoconti)
+        pagina.campo("Dove sono", self.pulsante_resoconti)
+        pagina.nota("In %LOCALAPPDATA%\\CallBridge\\resoconti, solo su questo PC. Il riassunto è un aiuto: "
+                    "controllalo sulla trascrizione prima di usarlo in una mail o in un rapporto.")
+        return pagina.chiudi()
+
     def _tab_privacy(self) -> QWidget:
         self.solo_locale = Casella("Solo locale: nessun audio o testo esce da questo PC", self._imp.solo_locale)
         self.maschera_dati_sensibili = Casella(
@@ -1058,6 +1093,12 @@ class FinestraImpostazioni(QDialog):
         else:
             stato.setText(oscura(leggi_chiave(servizio)))
             stato.setStyleSheet(f"color: {GRIGIO};")
+
+    def _apri_resoconti(self) -> None:
+        from .resoconto_call import cartella_resoconti
+        cartella = cartella_resoconti()
+        cartella.mkdir(parents=True, exist_ok=True)
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(cartella)))
 
     def _apri_glossario(self) -> None:
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(imp_mod.percorso_glossario())))
@@ -1489,6 +1530,8 @@ class FinestraImpostazioni(QDialog):
             verifica_cifre=self.verifica_cifre.isChecked(),
             conferma_cifre_capite=self.conferma_cifre_capite.isChecked(),
             salva_trascrizioni=self.salva_trascrizioni.isChecked(),
+            resoconto_call=self.resoconto_call.isChecked(),
+            giorni_resoconti=int(self.giorni_resoconti.currentData()),
             nascondi_in_condivisione=self.nascondi_in_condivisione.isChecked(),
             mostra_tempi=self.mostra_tempi.isChecked(),
             opacita=self.opacita.value(),

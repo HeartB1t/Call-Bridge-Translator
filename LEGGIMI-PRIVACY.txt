@@ -22,8 +22,11 @@ Dopo l'installazione
     si possono attivare solo togliendo "Solo locale" e inserendo la propria chiave, che va nel Gestore credenziali
     di Windows e mai nel file delle impostazioni.
   - Le trascrizioni non si salvano, a meno di attivarlo nelle impostazioni.
+  - Il resoconto di ogni call (trascrizione e riassunto) è spento di serie. Se lo attivi, il riassunto lo fa il
+    motore della traduzione (Ollama: resta sul PC); i file si cancellano da soli dopo 30 giorni (modificabile).
   - Il campione della propria voce, se lo si aggiunge, resta sul PC cifrato con DPAPI di Windows.
 
 Dove stanno i dati
   Impostazioni, glossario, voci e modelli: %APPDATA%\CallBridge (restano se disinstalli; cancellali a mano).
   Registro dell'installazione: %LOCALAPPDATA%\CallBridge\installazione.log
+  Resoconti delle call, se attivi: %LOCALAPPDATA%\CallBridge\resoconti (Impostazioni › Resoconti › Apri cartella).

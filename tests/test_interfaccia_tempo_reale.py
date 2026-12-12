@@ -1181,7 +1181,7 @@ class TestRegoleImpostazioni(ProvaFinestra):
         self.assertEqual(f.consenso_clonazione.text(), "Il campione è la mia voce (o ho il consenso scritto della persona)")
         self.assertTrue(f.verifica_cifre.isChecked())
         self.assertEqual([f.tab.tabText(i) for i in range(f.tab.count())],
-                         ["Audio", "Lingue", "Motori", "Voce", "Privacy", "Aspetto", "Interprete"])
+                         ["Audio", "Lingue", "Motori", "Voce", "Privacy", "Aspetto", "Interprete", "Resoconti"])
 
     def test_la_casella_si_spunta_anche_cliccando_sul_testo(self):
         f = self.apri()
@@ -1704,7 +1704,7 @@ class TestSchedaInterprete(ProvaFinestra):
         f = self.apri_con(Impostazioni(modalita_interprete=True, cattura_loro=self.CAVO_REC,
                                        uscita_cuffie=self.CAVO_A))
         f.show()
-        f.tab.setCurrentIndex(f.tab.count() - 1)
+        f.tab.setCurrentIndex(next(i for i in range(f.tab.count()) if f.tab.tabText(i) == "Interprete"))
         self.app.processEvents()
         self.app.processEvents()
         self.assertEqual(f.tab.tabText(f.tab.currentIndex()), "Interprete")
@@ -1756,6 +1756,8 @@ class TestSalvataggio(ProvaFinestra):
         f.verifica_cifre.setChecked(False)
         f.conferma_cifre_capite.setChecked(True)
         f.salva_trascrizioni.setChecked(True)
+        f.resoconto_call.setChecked(True)
+        f.giorni_resoconti.setCurrentIndex(f.giorni_resoconti.findData(90))
         f.nascondi_in_condivisione.setChecked(False)
         f.opacita.setValue(64)
         f.dimensione_testo.setValue(21)
@@ -1773,7 +1775,8 @@ class TestSalvataggio(ProvaFinestra):
             voce_piper_it=r"C:\voci\it_IT-paola-medium.onnx", voce_elevenlabs="VoceMario123", campione_voce="",
             consenso_clonazione=True, solo_locale=False, maschera_dati_sensibili=False, verifica_cifre=False,
             conferma_cifre_capite=True,
-            salva_trascrizioni=True, nascondi_in_condivisione=False, opacita=64, dimensione_testo=21,
+            salva_trascrizioni=True, resoconto_call=True, giorni_resoconti=90,
+            nascondi_in_condivisione=False, opacita=64, dimensione_testo=21,
             mostra_originale=False, mostra_tempi=True)
 
     def test_senza_modifiche_si_salvano_le_impostazioni_di_partenza(self):
