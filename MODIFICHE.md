@@ -1,6 +1,6 @@
 # Modifiche
 
-## 1.12.2 (in lavorazione): dalla prova finale della 1.12.1 sul portatile
+## 1.12.2, 12 dicembre 2026: dalla prova finale della 1.12.1 sul portatile
 
 - Chi aggiorna con «qwen3:4b» nelle impostazioni non deve più riaprire la configurazione: all'avvio la barra fa
   una traduzione di prova e, se il modello ragiona invece di tradurre, scarica e usa da solo la versione instruct
