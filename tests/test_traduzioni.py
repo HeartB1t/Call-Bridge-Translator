@@ -342,8 +342,12 @@ class TestMemoriaVideo(unittest.TestCase):
         self.assertEqual(avviso_memoria_video(imp, ProfiloPC("", 0, 16)), "", "senza NVIDIA niente avviso")
         # la scelta della configurazione iniziale sta sempre nella scheda che l'ha scelta
         # 4 GB con un modello diverso da quello scelto per la scheda: avviso
-        tutto_su_gpu = Impostazioni(modello_whisper="small", whisper_su_gpu=True, modello_ollama="qwen3:4b")
+        tutto_su_gpu = Impostazioni(modello_whisper="small", whisper_su_gpu=True, modello_ollama="qwen3:8b")
         self.assertIn("ne ha 4", avviso_memoria_video(tutto_su_gpu, ProfiloPC("GTX 1650 Ti", 4.0, 16)))
+        # «qwen3:4b» all'avvio diventa da solo la versione instruct: nessun avviso sul modello che sta per sparire
+        # (prova 1.12.3 sul portatile: l'avviso mandava in Impostazioni e 10 s dopo il cambio era già fatto)
+        vecchio = Impostazioni(modello_whisper="small", whisper_su_gpu=True, modello_ollama="qwen3:4b")
+        self.assertEqual(avviso_memoria_video(vecchio, ProfiloPC("GTX 1650 Ti", 4.0, 16)), "")
         for gb in (2.5, 3, 3.9, 4, 6, 8, 10, 12, 16, 24):
             scelta = scegli_motori(ProfiloPC("GPU", float(gb), 16))
             s = Impostazioni(modello_whisper=scelta.modello_whisper, whisper_su_gpu=scelta.whisper_su_gpu,

@@ -867,6 +867,8 @@ class BarraSottotitoli(QWidget):
         self._ancora_in_basso = False
         self._altezza_in_cambio = False
         self._altezza_bersaglio = 0
+        self._riparazioni: list[float] = []   # quando Windows ha cambiato da solo l'altezza (vedi resizeEvent)
+        self._schermo_collegato = False
 
         self.punto_fase = Puntino()
         self.etichetta_fase = _riga_testo(a_capo=False)
@@ -1384,6 +1386,25 @@ class BarraSottotitoli(QWidget):
         super().resizeEvent(e)
         self._posiziona_resoconto()
         self._posiziona_info()
+        if (not self._altezza_in_cambio and self._altezza_bersaglio and self.height() != self._altezza_bersaglio
+                and self._animazione_altezza.state() != QVariantAnimation.State.Running):
+            # L'altezza l'ha cambiata qualcun altro: Windows quando la barra passa su uno schermo con un'altra
+            # scala (125 % / 100 %), oppure all'avvio. Prova 1.12.3: trascinata tra due schermi restava una linea
+            # sottile, e sul portatile un avviso su due righe stava in una riga sola. Si rimette l'altezza giusta.
+            QTimer.singleShot(0, self._ripara_altezza)
+
+    def _ripara_altezza(self) -> None:
+        import time as _time
+        adesso = _time.monotonic()
+        self._riparazioni = [t for t in self._riparazioni if adesso - t < 2.0] + [adesso]
+        if len(self._riparazioni) > 6:
+            return   # Windows insiste: niente braccio di ferro, ci si riprova al prossimo cambio di contenuto
+        self._aggiorna_altezza(animata=False)
+
+    def _cambio_schermo(self, *_):
+        # Sul nuovo schermo i caratteri possono occupare un'altra altezza: si ricalcola tutto.
+        self._scegli_ancora()
+        self._aggiorna_altezza(animata=False)
 
     def _mostra_muto(self, muto: bool) -> None:
         self.pulsante_muto.imposta(muto)
@@ -1476,6 +1497,10 @@ class BarraSottotitoli(QWidget):
         self._escludi_da_cattura(self._imp.nascondi_in_condivisione)
         self._scegli_ancora()
         self._aggiorna_altezza(animata=False)
+        finestra = self.windowHandle()
+        if finestra is not None and not self._schermo_collegato:
+            finestra.screenChanged.connect(self._cambio_schermo)
+            self._schermo_collegato = True
 
     def moveEvent(self, e):
         super().moveEvent(e)
@@ -1559,5 +1584,7 @@ class BarraSottotitoli(QWidget):
             e.accept()
 
     def mouseReleaseEvent(self, e):
+        if self._trascina is not None:
+            self._cambio_schermo()   # posata la barra, magari su un altro schermo: altezza e verso giusti
         self._trascina = None
         e.accept()

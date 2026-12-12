@@ -221,3 +221,34 @@ class TestRagionamentoDellaProva122(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestRagionamentoCheDescriveLaSituazione(unittest.TestCase):
+    """Prova 1.12.3 sul portatile: con qwen3:4b forzato questa frase è passata nella call (corsia tu)."""
+    FUGA = ("We are in a live call for a cybersecurity team (SOC, EDR, IT support, tickets). The context is the "
+            "ongoing conversation. The user has provided a")
+
+    def test_la_fuga_del_portatile_non_esce(self):
+        with _finto_ollama([self.FUGA[i:i + 9] for i in range(0, len(self.FUGA), 9)]), \
+                self.assertRaises(ModelloCheRagiona):
+            list(TraduttoreOllama("qwen3:4b").traduci_stream("Riavvia l'agente sul server entro stasera.", "it", "en"))
+
+    def test_una_o_due_parole_simili_in_una_traduzione_vera_passano(self):
+        for frase, testo in (("The user has provided the logs from the live call.",
+                              "L'utente ha fornito i log della chiamata dal vivo."),
+                             ("Check the instructions in the ticket.", "Controlla le istruzioni nel ticket.")):
+            with self.subTest(frase=frase), _finto_ollama([frase]):
+                self.assertEqual("".join(TraduttoreOllama("qwen3:4b").traduci_stream(testo, "it", "en")), frase)
+
+    def test_nessuna_traduzione_di_riferimento_scartata(self):
+        import csv
+        from vb.traduzione_motori import _ragionamento_al_posto_della_traduzione
+        radice = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        coppie = []
+        with open(os.path.join(radice, "collaudo", "frasi_prova_it_en.csv"), encoding="utf-8") as f:
+            coppie += [(r["italiano"], r["inglese_riferimento"]) for r in csv.DictReader(f, delimiter=";")]
+        with open(os.path.join(radice, "collaudo", "frasi_traduzioni.csv"), encoding="utf-8") as f:
+            coppie += [(r["testo"], a) for r in csv.DictReader(f, delimiter=";") for a in r["attese"].split("|") if a]
+        self.assertGreater(len(coppie), 50)
+        scartate = [b for a, b in coppie if _ragionamento_al_posto_della_traduzione(a, b)]
+        self.assertEqual(scartate, [])

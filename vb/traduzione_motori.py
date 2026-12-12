@@ -406,9 +406,30 @@ TRATTIENI_INIZIO = 60
 _PARLA_DI_TRADURRE = re.compile(r"translat|tradu|übersetz|перев|翻译|翻譯|翻訳|번역", re.I)
 
 
+# Un ragionamento descrive la situazione invece di tradurla: la call, l'utente, il contesto, le istruzioni. Prova
+# 1.12.3 sul portatile: «We are in a live call for a cybersecurity team (SOC, EDR, IT support, tickets). The context
+# is the ongoing conversation. The user has provided a» è passato nella call. Una sola di queste parole può stare in
+# una traduzione vera; tre diverse insieme no (provato sulle 88 traduzioni di riferimento del collaudo). «The user»
+# e «has provided» non ci sono apposta: nelle call di supporto si dicono davvero.
+_DESCRIVE_LA_SITUAZIONE = re.compile(
+    r"\bwe are in\b|\blive call\b|\bthe context\b|\b(?:ongoing|current|previous) conversation\b|"
+    r"\bthe speaker\b|\bthe assistant\b|\binstructions?\b|\bsystem prompt\b|\bcybersecurity team\b|"
+    r"\bthe (?:original|source|target) (?:text|language)\b",
+    re.I)
+SOGLIA_DESCRIZIONE = 3
+
+
+def _descrive_la_situazione(testo: str, inizio: str) -> bool:
+    nella_frase = {m.group(0).lower() for m in _DESCRIVE_LA_SITUAZIONE.finditer(testo)}
+    trovate = {m.group(0).lower() for m in _DESCRIVE_LA_SITUAZIONE.finditer(inizio)} - nella_frase
+    return len(trovate) >= SOGLIA_DESCRIZIONE
+
+
 def _ragionamento_al_posto_della_traduzione(testo: str, inizio: str) -> bool:
     m = _INIZIO_RAGIONAMENTO.search(inizio)
     if m and m.group(0).lower() not in testo.lower():
+        return True
+    if _descrive_la_situazione(testo, inizio):
         return True
     return bool(_PARLA_DI_TRADURRE.search(inizio)) and not _PARLA_DI_TRADURRE.search(testo)
 

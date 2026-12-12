@@ -129,21 +129,32 @@ def memoria_video_necessaria(modello_whisper: str, whisper_su_gpu: bool, modello
     return totale
 
 
+def modello_dopo_il_controllo(modello: str) -> str:
+    """«qwen3:4b» all'avvio diventa da solo la versione instruct (vb/modello_senza_ragionamento): l'avviso sulla
+    memoria si calcola su quella. Prova 1.12.3: l'avviso parlava del modello vecchio e 10 s dopo il programma lo
+    cambiava da solo, mandando l'utente in Impostazioni per niente."""
+    nome = modello.strip().lower()
+    if nome in ("qwen3:4b", "qwen3:4b-q4_k_m") or nome.startswith("qwen3:4b-thinking"):
+        return MODELLO_4B
+    return modello
+
+
 def avviso_memoria_video(imp, pc: ProfiloPC) -> str:
     """Una frase se i modelli scelti non stanno nella scheda video di QUESTO PC (per esempio impostazioni copiate da
     un PC con una scheda più grande): la traduzione finirebbe in parte sul processore e diventerebbe lenta."""
     if not pc.gpu or pc.vram_gb <= 0:
         return ""
     locale = getattr(imp, "motore_traduzione", "ollama") == "ollama"
-    serve = memoria_video_necessaria(imp.modello_whisper, imp.whisper_su_gpu, imp.modello_ollama, locale)
+    modello_ollama = modello_dopo_il_controllo(imp.modello_ollama)
+    serve = memoria_video_necessaria(imp.modello_whisper, imp.whisper_su_gpu, modello_ollama, locale)
     consiglio = scegli_motori(pc)
     if serve + MARGINE_VIDEO_GB <= pc.vram_gb or (
             (imp.modello_whisper, imp.whisper_su_gpu) == (consiglio.modello_whisper, consiglio.whisper_su_gpu)
-            and (not locale or imp.modello_ollama.lower() == consiglio.modello_ollama.lower())):
+            and (not locale or modello_ollama.lower() == consiglio.modello_ollama.lower())):
         # Quello che la configurazione sceglie per questa scheda è già il meglio che ci sta: nessun avviso.
         return ""
     gb = lambda v: f"{v:.1f}".rstrip("0").rstrip(".").replace(".", ",")  # noqa: E731 - 7,4 / 6
-    modelli = f"Whisper {imp.modello_whisper}" + (f", {imp.modello_ollama}" if locale else "")
+    modelli = f"Whisper {imp.modello_whisper}" + (f", {modello_ollama}" if locale else "")
     return (_t('I modelli scelti ({modelli}) chiedono circa {gb} GB di memoria video, ma la {gpu} ne ha {gb2}: le frasi arriveranno più lente. Per questo PC conviene Whisper {modello_whisper} e {modello_ollama} (Impostazioni).', modelli=modelli, gb=gb(serve), gpu=pc.gpu, gb2=gb(pc.vram_gb), modello_whisper=consiglio.modello_whisper, modello_ollama=consiglio.modello_ollama))
 
 
