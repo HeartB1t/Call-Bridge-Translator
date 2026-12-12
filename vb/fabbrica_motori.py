@@ -45,7 +45,7 @@ def costruisci(imp: Impostazioni) -> Motori:
         elif not chiave:
             avvisi.append("Chiave Claude API mancante (Impostazioni › Motori): uso Ollama")
         else:
-            traduttore = TraduttoreClaude(chiave, termini=termini)
+            traduttore = TraduttoreClaude(chiave, termini=glossario.per_traduttore(cloud=True))
 
     voci = imp.percorsi_voci()
     for lingua, percorso in list(voci.items()):

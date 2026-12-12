@@ -57,5 +57,8 @@ class Glossario:
             n += k
         return testo, n
 
-    def per_traduttore(self, limite: int = 80) -> str:
-        return ", ".join((self.termini + self.riservati)[:limite])
+    def per_traduttore(self, limite: int = 80, cloud: bool = False) -> str:
+        """I termini da non tradurre, per le istruzioni del traduttore. Per un traduttore cloud MAI i riservati
+        (!Termine): sono proprio quelli che non devono uscire dal PC, e nelle istruzioni partirebbero tutti, a ogni
+        frase, anche quelli mai detti (revisione di sicurezza A2). Nel testo li copre il mascheramento."""
+        return ", ".join((self.termini if cloud else self.termini + self.riservati)[:limite])
