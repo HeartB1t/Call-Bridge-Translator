@@ -20,26 +20,27 @@ from PySide6.QtWidgets import (
 from .impostazioni import LINGUE, Impostazioni
 from .ponte_segnali_qt import PonteEventi
 from .tema import ACCENTO, AMBRA, GRIGIO, ROSSO, SFONDO, STILE_SUGGERIMENTO, TESTO, VERDE, carattere, colore
+from .interfaccia import t as _t
 
 ETICHETTE_FASE = {
-    "pronto": "Pronto",
-    "ascolto_loro": "Ascolto…",
-    "registrazione": "Registro…",
-    "riconoscimento": "Riconosco…",
-    "traduzione": "Traduco…",
-    "sintesi": "Sintetizzo…",
-    "riproduzione": "Nella call",   # 1.12: si vede quando la tua frase tradotta esce nella call
-    "errore": "Errore",
-    "spento": "Avvio…",
+    "pronto": _t("Pronto"),
+    "ascolto_loro": _t("Ascolto…"),
+    "registrazione": _t("Registro…"),
+    "riconoscimento": _t("Riconosco…"),
+    "traduzione": _t("Traduco…"),
+    "sintesi": _t("Sintetizzo…"),
+    "riproduzione": _t("Nella call"),   # 1.12: si vede quando la tua frase tradotta esce nella call
+    "errore": _t("Errore"),
+    "spento": _t("Avvio…"),
 }
 _TINTE_FASE = {"pronto": VERDE, "riproduzione": VERDE, "errore": ROSSO, "spento": GRIGIO}
 
 ETICHETTE_LATENZA = {
-    "riconoscimento": "Riconoscimento",
-    "traduzione": "Traduzione (modello)",
-    "prima_frase": "Prima frase tradotta",
-    "primo_audio": "Tua voce tradotta nella call",
-    "sottotitolo": "Sottotitolo tradotto",
+    "riconoscimento": _t("Riconoscimento"),
+    "traduzione": _t("Traduzione (modello)"),
+    "prima_frase": _t("Prima frase tradotta"),
+    "primo_audio": _t("Tua voce tradotta nella call"),
+    "sottotitolo": _t("Sottotitolo tradotto"),
 }
 SOGLIA_LATENZA_LENTA_MS = 3000
 
@@ -328,7 +329,7 @@ class PulsanteParla(PulsanteIcona):
     tenuto = Signal(bool)
 
     def __init__(self, parent: QWidget | None = None):
-        super().__init__("microfono", "Tieni premuto per parlare", parent)
+        super().__init__("microfono", _t("Tieni premuto per parlare"), parent)
         self._premuto = False
 
     def premuto(self) -> bool:
@@ -393,8 +394,7 @@ class PulsanteLingue(PulsanteTesto):
 
     def imposta(self, mia: str, loro: str) -> None:
         self.setText(f"{mia.upper()} | {loro.upper()}")
-        self.setToolTip(f"Parli in {LINGUE.get(mia, mia)}, l'interlocutore in {LINGUE.get(loro, loro)}.\n"
-                        "Clic per invertire (vale dalla prossima frase).")
+        self.setToolTip(_t("Parli in {get}, l'interlocutore in {get2}.\nClic per invertire (vale dalla prossima frase).", get=LINGUE.get(mia, mia), get2=LINGUE.get(loro, loro)))
         self.updateGeometry()
         self.update()
 
@@ -416,8 +416,8 @@ class PulsanteInterruttore(PulsanteTesto):
     def imposta(self, acceso: bool) -> None:
         self.acceso = bool(acceso)
         self._tinta = QColor(VERDE if acceso else GRIGIO)
-        self.setToolTip(self._suggerimenti[self.acceso] + "\nClic per " + ("spegnere." if acceso else "accendere."))
-        self.setAccessibleName(f"{self.text()} {'acceso' if acceso else 'spento'}")
+        self.setToolTip(self._suggerimenti[self.acceso] + "\n" + (_t("Clic per spegnere.") if acceso else _t("Clic per accendere.")))
+        self.setAccessibleName(f"{self.text()} {_t('acceso') if acceso else _t('spento')}")
         self.update()
 
 
@@ -430,9 +430,9 @@ class PulsanteMuto(QAbstractButton):
     def __init__(self, parent: QWidget | None = None):
         super().__init__(parent)
         self._carattere = carattere(11, QFont.Weight.DemiBold)
-        self._suggerimenti = ("Muto spento: la call ti sente come indicano Diretta e il tasto.",
-                              "MUTO ATTIVO: nella call non va niente di tuo, né voce diretta né traduzione.")
-        self.setText("Muto")
+        self._suggerimenti = (_t("Muto spento: la call ti sente come indicano Diretta e il tasto."),
+                              _t("MUTO ATTIVO: nella call non va niente di tuo, né voce diretta né traduzione."))
+        self.setText(_t("Muto"))
         self.acceso = False
         self._posizione = 0.0   # 0 = pomello a sinistra (spento), 1 = a destra (attivo)
         self._corsa = QVariantAnimation(self)
@@ -461,8 +461,8 @@ class PulsanteMuto(QAbstractButton):
             self._corsa.start()
         else:
             self._posizione = 1.0 if self.acceso else 0.0
-        self.setToolTip(self._suggerimenti[self.acceso] + "\nClic per " + ("toglierlo." if acceso else "attivarlo."))
-        self.setAccessibleName(f"Muto {'attivo' if self.acceso else 'spento'}")
+        self.setToolTip(self._suggerimenti[self.acceso] + "\n" + (_t("Clic per toglierlo.") if acceso else _t("Clic per attivarlo.")))
+        self.setAccessibleName(_t("Muto attivo") if self.acceso else _t("Muto spento"))
         self.update()
 
     def paintEvent(self, _):
@@ -491,14 +491,14 @@ class PulsanteMuto(QAbstractButton):
         p.drawEllipse(QPointF(cx, y0 + self.BINARIO_A / 2), lato / 2, lato / 2)
 
 
-TESTO_INFO = ("Muto (rosso = attivo): nella call non va niente di tuo, né la voce diretta né la traduzione; "
+TESTO_INFO = (_t("Muto (rosso = attivo): nella call non va niente di tuo, né la voce diretta né la traduzione; "
               "sottotitoli e ascolto continuano. Al riavvio riparte spento.\n"
               "Diretta (verde = accesa): senza tasto la tua voce va nella call così com'è. "
               "Spenta: ti sentono solo quando premi il tasto, tradotto.\n"
               "Sottofondo (verde = acceso): mentre suona la traduzione, la tua voce originale resta bassa sotto. "
               "Il volume si regola in ⚙ › Audio: tienilo basso, se dall'altra parte c'è un traduttore o una trascrizione "
               "automatica anche la tua voce originale viene capita.\n"
-              "IT | EN: la prima è la lingua in cui parli; clic per invertire.")
+              "IT | EN: la prima è la lingua in cui parli; clic per invertire."))
 
 
 class PulsanteInfo(QAbstractButton):
@@ -512,7 +512,7 @@ class PulsanteInfo(QAbstractButton):
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.setAttribute(Qt.WidgetAttribute.WA_Hover)
         self.setToolTip(TESTO_INFO)
-        self.setAccessibleName("Spiegazione degli interruttori")
+        self.setAccessibleName(_t("Spiegazione degli interruttori"))
         self.clicked.connect(self.mostra)
 
     def mostra(self) -> None:
@@ -558,7 +558,7 @@ class PannelloFrasiTrattenute(QWidget):
         self.riga_frase = _riga_testo()
         _tingi(self.riga_frase, QColor(TESTO))
         self.titolo_motivo = _riga_testo(a_capo=False)
-        self.titolo_motivo.setText("Cifre da controllare")
+        self.titolo_motivo.setText(_t("Cifre da controllare"))
         self.titolo_motivo.setFont(carattere(12, QFont.Weight.DemiBold))
         _tingi(self.titolo_motivo, QColor(AMBRA))
         self.riga_motivo = _riga_testo()
@@ -569,11 +569,11 @@ class PannelloFrasiTrattenute(QWidget):
         self.contatore.setAlignment(Qt.AlignmentFlag.AlignRight)
         _tingi(self.contatore, QColor(GRIGIO))
 
-        self.pulsante_invia = PulsanteTesto("Invia", AMBRA)
-        self.pulsante_invia.setToolTip("Pronuncia la frase così com'è")
+        self.pulsante_invia = PulsanteTesto(_t("Invia"), AMBRA)
+        self.pulsante_invia.setToolTip(_t("Pronuncia la frase così com'è"))
         self.pulsante_invia.clicked.connect(lambda: self._decidi(True))
-        self.pulsante_scarta = PulsanteTesto("Scarta", TESTO)
-        self.pulsante_scarta.setToolTip("Non pronunciare questa frase")
+        self.pulsante_scarta = PulsanteTesto(_t("Scarta"), TESTO)
+        self.pulsante_scarta.setToolTip(_t("Non pronunciare questa frase"))
         self.pulsante_scarta.clicked.connect(lambda: self._decidi(False))
 
         motivo = QHBoxLayout()
@@ -638,9 +638,9 @@ class PannelloFrasiTrattenute(QWidget):
             return
         _, frase, dettaglio = self._coda[0]
         self.riga_frase.setText(frase)
-        self.riga_motivo.setText(dettaglio or "non coincidono con l'originale")
+        self.riga_motivo.setText(dettaglio or _t("non coincidono con l'originale"))
         altre = len(self._coda) - 1
-        self.contatore.setText("un'altra in attesa" if altre == 1 else f"altre {altre} in attesa")
+        self.contatore.setText(_t("un'altra in attesa") if altre == 1 else _t('altre {altre} in attesa', altre=altre))
         self.contatore.setVisible(altre > 0)
         self.show()
 
@@ -763,15 +763,16 @@ class PulsanteResoconto(QAbstractButton):
     def imposta(self, acceso: bool, frasi: int | None) -> None:
         self.acceso, self.frasi = bool(acceso), (frasi if acceso else None)
         if not self.acceso:
-            testo, suggerimento = "resoconto spento", ("Resoconto della call spento. Clic per accenderlo: un file per "
-                                                       "call con chi ha parlato, quando, cosa ha detto e un riassunto.")
+            testo, suggerimento = _t("resoconto spento"), (_t("Resoconto della call spento. Clic per accenderlo: un file per "
+                                                       "call con chi ha parlato, quando, cosa ha detto e un riassunto."))
         elif self.frasi is None:
-            testo, suggerimento = "resoconto acceso", ("Resoconto acceso: parte alla prima frase della call. "
-                                                       "Clic per spegnerlo.")
+            testo, suggerimento = _t("resoconto acceso"), (_t("Resoconto acceso: parte alla prima frase della call. "
+                                                       "Clic per spegnerlo."))
         else:
-            testo = f"registro la call ({self.frasi} {'frase' if self.frasi == 1 else 'frasi'})"
-            suggerimento = ("Sto scrivendo il resoconto di questa call; il riassunto si fa a call finita (10 minuti "
-                            "senza frasi o barra chiusa). Clic per fermarlo: la call si chiude e si riassume.")
+            testo = (_t("registro la call (1 frase)") if self.frasi == 1
+                     else _t("registro la call ({frasi} frasi)", frasi=self.frasi))
+            suggerimento = (_t("Sto scrivendo il resoconto di questa call; il riassunto si fa a call finita (10 minuti "
+                            "senza frasi o barra chiusa). Clic per fermarlo: la call si chiude e si riassume."))
         if testo != self.text():
             self.setText(testo)
             self.setToolTip(suggerimento)
@@ -803,15 +804,15 @@ class PulsanteApriResoconto(PulsanteResoconto):
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self._carattere = carattere(9)
-        self.setText("apri")
-        self.setToolTip("Apri l'ultimo resoconto (o la cartella dei resoconti)")
-        self.setFixedSize(QSize(QFontMetrics(self._carattere).horizontalAdvance("apri") + 4, self.ALTEZZA))
+        self.setText(_t("apri"))
+        self.setToolTip(_t("Apri l'ultimo resoconto (o la cartella dei resoconti)"))
+        self.setFixedSize(QSize(QFontMetrics(self._carattere).horizontalAdvance(_t("apri")) + 4, self.ALTEZZA))
 
     def paintEvent(self, _):
         p = QPainter(self)
         p.setFont(self._carattere)
         p.setPen(colore(TESTO if self.underMouse() else GRIGIO, 0.9 if self.underMouse() else 0.6))
-        p.drawText(QRectF(self.rect()), Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, "apri")
+        p.drawText(QRectF(self.rect()), Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, _t("apri"))
 
 
 class BarraSottotitoli(QWidget):
@@ -876,12 +877,12 @@ class BarraSottotitoli(QWidget):
         self.pulsante_lingue = PulsanteLingue()
         self.pulsante_lingue.clicked.connect(self.inverti_lingue)
         self.pulsante_voce = PulsanteInterruttore(
-            "Diretta", "Voce diretta ACCESA: senza tasto la tua voce va nella call così com'è.",
-            "Voce diretta spenta: ti sentono solo quando premi il tasto, tradotto.")
+            _t("Diretta"), _t("Voce diretta ACCESA: senza tasto la tua voce va nella call così com'è."),
+            _t("Voce diretta spenta: ti sentono solo quando premi il tasto, tradotto."))
         self.pulsante_voce.clicked.connect(self.alterna_voce_diretta)
         self.pulsante_sottofondo = PulsanteInterruttore(
-            "Sottofondo", "Voce in sottofondo ACCESA: mentre suona la traduzione la tua voce resta bassa sotto.",
-            "Voce in sottofondo spenta: mentre suona la traduzione la tua voce non si sente.")
+            _t("Sottofondo"), _t("Voce in sottofondo ACCESA: mentre suona la traduzione la tua voce resta bassa sotto."),
+            _t("Voce in sottofondo spenta: mentre suona la traduzione la tua voce non si sente."))
         self.pulsante_sottofondo.clicked.connect(self.alterna_sottofondo)
         self.pulsante_muto = PulsanteMuto()
         self.pulsante_muto.imposta(False)
@@ -894,12 +895,12 @@ class BarraSottotitoli(QWidget):
         self._ultimi_tempi: dict[str, dict[str, float]] = {}   # per corsia ("loro"/"tu"): gli ultimi tempi misurati
         self.misuratore_loro = MisuratoreLivello(TESTO)
         self.misuratore_mio = MisuratoreLivello(ACCENTO)
-        self.etichetta_tu = self._etichetta_canale("tu")
+        self.etichetta_tu = self._etichetta_canale(_t("tu"))
         self.pulsante_parla = PulsanteParla()
         self.pulsante_parla.tenuto.connect(self._parla_dal_pulsante)
-        self.pulsante_impostazioni = PulsanteIcona("ingranaggio", "Impostazioni")
+        self.pulsante_impostazioni = PulsanteIcona("ingranaggio", _t("Impostazioni"))
         self.pulsante_impostazioni.clicked.connect(self.apri_impostazioni)
-        self.pulsante_chiudi = PulsanteIcona("chiusura", "Chiudi Call Bridge")
+        self.pulsante_chiudi = PulsanteIcona("chiusura", _t("Chiudi Call Bridge"))
         self.pulsante_chiudi.clicked.connect(self.close)
 
         self.riga_loro = _riga_testo()
@@ -924,7 +925,7 @@ class BarraSottotitoli(QWidget):
         # La testata: (elemento, spazio dopo, chiave per nasconderlo dalle Impostazioni o None se resta sempre).
         # None al posto dell'elemento = lo spazio elastico. Si ricompone a ogni applica(): un comando nascosto non
         # lascia buchi.
-        self._etichetta_loro = self._etichetta_canale("loro")
+        self._etichetta_loro = self._etichetta_canale(_t("loro"))
         self._elementi_testata = [
             (self.punto_fase, 8, None), (self.etichetta_fase, 12, None),
             (self.pulsante_lingue, 6, "lingue"), (self.pulsante_muto, 4, "muto"), (self.pulsante_voce, 4, "diretta"),
@@ -1047,13 +1048,13 @@ class BarraSottotitoli(QWidget):
         """Tasto destro sulla barra: si arriva sempre alle Impostazioni, anche col pulsante nascosto."""
         from PySide6.QtWidgets import QMenu
         menu = QMenu(self)
-        menu.addAction("Impostazioni", self.apri_impostazioni.emit)
-        menu.addAction("Come funzionano i comandi", lambda: QToolTip.showText(
+        menu.addAction(_t("Impostazioni"), self.apri_impostazioni.emit)
+        menu.addAction(_t("Come funzionano i comandi"), lambda: QToolTip.showText(
             e.globalPos(), TESTO_INFO, self, QRect(), 12000))
         if self._imp.barra_nascosti:
-            menu.addAction("Mostra tutti i comandi", self.mostra_tutti_i_comandi)
+            menu.addAction(_t("Mostra tutti i comandi"), self.mostra_tutti_i_comandi)
         menu.addSeparator()
-        menu.addAction("Chiudi Call Bridge", self.close)
+        menu.addAction(_t("Chiudi Call Bridge"), self.close)
         menu.exec(e.globalPos())
 
     def mostra_tutti_i_comandi(self) -> None:
@@ -1089,20 +1090,20 @@ class BarraSottotitoli(QWidget):
         self._componi_testata()
 
         if imp.solo_locale:
-            self.distintivo_modo.imposta("solo locale", VERDE)
-            self.distintivo_modo.setToolTip("Nessun audio o testo esce da questo PC")
+            self.distintivo_modo.imposta(_t("solo locale"), VERDE)
+            self.distintivo_modo.setToolTip(_t("Nessun audio o testo esce da questo PC"))
         elif imp.cloud_attivo:
-            self.distintivo_modo.imposta("cloud", AMBRA)
-            self.distintivo_modo.setToolTip("Il testo delle frasi viene inviato al provider cloud scelto")
+            self.distintivo_modo.imposta(_t("cloud"), AMBRA)
+            self.distintivo_modo.setToolTip(_t("Il testo delle frasi viene inviato al provider cloud scelto"))
         else:
-            self.distintivo_modo.imposta("locale", GRIGIO)
-            self.distintivo_modo.setToolTip("I motori scelti sono locali, ma il blocco «solo locale» è spento")
+            self.distintivo_modo.imposta(_t("locale"), GRIGIO)
+            self.distintivo_modo.setToolTip(_t("I motori scelti sono locali, ma il blocco «solo locale» è spento"))
 
         self.riga_originale.setFont(carattere(max(10, dimensione - 1)))
         _tingi(self.riga_originale, QColor(GRIGIO))
         self.riga_mia.setFont(carattere(dimensione))
         self.pannello_trattenute.imposta_dimensione(dimensione)
-        self.pulsante_parla.setToolTip(f"Tieni premuto per parlare (oppure {imp.tasto_parla})")
+        self.pulsante_parla.setToolTip(_t('Tieni premuto per parlare (oppure {tasto_parla})', tasto_parla=imp.tasto_parla))
 
         self._escludi_da_cattura(imp.nascondi_in_condivisione)
         self.distintivo_latenza.setVisible(imp.mostra_tempi and bool(self._ultimi_tempi))
@@ -1129,8 +1130,8 @@ class BarraSottotitoli(QWidget):
         if fase in ("sintesi", "riproduzione") and self.pulsante_muto.acceso:
             # Prova 1.11.97: col Muto la barra diceva «Nella call» ma nella call non usciva niente.
             self.punto_fase.imposta_tinta(ROSSO)
-            self.etichetta_fase.setText("Muto")
-            self.etichetta_fase.setToolTip("La frase tradotta è pronta, ma col Muto nella call non esce niente.")
+            self.etichetta_fase.setText(_t("Muto"))
+            self.etichetta_fase.setToolTip(_t("La frase tradotta è pronta, ma col Muto nella call non esce niente."))
             return
         self._aggiorna_suggerimento_fase()
         self.punto_fase.imposta_tinta(_TINTE_FASE.get(fase, ACCENTO if fase in ETICHETTE_FASE else GRIGIO))
@@ -1145,10 +1146,10 @@ class BarraSottotitoli(QWidget):
         dal_vivo = (not muto and self._imp.voce_diretta
                     and self._fase not in ("spento", "errore", "registrazione", "riproduzione"))
         if muto:
-            tinta, suggerimento = QColor(ROSSO), "Muto: il microfono resta acceso per i sottotitoli, ma nella call " \
-                                                 "non va niente."
+            tinta, suggerimento = QColor(ROSSO), _t("Muto: il microfono resta acceso per i sottotitoli, ma nella call " \
+                                                 "non va niente.")
         elif dal_vivo:
-            tinta, suggerimento = QColor(VERDE), "Adesso la tua voce dal vivo va nella call (Diretta accesa)."
+            tinta, suggerimento = QColor(VERDE), _t("Adesso la tua voce dal vivo va nella call (Diretta accesa).")
         else:
             tinta, suggerimento = colore(GRIGIO, 0.9), ""
         _tingi(self.etichetta_tu, tinta)
@@ -1157,7 +1158,7 @@ class BarraSottotitoli(QWidget):
         self.etichetta_tu.setFont(f)
         self.etichetta_tu.setToolTip(suggerimento)
         self.misuratore_mio.setToolTip(suggerimento)
-        self.etichetta_tu.setAccessibleName("tu: voce dal vivo nella call" if dal_vivo else "tu")
+        self.etichetta_tu.setAccessibleName(_t("tu: voce dal vivo nella call") if dal_vivo else _t("tu"))
 
     @Slot(str)
     def imposta_fase(self, fase: str) -> None:
@@ -1253,7 +1254,7 @@ class BarraSottotitoli(QWidget):
         lenta = principale > SOGLIA_LATENZA_LENTA_MS
         self.distintivo_latenza.imposta(formatta_latenza(principale), AMBRA if lenta else GRIGIO, campione="0,0 s")
         righe = []
-        for corsia, titolo in (("loro", "Chi parla nella call"), ("tu", "Tu")):
+        for corsia, titolo in (("loro", _t("Chi parla nella call")), ("tu", _t("Tu"))):
             if corsia in self._ultimi_tempi:
                 righe.append(titolo + ":")
                 righe += [f"  {ETICHETTE_LATENZA.get(k, k.replace('_', ' ').capitalize())}: {formatta_latenza(v)}"
@@ -1290,17 +1291,17 @@ class BarraSottotitoli(QWidget):
         if self._fase == "spento":
             # "spento" c'è solo all'avvio e dopo un cambio di impostazioni: si dice cosa sta succedendo, non
             # «non attiva» senza motivo (prova del setup 1.7.2). Se l'avvio fallisce arriva la fase "errore".
-            return ("Preparo la traduzione…",
-                    "Carico riconoscimento vocale e traduzione. La prima volta Whisper si scarica: qualche minuto.")
+            return (_t("Preparo la traduzione…"),
+                    _t("Carico riconoscimento vocale e traduzione. La prima volta Whisper si scarica: qualche minuto."))
         if self._fase == "errore":
-            return ("Traduzione ferma per un errore.",
-                    "Il motivo è nella riga rossa. Le impostazioni si aprono dall'ingranaggio.")
+            return (_t("Traduzione ferma per un errore."),
+                    _t("Il motivo è nella riga rossa. Le impostazioni si aprono dall'ingranaggio."))
         tasto = self._imp.tasto_parla
         if self._imp.modalita_tasto == "alterna":
-            come = f"Per parlare premi {tasto} e ripremilo per finire, oppure tieni premuto il microfono."
+            come = _t('Per parlare premi {tasto} e ripremilo per finire, oppure tieni premuto il microfono.', tasto=tasto)
         else:
-            come = f"Per parlare tieni premuto {tasto}, oppure il microfono qui a destra."
-        return "I sottotitoli compaiono qui quando qualcuno parla.", come
+            come = _t('Per parlare tieni premuto {tasto}, oppure il microfono qui a destra.', tasto=tasto)
+        return _t("I sottotitoli compaiono qui quando qualcuno parla."), come
 
     def _dipingi_frase_mia(self) -> None:
         if not self._frasi_mie:
@@ -1310,7 +1311,7 @@ class BarraSottotitoli(QWidget):
         testo = " ".join(traduzione for traduzione, _ in visibili)
         if len(visibili) < len(self._frasi_mie):
             testo = "… " + testo
-        self.riga_mia.setText(f"Tu → {testo}")
+        self.riga_mia.setText(_t('Tu → {testo}', testo=testo))
         # Il motore ripete l'originale dell'intero turno a ogni frase: nel suggerimento compare una volta sola.
         self.riga_mia.setToolTip(" ".join(dict.fromkeys(originale for _, originale in self._frasi_mie if originale)))
         _tingi(self.riga_mia, colore(ACCENTO, 0.45 if self._frasi_mie_superate else 1.0))

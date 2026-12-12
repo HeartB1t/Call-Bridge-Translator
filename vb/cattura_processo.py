@@ -30,6 +30,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 import numpy as np
+from .interfaccia import t as _t
 
 log = logging.getLogger("voicebridge.cattura_processo")
 
@@ -45,9 +46,9 @@ PROGRAMMI_CALL: dict[str, tuple[str, ...]] = {
     "skype": ("skype.exe", "ms-skype.exe"),
     "browser": ("chrome.exe", "msedge.exe", "firefox.exe", "brave.exe", "opera.exe", "vivaldi.exe"),
 }
-NOMI_PROGRAMMI = {"": "Automatico (il primo programma di call aperto)", "zoom": "Zoom", "teams": "Microsoft Teams",
+NOMI_PROGRAMMI = {"": _t("Automatico (il primo programma di call aperto)"), "zoom": "Zoom", "teams": "Microsoft Teams",
                   "webex": "Webex", "whatsapp": "WhatsApp", "discord": "Discord", "slack": "Slack",
-                  "skype": "Skype", "browser": "Browser (Google Meet e call nel browser)"}
+                  "skype": "Skype", "browser": _t("Browser (Google Meet e call nel browser)")}
 
 RICERCA_S = 2.0      # ogni quanto si cerca il programma quando non c'è
 # La cattura per processo sente il programma DOPO il suo volume nel mixer di Windows? (da confermare sul PC con
@@ -273,10 +274,10 @@ class _ClientWindows:
         c["attiva"]("VAD\\Process_Loopback", ctypes.byref(iid), ctypes.byref(variante),
                     gestore.QueryInterface(c["Gestore"]), ctypes.byref(operazione))
         if not gestore.fatto.wait(attesa_s):
-            raise OSError("Windows non ha risposto all'attivazione della cattura per processo")
+            raise OSError(_t("Windows non ha risposto all'attivazione della cattura per processo"))
         if gestore.esito != 0 or gestore.client is None:
-            raise OSError(f"cattura per processo non disponibile (HRESULT {gestore.esito:#x})"
-                          if isinstance(gestore.esito, int) else "cattura per processo non disponibile")
+            raise OSError(_t('cattura per processo non disponibile (HRESULT {esito:#x})', esito=gestore.esito)
+                          if isinstance(gestore.esito, int) else _t("cattura per processo non disponibile"))
         self._client = gestore.client
         formato = c["WAVEFORMATEX"](3, canali, freq, freq * canali * 4, canali * 4, 32, 0)   # IEEE float
         self._client.Initialize(0, _LOOPBACK | _AUTOCONVERTI, 2_000_000, 0, ctypes.byref(formato), None)

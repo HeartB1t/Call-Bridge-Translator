@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 
 from .impostazioni import cartella_dati
+from .interfaccia import t as _t
 
 MANIFEST = ".impronte-sha256.json"
 ESTENSIONI_VIETATE = {".pt", ".pth", ".ckpt", ".pkl", ".pickle", ".bin.pickle"}
@@ -44,7 +45,7 @@ def registra(cartella: Path) -> dict[str, str]:
     cartella = Path(cartella)
     vietati = [p.name for p in _file_modello(cartella) if p.suffix.lower() in ESTENSIONI_VIETATE]
     if vietati:
-        raise ModelloNonIntegro(f"Formato non sicuro (pickle) rifiutato: {', '.join(vietati)}")
+        raise ModelloNonIntegro(_t('Formato non sicuro (pickle) rifiutato: {join}', join=', '.join(vietati)))
     impronte = {p.relative_to(cartella).as_posix(): impronta(p) for p in _file_modello(cartella)}
     (cartella / MANIFEST).write_text(json.dumps(impronte, indent=1, sort_keys=True), encoding="utf-8")
     return impronte
@@ -60,7 +61,7 @@ def verifica(cartella: Path) -> list[str]:
     attese = json.loads(manifest.read_text(encoding="utf-8"))
     presenti = {p.relative_to(cartella).as_posix(): p for p in _file_modello(cartella)}
     problemi = [f"manca {n}" for n in attese if n not in presenti]
-    problemi += [f"file in più {n}" for n in presenti if n not in attese]
+    problemi += [_t('file in più {n}', n=n) for n in presenti if n not in attese]
     problemi += [f"modificato {n}" for n, h in attese.items() if n in presenti and impronta(presenti[n]) != h]
     return problemi
 
@@ -96,8 +97,7 @@ def assicura_whisper(nome: str, guardia=None, avanzamento=None) -> str:
         registra(destinazione)
     problemi = verifica(destinazione)
     if problemi:
-        raise ModelloNonIntegro(f"Modello Whisper {nome} alterato: {'; '.join(problemi[:3])}. "
-                                f"Cancella {destinazione} per riscaricarlo.")
+        raise ModelloNonIntegro(_t('Modello Whisper {nome} alterato: {join}. Cancella {destinazione} per riscaricarlo.', nome=nome, join='; '.join(problemi[:3]), destinazione=destinazione))
     return str(destinazione)
 
 

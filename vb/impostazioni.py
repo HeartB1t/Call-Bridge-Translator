@@ -10,26 +10,27 @@ from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 
 from .lingue import elenco as _elenco_lingue
+from .interfaccia import LINGUE_INTERFACCIA, t as _t
 
 LINGUE = _elenco_lingue()   # le 100 lingue di Whisper; livelli e limiti in vb/lingue.py
 
 MODELLI_WHISPER = ["small", "medium", "large-v3-turbo", "large-v3"]
 
 MOTORI_TRADUZIONE = {
-    "ollama": "Ollama in locale (nessun dato esce dal PC)",
-    "claude": "Claude API in cloud (Haiku 5.5)",
+    "ollama": _t("Ollama in locale (nessun dato esce dal PC)"),
+    "claude": _t("Claude API in cloud (Haiku 5.5)"),
 }
 
 MOTORI_VOCE = {
-    "piper": "Piper, voce neurale locale (veloce)",
-    "sistema": "Voce di Windows (riserva)",
-    "clone_locale": "Mia voce, clone locale (GPU, in arrivo)",
-    "clone_cloud": "Mia voce, clone cloud (ElevenLabs)",
+    "piper": _t("Piper, voce neurale locale (veloce)"),
+    "sistema": _t("Voce di Windows (riserva)"),
+    "clone_locale": _t("Mia voce, clone locale (GPU, in arrivo)"),
+    "clone_cloud": _t("Mia voce, clone cloud (ElevenLabs)"),
 }
 
 MODALITA_TASTO = {
-    "tieni": "Tieni premuto per parlare",
-    "alterna": "Premi per iniziare, ripremi per finire (nessun controllo della tastiera)",
+    "tieni": _t("Tieni premuto per parlare"),
+    "alterna": _t("Premi per iniziare, ripremi per finire (nessun controllo della tastiera)"),
 }
 
 MODELLO_CLAUDE = "claude-haiku-5-5"
@@ -40,17 +41,17 @@ CATTURA_LORO_PREDEFINITA = "Hi-Fi Cable Output (VB-Audio Hi-Fi Cable)"
 # Comandi della barra che si possono nascondere (Impostazioni > Aspetto). La fase, il livello «tu» (dice se la tua
 # voce va nella call o se c'è il Muto) e la chiusura restano sempre.
 ELEMENTI_BARRA = {
-    "lingue": "Lingue della call (IT | EN)",
-    "muto": "Muto",
-    "diretta": "Diretta",
-    "sottofondo": "Sottofondo",
-    "info": "Spiegazione dei comandi (i)",
-    "modo": "Locale o cloud",
-    "misuratori": "Livello di chi parla nella call",
-    "parla": "Pulsante per parlare",
-    "impostazioni": "Pulsante delle Impostazioni",
-    "resoconto": "Resoconto della call",
-    "versione": "Versione",
+    "lingue": _t("Lingue della call (IT | EN)"),
+    "muto": _t("Muto"),
+    "diretta": _t("Diretta"),
+    "sottofondo": _t("Sottofondo"),
+    "info": _t("Spiegazione dei comandi (i)"),
+    "modo": _t("Locale o cloud"),
+    "misuratori": _t("Livello di chi parla nella call"),
+    "parla": _t("Pulsante per parlare"),
+    "impostazioni": _t("Pulsante delle Impostazioni"),
+    "resoconto": _t("Resoconto della call"),
+    "versione": _t("Versione"),
 }
 NASCOSTI_DI_SERIE = ("diretta", "sottofondo", "modo", "resoconto")
 
@@ -125,6 +126,8 @@ class Impostazioni:
     # Comandi della barra che l'utente ha scelto di non vedere (chiavi di ELEMENTI_BARRA). Nascondere un comando non
     # cambia la sua funzione. Chi aggiorna li vede tutti, come prima; chi installa parte dall'insieme essenziale.
     barra_nascosti: list = field(default_factory=lambda: list(NASCOSTI_DI_SERIE))
+    # Lingua dei menu e dei messaggi (vb/interfaccia), separata dalle lingue della call. "" = quella di Windows.
+    lingua_interfaccia: str = ""
     opacita: int = 88
     dimensione_testo: int = 15
     mostra_originale: bool = True
@@ -207,8 +210,8 @@ def carica() -> Impostazioni:
         # Con la Diretta accesa, ripartire smutati manderebbe subito la voce nella call: si parte col Muto e lo si
         # dice sulla barra. Senza Diretta dal vivo non passa niente, quindi si lascia com'è.
         imp.muto = True
-        _AVVISI.append("Dopo l'aggiornamento Call Bridge è ripartito col Muto acceso: nella call non esce niente "
-                       "finché non lo spegni.")
+        _AVVISI.append(_t("Dopo l'aggiornamento Call Bridge è ripartito col Muto acceso: nella call non esce niente "
+                       "finché non lo spegni."))
     if isinstance(dati, dict) and "mostra_tempi" not in dati:
         imp.mostra_tempi = True
     if isinstance(dati, dict) and "barra_nascosti" not in dati:
@@ -216,6 +219,10 @@ def carica() -> Impostazioni:
     if not isinstance(imp.barra_nascosti, list):
         imp.barra_nascosti = list(NASCOSTI_DI_SERIE)
     imp.barra_nascosti = [k for k in imp.barra_nascosti if k in ELEMENTI_BARRA]
+    if isinstance(dati, dict) and "lingua_interfaccia" not in dati:
+        imp.lingua_interfaccia = "it"   # chi aggiorna aveva tutto in italiano e lo ritrova così
+    if imp.lingua_interfaccia not in ("", *LINGUE_INTERFACCIA):
+        imp.lingua_interfaccia = ""
     if imp.motore_voce not in MOTORI_VOCE:
         imp.motore_voce = "piper"
     if not isinstance(imp.voci_piper, dict):

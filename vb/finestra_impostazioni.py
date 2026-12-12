@@ -36,6 +36,8 @@ from .tema import (
     ACCENTO, AMBRA, CAMPO, DISATTIVO, FOGLIO_STILE, GRIGIO, ROSSO, STILE_RIQUADRO_TENDINA, TESTO, VERDE,
     STILE_SUGGERIMENTI_TENDINA, barra_titolo_scura, colore,
 )
+from . import interfaccia
+from .interfaccia import t as _t
 
 log = logging.getLogger("voicebridge.impostazioni")
 
@@ -45,7 +47,7 @@ VOCI_CLONATE = {"clone_locale", "clone_cloud"}
 VOCI_IN_ARRIVO = {"clone_locale"}
 FORNITORI = {"claude": "Anthropic", "clone_cloud": "ElevenLabs"}
 
-PREDEFINITO = "Predefinito di sistema"
+PREDEFINITO = _t("Predefinito di sistema")
 CAVO_VIRTUALE = "CABLE Input (VB-Audio Virtual Cable)"
 
 
@@ -110,7 +112,7 @@ def dispositivi_audio() -> tuple[list[str], list[str]]:
     """Nomi dei dispositivi di ingresso e di uscita."""
     if os.environ.get("VB_SENZA_DISPOSITIVI"):
         # QMediaDevices si blocca negli ambienti senza audio (test, anteprime): lì bastano dei segnaposto.
-        return ["Microfono di prova"], ["Altoparlanti di prova", CAVO_VIRTUALE]
+        return [_t("Microfono di prova")], [_t("Altoparlanti di prova"), CAVO_VIRTUALE]
     try:
         from PySide6.QtMultimedia import QMediaDevices
 
@@ -176,6 +178,15 @@ class Casella(QCheckBox):
         testo = self.rect().adjusted(self.LATO + self.STACCO, 0, 0, 0)
         p.drawText(testo, Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, self.text())
 
+
+
+def scelte_lingua_interfaccia() -> dict[str, str]:
+    """Le lingue dell'interfaccia per la tendina: prima «come Windows», poi ognuna col suo nome scritto in sé."""
+    sistema = interfaccia.lingua_di_windows()
+    come_windows = _t("Come Windows")
+    if sistema in interfaccia.LINGUE_INTERFACCIA:
+        come_windows += f" ({interfaccia.LINGUE_INTERFACCIA[sistema]})"
+    return {"": come_windows, **interfaccia.LINGUE_INTERFACCIA}
 
 class Tendina(QComboBox):
     """Elenco a discesa indicizzato per chiave, con voci disattivabili e ripiego sulla prima consentita."""
@@ -288,7 +299,7 @@ class TendinaModelli(Tendina):
         self.setEditable(True)
         self.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
         self.setItemDelegate(_DelegatoModelli(self))
-        self.lineEdit().setPlaceholderText("es. qwen3:8b")
+        self.lineEdit().setPlaceholderText(_t("es. qwen3:8b"))
         # Il completamento "in riga" di Qt scrive da solo il resto del nome e, uscendo dal campo, lo lascia lì:
         # chi vuole «qwen3» si ritroverebbe «qwen3:1.7b». Qui i suggerimenti stanno in un elenco sotto il campo
         # (anche per un pezzo di nome, es. «8b») e quello che si scrive resta com'è finché non se ne sceglie uno.
@@ -325,7 +336,7 @@ class TendinaModelli(Tendina):
                 dimensione = dimensione_leggibile(modello.dimensione)
                 self.setItemData(riga, dimensione, self.RUOLO_DIMENSIONE)
                 dettagli = [d for d in (f"{modello.parametri} parametri" if modello.parametri else "",
-                                        f"{dimensione} su disco" if dimensione else "") if d]
+                                        _t('{dimensione} su disco', dimensione=dimensione) if dimensione else "") if d]
                 self.setItemData(riga, " · ".join([modello.nome, *dettagli]), Qt.ItemDataRole.ToolTipRole)
             # Aprendo l'elenco deve essere evidenziato il modello scritto nel campo, non il primo in ordine alfabetico.
             self.setCurrentIndex(self.findText(scritto, Qt.MatchFlag.MatchFixedString))
@@ -351,7 +362,7 @@ class TendinaVoci(QComboBox):
         self.setItemDelegate(QStyledItemDelegate(self))
         self.setEditable(True)
         self.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
-        self.lineEdit().setPlaceholderText("Scegli dall'elenco o incolla l'ID della voce")
+        self.lineEdit().setPlaceholderText(_t("Scegli dall'elenco o incolla l'ID della voce"))
         suggerimenti = QCompleter(self.model(), self)
         suggerimenti.setCompletionMode(QCompleter.CompletionMode.PopupCompletion)
         suggerimenti.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
@@ -434,7 +445,7 @@ class SelettoreFile(QWidget):
         self._titolo, self._filtro, self._cartella = titolo, filtro, cartella
         self.campo = QLineEdit(percorso)
         self.campo.setPlaceholderText(segnaposto)
-        self.pulsante = QPushButton("Sfoglia…")
+        self.pulsante = QPushButton(_t("Sfoglia…"))
         self.pulsante.clicked.connect(self._sfoglia)
         riga = QHBoxLayout(self)
         riga.setContentsMargins(0, 0, 0, 0)
@@ -586,7 +597,7 @@ class FinestraImpostazioni(QDialog):
 
     def __init__(self, imp: Impostazioni, parent: QWidget | None = None):
         super().__init__(parent)
-        self.setWindowTitle("Impostazioni di Call Bridge")
+        self.setWindowTitle(_t("Impostazioni di Call Bridge"))
         self.setStyleSheet(FOGLIO_STILE)
         self.setMinimumWidth(680)
         self._imp = imp
@@ -595,16 +606,17 @@ class FinestraImpostazioni(QDialog):
         self._avvisi_cloud: list[QLabel] = []
 
         self.tab = QTabWidget()
-        for titolo, crea in (("Audio", self._tab_audio), ("Lingue", self._tab_lingue), ("Motori", self._tab_motori),
-                             ("Voce", self._tab_voce), ("Privacy", self._tab_privacy), ("Aspetto", self._tab_aspetto),
-                             ("Interprete", self._tab_interprete), ("Resoconti", self._tab_resoconti)):
+        for titolo, crea in ((_t("Audio"), self._tab_audio), (_t("Lingue"), self._tab_lingue),
+                             (_t("Motori"), self._tab_motori), (_t("Voce"), self._tab_voce),
+                             (_t("Privacy"), self._tab_privacy), (_t("Aspetto"), self._tab_aspetto),
+                             (_t("Interprete"), self._tab_interprete), (_t("Resoconti"), self._tab_resoconti)):
             self.tab.addTab(_Scorrevole(crea()), titolo)
 
         self.errore_salvataggio = QLabel("")
         self.errore_salvataggio.setStyleSheet(f"color: {ROSSO}; font-size: 12px;")
-        self.pulsante_annulla = QPushButton("Annulla")
+        self.pulsante_annulla = QPushButton(_t("Annulla"))
         self.pulsante_annulla.clicked.connect(self.reject)
-        self.pulsante_salva = QPushButton("Salva")
+        self.pulsante_salva = QPushButton(_t("Salva"))
         self.pulsante_salva.setObjectName("primario")
         self.pulsante_salva.setDefault(True)
         self.pulsante_salva.clicked.connect(self._salva)
@@ -651,87 +663,87 @@ class FinestraImpostazioni(QDialog):
     def _tab_audio(self) -> QWidget:
         ingressi, uscite = dispositivi_audio()
         self._uscite_presenti = set(uscite)
-        assente = "(non collegato)"
+        assente = _t("(non collegato)")
         self.microfono = Tendina({"": PREDEFINITO, **{n: n for n in ingressi}}, self._imp.microfono, assente)
         self.uscita_chiamata = Tendina({"": PREDEFINITO, **{n: n for n in uscite}}, self._imp.uscita_chiamata, assente)
-        self.microfono_virtuale = Tendina(uscite, self._imp.microfono_virtuale, "(non trovato)")
+        self.microfono_virtuale = Tendina(uscite, self._imp.microfono_virtuale, _t("(non trovato)"))
         self.tasto_parla = QKeySequenceEdit(QKeySequence(self._imp.tasto_parla))
         self.tasto_parla.setMaximumSequenceLength(1)
         self.modalita_tasto = Tendina(imp_mod.MODALITA_TASTO, self._imp.modalita_tasto)
         pagina = _Pagina()
-        pagina.campo("Il mio microfono", self.microfono)
-        pagina.campo("Audio della chiamata", self.uscita_chiamata)
+        pagina.campo(_t("Il mio microfono"), self.microfono)
+        pagina.campo(_t("Audio della chiamata"), self.uscita_chiamata)
         # Nota diventata suggerimento (1.12): la pagina deve restare senza barra di scorrimento.
-        self.uscita_chiamata.setToolTip("Il dispositivo da cui senti Zoom o Teams: viene catturato in loopback (WASAPI).")
-        pagina.campo("Microfono virtuale", self.microfono_virtuale)
-        pagina.nota("In Zoom o Teams scegli come microfono «CABLE Output»: lì arriva la tua voce tradotta.")
+        self.uscita_chiamata.setToolTip(_t("Il dispositivo da cui senti Zoom o Teams: viene catturato in loopback (WASAPI)."))
+        pagina.campo(_t("Microfono virtuale"), self.microfono_virtuale)
+        pagina.nota(_t("In Zoom o Teams scegli come microfono «CABLE Output»: lì arriva la tua voce tradotta."))
         self.avviso_cavo = pagina.nota("", "avviso")
-        pagina.campo("Tasto per parlare", self.tasto_parla)
+        pagina.campo(_t("Tasto per parlare"), self.tasto_parla)
         self.avviso_tasto = pagina.nota(
-            "Combinazione non supportata: serve un solo tasto (lettera, numero, F1-F24, Spazio…), "
-            "anche insieme a Ctrl, Alt, Maiusc o Win.", "avviso")
-        pagina.campo("Modalità tasto", self.modalita_tasto)
-        pagina.nota("Il tasto è registrato con l'API ufficiale di Windows: Call Bridge non vede mai gli altri tasti.")
-        self.voce_diretta = Casella("Voce diretta: senza tasto la mia voce va nella call così com'è",
+            _t("Combinazione non supportata: serve un solo tasto (lettera, numero, F1-F24, Spazio…), "
+            "anche insieme a Ctrl, Alt, Maiusc o Win."), "avviso")
+        pagina.campo(_t("Modalità tasto"), self.modalita_tasto)
+        pagina.nota(_t("Il tasto è registrato con l'API ufficiale di Windows: Call Bridge non vede mai gli altri tasti."))
+        self.voce_diretta = Casella(_t("Voce diretta: senza tasto la mia voce va nella call così com'è"),
                                     self._imp.voce_diretta)
-        self.voce_sottofondo = Casella("Voce in sottofondo: col tasto premuto la mia voce resta bassa sotto la traduzione",
+        self.voce_sottofondo = Casella(_t("Voce in sottofondo: col tasto premuto la mia voce resta bassa sotto la traduzione"),
                                        self._imp.voce_sottofondo)
         self.volume_sottofondo = QSlider(Qt.Orientation.Horizontal)
         self.volume_sottofondo.setRange(5, 50)
         self.volume_sottofondo.setValue(min(50, max(5, self._imp.volume_sottofondo)))
         self.voce_sottofondo.toggled.connect(self.volume_sottofondo.setEnabled)
         self.volume_sottofondo.setEnabled(self._imp.voce_sottofondo)
-        self.voce_diretta.setToolTip("Per le call miste: chi parla la tua lingua ti sente subito. "
-                                     "Col tasto premuto la tua voce si abbassa e passa quella tradotta.")
-        self.voce_sottofondo.setToolTip("Chi ascolta sente il tono della tua voce sotto la traduzione, "
-                                        "come un interprete in TV.")
+        self.voce_diretta.setToolTip(_t("Per le call miste: chi parla la tua lingua ti sente subito. "
+                                     "Col tasto premuto la tua voce si abbassa e passa quella tradotta."))
+        self.voce_sottofondo.setToolTip(_t("Chi ascolta sente il tono della tua voce sotto la traduzione, "
+                                        "come un interprete in TV."))
         pagina.intera(self.voce_diretta)
         pagina.intera(self.voce_sottofondo)
-        pagina.campo("Volume del sottofondo", self._con_valore(self.volume_sottofondo, "{} %"))
-        self.cancella_eco = Casella("Cancellazione dell'eco: uso le casse, non le cuffie", self._imp.cancella_eco)
-        self.cancella_eco.setToolTip("Con le casse il microfono risente la call: tenendo premuto il tasto mentre "
+        pagina.campo(_t("Volume del sottofondo"), self._con_valore(self.volume_sottofondo, "{} %"))
+        self.cancella_eco = Casella(_t("Cancellazione dell'eco: uso le casse, non le cuffie"), self._imp.cancella_eco)
+        self.cancella_eco.setToolTip(_t("Con le casse il microfono risente la call: tenendo premuto il tasto mentre "
                                      "l'altro parla, la sua voce verrebbe tradotta come se fosse tua. Questo filtro "
-                                     "la toglie. Con le cuffie non serve: lascialo spento (aggiunge 0,15 s).")
+                                     "la toglie. Con le cuffie non serve: lascialo spento (aggiunge 0,15 s)."))
         pagina.intera(self.cancella_eco)
         return pagina.chiudi()
 
     def _tab_interprete(self) -> QWidget:
         ingressi, uscite = dispositivi_audio()
         self._ingressi_presenti = set(ingressi)
-        assente = "(non collegato)"
-        self.modalita_interprete = Casella("Fammi sentire l'interlocutore nella mia lingua, in cuffia",
+        assente = _t("(non collegato)")
+        self.modalita_interprete = Casella(_t("Fammi sentire l'interlocutore nella mia lingua, in cuffia"),
                                            self._imp.modalita_interprete)
-        self.cattura_loro = Tendina(ingressi, self._imp.cattura_loro, "(non trovato)")
+        self.cattura_loro = Tendina(ingressi, self._imp.cattura_loro, _t("(non trovato)"))
         self.uscita_cuffie = Tendina({"": PREDEFINITO, **{n: n for n in uscite}}, self._imp.uscita_cuffie, assente)
         self.volume_originale = QSlider(Qt.Orientation.Horizontal)
         self.volume_originale.setRange(0, 100)
         self.volume_originale.setValue(self._imp.volume_originale)
         from .cattura_processo import NOMI_PROGRAMMI
-        self.fonte_call = Tendina({"cavo": "Dal secondo cavo virtuale (come sempre)",
-                                   "programma": "Dal programma della call, senza cavo (nuovo)"},
+        self.fonte_call = Tendina({"cavo": _t("Dal secondo cavo virtuale (come sempre)"),
+                                   "programma": _t("Dal programma della call, senza cavo (nuovo)")},
                                   "programma" if self._imp.cattura_programma else "cavo")
         self.programma_call = Tendina(NOMI_PROGRAMMI, self._imp.programma_call)
-        self.fonte_call.setToolTip("«Dal programma»: Call Bridge ascolta solo Zoom, Teams o il programma scelto, "
+        self.fonte_call.setToolTip(_t("«Dal programma»: Call Bridge ascolta solo Zoom, Teams o il programma scelto, "
                                    "senza Hi-Fi Cable. In Zoom l'altoparlante resta le tue cuffie: l'originale lo "
                                    "suona Zoom, abbassato al volume dell'originale. Vale anche senza interprete "
                                    "(i sottotitoli non sentono più gli altri suoni del PC). Serve Windows 10 2004 o "
-                                   "più recente; se non va, Call Bridge torna al cavo da solo.")
+                                   "più recente; se non va, Call Bridge torna al cavo da solo."))
 
 
         pagina = _Pagina()
         pagina.intera(self.modalita_interprete)
-        pagina.nota("Una voce nella tua lingua (Piper, sempre locale) ti dice la traduzione frase per frase, con "
+        pagina.nota(_t("Una voce nella tua lingua (Piper, sempre locale) ti dice la traduzione frase per frase, con "
                     "l'originale sotto a volume basso. Serve un secondo cavo virtuale (VB-Audio Hi-Fi Cable, gratuito, "
                     "oppure VB-Cable A+B): in Zoom o Teams l'altoparlante diventa «Hi-Fi Cable Input», così la call la senti solo attraverso Call Bridge. "
-                    "«Audio della chiamata» (scheda Audio) non si usa più.", sotto="casella")
-        pagina.campo("Prendo la call", self.fonte_call)
-        pagina.campo("Programma della call", self.programma_call)
-        pagina.campo("Audio della call (2° cavo)", self.cattura_loro)
-        pagina.nota("Il capo di registrazione del secondo cavo: «Hi-Fi Cable Output» (con A+B «CABLE-A Output»).")
-        pagina.campo("Le mie cuffie", self.uscita_cuffie)
-        pagina.nota("Dove senti la voce tradotta e l'originale. Mai un cavo virtuale.")
-        pagina.campo("Volume dell'originale", self._con_valore(self.volume_originale, "{} %"))
-        pagina.nota("Quanto resta della voce originale sotto la traduzione; mentre la voce tradotta parla scende ancora.")
+                    "«Audio della chiamata» (scheda Audio) non si usa più."), sotto="casella")
+        pagina.campo(_t("Prendo la call"), self.fonte_call)
+        pagina.campo(_t("Programma della call"), self.programma_call)
+        pagina.campo(_t("Audio della call (2° cavo)"), self.cattura_loro)
+        pagina.nota(_t("Il capo di registrazione del secondo cavo: «Hi-Fi Cable Output» (con A+B «CABLE-A Output»)."))
+        pagina.campo(_t("Le mie cuffie"), self.uscita_cuffie)
+        pagina.nota(_t("Dove senti la voce tradotta e l'originale. Mai un cavo virtuale."))
+        pagina.campo(_t("Volume dell'originale"), self._con_valore(self.volume_originale, "{} %"))
+        pagina.nota(_t("Quanto resta della voce originale sotto la traduzione; mentre la voce tradotta parla scende ancora."))
         self.avviso_interprete = pagina.nota("", "avviso", "tutto")
         return pagina.chiudi()
 
@@ -739,30 +751,35 @@ class FinestraImpostazioni(QDialog):
         elenco = elenco_con_livello()   # «Portoghese (sperimentale)»: sotto 9 frasi giuste su 10, o non misurata
         self.mia_lingua = Tendina(elenco, self._imp.mia_lingua)
         self.lingua_interlocutore = Tendina(elenco, self._imp.lingua_interlocutore)
-        self.rileva_lingua_auto = Casella("Rileva automaticamente la lingua di chi parla", self._imp.rileva_lingua_auto)
+        self.rileva_lingua_auto = Casella(_t("Rileva automaticamente la lingua di chi parla"), self._imp.rileva_lingua_auto)
+        self.lingua_interfaccia = Tendina(scelte_lingua_interfaccia(), self._imp.lingua_interfaccia)
 
         pagina = _Pagina()
-        pagina.campo("La mia lingua", self.mia_lingua)
-        pagina.campo("Lingua dell'interlocutore", self.lingua_interlocutore)
-        self.avviso_lingue = pagina.nota("Le due lingue coincidono: non c'è niente da tradurre.", "avviso")
-        pagina.nota("Tu parli nella tua lingua e loro ti sentono nella loro. "
-                    "Quello che dicono loro lo leggi nei sottotitoli. Sulla barra, «IT | EN» inverte la coppia.")
+        pagina.campo(_t("La mia lingua"), self.mia_lingua)
+        pagina.campo(_t("Lingua dell'interlocutore"), self.lingua_interlocutore)
+        self.avviso_lingue = pagina.nota(_t("Le due lingue coincidono: non c'è niente da tradurre."), "avviso")
+        pagina.nota(_t("Tu parli nella tua lingua e loro ti sentono nella loro. "
+                    "Quello che dicono loro lo leggi nei sottotitoli. Sulla barra, «IT | EN» inverte la coppia."))
         # Cosa funziona davvero con la coppia scelta (vb/lingue.py): una lingua non passa per equivalente.
         self.livello_lingue = pagina.nota("", "aiuto")
         pagina.stacco()
         pagina.intera(self.rileva_lingua_auto)
+        pagina.stacco()
+        pagina.campo(_t("Lingua dell'interfaccia"), self.lingua_interfaccia)
+        pagina.nota(_t("Menu, pulsanti e messaggi di Call Bridge. Non cambia le lingue della call. "
+                       "Vale dal prossimo avvio."), "aiuto")
         return pagina.chiudi()
 
     def _tab_motori(self) -> QWidget:
         self.modello_whisper = Tendina(imp_mod.MODELLI_WHISPER, self._imp.modello_whisper)
-        self.whisper_su_gpu = Casella("Usa la GPU NVIDIA (CUDA) se presente", self._imp.whisper_su_gpu)
+        self.whisper_su_gpu = Casella(_t("Usa la GPU NVIDIA (CUDA) se presente"), self._imp.whisper_su_gpu)
         self.motore_traduzione = Tendina(imp_mod.MOTORI_TRADUZIONE, self._imp.motore_traduzione)
         self.modello_ollama = TendinaModelli(self._imp.modello_ollama)
         self.pulsante_aggiorna_modelli = QPushButton(self.TESTO_CERCA)
         # Larga quanto il testo più lungo dei due: durante la ricerca la riga non deve muoversi.
         self.pulsante_aggiorna_modelli.setMinimumWidth(self.pulsante_aggiorna_modelli.sizeHint().width())
         self.pulsante_aggiorna_modelli.setText(self.TESTO_AGGIORNA)
-        self.pulsante_aggiorna_modelli.setToolTip("Rilegge da Ollama l'elenco dei modelli installati")
+        self.pulsante_aggiorna_modelli.setToolTip(_t("Rilegge da Ollama l'elenco dei modelli installati"))
         self.pulsante_aggiorna_modelli.clicked.connect(self.cerca_modelli)
         self._esito_modelli = _EsitoModelli(self)
         self._esito_modelli.pronto.connect(self._modelli_trovati)
@@ -771,19 +788,19 @@ class FinestraImpostazioni(QDialog):
         self._modelli_noti: list[str] = []  # nomi letti da Ollama all'ultima ricerca riuscita
         self._modello_mancante = False  # la nota sotto il campo sta dicendo «non è installato»
         self.indirizzo_ollama = QLineEdit(self._imp.indirizzo_ollama)
-        self.pulsante_chiave_claude = QPushButton("Chiave Claude API…")
+        self.pulsante_chiave_claude = QPushButton(_t("Chiave Claude API…"))
         self.stato_chiave_claude = self._riga_chiave("anthropic", self.pulsante_chiave_claude)
-        self.usa_glossario = Casella("Usa il glossario dei termini tecnici", self._imp.usa_glossario)
-        self.pulsante_glossario = QPushButton("Apri glossario")
+        self.usa_glossario = Casella(_t("Usa il glossario dei termini tecnici"), self._imp.usa_glossario)
+        self.pulsante_glossario = QPushButton(_t("Apri glossario"))
         self.pulsante_glossario.clicked.connect(self._apri_glossario)
 
         pagina = _Pagina()
-        pagina.campo("Riconoscimento vocale", self.modello_whisper)
-        pagina.nota("Modello Whisper: più è grande, più è preciso e lento. Su CPU resta su small; "
-                    "con la GPU va bene large-v3-turbo.")
+        pagina.campo(_t("Riconoscimento vocale"), self.modello_whisper)
+        pagina.nota(_t("Modello Whisper: più è grande, più è preciso e lento. Su CPU resta su small; "
+                    "con la GPU va bene large-v3-turbo."))
         pagina.campo("", self.whisper_su_gpu)
         pagina.stacco()
-        pagina.campo("Traduzione", self.motore_traduzione)
+        pagina.campo(_t("Traduzione"), self.motore_traduzione)
         self.avviso_cloud = self._nota_cloud(pagina)
         riga_modello = QWidget()
         disposizione_modello = QHBoxLayout(riga_modello)
@@ -791,82 +808,82 @@ class FinestraImpostazioni(QDialog):
         disposizione_modello.setSpacing(10)
         disposizione_modello.addWidget(self.modello_ollama, 1)
         disposizione_modello.addWidget(self.pulsante_aggiorna_modelli)
-        pagina.campo("Modello Ollama", riga_modello)
+        pagina.campo(_t("Modello Ollama"), riga_modello)
         self.stato_modelli = pagina.nota("")  # compare solo quando c'è qualcosa da dire
         self.stato_modelli.hide()
-        pagina.campo("Indirizzo Ollama", self.indirizzo_ollama)
+        pagina.campo(_t("Indirizzo Ollama"), self.indirizzo_ollama)
         self.avviso_ollama = pagina.nota("", "avviso")
-        pagina.campo("Chiave Claude API", _affianca(self.stato_chiave_claude, self.pulsante_chiave_claude))
-        pagina.nota("Le chiavi stanno nel Gestore credenziali di Windows, mai nel file delle impostazioni.")
+        pagina.campo(_t("Chiave Claude API"), _affianca(self.stato_chiave_claude, self.pulsante_chiave_claude))
+        pagina.nota(_t("Le chiavi stanno nel Gestore credenziali di Windows, mai nel file delle impostazioni."))
         pagina.stacco()
-        pagina.campo("Glossario", _affianca(self.usa_glossario, QLabel(""), self.pulsante_glossario))
-        pagina.nota("Termini come EDR, SIEM o XDR restano scritti giusti. Quelli segnati con ! sono riservati: "
-                    "con il mascheramento attivo non arrivano mai al cloud.")
+        pagina.campo(_t("Glossario"), _affianca(self.usa_glossario, QLabel(""), self.pulsante_glossario))
+        pagina.nota(_t("Termini come EDR, SIEM o XDR restano scritti giusti. Quelli segnati con ! sono riservati: "
+                    "con il mascheramento attivo non arrivano mai al cloud."))
         return pagina.chiudi()
 
     def _tab_voce(self) -> QWidget:
         self.motore_voce = Tendina(imp_mod.MOTORI_VOCE, self._imp.motore_voce)
         voci = str(imp_mod.cartella_dati() / "voci")
-        self.voce_piper_en = SelettoreFile(self._imp.voce_piper_en, "File .onnx, es. en_US-lessac-medium.onnx",
-                                           "Voce Piper per l'inglese", "Voci Piper (*.onnx)", voci)
-        self.voce_piper_it = SelettoreFile(self._imp.voce_piper_it, "File .onnx, es. it_IT-paola-medium.onnx",
-                                           "Voce Piper per l'italiano", "Voci Piper (*.onnx)", voci)
+        self.voce_piper_en = SelettoreFile(self._imp.voce_piper_en, _t("File .onnx, es. en_US-lessac-medium.onnx"),
+                                           _t("Voce Piper per l'inglese"), _t("Voci Piper (*.onnx)"), voci)
+        self.voce_piper_it = SelettoreFile(self._imp.voce_piper_it, _t("File .onnx, es. it_IT-paola-medium.onnx"),
+                                           _t("Voce Piper per l'italiano"), _t("Voci Piper (*.onnx)"), voci)
         self.stato_campione = QLabel()
-        self.pulsante_campione = QPushButton("Scegli file…")
-        self.pulsante_campione.setToolTip("File WAV di 10-30 secondi della tua voce")
+        self.pulsante_campione = QPushButton(_t("Scegli file…"))
+        self.pulsante_campione.setToolTip(_t("File WAV di 10-30 secondi della tua voce"))
         self.pulsante_campione.clicked.connect(self._scegli_campione)
-        self.pulsante_elimina_campione = QPushButton("Elimina campione")
+        self.pulsante_elimina_campione = QPushButton(_t("Elimina campione"))
         self.pulsante_elimina_campione.clicked.connect(self._elimina_campione)
-        self.consenso_clonazione = Casella("Il campione è la mia voce (o ho il consenso scritto della persona)",
+        self.consenso_clonazione = Casella(_t("Il campione è la mia voce (o ho il consenso scritto della persona)"),
                                            self._imp.consenso_clonazione)
         self.voce_elevenlabs = TendinaVoci(self._imp.voce_elevenlabs)
         self.pulsante_aggiorna_voci = QPushButton(self.TESTO_CERCA)
         self.pulsante_aggiorna_voci.setMinimumWidth(self.pulsante_aggiorna_voci.sizeHint().width())
         self.pulsante_aggiorna_voci.setText(self.TESTO_AGGIORNA)
-        self.pulsante_aggiorna_voci.setToolTip("Legge da ElevenLabs le voci del tuo account")
+        self.pulsante_aggiorna_voci.setToolTip(_t("Legge da ElevenLabs le voci del tuo account"))
         self.pulsante_aggiorna_voci.clicked.connect(self.cerca_voci)
         self._esito_voci = _EsitoModelli(self)
         self._esito_voci.pronto.connect(self._voci_trovate)
         self._ricerca_voci = 0
-        self.pulsante_chiave_elevenlabs = QPushButton("Chiave ElevenLabs…")
+        self.pulsante_chiave_elevenlabs = QPushButton(_t("Chiave ElevenLabs…"))
         self.stato_chiave_elevenlabs = self._riga_chiave("elevenlabs", self.pulsante_chiave_elevenlabs)
 
         pagina = _Pagina()
-        pagina.campo("Voce in uscita", self.motore_voce)
+        pagina.campo(_t("Voce in uscita"), self.motore_voce)
         self.avviso_cloud_voce = self._nota_cloud(pagina)
-        pagina.campo("Voce Piper inglese", self.voce_piper_en)
-        pagina.campo("Voce Piper italiana", self.voce_piper_it)
-        pagina.nota("Le scarica la configurazione guidata (o «python scarica_voci_piper.py»).")
-        pagina.sezione("La mia voce")
-        pagina.campo("Campione voce", _affianca(self.stato_campione, self.pulsante_campione,
+        pagina.campo(_t("Voce Piper inglese"), self.voce_piper_en)
+        pagina.campo(_t("Voce Piper italiana"), self.voce_piper_it)
+        pagina.nota(_t("Le scarica la configurazione guidata (o «python scarica_voci_piper.py»)."))
+        pagina.sezione(_t("La mia voce"))
+        pagina.campo(_t("Campione voce"), _affianca(self.stato_campione, self.pulsante_campione,
                                                 self.pulsante_elimina_campione))
         self.avviso_campione = pagina.nota("", "avviso")
         pagina.intera(self.consenso_clonazione)
-        pagina.nota("La voce è un dato biometrico: il WAV resta su questo PC, cifrato con DPAPI e legato al tuo "
-                    "account (l'originale puoi cancellarlo). Senza consenso la clonazione resta spenta.", sotto="casella")
-        pagina.campo("Chiave ElevenLabs", _affianca(self.stato_chiave_elevenlabs, self.pulsante_chiave_elevenlabs))
+        pagina.nota(_t("La voce è un dato biometrico: il WAV resta su questo PC, cifrato con DPAPI e legato al tuo "
+                    "account (l'originale puoi cancellarlo). Senza consenso la clonazione resta spenta."), sotto="casella")
+        pagina.campo(_t("Chiave ElevenLabs"), _affianca(self.stato_chiave_elevenlabs, self.pulsante_chiave_elevenlabs))
         riga_voce = QWidget()
         disposizione_voce = QHBoxLayout(riga_voce)
         disposizione_voce.setContentsMargins(0, 0, 0, 0)
         disposizione_voce.setSpacing(10)
         disposizione_voce.addWidget(self.voce_elevenlabs, 1)
         disposizione_voce.addWidget(self.pulsante_aggiorna_voci)
-        pagina.campo("Voce ElevenLabs", riga_voce)
+        pagina.campo(_t("Voce ElevenLabs"), riga_voce)
         self.stato_voci = pagina.nota("")  # compare solo quando c'è qualcosa da dire
         self.stato_voci.hide()
         self._aggiorna_stato_campione()
         return pagina.chiudi()
 
     def _tab_resoconti(self) -> QWidget:
-        self.resoconto_call = Casella("Crea un resoconto di ogni call: chi ha parlato, quando, cosa ha detto e "
-                                      "un riassunto", self._imp.resoconto_call)
+        self.resoconto_call = Casella(_t("Crea un resoconto di ogni call: chi ha parlato, quando, cosa ha detto e "
+                                      "un riassunto"), self._imp.resoconto_call)
         self.giorni_resoconti = QComboBox()
         for giorni, testo in ((7, "dopo 7 giorni"), (30, "dopo 30 giorni"), (90, "dopo 90 giorni"),
-                              (365, "dopo un anno"), (0, "mai")):
+                              (365, _t("dopo un anno")), (0, "mai")):
             self.giorni_resoconti.addItem(testo, giorni)
         indice = self.giorni_resoconti.findData(self._imp.giorni_resoconti)
         if indice < 0:   # un numero scritto a mano in impostazioni.json: lo si tiene
-            self.giorni_resoconti.addItem(f"dopo {self._imp.giorni_resoconti} giorni", self._imp.giorni_resoconti)
+            self.giorni_resoconti.addItem(_t('dopo {giorni_resoconti} giorni', giorni_resoconti=self._imp.giorni_resoconti), self._imp.giorni_resoconti)
             indice = self.giorni_resoconti.count() - 1
         self.giorni_resoconti.setCurrentIndex(indice)
         # Il resoconto si accende e spegne anche dalla barra: con questa finestra aperta la casella la segue
@@ -874,38 +891,38 @@ class FinestraImpostazioni(QDialog):
         segnale = getattr(self.parent(), "resoconto_scelto", None)
         if segnale is not None:
             segnale.connect(self.resoconto_call.setChecked)
-        self.pulsante_resoconti = QPushButton("Apri cartella resoconti")
+        self.pulsante_resoconti = QPushButton(_t("Apri cartella resoconti"))
         self.pulsante_resoconti.clicked.connect(self._apri_resoconti)
 
         pagina = _Pagina()
         pagina.intera(self.resoconto_call)
-        pagina.nota("Spento di default: dentro c'è tutto quello che si è detto. Un file Markdown per call, con l'ora "
-                    "di ogni frase, chi l'ha detta (tu o loro), l'originale e la traduzione.", sotto="casella")
-        pagina.nota("La call finisce dopo 10 minuti senza frasi o quando chiudi la barra. Allora il riassunto (in "
+        pagina.nota(_t("Spento di default: dentro c'è tutto quello che si è detto. Un file Markdown per call, con l'ora "
+                    "di ogni frase, chi l'ha detta (tu o loro), l'originale e la traduzione."), sotto="casella")
+        pagina.nota(_t("La call finisce dopo 10 minuti senza frasi o quando chiudi la barra. Allora il riassunto (in "
                     "breve, punti salienti, decisioni, cose da fare) lo fa il motore della traduzione: con Ollama "
                     "resta su questo PC; con Claude il testo esce con IP, host, utenti ed email mascherati. Si fa a "
-                    "call finita, così non rallenta la traduzione.", sotto="casella")
+                    "call finita, così non rallenta la traduzione."), sotto="casella")
         pagina.stacco()
-        pagina.campo("Cancella i resoconti", self.giorni_resoconti)
-        pagina.campo("Dove sono", self.pulsante_resoconti)
-        pagina.nota("In %LOCALAPPDATA%\\CallBridge\\resoconti, solo su questo PC. Il riassunto è un aiuto: "
-                    "controllalo sulla trascrizione prima di usarlo in una mail o in un rapporto.")
+        pagina.campo(_t("Cancella i resoconti"), self.giorni_resoconti)
+        pagina.campo(_t("Dove sono"), self.pulsante_resoconti)
+        pagina.nota(_t("In %LOCALAPPDATA%\\CallBridge\\resoconti, solo su questo PC. Il riassunto è un aiuto: "
+                    "controllalo sulla trascrizione prima di usarlo in una mail o in un rapporto."))
         return pagina.chiudi()
 
     def _tab_privacy(self) -> QWidget:
-        self.solo_locale = Casella("Solo locale: nessun audio o testo esce da questo PC", self._imp.solo_locale)
+        self.solo_locale = Casella(_t("Solo locale: nessun audio o testo esce da questo PC"), self._imp.solo_locale)
         self.maschera_dati_sensibili = Casella(
-            "Proteggi IP, hostname, utenti, email e hash dal cloud", self._imp.maschera_dati_sensibili)
-        self.verifica_cifre = Casella("Blocca le frasi in cui numeri, date o orari non coincidono", self._imp.verifica_cifre)
-        self.conferma_cifre_capite = Casella("Fammi confermare le cifre capite prima di dirle",
+            _t("Proteggi IP, hostname, utenti, email e hash dal cloud"), self._imp.maschera_dati_sensibili)
+        self.verifica_cifre = Casella(_t("Blocca le frasi in cui numeri, date o orari non coincidono"), self._imp.verifica_cifre)
+        self.conferma_cifre_capite = Casella(_t("Fammi confermare le cifre capite prima di dirle"),
                                              self._imp.conferma_cifre_capite)
-        self.salva_trascrizioni = Casella("Salva le trascrizioni delle chiamate", self._imp.salva_trascrizioni)
-        self.nascondi_in_condivisione = Casella("Nascondi la barra nelle condivisioni e registrazioni dello schermo",
+        self.salva_trascrizioni = Casella(_t("Salva le trascrizioni delle chiamate"), self._imp.salva_trascrizioni)
+        self.nascondi_in_condivisione = Casella(_t("Nascondi la barra nelle condivisioni e registrazioni dello schermo"),
                                                 self._imp.nascondi_in_condivisione)
 
         pagina = _Pagina()
         pagina.intera(self.solo_locale)
-        pagina.nota("Attivo di default. Spegnilo solo per chiamate personali o con un servizio approvato dall'azienda.",
+        pagina.nota(_t("Attivo di default. Spegnilo solo per chiamate personali o con un servizio approvato dall'azienda."),
                     sotto="casella")
         self.avviso_cloud_privacy = self._nota_cloud(pagina, sotto="casella")
         pagina.stacco()
@@ -913,22 +930,22 @@ class FinestraImpostazioni(QDialog):
         self.aiuto_maschera = pagina.nota("", sotto="casella")
         pagina.stacco()
         pagina.intera(self.verifica_cifre)
-        pagina.nota("La frase resta ferma sulla barra finché non scegli Invia o Scarta.", sotto="casella")
+        pagina.nota(_t("La frase resta ferma sulla barra finché non scegli Invia o Scarta."), sotto="casella")
         pagina.stacco()
         pagina.intera(self.conferma_cifre_capite)
-        pagina.nota("Se Whisper sente male un numero, la traduzione lo ripete giusto e nessun controllo se ne accorge. "
-                    "Con questa opzione ogni frase con cifre ti mostra cosa ha capito e aspetta Invia.", sotto="casella")
+        pagina.nota(_t("Se Whisper sente male un numero, la traduzione lo ripete giusto e nessun controllo se ne accorge. "
+                    "Con questa opzione ogni frase con cifre ti mostra cosa ha capito e aspetta Invia."), sotto="casella")
         pagina.stacco()
         pagina.intera(self.salva_trascrizioni)
-        pagina.nota("Spento di default. Se lo attivi, le trovi in %APPDATA%\\CallBridge\\trascrizioni; "
-                    "nel log non finisce mai il contenuto delle frasi.", sotto="casella")
+        pagina.nota(_t("Spento di default. Se lo attivi, le trovi in %APPDATA%\\CallBridge\\trascrizioni; "
+                    "nel log non finisce mai il contenuto delle frasi."), sotto="casella")
         pagina.stacco()
         pagina.intera(self.nascondi_in_condivisione)
-        pagina.nota("Tu la vedi, chi guarda il tuo schermo condiviso no: sulla barra passano frasi e dati della call.",
+        pagina.nota(_t("Tu la vedi, chi guarda il tuo schermo condiviso no: sulla barra passano frasi e dati della call."),
                     sotto="casella")
-        self.pulsante_aggiornamenti = QPushButton("Controlla aggiornamenti")
+        self.pulsante_aggiornamenti = QPushButton(_t("Controlla aggiornamenti"))
         self.pulsante_aggiornamenti.clicked.connect(self._controlla_aggiornamenti)
-        self.pulsante_installa_aggiornamento = QPushButton("Scarica e installa")
+        self.pulsante_installa_aggiornamento = QPushButton(_t("Scarica e installa"))
         self.pulsante_installa_aggiornamento.clicked.connect(self._installa_aggiornamento)
         self.pulsante_installa_aggiornamento.hide()
         riga = QWidget()
@@ -937,7 +954,7 @@ class FinestraImpostazioni(QDialog):
         disposizione.addWidget(self.pulsante_aggiornamenti)
         disposizione.addWidget(self.pulsante_installa_aggiornamento)
         pagina.intera(riga)
-        self.stato_aggiornamento = QLabel("Solo con firma e impronta verificate, e dopo il tuo clic.")
+        self.stato_aggiornamento = QLabel(_t("Solo con firma e impronta verificate, e dopo il tuo clic."))
         self.stato_aggiornamento.setObjectName("aiuto")
         self.stato_aggiornamento.setWordWrap(True)
         disposizione.insertWidget(2, self.stato_aggiornamento, 1)
@@ -958,7 +975,7 @@ class FinestraImpostazioni(QDialog):
             except AggiornamentoRifiutato as e:
                 risultato, messaggio = None, str(e)
             except Exception as e:  # noqa: BLE001
-                risultato, messaggio = None, f"non riuscito ({type(e).__name__})"
+                risultato, messaggio = None, _t('non riuscito ({name__})', name__=type(e).__name__)
             try:
                 esito.pronto.emit(fase, risultato, messaggio)
             except RuntimeError:   # finestra chiusa
@@ -968,7 +985,7 @@ class FinestraImpostazioni(QDialog):
 
     def _controlla_aggiornamenti(self) -> None:
         from vb import aggiornamento
-        self.stato_aggiornamento.setText("Controllo…")
+        self.stato_aggiornamento.setText(_t("Controllo…"))
         self._lancia_aggiornamento("cerca", aggiornamento.cerca)
 
     def _installa_aggiornamento(self) -> None:
@@ -976,7 +993,7 @@ class FinestraImpostazioni(QDialog):
         v = self._versione_nuova
         if v is None:
             return
-        self.stato_aggiornamento.setText(f"Scarico la {v.versione} e controllo l'impronta…")
+        self.stato_aggiornamento.setText(_t("Scarico la {versione} e controllo l'impronta…", versione=v.versione))
 
         def lavoro():
             percorso = aggiornamento.scarica_e_verifica(v)
@@ -988,20 +1005,19 @@ class FinestraImpostazioni(QDialog):
         self.pulsante_aggiornamenti.setEnabled(True)
         self.pulsante_installa_aggiornamento.setEnabled(True)
         if messaggio:
-            self.stato_aggiornamento.setText(f"Aggiornamento: {messaggio}.")
+            self.stato_aggiornamento.setText(_t('Aggiornamento: {messaggio}.', messaggio=messaggio))
             self.pulsante_installa_aggiornamento.hide()
             return
         if fase == "cerca":
             self._versione_nuova = risultato
             if risultato is None:
-                self.stato_aggiornamento.setText("Call Bridge è aggiornato.")
+                self.stato_aggiornamento.setText(_t("Call Bridge è aggiornato."))
                 self.pulsante_installa_aggiornamento.hide()
             else:
-                self.stato_aggiornamento.setText(f"C'è la versione {risultato.versione}, con firma verificata. "
-                                                 "Il setup chiude la barra e la riapre alla fine.")
+                self.stato_aggiornamento.setText(_t("C'è la versione {versione}, con firma verificata. Il setup chiude la barra e la riapre alla fine.", versione=risultato.versione))
                 self.pulsante_installa_aggiornamento.show()
         else:
-            self.stato_aggiornamento.setText(f"Setup della {risultato.versione} avviato (impronta verificata).")
+            self.stato_aggiornamento.setText(_t('Setup della {versione} avviato (impronta verificata).', versione=risultato.versione))
             self.pulsante_installa_aggiornamento.hide()
 
     def _tab_aspetto(self) -> QWidget:
@@ -1011,8 +1027,8 @@ class FinestraImpostazioni(QDialog):
         self.dimensione_testo = QSlider(Qt.Orientation.Horizontal)
         self.dimensione_testo.setRange(11, 28)
         self.dimensione_testo.setValue(self._imp.dimensione_testo)
-        self.mostra_originale = Casella("Mostra anche la frase originale sotto la traduzione", self._imp.mostra_originale)
-        self.mostra_tempi = Casella("Mostra i tempi di risposta sulla barra", self._imp.mostra_tempi)
+        self.mostra_originale = Casella(_t("Mostra anche la frase originale sotto la traduzione"), self._imp.mostra_originale)
+        self.mostra_tempi = Casella(_t("Mostra i tempi di risposta sulla barra"), self._imp.mostra_tempi)
 
         self.opacita.valueChanged.connect(self._anteprima_aspetto)
         self.dimensione_testo.valueChanged.connect(self._anteprima_aspetto)
@@ -1031,19 +1047,19 @@ class FinestraImpostazioni(QDialog):
             griglia.addWidget(casella, i // 2, i % 2)
 
         pagina = _Pagina()
-        pagina.campo("Opacità della barra", self._con_valore(self.opacita, "{} %"))
-        pagina.campo("Dimensione del testo", self._con_valore(self.dimensione_testo, "{} px"))
+        pagina.campo(_t("Opacità della barra"), self._con_valore(self.opacita, "{} %"))
+        pagina.campo(_t("Dimensione del testo"), self._con_valore(self.dimensione_testo, "{} px"))
         pagina.stacco()
         pagina.intera(self.mostra_originale)
         pagina.stacco()
         pagina.intera(self.mostra_tempi)
-        pagina.nota("Secondi dalla fine della frase al sottotitolo tradotto (chi parla nella call) o alla tua voce "
-                    "tradotta nella call. Ambra sopra i 3 secondi; passa il mouse per il dettaglio.", sotto="casella")
-        pagina.sezione("Mostra sulla barra")
+        pagina.nota(_t("Secondi dalla fine della frase al sottotitolo tradotto (chi parla nella call) o alla tua voce "
+                    "tradotta nella call. Ambra sopra i 3 secondi; passa il mouse per il dettaglio."), sotto="casella")
+        pagina.sezione(_t("Mostra sulla barra"))
         pagina.intera(griglia_barra)
-        pagina.nota("Un comando nascosto continua a funzionare com'è impostato. Il livello «tu» resta sempre: verde "
+        pagina.nota(_t("Un comando nascosto continua a funzionare com'è impostato. Il livello «tu» resta sempre: verde "
                     "se la tua voce va nella call, barrato col Muto. Le Impostazioni si aprono anche col tasto destro "
-                    "sulla barra.")
+                    "sulla barra."))
         return pagina.chiudi()
 
     def _nascosti_scelti(self) -> list[str]:
@@ -1088,11 +1104,11 @@ class FinestraImpostazioni(QDialog):
 
     def _chiedi_chiave(self, servizio: str) -> None:
         richiesta = QInputDialog(self)
-        richiesta.setWindowTitle(f"Chiave {SERVIZI[servizio]}")
-        richiesta.setLabelText("Incolla la chiave. Lascia il campo vuoto per rimuoverla.")
+        richiesta.setWindowTitle(_t('Chiave {valore}', valore=SERVIZI[servizio]))
+        richiesta.setLabelText(_t("Incolla la chiave. Lascia il campo vuoto per rimuoverla."))
         richiesta.setTextEchoMode(QLineEdit.EchoMode.Password)
-        richiesta.setOkButtonText("Salva")
-        richiesta.setCancelButtonText("Annulla")
+        richiesta.setOkButtonText(_t("Salva"))
+        richiesta.setCancelButtonText(_t("Annulla"))
         if richiesta.exec() == QDialog.DialogCode.Accepted:
             scritta = richiesta.textValue().strip()
             salvata = imposta_chiave(servizio, scritta)
@@ -1101,14 +1117,14 @@ class FinestraImpostazioni(QDialog):
                 self.cerca_voci()  # chiave nuova (o tolta): l'elenco delle voci va riletto
                 if scritta and not scritta.startswith("sk_"):
                     # Solo un avviso: se ElevenLabs cambiasse formato, la chiave resta salvata e si prova lo stesso.
-                    self._stato_voci("Attenzione: le chiavi ElevenLabs iniziano con «sk_». Questa no: forse è l'ID "
-                                     "della chiave. Su elevenlabs.io › API Keys copia la chiave vera.", True)
+                    self._stato_voci(_t("Attenzione: le chiavi ElevenLabs iniziano con «sk_». Questa no: forse è l'ID "
+                                     "della chiave. Su elevenlabs.io › API Keys copia la chiave vera."), True)
         richiesta.deleteLater()
 
     def _aggiorna_stato_chiave(self, servizio: str, fallita: bool = False) -> None:
         stato = self._stato_chiavi[servizio]
         if fallita:
-            stato.setText("non salvata: Gestore credenziali non disponibile")
+            stato.setText(_t("non salvata: Gestore credenziali non disponibile"))
             stato.setStyleSheet(f"color: {AMBRA};")
         else:
             stato.setText(oscura(leggi_chiave(servizio)))
@@ -1126,7 +1142,7 @@ class FinestraImpostazioni(QDialog):
     # ---- campione vocale: entra solo cifrato, e nelle impostazioni non resta nemmeno il percorso
 
     def _scegli_campione(self) -> None:
-        scelto, _ = QFileDialog.getOpenFileName(self, "Campione della tua voce", "", "Audio WAV (*.wav)")
+        scelto, _ = QFileDialog.getOpenFileName(self, _t("Campione della tua voce"), "", _t("Audio WAV (*.wav)"))
         if scelto:
             self._importa_campione(scelto)
 
@@ -1134,11 +1150,11 @@ class FinestraImpostazioni(QDialog):
         try:
             protezione_dpapi.importa_campione(percorso)
         except protezione_dpapi.DPAPINonDisponibile:
-            esito = "Cifratura disponibile solo su Windows"
+            esito = _t("Cifratura disponibile solo su Windows")
         except ValueError as errore:
             esito = str(errore)
         except OSError as errore:
-            esito = f"Campione non importato: {errore.strerror or errore}"
+            esito = _t('Campione non importato: {valore}', valore=errore.strerror or errore)
         else:
             esito = ""
         self._aggiorna_stato_campione(esito)
@@ -1147,13 +1163,13 @@ class FinestraImpostazioni(QDialog):
         try:
             protezione_dpapi.elimina_campione()
         except OSError as errore:
-            self._aggiorna_stato_campione(f"Campione non eliminato: {errore.strerror or errore}")
+            self._aggiorna_stato_campione(_t('Campione non eliminato: {valore}', valore=errore.strerror or errore))
             return
         self._aggiorna_stato_campione()
 
     def _aggiorna_stato_campione(self, avviso: str = "") -> None:
         presente = protezione_dpapi.percorso_campione().exists()
-        self.stato_campione.setText("Campione cifrato presente" if presente else "Nessun campione")
+        self.stato_campione.setText(_t("Campione cifrato presente") if presente else _t("Nessun campione"))
         self.stato_campione.setStyleSheet(f"color: {VERDE if presente else GRIGIO};")
         self.pulsante_elimina_campione.setEnabled(presente)
         self.avviso_campione.setText(avviso)
@@ -1177,10 +1193,10 @@ class FinestraImpostazioni(QDialog):
         if solo_locale:
             self.maschera_dati_sensibili.setChecked(True)
         self.aiuto_maschera.setText(
-            "Non serve finché «solo locale» è attivo: nulla lascia il PC." if solo_locale else
-            "Traduzione cloud: il provider riceve solo segnaposto come [IP1] o [HOST2] e i valori veri tornano al "
+            _t("Non serve finché «solo locale» è attivo: nulla lascia il PC.") if solo_locale else
+            _t("Traduzione cloud: il provider riceve solo segnaposto come [IP1] o [HOST2] e i valori veri tornano al "
             "loro posto dopo. Voce clonata cloud: deve dire i valori veri, quindi le frasi che li contengono le "
-            "dice la voce locale e al cloud non arrivano. Le altre frasi le riceve in chiaro.")
+            "dice la voce locale e al cloud non arrivano. Le altre frasi le riceve in chiaro."))
         self._aggiorna_avvisi()
 
     def _aggiorna_avvisi(self) -> None:
@@ -1192,22 +1208,22 @@ class FinestraImpostazioni(QDialog):
         indirizzo = self.indirizzo_ollama.text().strip()
         posizione = posizione_ollama(indirizzo) if indirizzo else "questo_pc"
         if posizione == "esterno":
-            testo_ollama = ("Ollama deve stare su questo PC (127.0.0.1) o su un IP privato della rete locale: "
-                            "un indirizzo esterno non è ammesso.")
+            testo_ollama = (_t("Ollama deve stare su questo PC (127.0.0.1) o su un IP privato della rete locale: "
+                            "un indirizzo esterno non è ammesso."))
         elif posizione == "rete_locale" and solo_locale:
-            testo_ollama = ("Ollama è su un'altra macchina della rete locale: il testo delle frasi esce da questo PC "
-                            "anche con «solo locale» attivo. Per tenerlo qui usa 127.0.0.1.")
+            testo_ollama = (_t("Ollama è su un'altra macchina della rete locale: il testo delle frasi esce da questo PC "
+                            "anche con «solo locale» attivo. Per tenerlo qui usa 127.0.0.1."))
         else:
             testo_ollama = ""
         self.avviso_ollama.setText(testo_ollama)
         self.avviso_ollama.setVisible(bool(testo_ollama))
         virtuale = self.microfono_virtuale.currentData()
         if virtuale not in self._uscite_presenti:
-            testo_cavo = ("Questo dispositivo non è presente sul PC. Senza VB-CABLE la voce tradotta non arriva "
-                          "alla chiamata: si installa da «Configura Call Bridge» (menu Start, passo 2).")
+            testo_cavo = (_t("Questo dispositivo non è presente sul PC. Senza VB-CABLE la voce tradotta non arriva "
+                          "alla chiamata: si installa da «Configura Call Bridge» (menu Start, passo 2)."))
         elif virtuale == self.uscita_chiamata.currentData():
-            testo_cavo = ("Il microfono virtuale non può coincidere con l'audio della chiamata: "
-                          "la voce tradotta rientrerebbe nei sottotitoli come un'eco.")
+            testo_cavo = (_t("Il microfono virtuale non può coincidere con l'audio della chiamata: "
+                          "la voce tradotta rientrerebbe nei sottotitoli come un'eco."))
         else:
             testo_cavo = ""
         self.avviso_cavo.setText(testo_cavo)
@@ -1250,7 +1266,7 @@ class FinestraImpostazioni(QDialog):
             self.resize(self.width(), voluta)
 
     # ---- modelli Ollama ----
-    TESTO_AGGIORNA, TESTO_CERCA = "Aggiorna", "Cerco…"
+    TESTO_AGGIORNA, TESTO_CERCA = _t("Aggiorna"), _t("Cerco…")
 
     def _indirizzo_ollama_scritto(self) -> str:
         return self.indirizzo_ollama.text().strip() or Impostazioni().indirizzo_ollama
@@ -1268,7 +1284,7 @@ class FinestraImpostazioni(QDialog):
         if posizione_ollama(indirizzo) == "esterno":
             self._fine_ricerca()
             self._dimentica_modelli()
-            self._stato_modelli("Indirizzo non ammesso: l'elenco si legge solo da questo PC o dalla rete locale.", True)
+            self._stato_modelli(_t("Indirizzo non ammesso: l'elenco si legge solo da questo PC o dalla rete locale."), True)
             return
         # Niente nota «sto cercando»: di solito Ollama risponde in un attimo e la scheda farebbe un salto.
         self.pulsante_aggiorna_modelli.setEnabled(False)
@@ -1302,26 +1318,23 @@ class FinestraImpostazioni(QDialog):
             return  # risposta di una ricerca vecchia (l'indirizzo è cambiato nel frattempo)
         self._fine_ricerca()
         indirizzo = self._indirizzo_cercato
-        a_mano = "Intanto puoi scrivere il nome del modello a mano."
+        a_mano = _t("Intanto puoi scrivere il nome del modello a mano.")
         if not modelli:
             self._dimentica_modelli()
         if modelli is None and errore == "bloccato":
-            self._stato_modelli(f"La protezione di rete di Call Bridge non lascia ancora passare {indirizzo}: salva, "
-                                f"poi riapri questa finestra per leggere l'elenco. {a_mano}", True)
+            self._stato_modelli(_t("La protezione di rete di Call Bridge non lascia ancora passare {indirizzo}: salva, poi riapri questa finestra per leggere l'elenco. {a_mano}", indirizzo=indirizzo, a_mano=a_mano), True)
         elif modelli is None and errore == "non_ollama":
-            self._stato_modelli(f"A {indirizzo} risponde qualcosa che non sembra Ollama: controlla l'indirizzo "
-                                f"(di solito la porta è 11434) e premi Aggiorna. {a_mano}", True)
+            self._stato_modelli(_t("A {indirizzo} risponde qualcosa che non sembra Ollama: controlla l'indirizzo (di solito la porta è 11434) e premi Aggiorna. {a_mano}", indirizzo=indirizzo, a_mano=a_mano), True)
         elif modelli is None:
-            self._stato_modelli(f"Ollama non risponde su {indirizzo}: avvialo (o controlla l'indirizzo) e premi "
-                                f"Aggiorna. {a_mano}", True)
+            self._stato_modelli(_t("Ollama non risponde su {indirizzo}: avvialo (o controlla l'indirizzo) e premi Aggiorna. {a_mano}", indirizzo=indirizzo, a_mano=a_mano), True)
         elif not modelli:
-            self._stato_modelli("Ollama risponde ma non ha modelli installati: da PowerShell "
-                                "«ollama pull qwen3:1.7b», poi Aggiorna.", True)
+            self._stato_modelli(_t("Ollama risponde ma non ha modelli installati: da PowerShell "
+                                "«ollama pull qwen3:1.7b», poi Aggiorna."), True)
         else:
             self.modello_ollama.imposta_elenco(modelli)
             self._modelli_noti = self.modello_ollama.nomi()
-            quanti = "1 modello installato" if len(modelli) == 1 else f"{len(modelli)} modelli installati"
-            self.modello_ollama.setToolTip(f"{quanti} in Ollama ({indirizzo})")
+            quanti = _t("1 modello installato") if len(modelli) == 1 else _t('{n} modelli installati', n=len(modelli))
+            self.modello_ollama.setToolTip(_t('{quanti} in Ollama ({indirizzo})', quanti=quanti, indirizzo=indirizzo))
             self._verifica_modello()
 
     def _modello_installato(self, nome: str) -> bool:
@@ -1334,8 +1347,7 @@ class FinestraImpostazioni(QDialog):
         scritto = self.modello_ollama.text().strip()
         manca = bool(scritto) and not self._modello_installato(scritto)
         if manca:
-            self._stato_modelli(f"«{scritto}» non è installato in Ollama: scegline uno dall'elenco "
-                                f"o installalo con «ollama pull {scritto}», poi Aggiorna.", True)
+            self._stato_modelli(_t("«{scritto}» non è installato in Ollama: scegline uno dall'elenco o installalo con «ollama pull {scritto2}», poi Aggiorna.", scritto=scritto, scritto2=scritto), True)
         else:
             self._stato_modelli("", False)  # l'elenco nella tendina dice già tutto
         self._modello_mancante = manca
@@ -1384,7 +1396,7 @@ class FinestraImpostazioni(QDialog):
         if not chiave:
             self._fine_ricerca_voci()
             self.voce_elevenlabs.imposta_elenco([])
-            self._stato_voci("Inserisci la chiave ElevenLabs: appena salvata, qui compare l'elenco delle tue voci.",
+            self._stato_voci(_t("Inserisci la chiave ElevenLabs: appena salvata, qui compare l'elenco delle tue voci."),
                              False)
             return
         self.pulsante_aggiorna_voci.setEnabled(False)
@@ -1409,18 +1421,18 @@ class FinestraImpostazioni(QDialog):
         threading.Thread(target=lavoro, daemon=True, name="voci-elevenlabs").start()
 
     SPIEGAZIONE_SOLO_LOCALE = (
-        "Elenco vuoto perché «Solo locale» è attivo: Call Bridge non contatta ElevenLabs. Per le tue voci togli "
-        "la spunta in Privacy, Salva e riapri; con la voce ElevenLabs ciò che dici va a ElevenLabs in chiaro.")
+        _t("Elenco vuoto perché «Solo locale» è attivo: Call Bridge non contatta ElevenLabs. Per le tue voci togli "
+        "la spunta in Privacy, Salva e riapri; con la voce ElevenLabs ciò che dici va a ElevenLabs in chiaro."))
 
     def _spiega_voci(self, *_a) -> None:
         """Dice sempre perché la tendina delle voci è vuota: in solo locale, senza chiave o finché non si salva."""
         if self.solo_locale.isChecked():
             self._stato_voci(self.SPIEGAZIONE_SOLO_LOCALE, True)
         elif self._imp.solo_locale:
-            self._stato_voci("Hai tolto «Solo locale»: premi Salva e riapri le impostazioni, e l'elenco delle tue "
-                             "voci ElevenLabs arriva da solo (serve la chiave).", False)
+            self._stato_voci(_t("Hai tolto «Solo locale»: premi Salva e riapri le impostazioni, e l'elenco delle tue "
+                             "voci ElevenLabs arriva da solo (serve la chiave)."), False)
         elif not leggi_chiave("elevenlabs"):
-            self._stato_voci("Inserisci la chiave ElevenLabs: appena salvata, qui compare l'elenco delle tue voci.",
+            self._stato_voci(_t("Inserisci la chiave ElevenLabs: appena salvata, qui compare l'elenco delle tue voci."),
                              False)
         elif not self.voce_elevenlabs.count():
             self._stato_voci("", False)
@@ -1433,43 +1445,37 @@ class FinestraImpostazioni(QDialog):
         if numero != self._ricerca_voci:
             return  # risposta di una ricerca vecchia
         self._fine_ricerca_voci()
-        a_mano = "Intanto puoi incollare l'ID della voce a mano."
+        a_mano = _t("Intanto puoi incollare l'ID della voce a mano.")
         if voci is None and errore == "bloccato":
-            self._stato_voci("Nelle impostazioni in uso «solo locale» è ancora attivo, e la protezione di rete "
-                             f"non lascia passare ElevenLabs: salva, poi riapri questa finestra. {a_mano}", True)
+            self._stato_voci(_t('Nelle impostazioni in uso «solo locale» è ancora attivo, e la protezione di rete non lascia passare ElevenLabs: salva, poi riapri questa finestra. {a_mano}', a_mano=a_mano), True)
         elif voci is None and errore == "id_chiave":
-            self._stato_voci("Hai incollato l'ID della chiave, non la chiave: su elevenlabs.io › API Keys copia la "
+            self._stato_voci(_t("Hai incollato l'ID della chiave, non la chiave: su elevenlabs.io › API Keys copia la "
                              "chiave vera (inizia con «sk_», si vede solo quando la crei; se non l'hai più, creane "
-                             "una nuova) e salvala con «Chiave ElevenLabs…».", True)
+                             "una nuova) e salvala con «Chiave ElevenLabs…»."), True)
         elif voci is None and errore == "chiave":
-            self._stato_voci("ElevenLabs ha rifiutato la chiave (non valida o revocata): ricopiala da elevenlabs.io "
-                             f"› API Keys (inizia con «sk_») e salvala di nuovo. {a_mano}", True)
+            self._stato_voci(_t('ElevenLabs ha rifiutato la chiave (non valida o revocata): ricopiala da elevenlabs.io › API Keys (inizia con «sk_») e salvala di nuovo. {a_mano}', a_mano=a_mano), True)
         elif voci is None and errore.startswith("permesso"):
             permesso = errore.partition(":")[2] or "voices_read"
-            self._stato_voci(f"Alla chiave manca il permesso «{permesso}»: su elevenlabs.io › API Keys modificala e "
-                             "abilita «Voices: Read» (per l'elenco) e «Text to Speech» (per parlare). "
-                             f"{a_mano}", True)
+            self._stato_voci(_t("Alla chiave manca il permesso «{permesso}»: su elevenlabs.io › API Keys modificala e abilita «Voices: Read» (per l'elenco) e «Text to Speech» (per parlare). {a_mano}", permesso=permesso, a_mano=a_mano), True)
         elif voci is None and errore == "limite":
-            self._stato_voci(f"ElevenLabs dice che hai superato il limite o i crediti del piano: riprova più tardi. "
-                             f"{a_mano}", True)
+            self._stato_voci(_t('ElevenLabs dice che hai superato il limite o i crediti del piano: riprova più tardi. {a_mano}', a_mano=a_mano), True)
         elif voci is None and errore == "risposta":
-            self._stato_voci(f"ElevenLabs ha risposto con qualcosa che non è l'elenco delle voci: riprova con "
-                             f"Aggiorna. {a_mano}", True)
+            self._stato_voci(_t("ElevenLabs ha risposto con qualcosa che non è l'elenco delle voci: riprova con Aggiorna. {a_mano}", a_mano=a_mano), True)
         elif voci is None:
-            self._stato_voci(f"ElevenLabs non risponde: controlla la connessione e premi Aggiorna. {a_mano}", True)
+            self._stato_voci(_t('ElevenLabs non risponde: controlla la connessione e premi Aggiorna. {a_mano}', a_mano=a_mano), True)
         elif not voci:
             self.voce_elevenlabs.imposta_elenco([])
-            self._stato_voci("Il tuo account ElevenLabs non ha voci: crea il clone sul loro sito "
-                             "(Instant Voice Clone), poi Aggiorna.", True)
+            self._stato_voci(_t("Il tuo account ElevenLabs non ha voci: crea il clone sul loro sito "
+                             "(Instant Voice Clone), poi Aggiorna."), True)
         else:
             self.voce_elevenlabs.imposta_elenco(voci)
             scelta = self.voce_elevenlabs.text()
             if scelta and scelta not in self.voce_elevenlabs.ids():
-                self._stato_voci(f"La voce salvata ({scelta}) non è tra quelle del tuo account: "
-                                 "scegline una dall'elenco.", True)
+                self._stato_voci(_t("La voce salvata ({scelta}) non è tra quelle del tuo account: scegline una dall'elenco.", scelta=scelta), True)
             else:
-                quante = "1 voce" if len(voci) == 1 else f"{len(voci)} voci"
-                self._stato_voci(f"{quante} nel tuo account ElevenLabs: le tue (clonate) sono in cima.", False)
+                self._stato_voci(_t("1 voce nel tuo account ElevenLabs: le tue (clonate) sono in cima.") if len(voci) == 1
+                                 else _t("{n} voci nel tuo account ElevenLabs: le tue (clonate) sono in cima.", n=len(voci)),
+                                 False)
 
     def _stato_voci(self, testo: str, avviso: bool) -> None:
         self.stato_voci.setText(testo)
@@ -1489,18 +1495,16 @@ class FinestraImpostazioni(QDialog):
         return scelti or Impostazioni().tasto_parla
 
     def _testo_avviso_cloud(self) -> str:
-        divieto = "Non usarlo per chiamate di lavoro senza l'approvazione dell'azienda."
+        divieto = _t("Non usarlo per chiamate di lavoro senza l'approvazione dell'azienda.")
         scelti = [FORNITORI[k] for k in (self.motore_traduzione.currentData(), self.motore_voce.currentData())
                   if k in FORNITORI]
         if not scelti:
-            return ("«Solo locale» è spento: se scegli un motore cloud, il testo di ogni frase viene inviato "
-                    f"al provider. {divieto}")
-        destinatario = "al provider" if len(scelti) == 1 else "ai provider"
+            return (_t('«Solo locale» è spento: se scegli un motore cloud, il testo di ogni frase viene inviato al provider. {divieto}', divieto=divieto))
+        destinatario = _t("al provider") if len(scelti) == 1 else _t("ai provider")
         # La voce deve pronunciare i dati veri: a chi la sintetizza il testo arriva senza segnaposto.
-        in_chiaro = (" ElevenLabs lo riceve in chiaro: il mascheramento vale solo per la traduzione."
+        in_chiaro = (_t(" ElevenLabs lo riceve in chiaro: il mascheramento vale solo per la traduzione.")
                      if FORNITORI["clone_cloud"] in scelti else "")
-        return (f"Cloud attivo: il testo di ogni frase viene inviato {destinatario} ({', '.join(scelti)})."
-                f"{in_chiaro} {divieto}")
+        return (_t('Cloud attivo: il testo di ogni frase viene inviato {destinatario} ({join}).{in_chiaro} {divieto}', destinatario=destinatario, join=', '.join(scelti), in_chiaro=in_chiaro, divieto=divieto))
 
     # ---- salvataggio
 
@@ -1555,6 +1559,7 @@ class FinestraImpostazioni(QDialog):
             nascondi_in_condivisione=self.nascondi_in_condivisione.isChecked(),
             mostra_tempi=self.mostra_tempi.isChecked(),
             barra_nascosti=self._nascosti_scelti(),
+            lingua_interfaccia=self.lingua_interfaccia.currentData(),
             opacita=self.opacita.value(),
             dimensione_testo=self.dimensione_testo.value(),
             mostra_originale=self.mostra_originale.isChecked(),
@@ -1565,7 +1570,7 @@ class FinestraImpostazioni(QDialog):
         try:
             imp_mod.salva(nuove)
         except OSError as errore:
-            self.errore_salvataggio.setText(f"Impostazioni non salvate: {errore.strerror or errore}")
+            self.errore_salvataggio.setText(_t('Impostazioni non salvate: {valore}', valore=errore.strerror or errore))
             return
         self._imp = nuove
         self.salvate.emit(nuove)

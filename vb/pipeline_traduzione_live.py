@@ -34,6 +34,7 @@ from .registro_trascrizioni import RegistroTrascrizioni
 from .riconoscimento_whisper import SOGLIA_VOCE_RMS, energia_voce, saturazione
 from .lingue import cifre_verificabili
 from .verifica_cifre_date import confronta, valori
+from .interfaccia import t as _t
 
 log = logging.getLogger("voicebridge.pipeline")
 _FINE = object()
@@ -212,11 +213,11 @@ class PipelineVoiceBridge:
                  riproduci_loro: Callable[[np.ndarray, int], object] | None = None, sintesi_loro_riserva=None,
                  resoconto=None):
         if imp.solo_locale and (getattr(traduttore, "cloud", False) or getattr(sintesi, "cloud", False)):
-            raise ValueError("Modalità solo locale: un motore cloud non può essere usato")
+            raise ValueError(_t("Modalità solo locale: un motore cloud non può essere usato"))
         if getattr(sintesi_loro, "cloud", False) or getattr(sintesi_loro_riserva, "cloud", False):
             # Vale sempre, non solo in solo locale: ciò che dice l'interlocutore non va a un servizio esterno,
             # e in cuffia non deve mai parlare la tua voce clonata.
-            raise ValueError("Modalità interprete: la voce in cuffia deve essere un motore locale")
+            raise ValueError(_t("Modalità interprete: la voce in cuffia deve essere un motore locale"))
         self.imp = imp
         self.stt, self.traduttore, self.sintesi, self.sintesi_riserva = riconoscitore, traduttore, sintesi, sintesi_riserva
         self.riproduci = riproduci
@@ -629,16 +630,15 @@ class PipelineVoiceBridge:
     def _avvisa_ritardo_voce(self) -> None:
         if time.monotonic() - self._ultimo_avviso_ritardo > 30:
             self._ultimo_avviso_ritardo = time.monotonic()
-            self.eventi.avviso("La voce in cuffia è rimasta indietro: salto qualche frase, "
-                               "i sottotitoli restano completi")
+            self.eventi.avviso(_t("La voce in cuffia è rimasta indietro: salto qualche frase, "
+                               "i sottotitoli restano completi"))
 
     def _avvisa_senza_voce(self, lingua: str) -> None:
         """Una volta per lingua: senza voce la frase resta nei sottotitoli (e chi ascolta non sente niente)."""
         if lingua in self._senza_voce:
             return
         self._senza_voce.add(lingua)
-        self.eventi.avviso(f"Nessuna voce per {nome_lingua(lingua)} su questo PC: la traduzione resta nei "
-                           "sottotitoli. Per la voce: Configura Call Bridge › Lingue, o ElevenLabs.")
+        self.eventi.avviso(_t('Nessuna voce per {nome_lingua} su questo PC: la traduzione resta nei sottotitoli. Per la voce: Configura Call Bridge › Lingue, o ElevenLabs.', nome_lingua=nome_lingua(lingua)))
 
     def _lavora_voce_loro(self) -> None:
         """Sintesi e consegna alle cuffie per la corsia "loro": coda e thread separati da quelli del microfono virtuale."""
@@ -663,7 +663,7 @@ class PipelineVoiceBridge:
                 self._avvisa_senza_voce(self.imp.mia_lingua)
             except Exception as e:  # noqa: BLE001 - la voce in cuffia non deve fermare sottotitoli né la tua corsia
                 log.exception("errore nella voce della modalità interprete")
-                self.eventi.avviso(f"Voce in cuffia non riuscita ({type(e).__name__}): restano i sottotitoli")
+                self.eventi.avviso(_t('Voce in cuffia non riuscita ({name__}): restano i sottotitoli', name__=type(e).__name__))
 
     # ---- corsia mio ----
     def _lavora_mio(self) -> None:
@@ -677,12 +677,12 @@ class PipelineVoiceBridge:
                     continue
                 if energia_voce(audio, FREQ) < SOGLIA_VOCE_RMS:
                     # Tasto premuto senza parlare: Whisper qui inventa ("Grazie a tutti.") e lo diremmo nella call.
-                    self.eventi.avviso("Non ho sentito la tua voce: controlla il microfono")
+                    self.eventi.avviso(_t("Non ho sentito la tua voce: controlla il microfono"))
                     continue
                 if saturazione(audio) > 0.002 and time.monotonic() - self._ultimo_avviso_saturo > 120:
                     self._ultimo_avviso_saturo = time.monotonic()
-                    self.eventi.avviso("Il microfono satura: abbassane il volume in Windows (Suono › Input) "
-                                       "o allontanalo un po', Whisper sbaglia di più")
+                    self.eventi.avviso(_t("Il microfono satura: abbassane il volume in Windows (Suono › Input) "
+                                       "o allontanalo un po', Whisper sbaglia di più"))
                 self.eventi.stato("riconoscimento")
                 # Le lingue si fissano a inizio turno: l'interruttore IT | EN premuto a metà vale dal turno dopo.
                 da, a = self.imp.mia_lingua, self.imp.lingua_interlocutore
@@ -691,7 +691,7 @@ class PipelineVoiceBridge:
                 metrica["riconoscimento"] = _ms(t0)
                 self._originale_turno = tr.testo
                 if not tr.testo:
-                    self.eventi.avviso("Non ho capito: riprova tenendo premuto il tasto mentre parli")
+                    self.eventi.avviso(_t("Non ho capito: riprova tenendo premuto il tasto mentre parli"))
                     continue
                 self.eventi.stato("traduzione")
                 tradotte: list[str] = []
@@ -708,7 +708,7 @@ class PipelineVoiceBridge:
                 in_sospeso: list[str] = []
                 for frase, persi in self._frasi_tradotte(tr.testo, da, a):
                     if persi:
-                        self.eventi.avviso("Dato non riportato nella traduzione: " + ", ".join(persi))
+                        self.eventi.avviso(_t("Dato non riportato nella traduzione: ") + ", ".join(persi))
                     if not frase:
                         continue
                     if "prima_frase" not in metrica:
@@ -721,7 +721,7 @@ class PipelineVoiceBridge:
                     if lingua_sbagliata(frase, da, a):
                         # Detta nella call sarebbe una frase nella lingua sbagliata (o quella dell'interlocutore
                         # tradotta al contrario): aspetta il tuo Invia o Scarta.
-                        self._trattieni(frase, metrica, None, f"la traduzione sembra ancora in {nome_lingua(da)}")
+                        self._trattieni(frase, metrica, None, _t('la traduzione sembra ancora in {nome_lingua}', nome_lingua=nome_lingua(da)))
                         if not rilasciate:
                             rilasciate = True
                             self._rilascia(in_sospeso, tr.testo, metrica)
@@ -731,7 +731,7 @@ class PipelineVoiceBridge:
                     if aggiunti:
                         # La traduzione mette in bocca alla tua voce nomi che non hai detto ("Hi Anna, this is
                         # Mark"): come per una cifra sbagliata, la frase aspetta il tuo Invia o Scarta.
-                        self._trattieni(frase, metrica, None, "parole che non hai detto: " + ", ".join(aggiunti))
+                        self._trattieni(frase, metrica, None, _t("parole che non hai detto: ") + ", ".join(aggiunti))
                         if not rilasciate:
                             rilasciate = True
                             self._rilascia(in_sospeso, tr.testo, metrica)
@@ -740,7 +740,7 @@ class PipelineVoiceBridge:
                     if verifica:
                         esito = confronta(tr.testo, da, frase, a, solo_aggiunti=True)
                         if not esito.ok:
-                            self._trattieni(frase, metrica, originali, f"nella traduzione: {', '.join(esito.aggiunti)}")
+                            self._trattieni(frase, metrica, originali, _t('nella traduzione: {join}', join=', '.join(esito.aggiunti)))
                             # Sei già stato avvisato su questa frase: il resto non va tenuto fermo.
                             if not rilasciate:
                                 rilasciate = True
@@ -759,13 +759,13 @@ class PipelineVoiceBridge:
                     self._q_sintesi.put((frase, metrica))
                 if conferma and tradotte:
                     esito = confronta(tr.testo, da, " ".join(tradotte), a)
-                    problema = f". Attenzione, {esito.dettaglio}" if not esito.ok else ""
+                    problema = _t(". Attenzione, {dettaglio}", dettaglio=esito.dettaglio) if not esito.ok else ""
                     self._trattieni(" ".join(tradotte), metrica, originali,
-                                    f"Whisper ha capito «{tr.testo}»{problema}")
+                                    _t('Whisper ha capito «{testo}»{problema}', testo=tr.testo, problema=problema))
                 if in_sospeso:
                     mancanti = confronta(tr.testo, da, " ".join(tradotte), a).mancanti
                     self._trattieni(" ".join(in_sospeso), metrica, originali,
-                                    f"manca nella traduzione: {', '.join(mancanti)}")
+                                    _t('manca nella traduzione: {join}', join=', '.join(mancanti)))
                 self.metriche.append(metrica)
                 del self.metriche[:-200]      # una call di ore non deve accumularle tutte
                 self._ricorda(tr.testo, da, "mio")
@@ -784,7 +784,7 @@ class PipelineVoiceBridge:
 
     def _trattieni(self, frase: str, metrica: dict, originali: list[str] | None, dettaglio: str) -> None:
         if originali is not None:
-            dettaglio = f"nell'originale: {', '.join(originali) or 'nessuna cifra'}; {dettaglio}"
+            dettaglio = _t("nell'originale: {valore}; {dettaglio}", valore=', '.join(originali) or _t('nessuna cifra'), dettaglio=dettaglio)
         self._mostra_trattenuta(frase, metrica, self._originale_turno, dettaglio)
 
     def _mostra_trattenuta(self, frase: str, metrica: dict, originale: str, dettaglio: str) -> None:
@@ -828,8 +828,7 @@ class PipelineVoiceBridge:
                         if not self.sintesi_riserva:
                             raise
                         if not isinstance(e, VoceAssente):
-                            self.eventi.avviso(f"Voce principale non disponibile ({type(e).__name__}): "
-                                               "uso la voce di riserva")
+                            self.eventi.avviso(_t('Voce principale non disponibile ({name__}): uso la voce di riserva', name__=type(e).__name__))
                         audio, sr = self.sintesi_riserva.sintetizza(frase, lingua)
                 self._q_audio.put((audio, sr, metrica))
             except VoceAssente:
@@ -854,8 +853,8 @@ class PipelineVoiceBridge:
         log.info("frase con dati da proteggere: detta con la voce locale, non con la voce cloud")
         if not self._avvisato_voce_locale:
             self._avvisato_voce_locale = True
-            self.eventi.avviso("Frase con dati riservati (IP, host, nomi protetti…): l'ho detta con la voce locale, "
-                               "non con la voce clonata cloud, che li riceverebbe in chiaro.")
+            self.eventi.avviso(_t("Frase con dati riservati (IP, host, nomi protetti…): l'ho detta con la voce locale, "
+                               "non con la voce clonata cloud, che li riceverebbe in chiaro."))
         return True
 
     def _lavora_riproduzione(self) -> None:
@@ -905,11 +904,10 @@ class PipelineVoiceBridge:
                     # Non «Ollama» dal menu Start: apre l'app con la finestra di chat. Si avvia il solo motore,
                     # senza finestre, come fa la configurazione.
                     log.info("Ollama spento: lo avvio senza finestre")
-                    self.eventi.errore("Traduzione non disponibile: Ollama era spento, lo sto avviando. "
-                                       "Riparte da sola appena risponde.")
+                    self.eventi.errore(_t("Traduzione non disponibile: Ollama era spento, lo sto avviando. "
+                                       "Riparte da sola appena risponde."))
                 else:
-                    self.eventi.errore(f"Traduzione non disponibile: Ollama non risponde ({indirizzo}). "
-                                       "Riparte da sola appena risponde.")
+                    self.eventi.errore(_t('Traduzione non disponibile: Ollama non risponde ({indirizzo}). Riparte da sola appena risponde.', indirizzo=indirizzo))
             return
         log.exception("errore nella corsia %s", dove)
         self.eventi.errore(f"{dove}: {type(e).__name__}: {e}"[:200])

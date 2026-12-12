@@ -14,6 +14,7 @@ import wave
 from typing import NamedTuple
 
 import numpy as np
+from .interfaccia import t as _t
 
 
 class VoceAssente(RuntimeError):
@@ -34,7 +35,7 @@ class SintesiPiper:
     def _voce(self, lingua: str):
         if lingua not in self._voci:
             if not self.disponibile(lingua):
-                raise VoceAssente(f"Nessuna voce Piper per la lingua '{lingua}'")
+                raise VoceAssente(_t("Nessuna voce Piper per la lingua '{lingua}'", lingua=lingua))
             from piper import PiperVoice
             self._voci[lingua] = PiperVoice.load(self._percorsi[lingua])
         return self._voci[lingua]
@@ -85,7 +86,7 @@ class SintesiSistema:
         else:
             if lingua not in ("it", "en"):
                 # Leggere il cinese con la voce italiana non serve a nessuno: meglio solo i sottotitoli.
-                raise VoceAssente(f"Windows non ha una voce per la lingua '{lingua}'")
+                raise VoceAssente(_t("Windows non ha una voce per la lingua '{lingua}'", lingua=lingua))
         fd, percorso = tempfile.mkstemp(suffix=".wav")
         os.close(fd)
         try:
@@ -118,7 +119,7 @@ class SintesiElevenLabs:
 
     def __init__(self, chiave: str, id_voce: str, modello: str = "eleven_flash_v2_5"):
         if not id_voce:
-            raise RuntimeError("Imposta l'ID della tua voce ElevenLabs nelle impostazioni (scheda Voce)")
+            raise RuntimeError(_t("Imposta l'ID della tua voce ElevenLabs nelle impostazioni (scheda Voce)"))
         self.chiave, self.id_voce, self.modello = chiave, id_voce, modello
         self._connessione = None
         self._lock = threading.Lock()
@@ -185,8 +186,8 @@ class VoceElevenLabs(NamedTuple):
 URL_VOCI_ELEVENLABS = "https://api.elevenlabs.io/v1/voices"
 _MAX_RISPOSTA_VOCI = 4 * 1024 * 1024  # l'elenco porta anche descrizioni e link alle anteprime: qualche centinaio di KB
 _ID_VOCE = re.compile(r"[A-Za-z0-9]{8,64}")
-CATEGORIE_VOCI = {"cloned": "clonata", "professional": "clone professionale", "generated": "generata",
-                  "premade": "predefinita"}
+CATEGORIE_VOCI = {"cloned": _t("clonata"), "professional": _t("clone professionale"), "generated": _t("generata"),
+                  "premade": _t("predefinita")}
 
 
 log = logging.getLogger("voicebridge.voce")
@@ -244,7 +245,7 @@ def voci_elevenlabs(chiave: str, timeout: float = 8.0, url: str = URL_VOCI_ELEVE
     La chiave viaggia solo nell'intestazione xi-api-key e non viene mai scritta nel log.
     """
     if not chiave:
-        raise ValueError("chiave ElevenLabs mancante")
+        raise ValueError(_t("chiave ElevenLabs mancante"))
     apri = urllib.request.build_opener(urllib.request.ProxyHandler({}), _SenzaRinvii).open
     richiesta = urllib.request.Request(url, headers={"xi-api-key": chiave, "Accept": "application/json"})
     try:
@@ -259,11 +260,11 @@ def voci_elevenlabs(chiave: str, timeout: float = 8.0, url: str = URL_VOCI_ELEVE
         log.warning("elenco voci ElevenLabs: HTTP %s, %s %s", e.code, errore.tipo, errore.dettaglio)
         raise errore from None
     if len(grezzo) > _MAX_RISPOSTA_VOCI:
-        raise ValueError("risposta troppo grande per essere l'elenco delle voci")
+        raise ValueError(_t("risposta troppo grande per essere l'elenco delle voci"))
     dati = json.loads(grezzo)  # JSONDecodeError e UnicodeDecodeError sono ValueError
     elenco = dati.get("voices") if isinstance(dati, dict) else None
     if not isinstance(elenco, list):
-        raise ValueError("la risposta non è l'elenco delle voci di ElevenLabs")
+        raise ValueError(_t("la risposta non è l'elenco delle voci di ElevenLabs"))
     trovate: dict[str, VoceElevenLabs] = {}
     for voce in elenco:
         if not isinstance(voce, dict):
@@ -282,7 +283,7 @@ class SintesiCloneLocale:
     cloud = False
 
     def __init__(self, *_a, **_k):
-        raise RuntimeError("Il clone locale (Chatterbox/XTTS) arriva nella prossima fase: uso Piper")
+        raise RuntimeError(_t("Il clone locale (Chatterbox/XTTS) arriva nella prossima fase: uso Piper"))
 
 
 def leggi_wav(percorso_o_byte) -> tuple[np.ndarray, int]:
@@ -291,7 +292,7 @@ def leggi_wav(percorso_o_byte) -> tuple[np.ndarray, int]:
         sr, canali, larghezza = w.getframerate(), w.getnchannels(), w.getsampwidth()
         dati = w.readframes(w.getnframes())
     if larghezza != 2:
-        raise ValueError("WAV a 16 bit richiesto")
+        raise ValueError(_t("WAV a 16 bit richiesto"))
     audio = np.frombuffer(dati, dtype="<i2").astype(np.float32) / 32768.0
     if canali > 1:
         audio = audio.reshape(-1, canali).mean(axis=1)

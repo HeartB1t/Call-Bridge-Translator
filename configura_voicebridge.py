@@ -36,8 +36,10 @@ from vb.configurazione_iniziale import (
     scarica_modello_ollama, scegli_motori, stato_ollama,
 )
 from vb.certificati import spiega_errore, usa_certificati_di_sistema
-from vb.finestra_impostazioni import Casella, dispositivi_audio
+from vb.finestra_impostazioni import Casella, Tendina, dispositivi_audio, scelte_lingua_interfaccia
 from vb.tema import AMBRA, CARTA, DISATTIVO, FOGLIO_STILE, GRIGIO, SFONDO, TESTO, VERDE
+from vb import interfaccia
+from vb.interfaccia import t as _t
 
 CARTELLA = Path(__file__).resolve().parent
 INSTALLA_DRIVER = CARTELLA / "installatore" / "installa_driver.ps1"
@@ -129,14 +131,23 @@ class Pagina(QWizardPage):
 
 class PaginaPC(Pagina):
     def __init__(self):
-        super().__init__("1. Il tuo PC", "Guardo scheda video e memoria per scegliere i modelli giusti.")
+        super().__init__(_t("1. Il tuo PC"), _t("Guardo scheda video e memoria per scegliere i modelli giusti."))
+        # Lingua dell'interfaccia: si sceglie qui per prima; cambiandola la configurazione si riapre in quella lingua.
+        riga_lingua = QHBoxLayout()
+        riga_lingua.addWidget(QLabel(_t("Lingua dell'interfaccia")))
+        self.lingua = Tendina(scelte_lingua_interfaccia(), lingua_interfaccia_scelta())
+        self.lingua.currentIndexChanged.connect(self._lingua_cambiata)
+        riga_lingua.addWidget(self.lingua, 1)
+        self.corpo.addLayout(riga_lingua)
+        self.corpo.addWidget(_nota(_t("Vale per menu e messaggi di Call Bridge, non per le lingue della call.")))
+        self.corpo.addSpacing(6)
         self.descrizione = _nota()
         self.scelta = _nota()
         self.avviso = _nota("", AMBRA)
         self.cuda = _nota()
         self.barra = QProgressBar()
         self.barra.hide()
-        self.riprova_cuda = QPushButton("Riprova a installare le librerie CUDA")
+        self.riprova_cuda = QPushButton(_t("Riprova a installare le librerie CUDA"))
         self.riprova_cuda.clicked.connect(self._installa_cuda)
         self.riprova_cuda.hide()
         self.lavoro = Lavoro(self.cuda, self.barra, self._cuda_finito)
@@ -147,16 +158,17 @@ class PaginaPC(Pagina):
         self._cuda_tentata = False
         self._cuda_ok = False
 
+    def _lingua_cambiata(self) -> None:
+        riapri_in_lingua(self.lingua.currentData())
+
     def initializePage(self):
         g = self.guida
         pc = g.pc
         self.descrizione.setText(
-            (f"Scheda video: {pc.gpu} ({pc.vram_gb:g} GB)" if pc.gpu else "Scheda video NVIDIA: non trovata")
-            + f"\nMemoria del PC: {pc.ram_gb:g} GB")
+            (_t('Scheda video: {gpu} ({vram_gb:g} GB)', gpu=pc.gpu, vram_gb=pc.vram_gb) if pc.gpu else _t("Scheda video NVIDIA: non trovata"))
+            + _t('\nMemoria del PC: {ram_gb:g} GB', ram_gb=pc.ram_gb))
         m = g.motori
-        self.scelta.setText(f"{m.spiegazione}\n\nRiconoscimento vocale: Whisper {m.modello_whisper} "
-                            f"({'scheda video' if m.whisper_su_gpu else 'processore'})\n"
-                            f"Traduzione: Ollama con {m.modello_ollama}")
+        self.scelta.setText(_t('{spiegazione}\n\nRiconoscimento vocale: Whisper {modello_whisper} ({valore})\nTraduzione: Ollama con {modello_ollama}', spiegazione=m.spiegazione, modello_whisper=m.modello_whisper, valore=_t('scheda video') if m.whisper_su_gpu else _t('processore'), modello_ollama=m.modello_ollama))
         self.avviso.setText(m.avviso)
         self.avviso.setVisible(bool(m.avviso))
         # Scheda NVIDIA ma librerie CUDA assenti (setup vecchio o interrotto): si installano da qui, da sole.
@@ -175,12 +187,11 @@ class PaginaPC(Pagina):
     def _cuda_finito(self, ok: bool, messaggio: str):
         if ok:
             self._cuda_ok = True
-            self.cuda.setText("✓ Librerie CUDA installate: Whisper userà la scheda video.")
+            self.cuda.setText(_t("✓ Librerie CUDA installate: Whisper userà la scheda video."))
             self.cuda.setStyleSheet(f"color: {VERDE};")
         else:
             motivo = messaggio.strip().rstrip(".")
-            self.cuda.setText(f"Librerie CUDA non installate: {motivo}. Senza, Whisper usa il processore (più lento). "
-                              "Puoi riprovare o andare avanti.")
+            self.cuda.setText(_t('Librerie CUDA non installate: {motivo}. Senza, Whisper usa il processore (più lento). Puoi riprovare o andare avanti.', motivo=motivo))
             self.cuda.setStyleSheet(f"color: {AMBRA};")
             self.riprova_cuda.show()
         self.completeChanged.emit()
@@ -193,16 +204,16 @@ class PaginaPC(Pagina):
 
 class PaginaCavi(Pagina):
     def __init__(self):
-        super().__init__("2. Cavi audio virtuali",
-                         "Servono due «cavi» gratuiti di VB-Audio: uno porta la tua voce tradotta nella call, "
-                         "l'altro porta la call a Call Bridge (per sentirla in italiano).")
+        super().__init__(_t("2. Cavi audio virtuali"),
+                         _t("Servono due «cavi» gratuiti di VB-Audio: uno porta la tua voce tradotta nella call, "
+                         "l'altro porta la call a Call Bridge (per sentirla nella tua lingua)."))
         self.primo = _nota()
-        self.pulsante_primo = QPushButton("Installa VB-Cable")
+        self.pulsante_primo = QPushButton(_t("Installa VB-Cable"))
         self.pulsante_primo.clicked.connect(lambda: self._installa("vbcable"))
         self.secondo = _nota()
-        self.pulsante_secondo = QPushButton("Installa Hi-Fi Cable")
+        self.pulsante_secondo = QPushButton(_t("Installa Hi-Fi Cable"))
         self.pulsante_secondo.clicked.connect(lambda: self._installa("hificable"))
-        self.ricontrolla = QPushButton("Ricontrolla")
+        self.ricontrolla = QPushButton(_t("Ricontrolla"))
         self.ricontrolla.clicked.connect(self.aggiorna)
         self.esito = _nota()
         for etichetta, pulsante in ((self.primo, self.pulsante_primo), (self.secondo, self.pulsante_secondo)):
@@ -211,18 +222,18 @@ class PaginaCavi(Pagina):
             riga.addWidget(pulsante)
             self.corpo.addLayout(riga)
         self.corpo.addWidget(_nota(
-            "I driver si scaricano dal sito ufficiale di VB-Audio e si installano solo se la firma digitale è di "
+            _t("I driver si scaricano dal sito ufficiale di VB-Audio e si installano solo se la firma digitale è di "
             "VB-Audio, senza aprire pagine web: premi Installa e conferma le domande di Windows. VB-Cable si "
             "installa da solo; per Hi-Fi Cable si apre la finestra di VB-Audio: premi «Install Driver» e chiudila. "
             "Se il cavo non compare, riavvia il PC e rilancia questa configurazione.\n"
             "VB-Cable e Hi-Fi Cable sono software di VB-Audio (www.vb-cable.com), donationware: tutte le "
-            "partecipazioni sono benvenute. Per l'uso in azienda VB-Audio chiede di acquistare la licenza."))
-        self.pulsante_riavvia = QPushButton("Riavvia ora e riprendi")
+            "partecipazioni sono benvenute. Per l'uso in azienda VB-Audio chiede di acquistare la licenza.")))
+        self.pulsante_riavvia = QPushButton(_t("Riavvia ora e riprendi"))
         self.pulsante_riavvia.setObjectName("primario")
         self.pulsante_riavvia.clicked.connect(self._riavvia)
         self.pulsante_riavvia.hide()
         # Mai rimandare al sito: dopo un errore si riprova da qui, da capo.
-        self.pulsante_sito = QPushButton("Riprova")
+        self.pulsante_sito = QPushButton(_t("Riprova"))
         self.pulsante_sito.clicked.connect(self._riprova)
         self.pulsante_sito.hide()
         self.avviso_remota = _nota(cavi_in_attesa.SESSIONE_REMOTA)
@@ -256,11 +267,11 @@ class PaginaCavi(Pagina):
         remota = cavi_in_attesa.sessione_remota()
         installati = cavi_in_attesa.gia_installati()
         self._da_riavviare = cavi_in_attesa.in_attesa() | self._da_riavviare
-        righe = (("vbcable", p.manca_primo_cavo, self.primo, self.pulsante_primo, "Primo cavo (VB-Cable)",
-                  "Senza, la call non sente la tua voce tradotta.", p.microfono_virtuale, "Primo cavo"),
+        righe = (("vbcable", p.manca_primo_cavo, self.primo, self.pulsante_primo, _t("Primo cavo (VB-Cable)"),
+                  _t("Senza, la call non sente la tua voce tradotta."), p.microfono_virtuale, _t("Primo cavo")),
                  ("hificable", p.manca_secondo_cavo, self.secondo, self.pulsante_secondo,
-                  "Secondo cavo (Hi-Fi Cable)", "Serve solo per la modalità interprete.", p.cattura_loro,
-                  "Secondo cavo"))
+                  _t("Secondo cavo (Hi-Fi Cable)"), _t("Serve solo per la modalità interprete."), p.cattura_loro,
+                  _t("Secondo cavo")))
         for componente, manca, riga, pulsante, nome, perche, visto, breve in righe:
             if not manca:
                 if componente in self._da_riavviare:
@@ -273,11 +284,11 @@ class PaginaCavi(Pagina):
             installato = componente in self._da_riavviare or (remota and componente in installati)
             if remota and installato:
                 # Desktop remoto o Sandbox: i cavi qui non si vedranno mai, neanche riavviando (verificato 4/12).
-                riga.setText(f"ℹ {nome}: installato, ma in questa sessione remota Windows non lo mostra.")
+                riga.setText(_t('ℹ {nome}: installato, ma in questa sessione remota Windows non lo mostra.', nome=nome))
             elif installato:
-                riga.setText(f"⟳ {nome}: installato, Windows lo mostrerà dopo il riavvio del PC.")
+                riga.setText(_t('⟳ {nome}: installato, Windows lo mostrerà dopo il riavvio del PC.', nome=nome))
             else:
-                riga.setText(f"✗ {nome}: non installato. {perche}")
+                riga.setText(_t('✗ {nome}: non installato. {perche}', nome=nome, perche=perche))
             riga.setStyleSheet(f"color: {AMBRA};")
             pulsante.setVisible(not installato)
         self.avviso_remota.setVisible(remota)
@@ -294,7 +305,7 @@ class PaginaCavi(Pagina):
             self.aggiorna()
             return
         if sys.platform != "win32" or not INSTALLA_DRIVER.is_file():
-            self.esito.setText("Qui l'installazione automatica non è disponibile: rilancia il setup di Call Bridge.")
+            self.esito.setText(_t("Qui l'installazione automatica non è disponibile: rilancia il setup di Call Bridge."))
             return
         self.pulsante_primo.setEnabled(False)
         self.pulsante_secondo.setEnabled(False)
@@ -313,15 +324,14 @@ class PaginaCavi(Pagina):
         if not ok:
             self.pulsante_primo.setEnabled(True)
             self.pulsante_secondo.setEnabled(True)
-            self.esito.setText(f"{messaggio}\nPremi «Riprova»: riscarico il driver, verifico di nuovo la firma e lo "
-                               "reinstallo. Se continua a non riuscire, controlla la connessione a internet.")
+            self.esito.setText(_t('{messaggio}\nPremi «Riprova»: riscarico il driver, verifico di nuovo la firma e lo reinstallo. Se continua a non riuscire, controlla la connessione a internet.', messaggio=messaggio))
             self.esito.setStyleSheet(f"color: {AMBRA};")
             self.pulsante_sito.show()
             self.aggiorna()
             return
         # L'installatore ha finito bene, ma conta solo se Windows mostra davvero il cavo: si ricontrolla per
         # qualche secondo e si dice UNA cosa sola (prima comparivano insieme «installato» e «non installato»).
-        self.esito.setText("Driver installato: controllo che Windows veda il cavo…")
+        self.esito.setText(_t("Driver installato: controllo che Windows veda il cavo…"))
         self.esito.setStyleSheet(f"color: {GRIGIO};")
         self._tentativi = 0
         self._verifica_cavo()
@@ -331,7 +341,7 @@ class PaginaCavi(Pagina):
         nome = "VB-Cable" if componente == "vbcable" else "Hi-Fi Cable"
         self.aggiorna()
         if not self._manca(componente):
-            self.esito.setText(f"✓ {nome} installato e pronto.")
+            self.esito.setText(_t('✓ {nome} installato e pronto.', nome=nome))
             self.esito.setStyleSheet(f"color: {VERDE};")
         elif self._tentativi < 12 and not (componente == "hificable" and self._tentativi >= 4):
             self._tentativi += 1
@@ -342,15 +352,13 @@ class PaginaCavi(Pagina):
             cavi_in_attesa.segna(componente)
             self.aggiorna()
             if cavi_in_attesa.sessione_remota():
-                self.esito.setText(f"{nome}: driver installato. " + cavi_in_attesa.SESSIONE_REMOTA)
+                self.esito.setText(_t('{nome}: driver installato. ', nome=nome) + cavi_in_attesa.SESSIONE_REMOTA)
                 self.esito.setStyleSheet(f"color: {AMBRA};")
                 self.pulsante_primo.setEnabled(True)
                 self.pulsante_secondo.setEnabled(True)
                 return
             riprendi_dopo_riavvio()
-            self.esito.setText(f"{nome}: driver installato. Per usarlo serve riavviare il PC: premi «Riavvia ora e "
-                               "riprendi» (salva prima il lavoro aperto). Dopo il riavvio questa configurazione si "
-                               "riapre da sola e riprende da qui.")
+            self.esito.setText(_t('{nome}: driver installato. Per usarlo serve riavviare il PC: premi «Riavvia ora e riprendi» (salva prima il lavoro aperto). Dopo il riavvio questa configurazione si riapre da sola e riprende da qui.', nome=nome))
             self.esito.setStyleSheet(f"color: {AMBRA};")
             self.pulsante_riavvia.show()
         self.pulsante_primo.setEnabled(True)
@@ -358,8 +366,8 @@ class PaginaCavi(Pagina):
 
     def _riavvia(self):
         from PySide6.QtWidgets import QMessageBox
-        risposta = QMessageBox.question(self, "Riavvia il PC", "Riavvio il PC tra 10 secondi? Salva prima il lavoro "
-                                        "aperto. Dopo il riavvio la configurazione riparte da sola.")
+        risposta = QMessageBox.question(self, _t("Riavvia il PC"), _t("Riavvio il PC tra 10 secondi? Salva prima il lavoro "
+                                        "aperto. Dopo il riavvio la configurazione riparte da sola."))
         if risposta != QMessageBox.StandardButton.Yes:
             return
         riprendi_dopo_riavvio()
@@ -402,11 +410,10 @@ def installa_driver_vb(componente: str, avanza) -> str:
     """Lancia installa_driver.ps1 come amministratore (Windows chiede il permesso) e aspetta solo lui."""
     nome = "VB-Cable" if componente == "vbcable" else "Hi-Fi Cable"
     if componente == "vbcable":
-        avanza("Windows chiede il permesso di amministratore, poi scarico VB-Cable, verifico la firma e lo installo "
-               "(se Windows chiede di installare il driver, rispondi Installa)…")
+        avanza(_t("Windows chiede il permesso di amministratore, poi scarico VB-Cable, verifico la firma e lo installo "
+               "(se Windows chiede di installare il driver, rispondi Installa)…"))
     else:
-        avanza(f"Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma; quando si apre "
-               f"la finestra di VB-Audio premi «Install Driver» e chiudila…")
+        avanza(_t('Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma; quando si apre la finestra di VB-Audio premi «Install Driver» e chiudila…', nome=nome))
     comando = ["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command",
                # -PassThru e WaitForExit: aspetta solo lo script, non i processi che lascia aperti
                # (Start-Process -Wait in PowerShell 5.1 aspetterebbe anche quelli). Lo script gira nascosto.
@@ -419,15 +426,14 @@ def installa_driver_vb(componente: str, avanza) -> str:
     rimessi = _rimetti_predefiniti(prima)
     if esito.returncode == 0:
         if rimessi:
-            return (f"{nome}: installatore finito. Windows aveva messo il cavo come dispositivo predefinito: "
-                    f"ho rimesso {' e '.join('«' + n + '»' for n in rimessi)}.")
-        return f"{nome}: installatore finito."
+            return (_t('{nome}: installatore finito. Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {join}.', nome=nome, join=' e '.join('«' + n + '»' for n in rimessi)))
+        return _t('{nome}: installatore finito.', nome=nome)
     if esito.returncode == 2:
-        raise RuntimeError("Permesso di amministratore non concesso: senza, il driver non si può installare.")
+        raise RuntimeError(_t("Permesso di amministratore non concesso: senza, il driver non si può installare."))
     if esito.returncode == 3:
-        raise RuntimeError(f"L'installazione di {nome} non è finita in 15 minuti.")
+        raise RuntimeError(_t("L'installazione di {nome} non è finita in 15 minuti.", nome=nome))
     motivo = _ultimo_errore_del_registro()
-    raise RuntimeError(f"{nome} non installato" + (f": {motivo}" if motivo else "."))
+    raise RuntimeError(_t('{nome} non installato', nome=nome) + (f": {motivo}" if motivo else "."))
 
 
 def _nel_registro(titolo: str, *testi: str) -> None:
@@ -462,8 +468,8 @@ def togli_regola_firewall(avanza) -> bool:
     True se tolta."""
     if sys.platform != "win32":
         return False
-    avanza("Il firewall di Windows blocca lo scaricamento (regola «solo locale» di Call Bridge): la tolgo. "
-           "Windows ti chiede il permesso: rispondi Sì.")
+    avanza(_t("Il firewall di Windows blocca lo scaricamento (regola «solo locale» di Call Bridge): la tolgo. "
+           "Windows ti chiede il permesso: rispondi Sì."))
     # Da amministratore gira solo un comando fisso scritto qui, mai script o python.exe della cartella del
     # programma (scrivibile da ogni programma dell'utente: revisione di sicurezza M2).
     comando = ["powershell", "-NoProfile", "-NonInteractive", "-Command",
@@ -487,8 +493,8 @@ def installa_librerie_cuda(avanza) -> str:
         python = python.with_name("python.exe")
     if not elenco.is_file():
         raise RuntimeError("manca requirements-cuda.lock: rilancia il setup di Call Bridge.")
-    avanza("La scheda video NVIDIA c'è ma mancano le sue librerie CUDA: le scarico e le installo (circa 1 GB, "
-           "qualche minuto)…")
+    avanza(_t("La scheda video NVIDIA c'è ma mancano le sue librerie CUDA: le scarico e le installo (circa 1 GB, "
+           "qualche minuto)…"))
     comando = [str(python), "-m", "pip", "install", "--disable-pip-version-check", "--no-warn-script-location",
                "--require-hashes", "--progress-bar", "off", "--retries", "5", "--timeout", "60", "-r", str(elenco)]
     for tentativo in (1, 2):
@@ -496,7 +502,7 @@ def installa_librerie_cuda(avanza) -> str:
             esito = subprocess.run(comando, capture_output=True, text=True, timeout=1800,
                                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         except subprocess.TimeoutExpired:
-            raise RuntimeError("lo scaricamento non è finito in 30 minuti.") from None
+            raise RuntimeError(_t("lo scaricamento non è finito in 30 minuti.")) from None
         _nel_registro(f"pip CUDA, tentativo {tentativo}, codice {esito.returncode}", esito.stdout, esito.stderr)
         if esito.returncode == 0:
             break
@@ -507,38 +513,38 @@ def installa_librerie_cuda(avanza) -> str:
                 from vb.certificati import FIREWALL
                 raise RuntimeError(FIREWALL)
             continue
-        avanza("Non è riuscito al primo colpo: riprovo…")
+        avanza(_t("Non è riuscito al primo colpo: riprovo…"))
     else:
         # Il testo di pip (per esempio «No matching distribution found…») va nel registro, non a video.
-        raise RuntimeError("lo scaricamento o l'installazione non sono riusciti (i dettagli sono nel registro "
-                           "di installazione).")
-    return "Librerie CUDA installate."
+        raise RuntimeError(_t("lo scaricamento o l'installazione non sono riusciti (i dettagli sono nel registro "
+                           "di installazione)."))
+    return _t("Librerie CUDA installate.")
 
 
 def installa_ollama(avanza) -> str:
     """Solo il passo 4 di installa_dipendenze.ps1 (scarica, verifica la firma «Ollama», installa per l'utente),
     nascosto e senza amministratore."""
     if sys.platform != "win32" or not INSTALLA_DIPENDENZE.is_file():
-        raise RuntimeError("qui l'installazione automatica non è disponibile: rilancia il setup di Call Bridge.")
-    avanza("Scarico Ollama, verifico la firma e lo installo (qualche minuto)…")
+        raise RuntimeError(_t("qui l'installazione automatica non è disponibile: rilancia il setup di Call Bridge."))
+    avanza(_t("Scarico Ollama, verifico la firma e lo installo (qualche minuto)…"))
     comando = ["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden",
                "-File", str(INSTALLA_DIPENDENZE), "-Cartella", str(CARTELLA), "-SoloOllama"]
     try:
         esito = subprocess.run(comando, timeout=1200, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except subprocess.TimeoutExpired:
-        raise RuntimeError("l'installazione non è finita in 20 minuti.") from None
+        raise RuntimeError(_t("l'installazione non è finita in 20 minuti.")) from None
     if esito.returncode != 0:
         motivo = _ultimo_errore_del_registro()
-        raise RuntimeError((motivo.rstrip(".") + ".") if motivo else "errore durante l'installazione.")
-    return "Ollama installato."
+        raise RuntimeError((motivo.rstrip(".") + ".") if motivo else _t("errore durante l'installazione."))
+    return _t("Ollama installato.")
 
 
 # ---------------------------------------------------------------------------------------------- 3. microfono e cuffie
 
 class PaginaAudio(Pagina):
     def __init__(self):
-        super().__init__("3. Microfono e cuffie", "Scegli il microfono e le cuffie che usi in call, poi fai la prova: "
-                                                   "parli 3 secondi e ti riascolti in cuffia.")
+        super().__init__("3. Microfono e cuffie", _t("Scegli il microfono e le cuffie che usi in call, poi fai la prova: "
+                                                   "parli 3 secondi e ti riascolti in cuffia."))
         self.microfono = QComboBox()
         self.cuffie = QComboBox()
         for etichetta, tendina in (("Microfono", self.microfono), ("Cuffie", self.cuffie)):
@@ -549,9 +555,9 @@ class PaginaAudio(Pagina):
             riga.addWidget(tendina, 1)
             self.corpo.addLayout(riga)
         self.avvisi = _nota("", AMBRA)
-        self.prova = QPushButton("Prova: parla 3 secondi")
+        self.prova = QPushButton(_t("Prova: parla 3 secondi"))
         self.prova.clicked.connect(self._prova)
-        self.ricontrolla = QPushButton("Ricontrolla")
+        self.ricontrolla = QPushButton(_t("Ricontrolla"))
         self.ricontrolla.clicked.connect(self._ricontrolla)
         self.stato = _nota()
         self.barra = QProgressBar()
@@ -596,16 +602,16 @@ class PaginaAudio(Pagina):
         avvisi = list(g.proposta.avvisi)
         manca_mic, mancano_cuffie = self.microfono.count() == 0, self.cuffie.count() == 0
         if manca_mic:
-            avvisi.insert(0, "Nessun microfono trovato. Collega le cuffie con microfono (o un microfono): la pagina "
-                             "si aggiorna da sola. Puoi anche andare avanti e sceglierlo dopo nelle impostazioni.")
+            avvisi.insert(0, _t("Nessun microfono trovato. Collega le cuffie con microfono (o un microfono): la pagina "
+                             "si aggiorna da sola. Puoi anche andare avanti e sceglierlo dopo nelle impostazioni."))
         if mancano_cuffie:
-            avvisi.insert(0, "Nessuna cuffia o altoparlante trovato. Collegali: la pagina si aggiorna da sola.")
+            avvisi.insert(0, _t("Nessuna cuffia o altoparlante trovato. Collegali: la pagina si aggiorna da sola."))
         self.avvisi.setText("\n".join(avvisi))
         self.avvisi.setVisible(bool(avvisi))
         self.prova.setEnabled(not (manca_mic or mancano_cuffie))
-        self.prova.setToolTip("Serve un microfono e delle cuffie" if not self.prova.isEnabled() else "")
+        self.prova.setToolTip(_t("Serve un microfono e delle cuffie") if not self.prova.isEnabled() else "")
         if not (manca_mic or mancano_cuffie):
-            self.stato.setText("Ho scelto quelli che sembrano le tue cuffie: se non sono giusti cambiali qui sopra.")
+            self.stato.setText(_t("Ho scelto quelli che sembrano le tue cuffie: se non sono giusti cambiali qui sopra."))
             self.stato.setStyleSheet(f"color: {GRIGIO};")
         else:
             self.stato.setText("")
@@ -626,12 +632,12 @@ class PaginaAudio(Pagina):
             mic = _trova(sc.all_microphones(), microfono)
             out = _trova(sc.all_speakers(), cuffie)
             if mic is None or out is None:
-                raise RuntimeError("dispositivo non trovato: ricollega le cuffie e riapri la configurazione")
-            avanzamento("Parla adesso…", None)
+                raise RuntimeError(_t("dispositivo non trovato: ricollega le cuffie e riapri la configurazione"))
+            avanzamento(_t("Parla adesso…"), None)
             audio = mic.record(samplerate=48000, numframes=48000 * 3, channels=1)[:, 0]
             livello = float(np.sqrt(np.mean(audio ** 2)))
             picco = float(np.max(np.abs(audio))) if len(audio) else 0.0
-            avanzamento("Ti faccio riascoltare…", None)
+            avanzamento(_t("Ti faccio riascoltare…"), None)
             out.play(np.clip(audio * (0.25 / max(picco, 1e-3)), -1, 1), samplerate=48000)
             if livello < 0.003:
                 return "basso"
@@ -645,18 +651,18 @@ class PaginaAudio(Pagina):
     def _fine_prova(self, ok: bool, esito: str):
         self.prova.setEnabled(self.microfono.count() > 0 and self.cuffie.count() > 0)
         if not ok:
-            self.stato.setText(f"Prova non riuscita: {esito}")
+            self.stato.setText(_t('Prova non riuscita: {esito}', esito=esito))
             self.stato.setStyleSheet(f"color: {AMBRA};")
         elif esito == "basso":
-            self.stato.setText("Ti sento appena: controlla che sia il microfono giusto e non sia in muto "
-                               "(tasto sul cavo o sulla cuffia).")
+            self.stato.setText(_t("Ti sento appena: controlla che sia il microfono giusto e non sia in muto "
+                               "(tasto sul cavo o sulla cuffia)."))
             self.stato.setStyleSheet(f"color: {AMBRA};")
         elif esito == "saturo":
-            self.stato.setText("Il microfono satura: abbassane il volume in Impostazioni audio di Windows "
-                               "(proprietà del microfono, livelli ~70%).")
+            self.stato.setText(_t("Il microfono satura: abbassane il volume in Impostazioni audio di Windows "
+                               "(proprietà del microfono, livelli ~70%)."))
             self.stato.setStyleSheet(f"color: {AMBRA};")
         else:
-            self.stato.setText("Microfono a posto. Ti sei sentito in cuffia? Se no, scegli altre cuffie e riprova.")
+            self.stato.setText(_t("Microfono a posto. Ti sei sentito in cuffia? Se no, scegli altre cuffie e riprova."))
             self.stato.setStyleSheet(f"color: {VERDE};")
 
 
@@ -664,7 +670,7 @@ class PaginaAudio(Pagina):
 
 class PaginaOllama(Pagina):
     def __init__(self):
-        super().__init__("4. Traduzione", "La traduzione la fa Ollama, sul tuo PC: deve essere acceso e avere il modello.")
+        super().__init__("4. Traduzione", _t("La traduzione la fa Ollama, sul tuo PC: deve essere acceso e avere il modello."))
         self.stato = _nota()
         self.azione = QPushButton()
         self.azione.clicked.connect(self._azione)
@@ -676,8 +682,8 @@ class PaginaOllama(Pagina):
         self.corpo.addWidget(self.azione, 0, Qt.AlignmentFlag.AlignLeft)
         self.corpo.addWidget(self.barra)
         self.corpo.addWidget(self.dettaglio)
-        self.corpo.addWidget(_nota("Ollama parte da solo all'accensione del PC (icona vicino all'orologio). "
-                                   "Se lo chiudi, Call Bridge non può tradurre."))
+        self.corpo.addWidget(_nota(_t("Ollama parte da solo all'accensione del PC (icona vicino all'orologio). "
+                                   "Se lo chiudi, Call Bridge non può tradurre.")))
         self.corpo.addStretch(1)
         self._stato = ""
 
@@ -688,9 +694,9 @@ class PaginaOllama(Pagina):
         g = self.guida
         self._stato, _ = stato_ollama(g.imp.indirizzo_ollama, g.motori.modello_ollama)
         testi = {
-            "assente": ("✗ Ollama non è installato.", "Installa Ollama"),
-            "spento": ("✗ Ollama è installato ma spento.", "Avvia Ollama"),
-            "senza_modello": (f"✗ Ollama è acceso ma manca il modello {g.motori.modello_ollama}.",
+            "assente": (_t("✗ Ollama non è installato."), _t("Installa Ollama")),
+            "spento": (_t("✗ Ollama è installato ma spento."), _t("Avvia Ollama")),
+            "senza_modello": (_t('✗ Ollama è acceso ma manca il modello {modello_ollama}.', modello_ollama=g.motori.modello_ollama),
                               f"Scarica {g.motori.modello_ollama}"),
             "pronto": (f"✓ Ollama è acceso e ha {g.motori.modello_ollama}.", ""),
         }
@@ -734,17 +740,16 @@ class PaginaOllama(Pagina):
         g = self.guida
         stato, _ = stato_ollama(g.imp.indirizzo_ollama, g.motori.modello_ollama, timeout=1.0)
         if stato not in ("assente", "spento"):
-            self.dettaglio.setText("Ollama acceso.")
+            self.dettaglio.setText(_t("Ollama acceso."))
             self.azione.setEnabled(True)
             self.aggiorna()
             return
         if adesso >= fino_a:
-            self.dettaglio.setText(f"Ollama non si è acceso entro {ATTESA_OLLAMA_S} secondi. Premi di nuovo «Avvia "
-                                   "Ollama»; se non basta, riavvia il PC e riapri questa configurazione.")
+            self.dettaglio.setText(_t('Ollama non si è acceso entro {ATTESA_OLLAMA_S} secondi. Premi di nuovo «Avvia Ollama»; se non basta, riavvia il PC e riapri questa configurazione.', ATTESA_OLLAMA_S=ATTESA_OLLAMA_S))
             self.azione.setEnabled(True)
             self.aggiorna()
             return
-        self.dettaglio.setText(f"Avvio Ollama… (aspetto al massimo altri {int(fino_a - adesso) + 1} s)")
+        self.dettaglio.setText(_t('Avvio Ollama… (aspetto al massimo altri {valore} s)', valore=int(fino_a - adesso) + 1))
         QTimer.singleShot(1000, lambda: self._aspetta_ollama(fino_a))
 
     def _fine(self, ok: bool, messaggio: str):
@@ -755,11 +760,10 @@ class PaginaOllama(Pagina):
                 self.azione.setEnabled(False)
                 self._aspetta_ollama()
             else:
-                self.dettaglio.setText(f"Installazione di Ollama non riuscita: {messaggio} Premi di nuovo "
-                                       "«Installa Ollama» per riprovare.")
+                self.dettaglio.setText(_t('Installazione di Ollama non riuscita: {messaggio} Premi di nuovo «Installa Ollama» per riprovare.', messaggio=messaggio))
                 self.aggiorna()
             return
-        self.dettaglio.setText("Modello scaricato." if ok else f"Scaricamento non riuscito: {messaggio}")
+        self.dettaglio.setText(_t("Modello scaricato.") if ok else _t('Scaricamento non riuscito: {messaggio}', messaggio=messaggio))
         self.aggiorna()
 
 
@@ -767,16 +771,16 @@ class PaginaOllama(Pagina):
 
 class PaginaModelli(Pagina):
     def __init__(self):
-        super().__init__("5. Lingue, voci e riconoscimento",
-                         "Scegli le due lingue della call. Scarico le voci Piper per quelle lingue (più italiano e "
-                         "inglese) e il modello Whisper. Ogni file viene registrato con la sua impronta SHA-256.")
+        super().__init__(_t("5. Lingue, voci e riconoscimento"),
+                         _t("Scegli le due lingue della call. Scarico le voci Piper per quelle lingue (più italiano e "
+                         "inglese) e il modello Whisper. Ogni file viene registrato con la sua impronta SHA-256."))
         self.mia_lingua, self.lingua_loro = QComboBox(), QComboBox()
         for tendina in (self.mia_lingua, self.lingua_loro):
             for codice, nome in elenco_con_livello().items():   # «… (sperimentale)» sotto soglia o non misurate
                 tendina.addItem(nome, codice)
             tendina.setMaxVisibleItems(16)
         riga = QHBoxLayout()
-        for etichetta, tendina in (("Io parlo", self.mia_lingua), ("Loro parlano", self.lingua_loro)):
+        for etichetta, tendina in ((_t("Io parlo"), self.mia_lingua), (_t("Loro parlano"), self.lingua_loro)):
             riga.addWidget(QLabel(etichetta))
             riga.addWidget(tendina, 1)
             riga.addSpacing(12)
@@ -787,7 +791,7 @@ class PaginaModelli(Pagina):
         self.barra = QProgressBar()
         self.barra.hide()
         self.esito = _nota()
-        self.scarica = QPushButton("Scarica")
+        self.scarica = QPushButton(_t("Scarica"))
         self.scarica.clicked.connect(self._scarica)
         self.lavoro = Lavoro(self.stato, self.barra, self._fine)
         self.corpo.addWidget(self.scarica, 0, Qt.AlignmentFlag.AlignLeft)
@@ -821,7 +825,7 @@ class PaginaModelli(Pagina):
         from vb.lingue import descrivi_coppia
         g = self.guida
         uguali = g.imp.mia_lingua == g.imp.lingua_interlocutore
-        self.livello.setText("Le due lingue coincidono: non c'è niente da tradurre." if uguali else
+        self.livello.setText(_t("Le due lingue coincidono: non c'è niente da tradurre.") if uguali else
                              descrivi_coppia(g.imp.mia_lingua, g.imp.lingua_interlocutore))
         self.livello.setStyleSheet(f"color: {AMBRA if uguali else TESTO};")
 
@@ -840,9 +844,8 @@ class PaginaModelli(Pagina):
         from vb.integrita_modelli import cartella_modelli
         whisper_ok = (cartella_modelli() / f"whisper-{g.motori.modello_whisper}" / "model.bin").exists()
         self.fatto = voci_ok and whisper_ok
-        self.esito.setText("✓ Voci e Whisper già presenti." if self.fatto else
-                           f"Da scaricare: {'voci Piper, ' if not voci_ok else ''}"
-                           f"{'Whisper ' + g.motori.modello_whisper if not whisper_ok else ''}".rstrip(", "))
+        self.esito.setText(_t("✓ Voci e Whisper già presenti.") if self.fatto else
+                           _t('Da scaricare: {valore}{valore2}', valore=_t('voci Piper') + ', ' if not voci_ok else '', valore2='Whisper ' + g.motori.modello_whisper if not whisper_ok else '').rstrip(", "))
         self.scarica.setVisible(not self.fatto)
         self.completeChanged.emit()
         if not self.fatto and scarica_da_solo:
@@ -864,18 +867,18 @@ class PaginaModelli(Pagina):
             cartella.mkdir(parents=True, exist_ok=True)
             percorsi = {}
             for lingua, voce in da_avere.items():
-                avanzamento(f"Voce {voce}: mi collego…")
+                avanzamento(_t('Voce {voce}: mi collego…', voce=voce))
                 # Con avanzamento in MB, tempo massimo sulla connessione ferma e ripresa (prima: urlopen senza
                 # tempo massimo, fermo 15 minuti nella prova della 1.7.3).
                 onnx = scarica_voce_piper(voce, cartella, avanzamento)
                 problemi = verifica_file_singoli([onnx, onnx.with_name(onnx.name + ".json")], cartella)
                 if problemi:
-                    raise RuntimeError(f"{voce} non corrisponde alle impronte registrate ({cartella / MANIFEST})")
+                    raise RuntimeError(_t('{voce} non corrisponde alle impronte registrate ({valore})', voce=voce, valore=cartella / MANIFEST))
                 percorsi[lingua] = str(onnx)
             altre = {**g.imp.voci_piper, **{k: v for k, v in percorsi.items() if k not in ("en", "it")}}
             g.imp = replace(g.imp, voce_piper_en=percorsi.get("en", g.imp.voce_piper_en),
                             voce_piper_it=percorsi.get("it", g.imp.voce_piper_it), voci_piper=altre)
-            avanzamento(f"Whisper {nome_whisper}: mi collego…")
+            avanzamento(_t('Whisper {nome_whisper}: mi collego…', nome_whisper=nome_whisper))
             # Stesso scaricatore delle voci: velocità sugli ultimi 5 s, riapertura delle connessioni lente.
             assicura_whisper(nome_whisper, avanzamento=avanzamento)
             return ""
@@ -888,8 +891,8 @@ class PaginaModelli(Pagina):
         self.scarica.setEnabled(True)
         self.fatto = ok
         self.stato.setText("")
-        self.esito.setText("✓ Voci e Whisper pronti." if ok else
-                           f"Scaricamento non riuscito. {messaggio} Poi premi Scarica.")
+        self.esito.setText(_t("✓ Voci e Whisper pronti.") if ok else
+                           _t('Scaricamento non riuscito. {messaggio} Poi premi Scarica.', messaggio=messaggio))
         self.esito.setStyleSheet(f"color: {VERDE if ok else AMBRA};")
         self.scarica.setVisible(not ok)
         self.completeChanged.emit()
@@ -899,9 +902,9 @@ class PaginaModelli(Pagina):
 
 class PaginaVideochiamata(Pagina):
     def __init__(self):
-        super().__init__("6. Zoom, Teams, Meet", "Nell'app della videochiamata scegli questi dispositivi. "
-                                                  "Si fa una volta sola.")
-        self.interprete = Casella("Voglio sentire l'interlocutore in italiano in cuffia (modalità interprete)")
+        super().__init__(_t("6. Zoom, Teams, Meet"), _t("Nell'app della videochiamata scegli questi dispositivi. "
+                                                  "Si fa una volta sola."))
+        self.interprete = Casella(_t("Voglio sentire l'interlocutore nella mia lingua in cuffia (modalità interprete)"))
         self.interprete.toggled.connect(self._mostra)
         self.perche_spenta = _nota("", AMBRA)
         self.vai_ai_cavi = QPushButton("< Torna ai cavi (passo 2)")
@@ -934,14 +937,14 @@ class PaginaVideochiamata(Pagina):
             self.schede.addTab(pagina, app)
         # Una casella spenta senza spiegazione sembra rotta: si dice perché e come accenderla.
         manca = g.proposta.manca_secondo_cavo
-        self.perche_spenta.setText("La casella è spenta perché manca il secondo cavo (Hi-Fi Cable). Per accenderla: "
+        self.perche_spenta.setText(_t("La casella è spenta perché manca il secondo cavo (Hi-Fi Cable). Per accenderla: "
                                    "torna al passo 2, premi «Installa Hi-Fi Cable» (e riavvia se lo chiede), poi "
-                                   "torna qui. Senza, Call Bridge funziona lo stesso: traduce solo la tua voce."
+                                   "torna qui. Senza, Call Bridge funziona lo stesso: traduce solo la tua voce.")
                                    if manca else "")
         self.perche_spenta.setVisible(manca)
         self.vai_ai_cavi.setVisible(manca)
-        self.avviso.setText("Il primo cavo (VB-Cable) non si vede ancora: i nomi qui sotto compariranno nell'app "
-                            "dopo averlo installato al passo 2 (e dopo il riavvio, se richiesto)."
+        self.avviso.setText(_t("Il primo cavo (VB-Cable) non si vede ancora: i nomi qui sotto compariranno nell'app "
+                            "dopo averlo installato al passo 2 (e dopo il riavvio, se richiesto).")
                             if g.proposta.manca_primo_cavo else "")
         self.avviso.setVisible(g.proposta.manca_primo_cavo)
 
@@ -965,17 +968,17 @@ def tasto_leggibile(tasti: str) -> str:
 
 class PaginaFine(Pagina):
     def __init__(self):
-        super().__init__("7. Riepilogo", "Salvo le impostazioni. Call Bridge resta in «solo locale»: niente esce dal PC.")
+        super().__init__("7. Riepilogo", _t("Salvo le impostazioni. Call Bridge resta in «solo locale»: niente esce dal PC."))
         self.mancanze = _nota("", AMBRA)
         self.corpo.addWidget(self.mancanze)
         self.riepilogo = _nota("", TESTO)
-        self.avvia = Casella("Avvia Call Bridge adesso", True)
+        self.avvia = Casella(_t("Avvia Call Bridge adesso"), True)
         self.corpo.addWidget(self.riepilogo)
         self.corpo.addWidget(self.avvia)
         self.corpo.addWidget(_nota(
-            "Voce clonata ElevenLabs o traduzione con Claude: si attivano dopo, in ⚙ Impostazioni, togliendo "
+            _t("Voce clonata ElevenLabs o traduzione con Claude: si attivano dopo, in ⚙ Impostazioni, togliendo "
             "«Solo locale» nella scheda Privacy (poi Salva e riapri). Con «Solo locale» acceso l'elenco delle voci "
-            "ElevenLabs resta vuoto apposta: Call Bridge non contatta nessun servizio esterno."))
+            "ElevenLabs resta vuoto apposta: Call Bridge non contatta nessun servizio esterno.")))
         self.rilancia = _nota("")
         self.corpo.addWidget(self.rilancia)
         self.corpo.addStretch(1)
@@ -986,37 +989,38 @@ class PaginaFine(Pagina):
         # Dalla prova della 1.9.0: il testo diceva sempre «resta in solo locale» anche con «Solo locale: no»
         # sotto, e «Ctrl+Spazio» anche con un altro tasto salvato.
         self.descrizione.setText(
-            "Salvo le impostazioni. Call Bridge resta in «solo locale»: niente esce dal PC." if nuove.solo_locale else
-            "Salvo le impostazioni. «Solo locale» è spento (scelta tua, in ⚙ › Privacy): i servizi cloud che hai "
-            "scelto ricevono il testo delle frasi. La configurazione non lo cambia.")
-        self.rilancia.setText("Puoi rilanciare questa configurazione quando vuoi dal menu Start: «Configura Call "
-                              f"Bridge». Tasto per parlare: {tasto_leggibile(nuove.tasto_parla)}.")
+            _t("Salvo le impostazioni. Call Bridge resta in «solo locale»: niente esce dal PC.") if nuove.solo_locale else
+            _t("Salvo le impostazioni. «Solo locale» è spento (scelta tua, in ⚙ › Privacy): i servizi cloud che hai "
+            "scelto ricevono il testo delle frasi. La configurazione non lo cambia."))
+        self.rilancia.setText(_t('Puoi rilanciare questa configurazione quando vuoi dal menu Start: «Configura Call Bridge». Tasto per parlare: {tasto_leggibile}.', tasto_leggibile=tasto_leggibile(nuove.tasto_parla)))
         audio = g.pagine[2]
         nessun_microfono = audio.microfono.count() == 0
-        righe = [f"Microfono: {'nessuno trovato' if nessun_microfono else (nuove.microfono or 'predefinito')}",
-                 f"Cuffie: {nuove.uscita_cuffie or 'predefinite'}",
-                 f"Microfono virtuale (verso la call): {nuove.microfono_virtuale}",
-                 f"Modalità interprete: {'sì, la call arriva da ' + nuove.cattura_loro if nuove.modalita_interprete else 'no'}",
-                 f"Whisper: {nuove.modello_whisper} su {'scheda video' if nuove.whisper_su_gpu else 'processore'}",
-                 f"Traduzione: Ollama {nuove.modello_ollama}",
-                 f"Solo locale: {'sì' if nuove.solo_locale else 'no'}"]
+        righe = [_t("Microfono: nessuno trovato") if nessun_microfono else
+                 _t("Microfono: {nome}", nome=nuove.microfono or _t("predefinito")),
+                 _t("Cuffie: {nome}", nome=nuove.uscita_cuffie or _t("predefinite")),
+                 _t('Microfono virtuale (verso la call): {microfono_virtuale}', microfono_virtuale=nuove.microfono_virtuale),
+                 _t('Modalità interprete: {valore}', valore=_t('sì, la call arriva da {cavo}', cavo=nuove.cattura_loro) if nuove.modalita_interprete else _t('no')),
+                 _t("Whisper: {modello} su scheda video", modello=nuove.modello_whisper) if nuove.whisper_su_gpu else
+                 _t("Whisper: {modello} su processore", modello=nuove.modello_whisper),
+                 _t('Traduzione: Ollama {modello_ollama}', modello_ollama=nuove.modello_ollama),
+                 _t('Solo locale: {valore}', valore=_t('sì') if nuove.solo_locale else _t('no'))]
         self.riepilogo.setText("\n".join(righe))
         # Prima di dire «Fatto» si dice cosa manca, e dove sistemarlo.
         manca = []
         if g.proposta.manca_primo_cavo:
-            manca.append("il primo cavo (VB-Cable): passo 2, o riavvia il PC se l'hai appena installato")
+            manca.append(_t("il primo cavo (VB-Cable): passo 2, o riavvia il PC se l'hai appena installato"))
         if nessun_microfono:
-            manca.append("un microfono: collega le cuffie con microfono, poi passo 3")
+            manca.append(_t("un microfono: collega le cuffie con microfono, poi passo 3"))
         if g.pagine[3].lavoro.in_corso or g.pagine[3]._stato not in ("pronto", ""):
-            manca.append("il modello di traduzione di Ollama: passo 4")
+            manca.append(_t("il modello di traduzione di Ollama: passo 4"))
         if not g.pagine[4].fatto:
-            manca.append("le voci e Whisper (riconoscimento vocale): passo 5, premi Scarica")
+            manca.append(_t("le voci e Whisper (riconoscimento vocale): passo 5, premi Scarica"))
         if manca:
-            self.titolo_passo.setText("7. Quasi fatto: manca qualcosa")
-            self.mancanze.setText("Prima di usare Call Bridge manca:\n• " + "\n• ".join(manca) +
-                                  "\nPuoi salvare adesso e finire dopo: rilancia «Configura Call Bridge» dal menu Start.")
+            self.titolo_passo.setText(_t("7. Quasi fatto: manca qualcosa"))
+            self.mancanze.setText(_t("Prima di usare Call Bridge manca:\n• ") + "\n• ".join(manca) +
+                                  _t("\nPuoi salvare adesso e finire dopo: rilancia «Configura Call Bridge» dal menu Start."))
         else:
-            self.titolo_passo.setText("7. Fatto: tutto pronto")
+            self.titolo_passo.setText(_t("7. Fatto: tutto pronto"))
             self.mancanze.setText("")
         self.mancanze.setVisible(bool(manca))
 
@@ -1026,7 +1030,7 @@ class ConfigurazioneGuidata(QWizard):
 
     def __init__(self, pc=None, dispositivi=None):
         super().__init__()
-        self.setWindowTitle("Configura Call Bridge")
+        self.setWindowTitle(_t("Configura Call Bridge"))
         # ClassicStyle: niente intestazione bianca né freccia Aero; colori espliciti per tutta la finestra e per i
         # pulsanti disattivati (prima testo scuro su fondo scuro).
         self.setWizardStyle(QWizard.WizardStyle.ClassicStyle)
@@ -1042,10 +1046,10 @@ class ConfigurazioneGuidata(QWizard):
             QCheckBox:disabled {{ color: {GRIGIO}; }}
         """)
         self.setMinimumSize(720, 520)
-        self.setButtonText(QWizard.WizardButton.NextButton, "Avanti >")
-        self.setButtonText(QWizard.WizardButton.BackButton, "< Indietro")
-        self.setButtonText(QWizard.WizardButton.FinishButton, "Salva")
-        self.setButtonText(QWizard.WizardButton.CancelButton, "Annulla")
+        self.setButtonText(QWizard.WizardButton.NextButton, _t("Avanti") + " >")
+        self.setButtonText(QWizard.WizardButton.BackButton, "< " + _t("Indietro"))
+        self.setButtonText(QWizard.WizardButton.FinishButton, _t("Salva"))
+        self.setButtonText(QWizard.WizardButton.CancelButton, _t("Annulla"))
         self.imp = imp_mod.carica()
         self.pc = pc or rileva_pc()
         self.motori = scegli_motori(self.pc)
@@ -1095,7 +1099,7 @@ class ConfigurazioneGuidata(QWizard):
 
     def impostazioni_finali(self):
         nuove = impostazioni_proposte(self.imp, self.proposta, self.motori)
-        return replace(nuove, modalita_interprete=self.interprete)
+        return replace(nuove, modalita_interprete=self.interprete, lingua_interfaccia=lingua_interfaccia_scelta())
 
     def accept(self):
         nuove = self.impostazioni_finali()
@@ -1105,9 +1109,30 @@ class ConfigurazioneGuidata(QWizard):
             principale = CARTELLA / "voice_bridge.py"
             pythonw = Path(sys.executable).with_name("pythonw.exe")
             eseguibile = str(pythonw if pythonw.is_file() else sys.executable)
-            subprocess.Popen([eseguibile, str(principale)], cwd=str(CARTELLA),
+            ambiente = {k: v for k, v in os.environ.items() if k != interfaccia.VARIABILE}
+            subprocess.Popen([eseguibile, str(principale)], cwd=str(CARTELLA), env=ambiente,
                              creationflags=getattr(subprocess, "DETACHED_PROCESS", 0))
         super().accept()
+
+
+def lingua_interfaccia_scelta() -> str:
+    """La lingua dell'interfaccia scelta in questa configurazione ("" = quella di Windows)."""
+    forzata = os.environ.get(interfaccia.VARIABILE)
+    if forzata is not None:
+        return "" if forzata == interfaccia.COME_WINDOWS else forzata
+    return imp_mod.carica().lingua_interfaccia
+
+
+def riapri_in_lingua(codice: str) -> None:
+    """Riapre la configurazione nella lingua scelta: i testi sono già scritti, si rifanno solo ripartendo."""
+    if codice == lingua_interfaccia_scelta():
+        return
+    ambiente = dict(os.environ, **{interfaccia.VARIABILE: codice or interfaccia.COME_WINDOWS})
+    subprocess.Popen([sys.executable, str(Path(__file__).resolve()), *sys.argv[1:]], env=ambiente,
+                     creationflags=getattr(subprocess, "DETACHED_PROCESS", 0))
+    app = QApplication.instance()
+    if app is not None:
+        app.quit()
 
 
 CHIAVE_RUNONCE = r"Software\Microsoft\Windows\CurrentVersion\RunOnce"
@@ -1136,8 +1161,9 @@ def main() -> int:
     imp_mod.cartella_dati()          # dati di prima (cartella «VoiceBridge») sotto il nome nuovo
     migrazione_nome.migra_tutto()    # e le chiavi nel Credential Manager
     app = QApplication.instance() or QApplication(sys.argv)
-    from vb.tema import applica_icona
+    from vb.tema import applica_direzione, applica_icona
     applica_icona(app)
+    applica_direzione(app)
     guida = ConfigurazioneGuidata()
     if "--dopo-riavvio" in sys.argv:
         guida.setStartId(1)   # si riparte dai cavi: si vede il ✓ e si prosegue

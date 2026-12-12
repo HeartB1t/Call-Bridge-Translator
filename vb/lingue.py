@@ -15,6 +15,7 @@ Livelli, dal più completo:
 from __future__ import annotations
 
 from dataclasses import dataclass
+from .interfaccia import t as _t
 
 # codice Whisper: (nome italiano, nome inglese per le istruzioni al traduttore)
 _NOMI: dict[str, tuple[str, str]] = {
@@ -76,7 +77,8 @@ class Livello:
 
 
 def nome(codice: str) -> str:
-    return _NOMI.get(codice, (codice, codice))[0]
+    """Il nome della lingua nella lingua dell'interfaccia (le chiavi sono i nomi italiani di _NOMI)."""
+    return _t(_NOMI[codice][0]) if codice in _NOMI else codice
 
 
 def nome_inglese(codice: str) -> str:
@@ -100,7 +102,7 @@ def sperimentale(codice: str) -> bool:
 
 def nome_in_elenco(codice: str) -> str:
     """Il nome come compare negli elenchi delle lingue: «Portoghese (sperimentale)»."""
-    return nome(codice) + (" (sperimentale)" if sperimentale(codice) else "")
+    return nome(codice) + (_t(" (sperimentale)") if sperimentale(codice) else "")
 
 
 def elenco_con_livello() -> dict[str, str]:
@@ -109,11 +111,11 @@ def elenco_con_livello() -> dict[str, str]:
 
 def livello(codice: str) -> Livello:
     voce, cifre = ha_voce_locale(codice), codice in LINGUE_CIFRE
-    mancano = tuple(m for m, c in (("voce locale", voce), ("controllo cifre e date", cifre)) if not c)
+    mancano = tuple(m for m, c in ((_t("voce locale"), voce), (_t("controllo cifre e date"), cifre)) if not c)
     if voce and cifre:
         return Livello("completo", "completo", mancano)
     if voce:
-        return Livello("voce", "voce locale", mancano)
+        return Livello("voce", _t("voce locale"), mancano)
     return Livello("sottotitoli", "sottotitoli e traduzione", mancano)
 
 
@@ -125,15 +127,13 @@ def descrivi_coppia(mia: str, loro: str) -> str:
     """Cosa funziona davvero con questa coppia, detto senza far passare una lingua per equivalente."""
     righe = []
     if not ha_voce_locale(loro):
-        righe.append(f"Verso la call: nessuna voce locale per {nome(loro)}; si usa la voce di Windows "
-                     "(se ne ha una per quella lingua) o ElevenLabs se l'hai scelto. I sottotitoli funzionano.")
+        righe.append(_t("Verso la call: nessuna voce locale per {nome}; si usa la voce di Windows (se ne ha una per quella lingua) o ElevenLabs se l'hai scelto. I sottotitoli funzionano.", nome=nome(loro)))
     if not ha_voce_locale(mia):
-        righe.append(f"Interprete in cuffia: nessuna voce locale per {nome(mia)}.")
+        righe.append(_t('Interprete in cuffia: nessuna voce locale per {nome}.', nome=nome(mia)))
     if not cifre_verificabili(mia, loro):
-        righe.append("Controllo di cifre e date spento per questa coppia: sa leggere i numeri solo in "
-                     + ", ".join(nome(c) for c in PRIME) + ".")
+        righe.append(_t("Controllo di cifre e date spento per questa coppia: sa leggere i numeri solo in {lingue}.",
+                        lingue=", ".join(nome(c) for c in PRIME)))
     non_misurate = [nome(c) for c in (mia, loro) if sperimentale(c)]
     if non_misurate:
-        righe.append(f"Sperimentale: {', '.join(non_misurate)}. La traduzione non è stata misurata o non ha "
-                     "raggiunto 9 frasi giuste su 10: controlla le frasi, soprattutto giorni, cifre e date.")
-    return "\n".join(righe) if righe else "Livello completo: voce locale e controllo di cifre e date."
+        righe.append(_t('Sperimentale: {join}. La traduzione non è stata misurata o non ha raggiunto 9 frasi giuste su 10: controlla le frasi, soprattutto giorni, cifre e date.', join=', '.join(non_misurate)))
+    return "\n".join(righe) if righe else _t("Livello completo: voce locale e controllo di cifre e date.")

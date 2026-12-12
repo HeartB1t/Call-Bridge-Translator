@@ -22,6 +22,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
+from .interfaccia import t as _t
 
 HOST_AMMESSI = ("huggingface.co", "hf.co")
 URL_VOCE_PIPER = ("https://huggingface.co/rhasspy/piper-voices/resolve/main/{famiglia}/{codice}/{nome}/{qualita}/"
@@ -221,7 +222,9 @@ IMPRONTE_VOCI: dict[str, str] = {
 
 
 class ErroreScaricamento(RuntimeError):
-    pass
+    def __init__(self, messaggio: str, non_ammesso: bool = False):
+        super().__init__(messaggio)
+        self.non_ammesso = non_ammesso   # indirizzo vietato: inutile riprovare (il messaggio è tradotto)
 
 
 def voce_piper_per(lingua: str) -> str | None:
@@ -250,7 +253,8 @@ class _Rinvii(urllib.request.HTTPRedirectHandler):
         if self.prime_intestazioni is None:
             self.prime_intestazioni = headers
         if not _host_ammesso(newurl):
-            raise ErroreScaricamento(f"rinvio verso un indirizzo non ammesso: {urllib.parse.urlsplit(newurl).hostname}")
+            raise ErroreScaricamento(_t('rinvio verso un indirizzo non ammesso: {hostname}', hostname=urllib.parse.urlsplit(newurl).hostname),
+                                     non_ammesso=True)
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
@@ -293,7 +297,7 @@ def scarica_file(url: str, destinazione: Path, etichetta: str, avanzamento=None,
     volte: spesso la nuova connessione finisce su un altro server del CDN e chiude il file in pochi secondi
     (misure sul PC: 3,5 s dopo la riapertura). Dopo l'ultima riapertura si continua com'è, senza fermarsi."""
     if not _host_ammesso(url):
-        raise ErroreScaricamento(f"indirizzo non ammesso: {url}")
+        raise ErroreScaricamento(_t('indirizzo non ammesso: {url}', url=url), non_ammesso=True)
     destinazione = Path(destinazione)
     parziale = destinazione.with_name(destinazione.name + ".parziale")
     totale = None
@@ -346,18 +350,17 @@ def scarica_file(url: str, destinazione: Path, etichetta: str, avanzamento=None,
                             avanzamento(testo_avanzamento(etichetta, fatto, totale, velocita),
                                         fatto / totale if totale else None)
             if totale and parziale.stat().st_size != totale:
-                raise ErroreScaricamento(f"file incompleto ({parziale.stat().st_size} di {totale} byte)")
+                raise ErroreScaricamento(_t('file incompleto ({st_size} di {totale} byte)', st_size=parziale.stat().st_size, totale=totale))
             riuscito = True
             break
         except _Lenta as e:
             lente += 1
             tentativo -= 1  # una riapertura per lentezza non consuma i tentativi per gli errori
             if avanzamento:
-                avanzamento(f"{etichetta}: connessione lenta ({float(e.args[0]) / 1e3:.0f} kB/s), ne apro un'altra e "
-                            "riprendo da dove ero arrivato…", None)
+                avanzamento(_t("{etichetta}: connessione lenta ({valore:.0f} kB/s), ne apro un'altra e riprendo da dove ero arrivato…", etichetta=etichetta, valore=float(e.args[0]) / 1e3), None)
             continue
         except (OSError, urllib.error.URLError, ErroreScaricamento) as e:  # TimeoutError è un OSError
-            if isinstance(e, ErroreScaricamento) and "non ammesso" in str(e):
+            if isinstance(e, ErroreScaricamento) and e.non_ammesso:
                 raise
             ultimo_errore = e
             if isinstance(e, urllib.error.HTTPError) and e.code == 416:  # Range oltre la fine: si ricomincia
@@ -365,19 +368,17 @@ def scarica_file(url: str, destinazione: Path, etichetta: str, avanzamento=None,
             if tentativo == tentativi:
                 break
             if avanzamento:
-                avanzamento(f"{etichetta}: la connessione si è fermata, riprendo da dove ero arrivato "
-                            f"(tentativo {tentativo + 1} di {tentativi})…", None)
+                avanzamento(_t('{etichetta}: la connessione si è fermata, riprendo da dove ero arrivato (tentativo {valore} di {tentativi})…', etichetta=etichetta, valore=tentativo + 1, tentativi=tentativi), None)
             time.sleep(min(2 * tentativo, 6))
     if not riuscito:
         raise ErroreScaricamento(
-            f"{etichetta}: scaricamento non riuscito dopo {tentativi} tentativi. La rete sembra molto lenta o "
-            f"interrotta: riprova più tardi, riprenderà da dove si era fermato. ({type(ultimo_errore).__name__})")
+            _t('{etichetta}: scaricamento non riuscito dopo {tentativi} tentativi. La rete sembra molto lenta o interrotta: riprova più tardi, riprenderà da dove si era fermato. ({name__})', etichetta=etichetta, tentativi=tentativi, name__=type(ultimo_errore).__name__))
     if attesa or dichiarata:
         trovata = impronta(parziale)
         if trovata != (attesa or dichiarata):
             parziale.unlink(missing_ok=True)
-            chi = "registrata in Call Bridge" if attesa else "dichiarata dal sito"
-            raise ErroreScaricamento(f"{etichetta}: l'impronta SHA-256 non è quella {chi}: file scartato.")
+            chi = _t("registrata in Call Bridge") if attesa else _t("dichiarata dal sito")
+            raise ErroreScaricamento(_t("{etichetta}: l'impronta SHA-256 non è quella {chi}: file scartato.", etichetta=etichetta, chi=chi))
     parziale.replace(destinazione)
     return destinazione
 
@@ -386,7 +387,7 @@ def scarica_voce_piper(voce: str, cartella: Path, avanzamento=None, **opzioni) -
     """Scarica <voce>.onnx e <voce>.onnx.json se mancano. Restituisce il percorso del .onnx."""
     m = _VOCE.match(voce.strip())
     if not m:
-        raise ValueError(f"nome di voce Piper non valido: {voce}")
+        raise ValueError(_t('nome di voce Piper non valido: {voce}', voce=voce))
     codice = f"{m['famiglia']}_{m['regione']}"
     campi = {"famiglia": m["famiglia"], "codice": codice, "nome": m["nome"], "qualita": m["qualita"]}
     cartella = Path(cartella)
@@ -394,7 +395,7 @@ def scarica_voce_piper(voce: str, cartella: Path, avanzamento=None, **opzioni) -
     senza = [n for n in (onnx.name, onnx.name + ".json") if n not in IMPRONTE_VOCI]
     if senza:
         # Mai registrare l'impronta al primo scaricamento: un file alterato diventerebbe «quello giusto».
-        raise ErroreScaricamento(f"voce {voce} senza impronta fissata nel programma: non la scarico")
+        raise ErroreScaricamento(_t('voce {voce} senza impronta fissata nel programma: non la scarico', voce=voce))
     for estensione, file in ((".onnx", onnx), (".onnx.json", onnx.with_name(onnx.name + ".json"))):
         attesa = IMPRONTE_VOCI.get(file.name)
         if file.exists() and file.stat().st_size > 0:
@@ -402,7 +403,7 @@ def scarica_voce_piper(voce: str, cartella: Path, avanzamento=None, **opzioni) -
                 continue
             file.unlink()  # per esempio un file a metà lasciato da una versione precedente: si riscarica
         scarica_file(URL_VOCE_PIPER.format(estensione=estensione, **campi), file,
-                     f"Voce {voce}" if estensione == ".onnx" else f"Impostazioni della voce {voce}",
+                     f"Voce {voce}" if estensione == ".onnx" else _t('Impostazioni della voce {voce}', voce=voce),
                      avanzamento, attesa=attesa, **opzioni)
     return onnx
 
@@ -473,7 +474,7 @@ def repo_whisper(nome: str) -> str:
         return WHISPER_FISSATI[nome][0]
     repo = nome if "/" in nome else _MODELS.get(nome, f"Systran/faster-whisper-{nome}")
     if not _REPO.match(repo):
-        raise ValueError(f"modello Whisper non valido: {nome}")
+        raise ValueError(_t('modello Whisper non valido: {nome}', nome=nome))
     return repo
 
 
@@ -488,7 +489,7 @@ def elenco_file_whisper(repo: str, timeout: float = 20.0, _apri=None) -> tuple[s
         dati = json.loads(r.read(4_000_000))
     commit = str(dati.get("sha", ""))
     if not re.fullmatch(r"[0-9a-f]{40}", commit):
-        raise ErroreScaricamento("risposta di Hugging Face senza versione del modello")
+        raise ErroreScaricamento(_t("risposta di Hugging Face senza versione del modello"))
     file = []
     for s in dati.get("siblings", []):
         nome = str(s.get("rfilename", ""))
@@ -498,7 +499,7 @@ def elenco_file_whisper(repo: str, timeout: float = 20.0, _apri=None) -> tuple[s
         sha = lfs.get("sha256") if isinstance(lfs.get("sha256"), str) and re.fullmatch(r"[0-9a-f]{64}", lfs["sha256"]) else None
         file.append((nome, int(lfs.get("size") or s.get("size") or 0), sha))
     if not any(n == "model.bin" for n, _, _ in file):
-        raise ErroreScaricamento(f"nel modello {repo} manca model.bin")
+        raise ErroreScaricamento(_t('nel modello {repo} manca model.bin', repo=repo))
     return commit, file
 
 
@@ -514,13 +515,13 @@ def scarica_whisper(nome: str, destinazione: Path, avanzamento=None, **opzioni) 
     else:
         # Modelli scelti a mano (medium, large-v3…): elenco dall'API, impronta solo per i file grandi.
         if avanzamento:
-            avanzamento(f"Whisper {nome}: chiedo a Hugging Face l'elenco dei file…", None)
+            avanzamento(_t("Whisper {nome}: chiedo a Hugging Face l'elenco dei file…", nome=nome), None)
         commit, file = elenco_file_whisper(repo)
     for nome_file, byte, sha in sorted(file, key=lambda f: f[1]):  # i piccoli prima, model.bin per ultimo
         percorso = destinazione / nome_file
         if percorso.exists() and (sha is None or impronta(percorso) == sha):
             continue
-        etichetta = f"Riconoscimento vocale (Whisper {nome})" if nome_file == "model.bin" else f"Whisper {nome}: {nome_file}"
+        etichetta = _t('Riconoscimento vocale (Whisper {nome})', nome=nome) if nome_file == "model.bin" else f"Whisper {nome}: {nome_file}"
         scarica_file(f"https://huggingface.co/{repo}/resolve/{commit}/{nome_file}", percorso, etichetta,
                      avanzamento, attesa=sha, **opzioni)
     return destinazione

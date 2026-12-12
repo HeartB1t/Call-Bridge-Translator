@@ -29,6 +29,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
+from .interfaccia import t as _t
 
 log = logging.getLogger("voicebridge.resoconti")
 
@@ -332,7 +333,7 @@ class RiassuntoreOllama:
 
     @property
     def descrizione(self) -> str:
-        return f"{self.modello} in locale (Ollama)"
+        return _t('{modello} in locale (Ollama)', modello=self.modello)
 
     def __call__(self, istruzioni: str, testo: str) -> str:
         from .traduzione_motori import KEEP_ALIVE_OLLAMA, _SenzaRinvii, _senza_ragionamento
@@ -358,7 +359,7 @@ class RiassuntoreClaude:
 
     @property
     def descrizione(self) -> str:
-        return f"Claude ({self.modello}), con i dati sensibili mascherati"
+        return _t('Claude ({modello}), con i dati sensibili mascherati', modello=self.modello)
 
     def __call__(self, istruzioni: str, testo: str) -> str:
         from .mascheramento_dati_sensibili import MascheratoreDati
@@ -481,12 +482,12 @@ class RegistroResoconti:
             return None
         call.fine = call.righe[-1].ora if call.righe else self.orologio()
         if self.riassuntore is None:
-            nota = ("Riassunto non disponibile con il motore di traduzione di adesso: "
-                    "si fa al prossimo avvio con Ollama o con Claude.")
+            nota = (_t("Riassunto non disponibile con il motore di traduzione di adesso: "
+                    "si fa al prossimo avvio con Ollama o con Claude."))
         elif riassumi_ora:
-            nota = "Riassunto in preparazione…"
+            nota = _t("Riassunto in preparazione…")
         else:
-            nota = "Riassunto non ancora fatto: si fa da solo tra poco, o al prossimo avvio di Call Bridge."
+            nota = _t("Riassunto non ancora fatto: si fa da solo tra poco, o al prossimo avvio di Call Bridge.")
         try:
             _scrivi_intero(call.percorso, call.markdown(nota=nota))
         except OSError as e:
@@ -512,8 +513,8 @@ class RegistroResoconti:
             log.warning("resoconto: riassunto non riuscito (%s)", type(e).__name__)
             try:
                 _scrivi_intero(call.percorso, call.markdown(
-                    nota="Riassunto non riuscito (motore non raggiungibile o risposta non valida): "
-                         "si riprova al prossimo avvio di Call Bridge."))
+                    nota=_t("Riassunto non riuscito (motore non raggiungibile o risposta non valida): "
+                         "si riprova al prossimo avvio di Call Bridge.")))
             except OSError:
                 pass
             return False

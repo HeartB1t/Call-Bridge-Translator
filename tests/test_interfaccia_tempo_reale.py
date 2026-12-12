@@ -1742,6 +1742,7 @@ class TestSalvataggio(ProvaFinestra):
         f.mia_lingua.scegli("fr")
         f.lingua_interlocutore.scegli("de")
         f.rileva_lingua_auto.setChecked(False)
+        f.lingua_interfaccia.scegli("de")
         f.modello_whisper.scegli("small")
         f.whisper_su_gpu.setChecked(False)
         f.motore_traduzione.scegli("claude")
@@ -1779,7 +1780,7 @@ class TestSalvataggio(ProvaFinestra):
             conferma_cifre_capite=True,
             salva_trascrizioni=True, resoconto_call=True, giorni_resoconti=90,
             nascondi_in_condivisione=False, opacita=64, dimensione_testo=21,
-            mostra_originale=False, mostra_tempi=True, barra_nascosti=["muto"])
+            mostra_originale=False, mostra_tempi=True, barra_nascosti=["muto"], lingua_interfaccia="de")
 
     def test_senza_modifiche_si_salvano_le_impostazioni_di_partenza(self):
         f = self.apri()

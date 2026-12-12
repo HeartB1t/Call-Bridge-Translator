@@ -13,6 +13,7 @@ import os
 import sys
 import time
 from pathlib import Path
+from .interfaccia import t as _t
 
 NOMI = {"vbcable": "VB-Cable", "hificable": "Hi-Fi Cable"}
 TOLLERANZA_S = 120.0
@@ -102,17 +103,17 @@ def togli(componente: str, _file_stato: Path | None = None, _avvio: float | None
     _scrivi(in_attesa(percorso, avvio) - {componente}, gia_installati(percorso), percorso, avvio)
 
 
-SESSIONE_REMOTA = ("Sei in una sessione remota (Desktop remoto o Windows Sandbox): qui Windows mostra solo «Audio "
-                   "remoto» e i cavi virtuali non si vedono, anche se installati. Si vedranno usando il PC direttamente.")
+SESSIONE_REMOTA = (_t("Sei in una sessione remota (Desktop remoto o Windows Sandbox): qui Windows mostra solo «Audio "
+                   "remoto» e i cavi virtuali non si vedono, anche se installati. Si vedranno usando il PC direttamente."))
 
 
 def messaggio_senza_cavo(_file_stato: Path | None = None, _avvio: float | None = None,
                          remota: bool | None = None) -> str:
     """Per la barra quando manca il primo cavo: si parte lo stesso con i sottotitoli. Mai rimandare al sito."""
     if sessione_remota() if remota is None else remota:
-        return "Sottotitoli attivi. La tua voce tradotta non va nella call. " + SESSIONE_REMOTA
+        return _t("Sottotitoli attivi. La tua voce tradotta non va nella call. ") + SESSIONE_REMOTA
     if "vbcable" in in_attesa(_file_stato, _avvio):
-        return ("Sottotitoli attivi. La tua voce tradotta arriverà nella call dopo il riavvio del PC: VB-Cable è "
-                "già installato, Windows lo mostra solo dopo il riavvio.")
-    return ("Sottotitoli attivi. Per mandare la tua voce tradotta nella call manca il cavo VB-Cable: riapri "
-            "«Configura Call Bridge» dal menu Start, passo 2, e premi «Installa VB-Cable».")
+        return (_t("Sottotitoli attivi. La tua voce tradotta arriverà nella call dopo il riavvio del PC: VB-Cable è "
+                "già installato, Windows lo mostra solo dopo il riavvio."))
+    return (_t("Sottotitoli attivi. Per mandare la tua voce tradotta nella call manca il cavo VB-Cable: riapri "
+            "«Configura Call Bridge» dal menu Start, passo 2, e premi «Installa VB-Cable»."))

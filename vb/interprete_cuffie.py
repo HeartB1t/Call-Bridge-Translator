@@ -29,6 +29,7 @@ from collections import deque
 from collections.abc import Callable
 
 import numpy as np
+from .interfaccia import t as _t
 
 log = logging.getLogger("voicebridge.interprete")
 
@@ -263,8 +264,7 @@ class MixerCuffie(threading.Thread):
         except Exception as e:  # noqa: BLE001
             log.exception("uscita cuffie della modalità interprete interrotta")
             if self.on_errore and not self._ferma.is_set():
-                self.on_errore(f"Modalità interprete: l'uscita in cuffia si è interrotta ({type(e).__name__}). "
-                               "Controlla le cuffie e riapri le impostazioni.")
+                self.on_errore(_t("Modalità interprete: l'uscita in cuffia si è interrotta ({name__}). Controlla le cuffie e riapri le impostazioni.", name__=type(e).__name__))
 
     def ferma(self) -> None:
         self._ferma.set()
@@ -305,9 +305,9 @@ def stesso_cavo(a: str, b: str) -> bool:
     return bool(cavo_a) and cavo_a == cavo_b
 
 
-COME_SI_FA = ("Installa Hi-Fi Cable (gratuito) da «Configura Call Bridge» (menu Start, passo 2), in Zoom/Teams "
+COME_SI_FA = (_t("Installa Hi-Fi Cable (gratuito) da «Configura Call Bridge» (menu Start, passo 2), in Zoom/Teams "
               "imposta l'altoparlante su «Hi-Fi Cable Input» e in ⚙ › Interprete scegli «Hi-Fi Cable Output» "
-              "come audio della call.")
+              "come audio della call."))
 
 
 def problemi_instradamento(cattura: str, cattura_presente: bool, microfono_virtuale: str, cuffie: str) -> list[str]:
@@ -315,19 +315,14 @@ def problemi_instradamento(cattura: str, cattura_presente: bool, microfono_virtu
     `cuffie` vuoto = uscita predefinita di sistema non ancora nota: non si giudica."""
     problemi = []
     if not cattura_presente:
-        problemi.append(f"Il secondo cavo virtuale non c'è (cercavo «{cattura or 'Hi-Fi Cable Output'}»): senza, la call "
-                        f"non arriva a Call Bridge. {COME_SI_FA}")
+        problemi.append(_t("Il secondo cavo virtuale non c'è (cercavo «{valore}»): senza, la call non arriva a Call Bridge. {COME_SI_FA}", valore=cattura or 'Hi-Fi Cable Output', COME_SI_FA=COME_SI_FA))
     elif stesso_cavo(cattura, microfono_virtuale):
-        problemi.append(f"«{cattura}» è l'altro capo del microfono virtuale: Call Bridge riascolterebbe la tua voce "
-                        f"tradotta e te la ritradurrebbe (eco). Serve un secondo cavo. {COME_SI_FA}")
+        problemi.append(_t("«{cattura}» è l'altro capo del microfono virtuale: Call Bridge riascolterebbe la tua voce tradotta e te la ritradurrebbe (eco). Serve un secondo cavo. {COME_SI_FA}", cattura=cattura, COME_SI_FA=COME_SI_FA))
     if cuffie:
         if cuffie == microfono_virtuale or stesso_cavo(cuffie, microfono_virtuale):
-            problemi.append(f"Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta "
-                            "per te finirebbe nella call. Scegli le cuffie vere.")
+            problemi.append(_t('Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta per te finirebbe nella call. Scegli le cuffie vere.', cuffie=cuffie))
         elif cattura_presente and stesso_cavo(cattura, cuffie):
-            problemi.append(f"Le cuffie non possono essere il cavo da cui si cattura la call («{cuffie}»): la voce "
-                            "tradotta rientrerebbe e verrebbe ritradotta senza fine (eco). Scegli le cuffie vere.")
+            problemi.append(_t('Le cuffie non possono essere il cavo da cui si cattura la call («{cuffie}»): la voce tradotta rientrerebbe e verrebbe ritradotta senza fine (eco). Scegli le cuffie vere.', cuffie=cuffie))
         elif cavo_virtuale(cuffie):
-            problemi.append(f"«{cuffie}» è un cavo virtuale, non delle cuffie: non sentiresti niente. "
-                            "Scegli le cuffie vere.")
+            problemi.append(_t('«{cuffie}» è un cavo virtuale, non delle cuffie: non sentiresti niente. Scegli le cuffie vere.', cuffie=cuffie))
     return problemi

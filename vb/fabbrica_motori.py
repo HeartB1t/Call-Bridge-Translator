@@ -14,6 +14,7 @@ from .mascheramento_dati_sensibili import MascheratoreDati
 from .riconoscimento_whisper import RiconoscitoreWhisper
 from .sintesi_vocale_motori import SintesiCloneLocale, SintesiElevenLabs, SintesiPiper, SintesiSistema
 from .traduzione_motori import TraduttoreClaude, TraduttoreOllama
+from .interfaccia import t as _t
 
 
 @dataclass
@@ -42,15 +43,15 @@ def assicura_voce(lingua: str, avvisi: list[str], avanzamento=None) -> str:
     try:
         cartella.mkdir(parents=True, exist_ok=True)
         if avanzamento:
-            avanzamento(f"Scarico la voce per {lingua} (una volta sola)…")
+            avanzamento(_t('Scarico la voce per {lingua} (una volta sola)…', lingua=lingua))
         with GUARDIA.consenti_download():
             onnx = scarica_voce_piper(voce, cartella)
         problemi = verifica_file_singoli([onnx, onnx.with_name(onnx.name + ".json")], cartella)
         if problemi:
-            avvisi.append(f"Voce Piper {lingua} rifiutata, file alterati: {'; '.join(problemi)}")
+            avvisi.append(_t('Voce Piper {lingua} rifiutata, file alterati: {join}', lingua=lingua, join='; '.join(problemi)))
             return ""
     except Exception as e:  # noqa: BLE001 - senza rete si resta coi sottotitoli, con un avviso chiaro
-        avvisi.append(f"Voce per {lingua} non scaricata ({type(e).__name__}): la traduzione resta nei sottotitoli")
+        avvisi.append(_t('Voce per {lingua} non scaricata ({name__}): la traduzione resta nei sottotitoli', lingua=lingua, name__=type(e).__name__))
         return ""
     salvate = imp_mod.carica()
     imp_mod.salva(replace(salvate, voci_piper={**(salvate.voci_piper or {}), lingua: str(onnx)}))
@@ -69,9 +70,9 @@ def costruisci(imp: Impostazioni, avanzamento=None, scarica_voci: bool = False) 
     if imp.motore_traduzione == "claude":
         chiave = leggi_chiave("anthropic")
         if imp.solo_locale:
-            avvisi.append("Solo locale attivo: uso Ollama invece di Claude")
+            avvisi.append(_t("Solo locale attivo: uso Ollama invece di Claude"))
         elif not chiave:
-            avvisi.append("Chiave Claude API mancante (Impostazioni › Motori): uso Ollama")
+            avvisi.append(_t("Chiave Claude API mancante (Impostazioni › Motori): uso Ollama"))
         else:
             traduttore = TraduttoreClaude(chiave, termini=glossario.per_traduttore(cloud=True))
 
@@ -90,7 +91,7 @@ def costruisci(imp: Impostazioni, avanzamento=None, scarica_voci: bool = False) 
             onnx = Path(percorso)
             problemi = verifica_file_singoli([onnx, onnx.with_name(onnx.name + ".json")], onnx.parent)
             if problemi:
-                avvisi.append(f"Voce Piper {lingua} rifiutata, file alterati: {'; '.join(problemi)}")
+                avvisi.append(_t('Voce Piper {lingua} rifiutata, file alterati: {join}', lingua=lingua, join='; '.join(problemi)))
                 voci[lingua] = ""
     piper = SintesiPiper(voci)
     riserva = SintesiSistema()
@@ -99,18 +100,18 @@ def costruisci(imp: Impostazioni, avanzamento=None, scarica_voci: bool = False) 
         sintesi, riserva = SintesiSistema(), None
     elif imp.motore_voce in ("clone_cloud", "clone_locale"):
         if not imp.consenso_clonazione:
-            avvisi.append("Clonazione della voce senza consenso: uso Piper")
+            avvisi.append(_t("Clonazione della voce senza consenso: uso Piper"))
         elif imp.motore_voce == "clone_locale":
             try:
                 sintesi = SintesiCloneLocale()
             except RuntimeError as e:
                 avvisi.append(str(e))
         elif imp.solo_locale:
-            avvisi.append("Solo locale attivo: il clone cloud è disattivato, uso Piper")
+            avvisi.append(_t("Solo locale attivo: il clone cloud è disattivato, uso Piper"))
         else:
             chiave = leggi_chiave("elevenlabs")
             if not chiave:
-                avvisi.append("Chiave ElevenLabs mancante (Impostazioni › Voce): uso Piper")
+                avvisi.append(_t("Chiave ElevenLabs mancante (Impostazioni › Voce): uso Piper"))
             else:
                 try:
                     sintesi = SintesiElevenLabs(chiave, imp.voce_elevenlabs)
@@ -121,8 +122,7 @@ def costruisci(imp: Impostazioni, avanzamento=None, scarica_voci: bool = False) 
                 except RuntimeError as e:
                     avvisi.append(str(e))
     if sintesi is piper and not piper.disponibile(imp.lingua_interlocutore):
-        avvisi.append(f"Nessuna voce Piper per {imp_mod.LINGUE.get(imp.lingua_interlocutore, imp.lingua_interlocutore)}: "
-                      "provo con la voce di Windows; se non ce l'ha, la traduzione resta nei sottotitoli")
+        avvisi.append(_t("Nessuna voce Piper per {get}: provo con la voce di Windows; se non ce l'ha, la traduzione resta nei sottotitoli", get=imp_mod.LINGUE.get(imp.lingua_interlocutore, imp.lingua_interlocutore)))
         sintesi, riserva = SintesiSistema(), None
     sintesi_loro = riserva_loro = None
     if imp.modalita_interprete:
@@ -133,8 +133,7 @@ def costruisci(imp: Impostazioni, avanzamento=None, scarica_voci: bool = False) 
         if piper_loro.disponibile(imp.mia_lingua):
             sintesi_loro, riserva_loro = piper_loro, SintesiSistema()
         else:
-            avvisi.append(f"Modalità interprete: nessuna voce locale per «{imp.mia_lingua}»: "
-                          "in cuffia uso la voce di Windows")
+            avvisi.append(_t('Modalità interprete: nessuna voce locale per «{mia_lingua}»: in cuffia uso la voce di Windows', mia_lingua=imp.mia_lingua))
             sintesi_loro = SintesiSistema()
     return Motori(riconoscitore, traduttore, sintesi, riserva, mascheratore, avvisi, sintesi_loro, riserva_loro)
 

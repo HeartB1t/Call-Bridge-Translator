@@ -1,5 +1,6 @@
 """Chiavi API nel Windows Credential Manager (via keyring): mai nel JSON, mai nei log."""
 from __future__ import annotations
+from .interfaccia import t as _t
 
 SERVIZIO = "CallBridge"
 SERVIZIO_VECCHIO = "VoiceBridge"   # prima della 1.11: vb/migrazione_nome.py le sposta; finché non riesce si leggono qui
@@ -16,7 +17,7 @@ def leggi_chiave(servizio: str) -> str | None:
 
 def imposta_chiave(servizio: str, valore: str) -> bool:
     if servizio not in SERVIZI:
-        raise ValueError(f"servizio sconosciuto: {servizio}")
+        raise ValueError(_t('servizio sconosciuto: {servizio}', servizio=servizio))
     try:
         import keyring
         # Prima si cancella sempre: su Windows keyring, salvando sopra una voce esistente, ricopia il valore
@@ -41,5 +42,5 @@ def chiave_presente(servizio: str) -> bool:
 
 def oscura(valore: str | None) -> str:
     if not valore:
-        return "non impostata"
+        return _t("non impostata")
     return valore[:4] + "…" + valore[-4:] if len(valore) > 12 else "impostata"

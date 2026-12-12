@@ -29,6 +29,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import ed25519_verifica
+from .interfaccia import t as _t
 
 log = logging.getLogger("voicebridge.aggiornamento")
 
@@ -73,26 +74,26 @@ def controlla_manifesto(grezzo: bytes, installata: str, chiave_pubblica: str = "
     Solleva AggiornamentoRifiutato per qualunque cosa non torni."""
     chiave = chiave_pubblica or CHIAVE_PUBBLICA
     if not re.fullmatch(r"[0-9a-f]{64}", chiave or ""):
-        raise AggiornamentoRifiutato("aggiornamento automatico non ancora attivo (manca la chiave di pubblicazione)")
+        raise AggiornamentoRifiutato(_t("aggiornamento automatico non ancora attivo (manca la chiave di pubblicazione)"))
     try:
         dati = json.loads(grezzo.decode("utf-8"))
         firma = bytes.fromhex(dati["firma"])
         for campo in CAMPI:
             dati[campo]   # noqa: B018 - presenza
     except (ValueError, KeyError, TypeError, UnicodeDecodeError, AttributeError) as e:
-        raise AggiornamentoRifiutato(f"file della versione nuova illeggibile ({type(e).__name__})") from None
+        raise AggiornamentoRifiutato(_t('file della versione nuova illeggibile ({name__})', name__=type(e).__name__)) from None
     if not ed25519_verifica.verifica(bytes.fromhex(chiave), testo_da_firmare(dati), firma):
-        raise AggiornamentoRifiutato("firma non valida: il file non viene da chi pubblica Call Bridge")
+        raise AggiornamentoRifiutato(_t("firma non valida: il file non viene da chi pubblica Call Bridge"))
     versione, nome, impronta, dimensione = (dati[c] for c in CAMPI)
     if not (isinstance(versione, str) and SCHEMA_VERSIONE.fullmatch(versione)):
-        raise AggiornamentoRifiutato("numero di versione non valido")
+        raise AggiornamentoRifiutato(_t("numero di versione non valido"))
     schema = SCHEMA_FILE.fullmatch(nome) if isinstance(nome, str) else None
     if not schema or schema.group(1) != versione:
-        raise AggiornamentoRifiutato("nome del setup non valido")
+        raise AggiornamentoRifiutato(_t("nome del setup non valido"))
     if not (isinstance(impronta, str) and re.fullmatch(r"[0-9a-f]{64}", impronta)):
-        raise AggiornamentoRifiutato("impronta SHA-256 non valida")
+        raise AggiornamentoRifiutato(_t("impronta SHA-256 non valida"))
     if not (isinstance(dimensione, int) and 0 < dimensione <= DIMENSIONE_MASSIMA):
-        raise AggiornamentoRifiutato("dimensione non valida")
+        raise AggiornamentoRifiutato(_t("dimensione non valida"))
     if installata and SCHEMA_VERSIONE.fullmatch(installata) and come_tupla(versione) <= come_tupla(installata):
         return None
     return Versione(versione, nome, impronta, dimensione)
@@ -116,7 +117,7 @@ def _scarica(url: str, limite: int, apri=None) -> bytes:
     with apri(urllib.request.Request(url, headers={"User-Agent": "CallBridge"}), timeout=60) as r:
         dati = r.read(limite + 1)
     if len(dati) > limite:
-        raise AggiornamentoRifiutato("file più grande del previsto")
+        raise AggiornamentoRifiutato(_t("file più grande del previsto"))
     return dati
 
 
@@ -135,8 +136,7 @@ def cerca(installata: str | None = None, apri=None) -> Versione | None:
             raise
         except OSError as e:
             # La regola del firewall «solo questo PC» (facoltativa nel setup) blocca anche questo: va detto.
-            raise AggiornamentoRifiutato(f"controllo non riuscito ({type(e).__name__}): controlla la connessione "
-                                         "o la regola del firewall «solo questo PC» scelta nel setup") from None
+            raise AggiornamentoRifiutato(_t('controllo non riuscito ({name__}): controlla la connessione o la regola del firewall «solo questo PC» scelta nel setup', name__=type(e).__name__)) from None
     return controlla_manifesto(grezzo, installata)
 
 
@@ -153,9 +153,9 @@ def scarica_e_verifica(v: Versione, apri=None, cartella: Path | None = None) -> 
         try:
             dati = _scarica(v.indirizzo, v.dimensione, apri)
         except OSError as e:
-            raise AggiornamentoRifiutato(f"scaricamento non riuscito ({type(e).__name__})") from None
+            raise AggiornamentoRifiutato(_t('scaricamento non riuscito ({name__})', name__=type(e).__name__)) from None
     if len(dati) != v.dimensione or hashlib.sha256(dati).hexdigest() != v.sha256:
-        raise AggiornamentoRifiutato("il setup scaricato non corrisponde all'impronta firmata: scartato")
+        raise AggiornamentoRifiutato(_t("il setup scaricato non corrisponde all'impronta firmata: scartato"))
     destinazione = cartella / v.file
     temporaneo = destinazione.with_suffix(".part")
     temporaneo.write_bytes(dati)
@@ -168,6 +168,6 @@ def avvia_setup(percorso: Path, v: Versione) -> None:
     """Rilegge il file (nessuno deve averlo cambiato dopo la verifica) e avvia il setup, che chiude la barra."""
     dati = percorso.read_bytes()
     if hashlib.sha256(dati).hexdigest() != v.sha256:
-        raise AggiornamentoRifiutato("il setup è cambiato dopo la verifica: non lo avvio")
+        raise AggiornamentoRifiutato(_t("il setup è cambiato dopo la verifica: non lo avvio"))
     import subprocess
     subprocess.Popen([str(percorso)], close_fds=True)

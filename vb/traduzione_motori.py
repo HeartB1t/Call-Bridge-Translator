@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+import urllib.error
 import urllib.request
 from collections.abc import Iterable, Iterator
 from typing import NamedTuple
@@ -311,7 +312,9 @@ def stesso_modello(a: str, b: str) -> bool:
 def _senza_ragionamento(modello: str, istruzioni: str) -> str:
     # "think": false basta con Ollama recente. Con versioni vecchie qwen3 "pensa" lo stesso (token buttati,
     # poi tolti da _senza_pensieri): l'interruttore /no_think nelle istruzioni lo spegne alla fonte.
-    return f"{istruzioni} /no_think" if modello.lower().startswith("qwen3") else istruzioni
+    # Solo qwen3: con qwen3.5 e gli altri l'interruttore nel testo non vale, conta il parametro "think": false.
+    nome = modello.lower().rsplit("/", 1)[-1]
+    return f"{istruzioni} /no_think" if nome == "qwen3" or nome.startswith("qwen3:") else istruzioni
 
 
 # Quanto Ollama tiene il modello in memoria dopo l'ultima richiesta. Il primo caricamento di qwen3:8b costa
@@ -330,13 +333,35 @@ def contesto_ollama(termini: str) -> int:
     return CONTESTO_OLLAMA_LUNGO if len(termini or "") > 4000 else CONTESTO_OLLAMA
 
 
+# Modelli di sola traduzione che ignorano o rifiutano il messaggio di sistema (per esempio Hy-MT di Tencent):
+# per loro le istruzioni vanno in testa al primo messaggio dell'utente. Il confronto si fa nel collaudo.
+SENZA_SISTEMA = ("hy-mt",)
+
+
+def vuole_senza_sistema(modello: str) -> bool:
+    nome = modello.lower().rsplit("/", 1)[-1]
+    return any(nome.startswith(p) for p in SENZA_SISTEMA)
+
+
+def messaggi_senza_sistema(istruzioni: str, messaggi: list[dict]) -> list[dict]:
+    """Le stesse richieste senza messaggio di sistema: le istruzioni aprono il primo messaggio dell'utente."""
+    messaggi = [dict(m) for m in messaggi]
+    for m in messaggi:
+        if m.get("role") == "user":
+            m["content"] = f"{istruzioni}\n\n{m['content']}"
+            return messaggi
+    return [{"role": "user", "content": istruzioni}, *messaggi]
+
+
 class TraduttoreOllama:
     cloud = False
 
     def __init__(self, modello: str = "qwen3:8b", indirizzo: str = "http://127.0.0.1:11434", termini: str = "",
-                 timeout: float = 30.0):
+                 timeout: float = 30.0, senza_sistema: bool | None = None):
         self.modello, self.indirizzo, self.termini, self.timeout = modello, indirizzo.rstrip("/"), termini, timeout
         self.contesto = contesto_ollama(termini if isinstance(termini, str) else ", ".join(termini))
+        # None = deciso dal nome del modello (SENZA_SISTEMA); il collaudo può forzarlo per confrontare.
+        self.senza_sistema = vuole_senza_sistema(modello) if senza_sistema is None else senza_sistema
 
     def precarica(self, timeout: float = 120.0) -> bool:
         """Fa caricare il modello a Ollama adesso, all'avvio, invece che alla prima frase.
@@ -357,23 +382,41 @@ class TraduttoreOllama:
     esempi = True  # False solo per il confronto nel collaudo (comando traduzioni --senza-esempi)
 
     def traduci_stream(self, testo: str, da: str, a: str, contesto: list[str] | None = None) -> Iterator[str]:
+        istruzioni = _senza_ragionamento(self.modello, istruzioni_interprete(da, a, self.termini))
+        messaggi = messaggi_interprete(testo, da, a, contesto, self.esempi)
+        if self.senza_sistema:
+            messaggi = messaggi_senza_sistema(istruzioni, messaggi)
+        else:
+            messaggi = [{"role": "system", "content": istruzioni}, *messaggi]
         corpo = {
             "model": self.modello,
-            "messages": [
-                {"role": "system", "content": _senza_ragionamento(self.modello, istruzioni_interprete(da, a, self.termini))},
-                *messaggi_interprete(testo, da, a, contesto, self.esempi),
-            ],
+            "messages": messaggi,
             "stream": True,
             "think": False,
             "keep_alive": KEEP_ALIVE_OLLAMA,
             # Temperatura 0 e seme fisso: la stessa frase dà sempre la stessa traduzione (ripetibile, niente fantasia).
             "options": {"temperature": 0, "seed": 42, "num_ctx": self.contesto},
         }
-        req = urllib.request.Request(f"{self.indirizzo}/api/chat", data=json.dumps(corpo).encode(),
-                                     headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=self.timeout) as r:
+        if self.senza_think:
+            corpo.pop("think")
+        try:
+            risposta = urllib.request.urlopen(self._richiesta(corpo), timeout=self.timeout)
+        except urllib.error.HTTPError as e:
+            # Un modello che non sa «pensare» può rifiutare anche "think": false: si riprova senza, e si ricorda.
+            if e.code != 400 or "think" not in corpo or "think" not in e.read(4096).decode("utf-8", "replace").lower():
+                raise
+            self.senza_think = True
+            corpo.pop("think")
+            risposta = urllib.request.urlopen(self._richiesta(corpo), timeout=self.timeout)
+        with risposta as r:
             yield from _senza_pensieri(
                 json.loads(riga).get("message", {}).get("content", "") for riga in r if riga.strip())
+
+    senza_think = False
+
+    def _richiesta(self, corpo: dict) -> urllib.request.Request:
+        return urllib.request.Request(f"{self.indirizzo}/api/chat", data=json.dumps(corpo).encode(),
+                                      headers={"Content-Type": "application/json"})
 
 
 class TraduttoreClaude:

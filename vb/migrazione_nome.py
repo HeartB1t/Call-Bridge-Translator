@@ -23,6 +23,7 @@ import os
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
+from .interfaccia import t as _t
 
 log = logging.getLogger("voicebridge.migrazione")
 
@@ -91,7 +92,7 @@ def _riporta_indietro(spostate: list[tuple[Path, Path]], esito: Esito) -> None:
             os.rename(destinazione, origine)
         except OSError as e:
             log.warning("non riesco a riportare %s in %s: %s", destinazione, origine, e)
-            esito.problemi.append(f"{destinazione.name} rimasto in {destinazione.parent}, non riportato indietro")
+            esito.problemi.append(_t('{name} rimasto in {parent}, non riportato indietro', name=destinazione.name, parent=destinazione.parent))
 
 
 def migra_cartella(base: Path, da: str = VECCHIO, a: str = NUOVO) -> Esito:
@@ -109,7 +110,7 @@ def migra_cartella(base: Path, da: str = VECCHIO, a: str = NUOVO) -> Esito:
             if riscrivi_percorsi_impostazioni(nuova, vecchia, nuova):
                 log.info("percorsi nelle impostazioni portati sotto %s", nuova)
         except OSError as e:
-            esito.problemi.append(f"percorsi nelle impostazioni non aggiornati ({e.__class__.__name__})")
+            esito.problemi.append(_t('percorsi nelle impostazioni non aggiornati ({name__})', name__=e.__class__.__name__))
         return esito
     esito = Esito(nuova)
     spostate: list[tuple[Path, Path]] = []
@@ -119,7 +120,7 @@ def migra_cartella(base: Path, da: str = VECCHIO, a: str = NUOVO) -> Esito:
             spostate.append((vecchia, nuova))
         except OSError as e:
             log.warning("non riesco a rinominare %s in %s: %s", vecchia, nuova, e)
-            esito.problemi.append(f"{vecchia} non spostata ({e.__class__.__name__})")
+            esito.problemi.append(_t('{vecchia} non spostata ({name__})', vecchia=vecchia, name__=e.__class__.__name__))
             esito.cartella = vecchia
             return esito
     else:
@@ -133,7 +134,7 @@ def migra_cartella(base: Path, da: str = VECCHIO, a: str = NUOVO) -> Esito:
                 spostate.append((voce, destinazione))
             except OSError as e:
                 log.warning("non riesco a spostare %s: %s", voce, e)
-                esito.problemi.append(f"{voce.name} non spostato da {vecchia} ({e.__class__.__name__})")
+                esito.problemi.append(_t('{name} non spostato da {vecchia} ({name__})', name=voce.name, vecchia=vecchia, name__=e.__class__.__name__))
                 _riporta_indietro(spostate, esito)
                 esito.cartella = vecchia
                 return esito
@@ -143,7 +144,7 @@ def migra_cartella(base: Path, da: str = VECCHIO, a: str = NUOVO) -> Esito:
         riscrivi_percorsi_impostazioni(nuova, vecchia, nuova)
     except OSError as e:
         log.warning("percorsi nelle impostazioni non aggiornati: %s", e)
-        esito.problemi.append(f"percorsi nelle impostazioni non aggiornati ({e.__class__.__name__})")
+        esito.problemi.append(_t('percorsi nelle impostazioni non aggiornati ({name__})', name__=e.__class__.__name__))
         _riporta_indietro(spostate, esito)
         esito.cartella = vecchia
         return esito
@@ -180,12 +181,12 @@ def migra_chiavi(da: str = VECCHIO, a: str = NUOVO, keyring_mod=None) -> list[st
                 continue
             kr.set_password(a, servizio, vecchia)
             if kr.get_password(a, servizio) != vecchia:
-                problemi.append(f"chiave {servizio}: copia non verificata, resta col nome vecchio")
+                problemi.append(_t('chiave {servizio}: copia non verificata, resta col nome vecchio', servizio=servizio))
                 continue
             kr.delete_password(da, servizio)
             log.info("chiave %s spostata nel Credential Manager sotto il nome nuovo", servizio)
         except Exception as e:  # noqa: BLE001
-            problemi.append(f"chiave {servizio}: {e.__class__.__name__}, resta col nome vecchio")
+            problemi.append(_t('chiave {servizio}: {name__}, resta col nome vecchio', servizio=servizio, name__=e.__class__.__name__))
     return problemi
 
 
@@ -222,7 +223,7 @@ def riepilogo() -> list[str]:
     righe = []
     for base, e in _FATTA.items():
         if e.spostata:
-            righe.append(f"dati spostati sotto {e.cartella}")
+            righe.append(_t('dati spostati sotto {cartella}', cartella=e.cartella))
         righe += [f"problema: {p}" for p in e.problemi]
     return righe
 
@@ -236,8 +237,8 @@ def avviso_per_utente() -> str:
     p = problemi()
     if not p:
         return ""
-    return ("Passaggio al nome Call Bridge non completo: continuo con i dati di prima, niente è perso. "
-            "Dettagli nel registro (callbridge.log).")
+    return (_t("Passaggio al nome Call Bridge non completo: continuo con i dati di prima, niente è perso. "
+            "Dettagli nel registro (callbridge.log)."))
 
 
 def migra_tutto() -> list[str]:

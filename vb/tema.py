@@ -20,7 +20,22 @@ BORDO = "#333844"
 BORDO_TENUE = "#2A2E37"
 DISATTIVO = "#5F6573"
 
-FAMIGLIE = ["Segoe UI", "Inter"]
+# Caratteri di Windows per le scritture che Segoe UI non copre bene: vanno prima, così testo e misure della barra
+# usano quelli giusti invece di un ripiego qualsiasi.
+_PER_LINGUA = {
+    "zh": "Microsoft YaHei UI", "ja": "Yu Gothic UI", "ko": "Malgun Gothic",
+    "hi": "Nirmala UI", "mr": "Nirmala UI", "bn": "Nirmala UI", "te": "Nirmala UI", "ta": "Nirmala UI",
+}
+
+
+def _famiglie() -> list[str]:
+    from .interfaccia import lingua
+    prima = _PER_LINGUA.get(lingua())
+    return ([prima] if prima else []) + ["Segoe UI", "Inter"]
+
+
+FAMIGLIE = _famiglie()
+_CSS_FAMIGLIE = ", ".join(f'"{f}"' for f in FAMIGLIE)
 
 
 def colore(esadecimale: str, alfa: float = 1.0) -> QColor:
@@ -39,6 +54,13 @@ def carattere(pixel: int, peso: QFont.Weight = QFont.Weight.Normal, corsivo: boo
     return f
 
 
+def applica_direzione(app) -> None:
+    """Arabo e urdu si leggono da destra: tutta l'interfaccia si specchia."""
+    from PySide6.QtCore import Qt
+    from .interfaccia import da_destra
+    app.setLayoutDirection(Qt.LayoutDirection.RightToLeft if da_destra() else Qt.LayoutDirection.LeftToRight)
+
+
 def prepara_applicazione(app) -> None:
     """Da chiamare una volta sulla QApplication: stessa resa su ogni sistema e finestre native scure.
 
@@ -47,6 +69,7 @@ def prepara_applicazione(app) -> None:
     """
     app.setStyle("Fusion")
     applica_icona(app)
+    applica_direzione(app)
     try:
         from PySide6.QtCore import Qt
 
@@ -77,7 +100,7 @@ STILE_RIQUADRO_TENDINA = f"QComboBoxPrivateContainer {{ background: {CAMPO}; bor
 # arriva. Niente margine interno: Qt calcola l'altezza dalle sole righe e comparirebbe una barra di scorrimento.
 STILE_SUGGERIMENTI_TENDINA = f"""
 QAbstractItemView {{ background: {CAMPO}; color: {TESTO}; border: 1px solid {BORDO}; padding: 0; outline: none;
-    font-family: "Segoe UI", "Inter", sans-serif; font-size: 13px; }}
+    font-family: {_CSS_FAMIGLIE}, sans-serif; font-size: 13px; }}
 QAbstractItemView::item {{ padding: 6px 8px; min-height: 22px; border-radius: 5px; color: {TESTO}; }}
 QAbstractItemView::item:selected {{ background: #3A3F4B; color: {TESTO}; }}
 """
@@ -87,7 +110,7 @@ QToolTip {{ background: {CAMPO}; color: {TESTO}; border: 1px solid {BORDO}; padd
 """
 
 FOGLIO_STILE = f"""
-QWidget {{ color: {TESTO}; font-family: "Segoe UI", "Inter", sans-serif; font-size: 13px; }}
+QWidget {{ color: {TESTO}; font-family: {_CSS_FAMIGLIE}, sans-serif; font-size: 13px; }}
 QDialog {{ background: {SFONDO}; }}
 
 QTabWidget::pane {{ border: 1px solid {BORDO_TENUE}; border-radius: 12px; background: {CARTA}; top: -1px; }}

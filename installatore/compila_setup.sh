@@ -9,7 +9,8 @@ LAVORO="$(mktemp -d)"
 trap 'rm -rf "$LAVORO"' EXIT
 python3 "$QUI/crea_pacchetto.py" "$LAVORO/pacchetto" "$VERSIONE"
 mkdir -p "$USCITA"
+python3 "$QUI/lingue_setup.py" > "$LAVORO/lingue_setup.nsh"
 # Windows vuole la versione del file in 4 numeri: 1.7 -> 1.7.0.0, 1.7.1 -> 1.7.1.0
 QUATTRO="$(echo "$VERSIONE.0.0.0" | cut -d. -f1-4)"
-makensis -V2 -DVERSIONE="$VERSIONE" -DVERSIONE_FILE="$QUATTRO" -DSORGENTE="$LAVORO/pacchetto" -DUSCITA="$USCITA/CallBridge-Setup-$VERSIONE.exe" "$QUI/VoiceBridge.nsi"
+makensis -V2 -DVERSIONE="$VERSIONE" -DVERSIONE_FILE="$QUATTRO" -DSORGENTE="$LAVORO/pacchetto" -DUSCITA="$USCITA/CallBridge-Setup-$VERSIONE.exe" -DLINGUE="$LAVORO/lingue_setup.nsh" "$QUI/VoiceBridge.nsi"
 cd "$USCITA" && sha256sum "CallBridge-Setup-$VERSIONE.exe" | tee "CallBridge-Setup-$VERSIONE.exe.sha256"

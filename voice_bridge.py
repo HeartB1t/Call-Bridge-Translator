@@ -18,6 +18,7 @@ from vb.finestra_impostazioni import FinestraImpostazioni
 from vb.guardia_rete import GUARDIA
 from vb.ponte_segnali_qt import PonteEventi
 from vb.tema import prepara_applicazione
+from vb.interfaccia import t as _t
 
 log = logging.getLogger("voicebridge")
 # Oltre questo tempo «Avvio…» diventa un errore chiaro (prova della 1.7.8: barra ferma su «Avvio…» senza nulla
@@ -86,8 +87,8 @@ class Controllore(QObject):
             log.error("avvio %d non finito in %.0f s dopo Whisper: stato dei thread qui sotto", generazione,
                       TEMPO_MASSIMO_AVVIO_S)
             _scrivi_stato_thread()
-            self.ponte.errore("L'avvio si è bloccato mentre apriva microfono e cuffie. Chiudi Call Bridge (X) e "
-                              "riaprilo; se succede ancora, scollega e ricollega le cuffie oppure riavvia il PC.")
+            self.ponte.errore(_t("L'avvio si è bloccato mentre apriva microfono e cuffie. Chiudi Call Bridge (X) e "
+                              "riaprilo; se succede ancora, scollega e ricollega le cuffie oppure riavvia il PC."))
             self.ponte.stato("errore")
 
     def _prepara_davvero(self, imp: imp_mod.Impostazioni, generazione: int) -> None:
@@ -117,7 +118,7 @@ class Controllore(QObject):
                 threading.Thread(target=connetti_voce, daemon=True, name="precarica-voce").start()
             if getattr(motori.riconoscitore, "gia_in_memoria", False) is not True:
                 # Prova 1.11.97: compariva anche al riavvio della catena, con Whisper già caricato.
-                self.ponte.avviso(f"Carico Whisper {imp.modello_whisper} (la prima volta lo scarica)…")
+                self.ponte.avviso(_t('Carico Whisper {modello_whisper} (la prima volta lo scarica)…', modello_whisper=imp.modello_whisper))
             motori.riconoscitore.carica()
             log.info("Whisper pronto su %s", motori.riconoscitore.dispositivo)
             from vb.diagnostica_memoria import segna_base
@@ -196,7 +197,7 @@ class Controllore(QObject):
             log.info("pronto: rete %s, provider cloud %s", "solo locale" if imp.solo_locale else "cloud",
                      ", ".join(provider_cloud(motori)) or "nessuno")
             if self._avvisato_microfono:
-                self.ponte.avviso("Microfono trovato: traduzione pronta.")
+                self.ponte.avviso(_t("Microfono trovato: traduzione pronta."))
                 self._avvisato_microfono = False
             self.ponte.stato("pronto")
             self._riprendi_trattenute(pipeline)
@@ -228,8 +229,7 @@ class Controllore(QObject):
             motivo = spiega_errore(e).rstrip()
             if motivo and motivo[-1] not in ".!?…»":
                 motivo += "."
-            self.ponte.errore(f"Avvio non riuscito. {motivo} "
-                              "Per sistemarlo riapri «Configura Call Bridge» dal menu Start.")
+            self.ponte.errore(_t('Avvio non riuscito. {motivo} Per sistemarlo riapri «Configura Call Bridge» dal menu Start.', motivo=motivo))
             self.ponte.stato("errore")
 
     @staticmethod
@@ -351,10 +351,9 @@ class Controllore(QObject):
             pipeline.riprendi_trattenute(voci)
         else:
             log.info("scarto %d frasi in attesa: lingue cambiate", len(voci))
-            self.ponte.avviso("Hai cambiato lingua: la frase che aspettava la tua conferma è stata scartata."
+            self.ponte.avviso(_t("Hai cambiato lingua: la frase che aspettava la tua conferma è stata scartata.")
                               if len(voci) == 1 else
-                              f"Hai cambiato lingua: le {len(voci)} frasi che aspettavano la tua conferma sono state "
-                              "scartate.")
+                              _t('Hai cambiato lingua: le {n} frasi che aspettavano la tua conferma sono state scartate.', n=len(voci)))
 
     def _conferma(self, id_frase: int, invia: bool) -> None:
         if self.pipeline:
@@ -458,7 +457,7 @@ def main() -> int:
     ponte = PonteEventi()
     barra = BarraSottotitoli(imp, ponte)
     controllore = Controllore(ponte)
-    GUARDIA.on_blocco = lambda v: ponte.avviso(f"Connessione bloccata verso {v.host}:{v.porta} ({v.motivo})")
+    GUARDIA.on_blocco = lambda v: ponte.avviso(_t('Connessione bloccata verso {host}:{porta} ({motivo})', host=v.host, porta=v.porta, motivo=v.motivo))
 
     finestra = {"aperta": None}
 

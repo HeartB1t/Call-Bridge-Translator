@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import logging
 import re
+from .interfaccia import t as _t
 
 log = logging.getLogger("voicebridge.certificati")
 _FATTO = False
@@ -30,29 +31,29 @@ def usa_certificati_di_sistema() -> bool:
     return True
 
 
-FIREWALL = ("Il firewall di Windows blocca Call Bridge verso Internet (la regola «solo locale» che puoi scegliere "
+FIREWALL = (_t("Il firewall di Windows blocca Call Bridge verso Internet (la regola «solo locale» che puoi scegliere "
             "nel setup). Per scaricare o usare i servizi cloud va tolta: rilancia il setup senza la spunta sul "
-            "firewall (Windows ti chiede il permesso).")
+            "firewall (Windows ti chiede il permesso)."))
 
 
 def spiega_errore(errore: BaseException) -> str:
     """Un messaggio per l'utente al posto della traccia tecnica."""
     testo = f"{type(errore).__name__}: {errore}"
     if type(errore).__name__ == "MicrofonoAssente" or "0x80070490" in testo:
-        return "Nessun microfono trovato: collega le cuffie con microfono (o un microfono). Riparto da solo appena lo vedo."
+        return _t("Nessun microfono trovato: collega le cuffie con microfono (o un microfono). Riparto da solo appena lo vedo.")
     if "CERTIFICATE_VERIFY_FAILED" in testo or "certificate verify failed" in testo:
-        return ("Windows non è riuscito a verificare il certificato del sito da cui scarico. Di solito succede "
+        return (_t("Windows non è riuscito a verificare il certificato del sito da cui scarico. Di solito succede "
                 "su un PC appena installato o con l'ora sbagliata: controlla che data e ora di Windows siano "
-                "giuste, poi riprova.")
+                "giuste, poi riprova."))
     if "10051" in testo or "10065" in testo or "rete non raggiungibile" in testo.lower():
         return FIREWALL
     if any(s in testo for s in ("getaddrinfo failed", "Name or service not known", "No address associated",
                                 "timed out", "Connection refused", "Network is unreachable", "10060", "10061")):
-        return "Non riesco a raggiungere il sito: controlla che il PC sia collegato a internet e riprova."
+        return _t("Non riesco a raggiungere il sito: controlla che il PC sia collegato a internet e riprova.")
     if "bloccat" in testo.lower() and "guardia" in testo.lower():
-        return "La guardia di rete di Call Bridge ha bloccato la connessione (solo locale)."
+        return _t("La guardia di rete di Call Bridge ha bloccato la connessione (solo locale).")
     # Mai «RuntimeError: …» all'utente: il dettaglio tecnico va nel registro, a video solo il messaggio.
-    messaggio = str(errore).strip() or "errore imprevisto"
+    messaggio = str(errore).strip() or _t("errore imprevisto")
     if re.search(r"0x[0-9A-Fa-f]{8}|Traceback|File \"", messaggio):
-        return "Errore imprevisto: i dettagli sono nel registro di Call Bridge."
+        return _t("Errore imprevisto: i dettagli sono nel registro di Call Bridge.")
     return messaggio[:300]

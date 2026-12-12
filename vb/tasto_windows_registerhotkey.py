@@ -17,6 +17,7 @@ import sys
 import threading
 import time
 from collections.abc import Callable
+from .interfaccia import t as _t
 
 log = logging.getLogger("voicebridge.tasto")
 
@@ -36,7 +37,7 @@ def combinazione_windows(testo: str) -> tuple[int, int]:
     """'Ctrl+Alt+Space' -> (MOD_CONTROL|MOD_ALT, VK_SPACE). Formato di QKeySequence.toString()."""
     parti = [p.strip().lower() for p in testo.replace(" + ", "+").split("+") if p.strip()]
     if not parti:
-        raise ValueError("combinazione vuota")
+        raise ValueError(_t("combinazione vuota"))
     mod, tasto = 0, None
     for p in parti:
         if p in _MODIFICATORI:
@@ -44,9 +45,9 @@ def combinazione_windows(testo: str) -> tuple[int, int]:
         elif tasto is None:
             tasto = p
         else:
-            raise ValueError(f"un solo tasto principale ammesso: {testo}")
+            raise ValueError(_t('un solo tasto principale ammesso: {testo}', testo=testo))
     if tasto is None:
-        raise ValueError("serve un tasto oltre ai modificatori (es. Ctrl+Space o F8)")
+        raise ValueError(_t("serve un tasto oltre ai modificatori (es. Ctrl+Space o F8)"))
     if len(tasto) == 1 and tasto.isalnum():
         vk = ord(tasto.upper())
     elif tasto.startswith("f") and tasto[1:].isdigit() and 1 <= int(tasto[1:]) <= 24:
@@ -54,7 +55,7 @@ def combinazione_windows(testo: str) -> tuple[int, int]:
     elif tasto in _VK_NOMI:
         vk = _VK_NOMI[tasto]
     else:
-        raise ValueError(f"tasto non supportato: {tasto}")
+        raise ValueError(_t('tasto non supportato: {tasto}', tasto=tasto))
     return mod, vk
 
 
@@ -95,7 +96,7 @@ class TastoRegisterHotKey:
 
     def __init__(self, combinazione: str, on_cambio: Callable[[bool], None], modalita: str = "tieni"):
         if sys.platform != "win32":
-            raise RuntimeError("RegisterHotKey esiste solo su Windows")
+            raise RuntimeError(_t("RegisterHotKey esiste solo su Windows"))
         self.mod, self.vk = combinazione_windows(combinazione)
         self.combinazione = combinazione
         self.automa = AutomaPushToTalk(modalita, on_cambio)
@@ -116,9 +117,7 @@ class TastoRegisterHotKey:
         user32, kernel32 = ctypes.windll.user32, ctypes.windll.kernel32
         self._id_thread = kernel32.GetCurrentThreadId()
         if not user32.RegisterHotKey(None, self.ID, self.mod | MOD_NOREPEAT, self.vk):
-            self._errore = (f"La combinazione {self.combinazione} è già usata da un altro programma, spesso "
-                            f"un'altra finestra di Call Bridge ancora aperta (chiudila e riapri Call Bridge). "
-                            f"Altrimenti scegline un'altra in Impostazioni › Audio")
+            self._errore = (_t("La combinazione {combinazione} è già usata da un altro programma, spesso un'altra finestra di Call Bridge ancora aperta (chiudila e riapri Call Bridge). Altrimenti scegline un'altra in Impostazioni › Audio", combinazione=self.combinazione))
             self._pronto.set()
             return
         self._pronto.set()

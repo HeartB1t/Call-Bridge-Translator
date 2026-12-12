@@ -9,6 +9,8 @@ import re
 from collections import Counter
 from dataclasses import dataclass, field
 
+from .interfaccia import t as _t
+
 _PAROLE_NUMERO = {
     "it": {"zero": 0, "due": 2, "tre": 3, "quattro": 4, "cinque": 5, "sei": 6, "sette": 7,
            "otto": 8, "nove": 9, "dieci": 10, "undici": 11, "dodici": 12, "tredici": 13, "quattordici": 14,
@@ -168,9 +170,9 @@ class EsitoVerifica:
     def dettaglio(self) -> str:
         parti = []
         if self.mancanti:
-            parti.append("nell'originale: " + ", ".join(self.mancanti))
+            parti.append(_t("nell'originale: {cifre}", cifre=", ".join(self.mancanti)))
         if self.aggiunti:
-            parti.append("nella traduzione: " + ", ".join(self.aggiunti))
+            parti.append(_t("nella traduzione: {cifre}", cifre=", ".join(self.aggiunti)))
         return "; ".join(parti)
 
 

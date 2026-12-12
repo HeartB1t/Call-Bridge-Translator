@@ -24,6 +24,7 @@ from .cattura_processo import supportata as cattura_supportata
 from .interprete_cuffie import FREQ_MIXER, MUTO, Mixer, MixerCuffie, problemi_instradamento
 from .segmentatore_vad import FREQ
 from .sintesi_vocale_motori import ricampiona
+from .interfaccia import t as _t
 
 log = logging.getLogger("voicebridge.audio")
 FREQ_DISPOSITIVO = 48000
@@ -230,9 +231,11 @@ class AudioWindows:
             else:
                 log.warning("cattura per programma non supportata da questo Windows: resto sul %s",
                             "secondo cavo" if self.interprete else "loopback dell'uscita")
-                self.avvisi.append("Questo Windows non sa catturare l'audio di un solo programma (serve Windows 10 "
-                                   "2004 o più recente): uso " + ("il secondo cavo, come prima." if self.interprete
-                                                                   else "tutto l'audio dell'uscita, come prima."))
+                self.avvisi.append(
+                    _t("Questo Windows non sa catturare l'audio di un solo programma (serve Windows 10 2004 o più "
+                       "recente): uso il secondo cavo, come prima.") if self.interprete else
+                    _t("Questo Windows non sa catturare l'audio di un solo programma (serve Windows 10 2004 o più "
+                       "recente): uso tutto l'audio dell'uscita, come prima."))
         self.on_errore: Callable[[str], None] | None = None
         self.mixer: Mixer | None = None
         self._cuffie_thread: MixerCuffie | None = None
@@ -243,7 +246,7 @@ class AudioWindows:
             except Exception as e:  # noqa: BLE001 - WASAPI senza microfono: "Error 0x80070490" (elemento non trovato)
                 raise MicrofonoAssente(str(e)) from e
             if self.microfono is None:
-                raise MicrofonoAssente("nessun microfono predefinito")
+                raise MicrofonoAssente(_t("nessun microfono predefinito"))
         self.virtuale = _trova(sc.all_speakers(), nome_microfono_virtuale)
         # Senza il primo cavo (per esempio installato ma in attesa del riavvio) si parte lo stesso: sottotitoli
         # e traduzione funzionano, solo la tua voce tradotta non va nella call. Prima la barra si fermava.
@@ -285,14 +288,14 @@ class AudioWindows:
                     self.loopback.name if self.loopback is not None else nome_cattura_loro, self.loopback is not None,
                     self.virtuale.name if self.virtuale is not None else "", self.cuffie.name)
             if problemi:
-                raise RuntimeError("Modalità interprete: " + problemi[0])
+                raise RuntimeError(_t("Modalità interprete: ") + problemi[0])
             self.mixer = Mixer(volume_originale / 100)
         else:
             uscita = _trova(sc.all_speakers(), nome_uscita_chiamata) or sc.default_speaker()
             self.loopback = (self.programma if self.programma is not None
                              else sc.get_microphone(id=str(uscita.name), include_loopback=True))
             if self.virtuale is not None and self.virtuale.name == uscita.name:
-                raise RuntimeError("Il microfono virtuale non può coincidere con l'uscita della chiamata (eco)")
+                raise RuntimeError(_t("Il microfono virtuale non può coincidere con l'uscita della chiamata (eco)"))
         if self._volume_programma is None and sys.platform == "win32":
             # Una volta precedente si era chiusa male con la call abbassata nel mixer: la si rimette com'era.
             VolumeProgramma().ripristina_dal_ricordo()

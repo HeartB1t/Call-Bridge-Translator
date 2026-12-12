@@ -17,6 +17,7 @@ from __future__ import annotations
 import logging
 import sys
 from dataclasses import dataclass
+from .interfaccia import t as _t
 
 log = logging.getLogger("voicebridge.dispositivi")
 
@@ -128,7 +129,5 @@ def avviso_cavo_predefinito(microfono_virtuale: str, sc=None) -> str:
     from .interprete_cuffie import stesso_cavo
     uscita = leggi(sc).uscita
     if uscita and microfono_virtuale and (uscita.nome == microfono_virtuale or stesso_cavo(uscita.nome, microfono_virtuale)):
-        return (f"L'uscita audio predefinita di Windows è «{uscita.nome}»: i suoni del PC (notifiche, altri programmi) "
-                "finiscono nella call, anche col Muto. Scegli le cuffie come uscita predefinita nelle impostazioni "
-                "audio di Windows.")
+        return (_t("L'uscita audio predefinita di Windows è «{nome}»: i suoni del PC (notifiche, altri programmi) finiscono nella call, anche col Muto. Scegli le cuffie come uscita predefinita nelle impostazioni audio di Windows.", nome=uscita.nome))
     return ""

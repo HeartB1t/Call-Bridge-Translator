@@ -366,7 +366,10 @@ def comando_misura(args) -> int:
 
     profilo = getattr(args, "profilo", "salvate")
     imp = impostazioni_profilo(profilo)
-    print(f"Profilo: {profilo}")
+    modello = getattr(args, "modello_traduzione", None)
+    if modello:   # confronto tra modelli: solo per questa prova, le impostazioni salvate non cambiano
+        imp.motore_traduzione, imp.modello_ollama = "ollama", modello
+    print(f"Profilo: {profilo}" + (f"  modello di traduzione: {modello}" if modello else ""))
     imp.salva_trascrizioni = False  # il collaudo non scrive trascrizioni su disco
     # La conferma manuale delle cifre fermerebbe metà delle frasi: qui si misura la catena automatica.
     imp.conferma_cifre_capite = False
@@ -374,6 +377,8 @@ def comando_misura(args) -> int:
     GUARDIA.configura(True, imp.indirizzo_ollama)
     motori = costruisci(imp)
     GUARDIA.configura(imp.solo_locale, imp.indirizzo_ollama, provider_cloud(motori))
+    if getattr(args, "senza_sistema", False):
+        motori.traduttore.senza_sistema = True
     for a in motori.avvisi:
         print("AVVISO motori:", a)
     # Come voice_bridge.py: Ollama carica il modello mentre carichiamo Whisper.
@@ -452,6 +457,7 @@ def comando_misura(args) -> int:
                 problemi.append(f"trascrizione imprecisa (WER {w:.0%})")
             righe.append({
                 "profilo": profilo, "voce": type(motori.sintesi).__name__,
+                "traduttore": getattr(motori.traduttore, "modello", type(motori.traduttore).__name__),
                 "giro": giro + 1, "id": r["id"], "audio": origine,
                 "italiano_letto": r["italiano"], "trascrizione": stt.ultimo, "wer": f"{w:.2f}",
                 "traduzione": traduzione, "riferimento_en": r["inglese_riferimento"],
@@ -467,7 +473,8 @@ def comando_misura(args) -> int:
                   f"  WER {w:.0%}  «{traduzione}»" + (f"  ⚠ {'; '.join(problemi)}" if problemi else ""))
     p.chiudi()
 
-    out = QUI / f"risultati_{profilo}_{dt.datetime.now():%Y%m%d_%H%M}.csv"
+    etichetta = profilo + (f"_{modello.replace(':', '-').replace('/', '-')}" if modello else "")
+    out = QUI / f"risultati_{etichetta}_{dt.datetime.now():%Y%m%d_%H%M}.csv"
     scrivi_csv(out, righe)
     _riepilogo(righe)
     rete = GUARDIA.riepilogo()
@@ -689,6 +696,8 @@ def comando_traduzioni(args) -> int:
     GUARDIA.configura(imp.solo_locale, imp.indirizzo_ollama, provider_cloud(motori))
     trad = motori.traduttore
     trad.esempi = not args.senza_esempi
+    if getattr(args, "senza_sistema", False):
+        trad.senza_sistema = True
     nome = getattr(trad, "modello", type(trad).__name__)
     print(f"Traduttore: {type(trad).__name__} {nome}  esempi={'no' if args.senza_esempi else 'sì'}")
     if getattr(trad, "precarica", None):
@@ -746,6 +755,9 @@ def main() -> int:
     m.add_argument("--ripeti", type=int, default=1, help="giri sul set (per statistiche più stabili)")
     m.add_argument("--solo", nargs="*", help="solo questi id")
     m.add_argument("--suona", action="store_true", help="manda davvero la voce su VB-Cable")
+    m.add_argument("--modello-traduzione", help="un altro modello Ollama solo per questa prova, es. qwen3.5:9b")
+    m.add_argument("--senza-sistema", action="store_true",
+                   help="istruzioni nel messaggio dell'utente (modelli che non leggono il messaggio di sistema)")
     m.add_argument("--profilo", choices=("salvate", "standard"), default="salvate",
                    help="salvate = le tue impostazioni; standard = come chi installa da zero (locale, Piper)")
     cf = sub.add_parser("confronta", help="riepilogo di due CSV di misura (due profili) uno dopo l'altro")
@@ -754,6 +766,8 @@ def main() -> int:
     t = sub.add_parser("traduzioni", help="frasi di prova nel traduttore vero: errori noti, frasi giuste, tempi")
     t.add_argument("--senza-esempi", action="store_true", help="senza gli esempi nel prompt, per confronto")
     t.add_argument("--modello", help="un altro modello Ollama solo per questa prova, es. qwen3:14b")
+    t.add_argument("--senza-sistema", action="store_true",
+                   help="istruzioni nel messaggio dell'utente (modelli che non leggono il messaggio di sistema)")
     t.add_argument("--ripeti", type=int, default=1)
     t.add_argument("--solo", nargs="*", help="solo questi id, es. e01 e04")
     v = sub.add_parser("valuta", help="calcola gli obiettivi da un CSV con i tuoi giudizi")

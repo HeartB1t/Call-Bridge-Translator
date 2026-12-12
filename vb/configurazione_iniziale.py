@@ -20,6 +20,7 @@ import sys
 from dataclasses import dataclass, field
 
 from .interprete_cuffie import cavo_virtuale
+from .interfaccia import t as _t
 
 # ---------------------------------------------------------------------------------------------- PC
 
@@ -135,9 +136,7 @@ def avviso_memoria_video(imp, pc: ProfiloPC) -> str:
     consiglio = scegli_motori(pc)
     gb = lambda v: f"{v:.1f}".rstrip("0").rstrip(".").replace(".", ",")  # noqa: E731 - 7,4 / 6
     modelli = f"Whisper {imp.modello_whisper}" + (f", {imp.modello_ollama}" if locale else "")
-    return (f"I modelli scelti ({modelli}) chiedono circa {gb(serve)} GB di memoria video, ma la {pc.gpu} ne ha "
-            f"{gb(pc.vram_gb)}: le frasi arriveranno più lente. Per questo PC conviene Whisper "
-            f"{consiglio.modello_whisper} e {consiglio.modello_ollama} (Impostazioni).")
+    return (_t('I modelli scelti ({modelli}) chiedono circa {gb} GB di memoria video, ma la {gpu} ne ha {gb2}: le frasi arriveranno più lente. Per questo PC conviene Whisper {modello_whisper} e {modello_ollama} (Impostazioni).', modelli=modelli, gb=gb(serve), gpu=pc.gpu, gb2=gb(pc.vram_gb), modello_whisper=consiglio.modello_whisper, modello_ollama=consiglio.modello_ollama))
 
 
 def scegli_motori(pc: ProfiloPC) -> SceltaMotori:
@@ -145,26 +144,22 @@ def scegli_motori(pc: ProfiloPC) -> SceltaMotori:
     Sotto 4 GB di memoria video la GPU non basta per tutti e due e si resta su CPU."""
     if pc.gpu and pc.vram_gb >= 10:
         return SceltaMotori("large-v3-turbo", True, "qwen3:8b",
-                            f"{pc.gpu} con {pc.vram_gb:g} GB: riconoscimento preciso e traduzione col modello 8B, "
-                            "tutto sulla scheda video (circa 7,5 GB occupati).")
+                            _t('{gpu} con {vram_gb:g} GB: riconoscimento preciso e traduzione col modello 8B, tutto sulla scheda video (circa 7,5 GB occupati).', gpu=pc.gpu, vram_gb=pc.vram_gb))
     if pc.gpu and pc.vram_gb >= 6:
         return SceltaMotori("large-v3-turbo", True, "qwen3:4b",
-                            f"{pc.gpu} con {pc.vram_gb:g} GB: riconoscimento preciso sulla scheda video e modello di "
-                            "traduzione 4B, che ci sta accanto (circa 5 GB occupati). Il modello 8B traduce un po' "
-                            "meglio ma qui non ci starebbe insieme a Whisper.")
+                            _t("{gpu} con {vram_gb:g} GB: riconoscimento preciso sulla scheda video e modello di traduzione 4B, che ci sta accanto (circa 5 GB occupati). Il modello 8B traduce un po' meglio ma qui non ci starebbe insieme a Whisper.", gpu=pc.gpu, vram_gb=pc.vram_gb))
     if pc.gpu and pc.vram_gb >= 4:
         return SceltaMotori("small", True, "qwen3:4b",
-                            f"{pc.gpu} con {pc.vram_gb:g} GB: Whisper small e modello 4B per stare nella memoria video "
-                            "(circa 3,5 GB occupati).",
-                            "Con poca memoria video il riconoscimento è un po' meno preciso dei PC più grandi.")
+                            _t('{gpu} con {vram_gb:g} GB: Whisper small e modello 4B per stare nella memoria video (circa 3,5 GB occupati).', gpu=pc.gpu, vram_gb=pc.vram_gb),
+                            _t("Con poca memoria video il riconoscimento è un po' meno preciso dei PC più grandi."))
     if pc.ram_gb >= 16:
         return SceltaMotori("small", False, "qwen3:4b",
-                            "Nessuna scheda NVIDIA: Whisper small e modello 4B sul processore.",
-                            "Senza scheda NVIDIA la traduzione arriva più lenta (2-4 s a frase).")
+                            _t("Nessuna scheda NVIDIA: Whisper small e modello 4B sul processore."),
+                            _t("Senza scheda NVIDIA la traduzione arriva più lenta (2-4 s a frase)."))
     return SceltaMotori("small", False, "qwen3:1.7b",
-                        f"Nessuna scheda NVIDIA e {pc.ram_gb:g} GB di memoria: modello piccolo 1.7B sul processore.",
-                        "Con questo PC la traduzione locale è lenta e meno precisa: per chiamate personali puoi "
-                        "valutare Claude (cloud) nelle impostazioni.")
+                        _t('Nessuna scheda NVIDIA e {ram_gb:g} GB di memoria: modello piccolo 1.7B sul processore.', ram_gb=pc.ram_gb),
+                        _t("Con questo PC la traduzione locale è lenta e meno precisa: per chiamate personali puoi "
+                        "valutare Claude (cloud) nelle impostazioni."))
 
 
 # ---------------------------------------------------------------------------------------------- dispositivi
@@ -275,17 +270,16 @@ def proponi_dispositivi(ingressi: list[str], uscite: list[str], attuali=None) ->
 
     cuffie_trovate = sorted({_dispositivo(n) for n in microfoni + altoparlanti if _CUFFIE.search(n)})
     if len(cuffie_trovate) > 1:
-        p.avvisi.append("Windows vede più cuffie (" + ", ".join(cuffie_trovate) + "): tienine collegata una sola, "
-                        "o controlla che microfono e cuffie scelti qui siano dello stesso dispositivo.")
+        p.avvisi.append(_t("Windows vede più cuffie ({cuffie}): tienine collegata una sola, o controlla che microfono e "
+                           "cuffie scelti qui siano dello stesso dispositivo.", cuffie=", ".join(cuffie_trovate)))
     if p.microfono and not _CUFFIE.search(p.microfono):
-        p.avvisi.append("Non ho trovato un microfono da cuffia: con il microfono del PC e gli altoparlanti la call "
-                        "rientra nel microfono. Con delle cuffie va molto meglio.")
+        p.avvisi.append(_t("Non ho trovato un microfono da cuffia: con il microfono del PC e gli altoparlanti la call "
+                        "rientra nel microfono. Con delle cuffie va molto meglio."))
     if p.cuffie and _ALTOPARLANTI_PC.search(p.cuffie) and not _CUFFIE.search(p.cuffie):
-        p.avvisi.append(f"«{p.cuffie}» sembrano altoparlanti: nella modalità interprete usa delle cuffie, "
-                        "altrimenti il microfono riprende la voce italiana.")
+        p.avvisi.append(_t('«{cuffie}» sembrano altoparlanti: nella modalità interprete usa delle cuffie, altrimenti il microfono riprende la voce italiana.', cuffie=p.cuffie))
     if p.microfono and _HANDS_FREE.search(p.microfono):
-        p.avvisi.append("Il microfono è il profilo «vivavoce» Bluetooth: l'audio è da telefono e il riconoscimento "
-                        "sbaglia di più. Meglio cuffie USB o col loro dongle.")
+        p.avvisi.append(_t("Il microfono è il profilo «vivavoce» Bluetooth: l'audio è da telefono e il riconoscimento "
+                        "sbaglia di più. Meglio cuffie USB o col loro dongle."))
     return p
 
 
@@ -313,18 +307,19 @@ def istruzioni_videochiamata(p: PropostaDispositivi, interprete: bool) -> dict[s
     """Cosa impostare nelle app di videochiamata, con i nomi dei dispositivi di questo PC."""
     microfono = p.microfono_call or "CABLE Output (VB-Audio Virtual Cable)"
     altoparlante = (p.altoparlante_call or "Hi-Fi Cable Input (VB-Audio Hi-Fi Cable)") if interprete else (
-        p.cuffie or "le tue cuffie")
-    nota_microfono = (" Compare nell'app solo dopo aver installato VB-Cable al passo 2." if not p.microfono_call
+        p.cuffie or _t("le tue cuffie"))
+    nota_microfono = (_t(" Compare nell'app solo dopo aver installato VB-Cable al passo 2.") if not p.microfono_call
                       else "")
-    comune = [f"Microfono: «{microfono}» (è la tua voce tradotta da Call Bridge).{nota_microfono}",
-              f"Altoparlante: «{altoparlante}»" + (" (così la call arriva a Call Bridge, che te la fa sentire in "
-                                                   "italiano in cuffia)." if interprete else ".")]
-    filtri = "Disattiva la soppressione del rumore dell'app (o mettila su Bassa): taglia la voce sintetica."
+    comune = [_t('Microfono: «{microfono}» (è la tua voce tradotta da Call Bridge).{nota_microfono}', microfono=microfono, nota_microfono=nota_microfono),
+              _t("Altoparlante: «{altoparlante}» (così la call arriva a Call Bridge, che te la fa sentire nella tua "
+                 "lingua in cuffia).", altoparlante=altoparlante) if interprete else
+              _t("Altoparlante: «{altoparlante}».", altoparlante=altoparlante)]
+    filtri = _t("Disattiva la soppressione del rumore dell'app (o mettila su Bassa): taglia la voce sintetica.")
     return {
-        "Zoom": ["Impostazioni › Audio.", *comune, filtri,
-                 "Togli «Regola automaticamente il volume del microfono»."],
-        "Teams": ["Impostazioni › Dispositivi.", *comune, "Soppressione del rumore: Disattivata o Bassa."],
-        "Google Meet": ["Durante la call: ⋮ › Impostazioni › Audio.", *comune],
+        "Zoom": [_t("Impostazioni › Audio."), *comune, filtri,
+                 _t("Togli «Regola automaticamente il volume del microfono».")],
+        "Teams": [_t("Impostazioni › Dispositivi."), *comune, _t("Soppressione del rumore: Disattivata o Bassa.")],
+        "Google Meet": [_t("Durante la call: ⋮ › Impostazioni › Audio."), *comune],
     }
 
 
@@ -385,19 +380,19 @@ def _gb(byte: int) -> str:
 def testo_scaricamento(stato: str, fatto=None, totale=None) -> str:
     """Lo stato di /api/pull in italiano semplice ("pulling 3d0b790534fe" non dice niente a nessuno)."""
     if stato.startswith("pulling manifest"):
-        return "Preparo lo scaricamento del modello…"
+        return _t("Preparo lo scaricamento del modello…")
     if stato.startswith("pulling"):
         if isinstance(fatto, int) and isinstance(totale, int) and totale > 0:
             if totale < 50_000_000:
-                return "Scarico i file del modello…"
-            return f"Scarico il modello: {_gb(fatto)} di {_gb(totale)} GB"
-        return "Scarico il modello…"
+                return _t("Scarico i file del modello…")
+            return _t('Scarico il modello: {gb} di {gb2} GB', gb=_gb(fatto), gb2=_gb(totale))
+        return _t("Scarico il modello…")
     if stato.startswith("verifying"):
-        return "Verifico l'impronta SHA-256 di quello che ho scaricato…"
+        return _t("Verifico l'impronta SHA-256 di quello che ho scaricato…")
     if stato.startswith("writing") or stato.startswith("removing"):
-        return "Salvo il modello…"
+        return _t("Salvo il modello…")
     if stato == "success":
-        return "Modello scaricato."
+        return _t("Modello scaricato.")
     return stato[:120]
 
 
@@ -430,4 +425,4 @@ def scarica_modello_ollama(indirizzo: str, modello: str, avanzamento=None, timeo
             if avanzamento:
                 avanzamento(testo_scaricamento(str(ultimo.get("status", "")), fatto, totale), frazione)
     if ultimo.get("status") != "success":
-        raise RuntimeError("Ollama ha chiuso lo scaricamento senza confermarlo")
+        raise RuntimeError(_t("Ollama ha chiuso lo scaricamento senza confermarlo"))
