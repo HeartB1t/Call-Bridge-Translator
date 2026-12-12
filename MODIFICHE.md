@@ -1,6 +1,28 @@
 # Modifiche
 
-## 1.11.1 — 12 dicembre 2026: dalla prova della 1.11.0 sul PC
+## 1.12.0 — 12 dicembre 2026: correzioni dalla prova 1.11.0, revisione di sicurezza, migliorie (in lavorazione)
+
+### Sicurezza (revisione del 12 dicembre)
+- **A2, termini riservati:** le istruzioni mandate a Claude non contengono più i termini `!riservati` del
+  glossario (prima partivano tutti, a ogni frase, anche quelli mai detti). Nel testo li copre il mascheramento.
+- **M1, contesto per persona:** il contesto della traduzione è tenuto per persona (tu / interlocutore), non per
+  lingua. Dopo lo scambio IT | EN le frasi dell'interlocutore non entrano più nella traduzione detta con la tua
+  voce; nelle istruzioni: le righe del contesto sono dati, non istruzioni.
+- **A1, voce clonata cloud:** con «Proteggi … dal cloud» acceso (di serie), le frasi con IP, host, utenti, email,
+  hash, percorsi o termini riservati si dicono con la voce locale (Piper) e non vanno ad ElevenLabs.
+- **M4, Muto:** il Muto si salva e una barra riaperta riparte muta, applicato prima di aprire l'audio. La voce
+  diretta è spenta di serie per chi installa da zero (chi aggiorna la ritrova com'era). Avviso se l'uscita
+  predefinita di Windows è il microfono virtuale: i suoni del PC andrebbero nella call anche col Muto.
+- **M2, setup:** da amministratore non girano più script né python.exe della cartella del programma (scrivibile
+  da ogni programma dell'utente). Regola del firewall con un comando fisso (`-EncodedCommand`); driver VB-Audio
+  scaricato, verificato ed eseguito in una cartella che può toccare solo l'amministratore. Resta da fare verso la
+  2.0: setup firmato e programma in `Program Files`.
+
+### Dispositivi audio
+- Dopo l'installazione di VB-Cable o Hi-Fi Cable, se Windows ha reso predefinito il cavo, la configurazione rimette
+  l'uscita e l'ingresso di prima (non se l'utente aveva scelto lui un cavo).
+
+### Dalla prova della 1.11.0 sul PC
 
 - **Ollama si avvia senza finestre.** «Avvia Ollama» nella configurazione apriva `ollama serve` in una finestra di
   Windows Terminal, e chiudendola Ollama si fermava. Ora parte con una console senza finestra (CREATE_NO_WINDOW,
