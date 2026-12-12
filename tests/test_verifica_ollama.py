@@ -5,6 +5,7 @@ istruzioni nascoste (SYSTEM) o parametri diversi. Call Bridge non lo deve usare 
 1.12.6: il modello ufficiale, che Ollama 0.40.22 descrive con lo stampo Jinja dei pesi, non va bloccato."""
 import hashlib
 import json
+import os
 import tempfile
 import threading
 import unittest
@@ -51,14 +52,34 @@ DIGEST = _impronta(MANIFEST)
 RIF = vo.Riferimento(DIGEST, _impronta(STAMPO.encode()), VALORI, (_impronta(STAMPO_JINJA.encode()),))
 
 
-def scrivi_disco(cartella: Path, nome="qwen3", tag="8b") -> Path:
-    """La cartella dei modelli di Ollama con il modello ufficiale finto, come la scrive «ollama pull»."""
-    manifest = cartella / "manifests" / "registry.ollama.ai" / "library" / nome / tag
-    manifest.parent.mkdir(parents=True, exist_ok=True)
-    manifest.write_bytes(MANIFEST)
-    (cartella / "blobs").mkdir(exist_ok=True)
+def involucro(manifest: bytes) -> bytes:
+    """Il file che la migrazione di Ollama 0.40 lascia nella cartella vecchia: le righe del manifest più un ultimo
+    pezzo che rimanda al manifest vero (salvato anche come blob). Forma vista sul portatile, 12 dic."""
+    dati = json.loads(manifest)
+    dati["layers"].append({"mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+                           "digest": f"sha256:{_impronta(manifest)}", "size": len(manifest)})
+    return json.dumps(dati, separators=(",", ":")).encode()
+
+
+def scrivi_disco(cartella: Path, nome="qwen3", tag="8b", disposizione="v2", manifest=MANIFEST) -> Path:
+    """La cartella dei modelli di Ollama con il modello ufficiale finto.
+
+    «vecchia»: come le versioni di Ollama prima della 0.40 (manifests/registry.ollama.ai).
+    «v2»: Ollama 0.40 dopo la migrazione (portatile, 12 dic): manifests-v2/ollama.com con il manifest vero,
+    nella cartella vecchia l'involucro, e il manifest anche come blob."""
+    vecchio = cartella / "manifests" / "registry.ollama.ai" / "library" / nome / tag
+    nuovo = cartella / "manifests-v2" / "ollama.com" / "library" / nome / tag
+    (cartella / "blobs").mkdir(parents=True, exist_ok=True)
     for dati in (CONFIG, *PEZZI.values()):
         (cartella / "blobs" / f"sha256-{_impronta(dati)}").write_bytes(dati)
+    if disposizione == "vecchia":
+        vecchio.parent.mkdir(parents=True, exist_ok=True)
+        vecchio.write_bytes(manifest)
+    else:
+        for f, dati in ((nuovo, manifest), (vecchio, involucro(manifest))):
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_bytes(dati)
+        (cartella / "blobs" / f"sha256-{_impronta(manifest)}").write_bytes(manifest)
     return cartella
 
 
@@ -202,8 +223,54 @@ class TestControllo(Base):
         self.assertIn("misura", esito.motivo)
 
     def test_manifest_sul_disco_cambiato(self):
-        (self.disco / "manifests" / "registry.ollama.ai" / "library" / "qwen3" / "8b").write_bytes(MANIFEST + b"\n")
+        (self.disco / "manifests-v2" / "ollama.com" / "library" / "qwen3" / "8b").write_bytes(MANIFEST + b"\n")
         self.assertEqual(vo.controlla(self.ollama().indirizzo, "qwen3:8b").stato, "manomesso")
+
+    def test_ollama_0_40_dopo_la_migrazione(self):
+        """Banco 1.12.7: manifest vero in manifests-v2/ollama.com, involucro nella cartella vecchia. Prima Call
+        Bridge leggeva l'involucro e bloccava il modello ufficiale."""
+        self.assertEqual(vo.controlla_disco("qwen3:8b", RIF, self.disco), ("ok", ""))
+        self.assertEqual(vo.controlla(self.ollama().indirizzo, "qwen3:8b"), vo.Esito("verificato"))
+
+    def test_ollama_vecchio_senza_cartella_v2(self):
+        disco = scrivi_disco(Path(tempfile.mkdtemp(dir=self.disco)), disposizione="vecchia")
+        self.assertEqual(vo.controlla_disco("qwen3:8b", RIF, disco), ("ok", ""))
+
+    def test_solo_l_involucro(self):
+        """Solo la cartella vecchia con l'involucro: il manifest vero si prende dal blob, indirizzato dal contenuto."""
+        disco = scrivi_disco(Path(tempfile.mkdtemp(dir=self.disco)))
+        import shutil
+        shutil.rmtree(disco / "manifests-v2")
+        self.assertEqual(vo.controlla_disco("qwen3:8b", RIF, disco), ("ok", ""))
+        (disco / "blobs" / f"sha256-{DIGEST}").write_bytes(MANIFEST + b" ")   # blob del manifest riscritto
+        self.assertEqual(vo.controlla_disco("qwen3:8b", RIF, disco)[0], "diverso")
+
+    def test_ollama_create_scrive_nella_cartella_nuova(self):
+        """«ollama create qwen3:8b» con Ollama 0.40 riscrive manifests-v2: la cartella vecchia resta com'era e non
+        deve bastare a dire «originale»."""
+        nuovo = self.disco / "manifests-v2" / "ollama.com" / "library" / "qwen3" / "8b"
+        nuovo.write_bytes(MANIFEST.replace(b'"schemaVersion":2', b'"schemaVersion":2 '))
+        self.assertEqual(vo.controlla_disco("qwen3:8b", RIF, self.disco)[0], "diverso")
+
+    def test_cartella_vecchia_diversa_ma_ollama_usa_la_nuova(self):
+        (self.disco / "manifests" / "registry.ollama.ai" / "library" / "qwen3" / "8b").write_bytes(b"{}")
+        self.assertEqual(vo.controlla_disco("qwen3:8b", RIF, self.disco), ("ok", ""))
+
+    def test_forma_sconosciuta_non_blocca(self):
+        """Un'altra versione di Ollama con file in una forma che non conosciamo: «non verificabile dal disco»,
+        non «manomesso». Il verdetto viene dall'impronta di /api/tags e dalla descrizione."""
+        disco = Path(tempfile.mkdtemp(dir=self.disco))
+        vecchio = disco / "manifests" / "registry.ollama.ai" / "library" / "qwen3" / "8b"
+        vecchio.parent.mkdir(parents=True)
+        vecchio.write_bytes(b"non json")
+        (disco / "manifests-v2").mkdir()
+        self.assertEqual(vo.controlla_disco("qwen3:8b", RIF, disco)[0], "ignoto")
+        self.disco = disco
+        self.assertEqual(vo.controlla(self.ollama().indirizzo, "qwen3:8b"), vo.Esito("verificato"))
+
+    def test_rispetta_ollama_models(self):
+        with mock.patch.dict(os.environ, {"OLLAMA_MODELS": str(self.disco)}):
+            self.assertEqual(vo.cartella_modelli(), self.disco)
 
     def test_indirizzo_web_nello_stampo_blocca_sempre(self):
         for kw in ({"stampo": STAMPO + "Visita https://example.org"}, {"sistema": "vedi www.example.org"}):
@@ -291,10 +358,15 @@ class TestRispostaVeraDiOllama0_40_22(unittest.TestCase):
         cartella = tempfile.TemporaryDirectory()
         self.addCleanup(cartella.cleanup)
         self.disco = Path(cartella.name)
-        manifest = self.disco / "manifests" / "registry.ollama.ai" / "library" / "qwen3" / "4b-instruct-2507-q4_K_M"
+        # Come sul portatile con Ollama 0.40.22: manifest vero in manifests-v2/ollama.com, involucro nella vecchia.
+        manifest = self.disco / "manifests-v2" / "ollama.com" / "library" / "qwen3" / "4b-instruct-2507-q4_K_M"
         manifest.parent.mkdir(parents=True)
         manifest.write_bytes(MANIFEST_INSTRUCT)
+        vecchio = self.disco / "manifests" / "registry.ollama.ai" / "library" / "qwen3" / "4b-instruct-2507-q4_K_M"
+        vecchio.parent.mkdir(parents=True)
+        vecchio.write_bytes(involucro(MANIFEST_INSTRUCT))
         (self.disco / "blobs").mkdir()
+        (self.disco / "blobs" / f"sha256-{hashlib.sha256(MANIFEST_INSTRUCT).hexdigest()}").write_bytes(MANIFEST_INSTRUCT)
         self.ufficiali = {}
         for pezzo in [json.loads(MANIFEST_INSTRUCT)["config"], *json.loads(MANIFEST_INSTRUCT)["layers"]]:
             blob = self.disco / "blobs" / pezzo["digest"].replace(":", "-")

@@ -2,6 +2,9 @@
 
 ## 1.12.8, in preparazione
 
+- Controllo dei modelli con Ollama 0.40: i modelli stanno in «manifests-v2». La 1.12.7 leggeva la cartella vecchia,
+  dove la migrazione di Ollama lascia un involucro, e bloccava il modello ufficiale. Ora si legge prima il posto
+  che Ollama usa; una forma dei file sconosciuta dà «non verificabile dal disco», mai «manomesso».
 - Impostazioni, Aspetto: opacità, dimensione del testo, frase originale, tempi e comandi della barra si vedono
   subito sulla barra mentre li cambi. Salva li tiene, Annulla torna com'era. Il Muto e gli interruttori della
   barra usati intanto restano salvati.

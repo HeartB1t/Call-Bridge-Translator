@@ -181,23 +181,44 @@ def _ollama_locale(indirizzo: str) -> bool:
     return host in ("127.0.0.1", "localhost", "::1")
 
 
-def _file_del_manifest(cartella: Path, modello: str) -> Path | None:
-    nome = modello.strip()
-    nome, _, tag = nome.rpartition(":") if ":" in nome.rsplit("/", 1)[-1] else (nome, "", "latest")
-    parti = nome.split("/")
-    if len(parti) == 1:
-        parti = ["registry.ollama.ai", "library", *parti]
-    elif len(parti) == 2:
-        parti = ["registry.ollama.ai", *parti]
-    base = cartella / "manifests"
-    for candidato in (base.joinpath(*parti, tag), base.joinpath(*parti, tag.lower())):
+_TIPO_MANIFEST = "application/vnd.docker.distribution.manifest.v2+json"
+
+
+def _cerca_nella_cartella(cartella_tag: Path, tag: str) -> Path | None:
+    for candidato in (cartella_tag / tag, cartella_tag / tag.lower()):
         if candidato.is_file():
             return candidato
-    cartella_tag = base.joinpath(*parti)
     if cartella_tag.is_dir():   # Linux distingue le maiuscole: «4b-instruct-2507-q4_K_M» scritto in minuscolo
         for f in cartella_tag.iterdir():
             if f.name.lower() == tag.lower() and f.is_file():
                 return f
+    return None
+
+
+def _file_del_manifest(cartella: Path, modello: str) -> tuple[Path, bool] | None:
+    """Il manifest che Ollama usa per `modello` e se sta nel posto che Ollama legge per primo.
+
+    Ollama 0.40 (banco 1.12.7) tiene i manifest in «manifests-v2/ollama.com/…»; «ollama create» e «ollama cp»
+    scrivono lì. La cartella vecchia «manifests/registry.ollama.ai/…» resta, con un involucro che rimanda al
+    manifest vero. Si cerca prima nel posto nuovo: controllare solo quello vecchio vorrebbe dire controllare un file
+    che Ollama non usa più."""
+    nome = modello.strip()
+    nome, _, tag = nome.rpartition(":") if ":" in nome.rsplit("/", 1)[-1] else (nome, "", "latest")
+    parti = nome.split("/")
+    if len(parti) <= 2:   # «qwen3:8b» è «library/qwen3» del registro ufficiale
+        parti = (["library"] if len(parti) == 1 else []) + parti
+        posti = [("manifests-v2", "ollama.com"), ("manifests-v2", "registry.ollama.ai"),
+                 ("manifests", "registry.ollama.ai")]
+    else:                 # «hf.co/utente/modello:tag»: l'host è già nel nome
+        host, parti = parti[0], parti[1:]
+        posti = [("manifests-v2", host), ("manifests", host)]
+    for i, (sotto, host) in enumerate(posti):
+        trovato = _cerca_nella_cartella(cartella.joinpath(sotto, host, *parti), tag)
+        if trovato is not None:
+            nuovo = sotto == "manifests-v2"
+            # Con la cartella nuova presente, un manifest solo nella vecchia non è detto che Ollama lo usi.
+            certo = nuovo or not (cartella / "manifests-v2").is_dir()
+            return trovato, certo
     return None
 
 
@@ -215,12 +236,30 @@ def controlla_disco(modello: str, rif: Riferimento, cartella: Path | None = None
     di «ignoto» va solo nel registro e resta in italiano."""
     cartella = cartella or cartella_modelli()
     try:
-        percorso = _file_del_manifest(cartella, modello)
-        if percorso is None:
+        trovato = _file_del_manifest(cartella, modello)
+        if trovato is None:
             return "ignoto", "file del modello non trovati sul disco"
+        percorso, certo = trovato
         grezzo = percorso.read_bytes()[:_MAX_FILE_PICCOLO + 1]
         if hashlib.sha256(grezzo).hexdigest() != rif.manifest:
-            return "diverso", _t("l'elenco dei file del modello è cambiato sul disco")
+            dati = json.loads(grezzo)
+            rimando = [p for p in (dati.get("layers") or []) if isinstance(p, dict)
+                       and p.get("mediaType") == _TIPO_MANIFEST] if isinstance(dati, dict) else []
+            if len(rimando) == 1:
+                # L'involucro della migrazione di Ollama 0.40: il manifest vero è un blob, indirizzato dal contenuto.
+                if rimando[0].get("digest") != f"sha256:{rif.manifest}":
+                    return ("diverso", _t("l'elenco dei file del modello è cambiato sul disco")) if certo else \
+                        ("ignoto", "involucro nella cartella vecchia che rimanda a un altro manifest")
+                vero = cartella / "blobs" / f"sha256-{rif.manifest}"
+                if not vero.is_file():
+                    return "ignoto", "manifest indicato dall'involucro non trovato"
+                grezzo = vero.read_bytes()[:_MAX_FILE_PICCOLO + 1]
+                if hashlib.sha256(grezzo).hexdigest() != rif.manifest:
+                    return "diverso", _t("l'elenco dei file del modello è cambiato sul disco")
+            elif certo:
+                return "diverso", _t("l'elenco dei file del modello è cambiato sul disco")
+            else:
+                return "ignoto", "manifest nella cartella vecchia diverso, Ollama usa quella nuova"
         manifest = json.loads(grezzo)
         pezzi = [manifest.get("config") or {}, *(manifest.get("layers") or [])]
         for pezzo in pezzi:
