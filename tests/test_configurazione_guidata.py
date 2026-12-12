@@ -64,6 +64,22 @@ class TestProfiloPC(unittest.TestCase):
 
 
 class TestDispositivi(unittest.TestCase):
+    def test_hi_fi_cable_coi_nomi_di_windows_in_italiano(self):
+        # Prova sul portatile della 1.12.0: il driver Hi-Fi Cable nuovo si chiama come Windows nella sua lingua.
+        ingressi = ["Microfono (Realtek(R) Audio)", "CABLE Output (VB-Audio Virtual Cable)",
+                    "Microfono (VB-Audio Hi-Fi Cable)"]
+        uscite = ["Altoparlanti (Realtek(R) Audio)", "CABLE Input (VB-Audio Virtual Cable)",
+                  "Altoparlanti (VB-Audio Hi-Fi Cable)"]
+        p = proponi_dispositivi(ingressi, uscite)
+        self.assertFalse(p.manca_primo_cavo)
+        self.assertFalse(p.manca_secondo_cavo)
+        self.assertEqual(p.altoparlante_call, "Altoparlanti (VB-Audio Hi-Fi Cable)")
+        self.assertEqual(p.cattura_loro, "Microfono (VB-Audio Hi-Fi Cable)")
+        self.assertEqual(p.microfono, "Microfono (Realtek(R) Audio)")
+        istruzioni = " ".join(istruzioni_videochiamata(p, interprete=True)["Zoom"])
+        self.assertIn("«Altoparlanti (VB-Audio Hi-Fi Cable)»", istruzioni)
+        self.assertNotIn("Hi-Fi Cable Input", istruzioni)
+
     def test_pc_di_prova(self):
         p = proponi_dispositivi(INGRESSI_PC_PROVA, USCITE_PC_PROVA)
         self.assertEqual(p.microfono, "Microfono (Jabra Link 370)")
@@ -408,12 +424,17 @@ class TestProceduraGuidata(unittest.TestCase):
         cavi.aggiorna_da_solo()
         self.assertIn("✓", cavi.primo.text())
         ollama = g.pagine[3]
-        with mock.patch.object(cv, "stato_ollama", return_value=("spento", [])):
+        # Ollama spento: la pagina lo accende da sola, una volta (prova sul portatile della 1.12.0)
+        with mock.patch.object(cv, "stato_ollama", return_value=("spento", [])), \
+                mock.patch.object(cv, "avvia_ollama") as avvia, mock.patch.object(cv.QTimer, "singleShot"):
             ollama.initializePage()
+            ollama.initializePage()
+        avvia.assert_called_once()
         self.assertIn("spento", ollama.stato.text())
         with mock.patch.object(cv, "stato_ollama", return_value=("pronto", [])):
-            ollama.aggiorna_da_solo()
+            ollama._aspetta_ollama()
         self.assertIn("✓", ollama.stato.text())
+        self.assertIn("qwen3", ollama.stato.text())
 
     def test_scheda_nvidia_senza_cuda_le_installa_da_sola(self):
         """1.7.8 sulla RTX 3090: il setup (PowerShell a 32 bit) non vedeva la scheda e non installava CUDA."""

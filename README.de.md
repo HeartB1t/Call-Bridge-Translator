@@ -61,9 +61,9 @@ markiert: Sätze prüfen, besonders Wochentage, Zahlen und Daten.
 - Eine NVIDIA-Grafikkarte wird empfohlen (etwa 1 s pro Satz). Ohne läuft es auf dem Prozessor, langsamer (etwa
   2-4 s pro Satz).
 - Kopfhörer (über Lautsprecher würde die Übersetzung in den Anruf zurücklaufen).
-- Speicherplatz: etwa 6 GB ohne NVIDIA-Karte, 8-9 GB mit einer Karte mit 4-8 GB, 12 GB mit einer Karte ab 10 GB.
+- Speicherplatz: etwa 7 GB ohne NVIDIA-Karte, 9-10 GB mit einer Karte mit 4-8 GB, 12-13 GB mit einer Karte ab 10 GB.
   Das Setup zeigt es vor dem Download an.
-- Internetverbindung nur während der Installation: Es werden 5-10 GB heruntergeladen, etwa 15-30 Minuten bei
+- Internetverbindung nur während der Installation: Es werden 6-11 GB heruntergeladen, etwa 20-35 Minuten bei
   50 Mbit/s.
 
 ## Installation

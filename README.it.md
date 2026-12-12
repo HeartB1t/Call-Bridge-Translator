@@ -56,9 +56,9 @@ negli elenchi: controlla le frasi, soprattutto giorni, cifre e date.
 - Consigliata una scheda video NVIDIA (circa 1 s a frase). Senza funziona sul processore, più lento (circa 2-4 s
   a frase).
 - Cuffie (con le casse la traduzione rientrerebbe nella call).
-- Spazio su disco: circa 6 GB senza scheda NVIDIA, 8-9 GB con una scheda da 4-8 GB, 12 GB con una scheda da 10 GB
+- Spazio su disco: circa 7 GB senza scheda NVIDIA, 9-10 GB con una scheda da 4-8 GB, 12-13 GB con una scheda da 10 GB
   o più. Il setup lo dice prima di scaricare.
-- Connessione a Internet solo durante l'installazione: si scaricano 5-10 GB, circa 15-30 minuti a 50 Mbit/s.
+- Connessione a Internet solo durante l'installazione: si scaricano 6-11 GB, circa 20-35 minuti a 50 Mbit/s.
 
 ## Installazione
 

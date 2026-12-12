@@ -250,13 +250,14 @@ def proponi_dispositivi(ingressi: list[str], uscite: list[str], attuali=None) ->
 
     # Primo cavo: VB-Cable classico ("CABLE Input" / "CABLE Output"), altrimenti CABLE-A, poi Voicemeeter.
     p.microfono_virtuale, p.microfono_call = _trova_cavo(
-        ingressi, uscite, (r"^cable vb-audio virtual cable$", r"^cable vb-audio", r"^cable-a ", r"voicemeeter vaio$",
-                           r"voicemeeter"))
+        ingressi, uscite, (r"^vb-audio virtual cable$", r"^vb-audio virtual", r"^cable vb-audio", r"vb-audio cable a$",
+                           r"^cable-a ", r"voicemeeter vaio$", r"voicemeeter"))
     p.manca_primo_cavo = not p.microfono_virtuale
     primo = cavo_virtuale(p.microfono_virtuale)
     # Secondo cavo (interprete): Hi-Fi Cable gratuito, poi CABLE-B/CABLE-A, poi l'AUX di Voicemeeter.
     p.altoparlante_call, p.cattura_loro = _trova_cavo(
-        ingressi, uscite, (r"hi-fi cable", r"^cable-b ", r"^cable-a ", r"voicemeeter aux", r"voicemeeter"), escluso=primo)
+        ingressi, uscite, (r"hi-fi cable", r"vb-audio cable b$", r"^cable-b ", r"vb-audio cable a$", r"^cable-a ",
+                           r"voicemeeter aux", r"voicemeeter"), escluso=primo)
     p.manca_secondo_cavo = not p.cattura_loro
 
     # Microfono e cuffie: meglio due capi dello stesso dispositivo (le cuffie col loro microfono).
@@ -315,7 +316,9 @@ def impostazioni_proposte(imp, proposta: PropostaDispositivi, motori: SceltaMoto
 def istruzioni_videochiamata(p: PropostaDispositivi, interprete: bool) -> dict[str, list[str]]:
     """Cosa impostare nelle app di videochiamata, con i nomi dei dispositivi di questo PC."""
     microfono = p.microfono_call or "CABLE Output (VB-Audio Virtual Cable)"
-    altoparlante = (p.altoparlante_call or "Hi-Fi Cable Input (VB-Audio Hi-Fi Cable)") if interprete else (
+    # Prima di installare Hi-Fi Cable il nome non si sa: dipende dal driver e dalla lingua di Windows
+    # («Hi-Fi Cable Input» o «Altoparlanti»), la parte fissa è il driver tra parentesi.
+    altoparlante = (p.altoparlante_call or "… (VB-Audio Hi-Fi Cable)") if interprete else (
         p.cuffie or _t("le tue cuffie"))
     nota_microfono = (_t(" Compare nell'app solo dopo aver installato VB-Cable al passo 2.") if not p.microfono_call
                       else "")

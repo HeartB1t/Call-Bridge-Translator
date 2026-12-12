@@ -273,6 +273,7 @@ class MixerCuffie(threading.Thread):
 # ---- controlli sull'instradamento: gli stessi per la finestra, per l'avvio e per il collaudo ----
 _CAPI = {"input", "output", "in", "out", "16ch"}
 _DRIVER = re.compile(r"\(([^()]*voicemeeter[^()]*)\)")
+_DRIVER_VB = re.compile(r"\(([^()]*vb-audio[^()]*cable[^()]*)\)\s*$")
 _BUS = re.compile(r"[ab][1-5]")
 
 
@@ -294,6 +295,13 @@ def cavo_virtuale(nome: str) -> str:
         return " ".join(p for p in parole if p not in _CAPI and not _BUS.fullmatch(p))
     if "cable" not in n or not (n.lstrip().startswith("cable") or "vb-audio" in n):
         return ""
+    # Il driver tra parentesi è l'identità del cavo, come per Voicemeeter. Il nome prima della parentesi può essere
+    # quello di Windows nella sua lingua: col driver Hi-Fi Cable nuovo un Windows italiano mostra
+    # «Altoparlanti (VB-Audio Hi-Fi Cable)» e «Microfono (VB-Audio Hi-Fi Cable)», non «Hi-Fi Cable Input/Output»
+    # (prova sul portatile, 12 dicembre): i due capi non si riconoscevano più come lo stesso cavo.
+    driver = _DRIVER_VB.search(n)
+    if driver:
+        return " ".join(driver.group(1).split())
     parole = n.replace("(", " ").replace(")", " ").split()
     return " ".join(p for p in parole if p not in _CAPI)
 

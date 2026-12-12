@@ -61,9 +61,9 @@ vérifiez les phrases, surtout les jours, chiffres et dates.
 - Une carte graphique NVIDIA est recommandée (environ 1 s par phrase). Sans elle, cela fonctionne sur le
   processeur, plus lentement (environ 2 à 4 s par phrase).
 - Un casque (avec des haut-parleurs, la traduction repartirait dans l'appel).
-- Espace disque : environ 6 GB sans carte NVIDIA, 8-9 GB avec une carte de 4-8 GB, 12 GB avec une carte de 10 GB
+- Espace disque : environ 7 GB sans carte NVIDIA, 9-10 GB avec une carte de 4-8 GB, 12-13 GB avec une carte de 10 GB
   ou plus. L'installateur l'indique avant le téléchargement.
-- Une connexion Internet uniquement pendant l'installation : 5-10 GB à télécharger, environ 15-30 minutes à
+- Une connexion Internet uniquement pendant l'installation : 6-11 GB à télécharger, environ 20-35 minutes à
   50 Mbit/s.
 
 ## Installation

@@ -406,7 +406,7 @@ class TestStessoCavo(unittest.TestCase):
         self.assertFalse(stesso_cavo(CAVO_REC, ""))
         self.assertEqual(cavo_virtuale(CUFFIE), "")
         self.assertEqual(cavo_virtuale("Cuffie (USB-C Cable Audio)"), "", "'cable' nel nome di una scheda vera")
-        self.assertEqual(cavo_virtuale(CAVO_A), "cable-a vb-audio cable a")
+        self.assertEqual(cavo_virtuale(CAVO_A), "vb-audio cable a")
 
 
 class TestProblemiInstradamento(unittest.TestCase):

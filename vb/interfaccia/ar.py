@@ -675,7 +675,6 @@ TESTI = {
     "Voglio sentire l'interlocutore nella mia lingua in cuffia (modalità interprete)": "أريد سماع المحاور بلغتي في السماعات (وضع المترجم)",
     "Whisper: {modello} su processore": "Whisper: {modello} على المعالج",
     "Whisper: {modello} su scheda video": "Whisper: {modello} على بطاقة الرسومات",
-    "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma; quando si apre la finestra di VB-Audio premi «Install Driver» e chiudila…": "سيطلب Windows إذن المسؤول، ثم سأنزّل {nome} وأتحقق من التوقيع؛ عندما تُفتح نافذة VB-Audio اضغط «Install Driver» ثم أغلقها…",
     "cloud": "سحابي",
     "locale": "محلي",
     "loro": "هم",
@@ -710,4 +709,9 @@ TESTI = {
     "Togli il blocco": "إزالة الحظر",
     "Windows ti chiede il permesso…": "يطلب Windows الإذن…",
     "controllo non riuscito ({name__}): controlla la connessione o il Blocco di Internet (Impostazioni, Privacy)": "فشل الفحص ({name__}): تحقق من الاتصال أو من حظر الإنترنت (الإعدادات، الخصوصية)",
+    "Scarica {modello} (circa {gb} GB)": "تنزيل {modello} (نحو {gb} غيغابايت)",
+    "Scarica {modello}": "تنزيل {modello}",
+    "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma. Si apre una finestra di VB-Audio intitolata «ASIO Bridge Installation»: è l'installatore di {nome}. Premi «Install Driver» e, quando ha finito, chiudi la finestra.": "يطلب Windows صلاحيات المسؤول، ثم أنزّل {nome} وأتحقق من توقيعه. ستفتح نافذة من VB-Audio بعنوان «ASIO Bridge Installation»: إنها برنامج تثبيت {nome}. اضغط «Install Driver» وأغلق النافذة عند الانتهاء.",
+    "✓ Ollama è acceso e ha {modello}.": "✓ Ollama يعمل ولديه {modello}.",
+    "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ تم تثبيت {nome}. إذا كانت نافذة VB-Audio لا تزال مفتوحة، فأغلقها.",
 }

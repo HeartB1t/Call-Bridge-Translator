@@ -675,7 +675,6 @@ TESTI = {
     "Voglio sentire l'interlocutore nella mia lingua in cuffia (modalità interprete)": "Ich möchte mein Gegenüber in meiner Sprache im Kopfhörer hören (Dolmetschermodus)",
     "Whisper: {modello} su processore": "Whisper: {modello} auf dem Prozessor",
     "Whisper: {modello} su scheda video": "Whisper: {modello} auf der Grafikkarte",
-    "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma; quando si apre la finestra di VB-Audio premi «Install Driver» e chiudila…": "Windows fragt nach Administratorrechten, dann lade ich {nome} herunter und prüfe die Signatur; wenn sich das Fenster von VB-Audio öffnet, klicke auf „Install Driver“ und schließe es…",
     "cloud": "Cloud",
     "locale": "lokal",
     "loro": "sie",
@@ -710,4 +709,9 @@ TESTI = {
     "Togli il blocco": "Sperre aufheben",
     "Windows ti chiede il permesso…": "Windows fragt nach der Berechtigung…",
     "controllo non riuscito ({name__}): controlla la connessione o il Blocco di Internet (Impostazioni, Privacy)": "Prüfung fehlgeschlagen ({name__}): Prüfe die Verbindung oder die Internetsperre (Einstellungen, Datenschutz)",
+    "Scarica {modello} (circa {gb} GB)": "{modello} herunterladen (ca. {gb} GB)",
+    "Scarica {modello}": "{modello} herunterladen",
+    "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma. Si apre una finestra di VB-Audio intitolata «ASIO Bridge Installation»: è l'installatore di {nome}. Premi «Install Driver» e, quando ha finito, chiudi la finestra.": "Windows fragt nach Administratorrechten, dann lade ich {nome} herunter und prüfe die Signatur. Es öffnet sich ein VB-Audio-Fenster namens „ASIO Bridge Installation“: Das ist das Installationsprogramm von {nome}. Klicke auf „Install Driver“ und schließe das Fenster, wenn es fertig ist.",
+    "✓ Ollama è acceso e ha {modello}.": "✓ Ollama läuft und hat {modello}.",
+    "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} installiert. Wenn das VB-Audio-Fenster noch offen ist, schließe es.",
 }

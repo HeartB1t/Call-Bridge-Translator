@@ -675,7 +675,6 @@ TESTI = {
     "Voglio sentire l'interlocutore nella mia lingua in cuffia (modalità interprete)": "Nataka kumsikia mzungumzaji mwingine kwa lugha yangu kwenye vipokea sauti (hali ya mkalimani)",
     "Whisper: {modello} su processore": "Whisper: {modello} kwenye kichakataji",
     "Whisper: {modello} su scheda video": "Whisper: {modello} kwenye kadi ya video",
-    "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma; quando si apre la finestra di VB-Audio premi «Install Driver» e chiudila…": "Windows inaomba ruhusa ya msimamizi, kisha ninapakua {nome} na kukagua sahihi; dirisha la VB-Audio likifunguka, bonyeza «Install Driver» kisha ulifunge…",
     "cloud": "wingu",
     "locale": "ndani",
     "loro": "wao",
@@ -710,4 +709,9 @@ TESTI = {
     "Togli il blocco": "Ondoa kizuizi",
     "Windows ti chiede il permesso…": "Windows inaomba ruhusa…",
     "controllo non riuscito ({name__}): controlla la connessione o il Blocco di Internet (Impostazioni, Privacy)": "ukaguzi haukufaulu ({name__}): kagua muunganisho au Kizuizi cha Intaneti (Mipangilio, Faragha)",
+    "Scarica {modello} (circa {gb} GB)": "Pakua {modello} (takriban GB {gb})",
+    "Scarica {modello}": "Pakua {modello}",
+    "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma. Si apre una finestra di VB-Audio intitolata «ASIO Bridge Installation»: è l'installatore di {nome}. Premi «Install Driver» e, quando ha finito, chiudi la finestra.": "Windows itaomba ruhusa ya msimamizi, kisha nitapakua {nome} na kukagua sahihi yake. Dirisha la VB-Audio liitwalo «ASIO Bridge Installation» litafunguka: hicho ndicho kisakinishi cha {nome}. Bonyeza «Install Driver» na likimaliza, funga dirisha.",
+    "✓ Ollama è acceso e ha {modello}.": "✓ Ollama imewashwa na ina {modello}.",
+    "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} imesakinishwa. Ikiwa dirisha la VB-Audio bado liko wazi, lifunge.",
 }

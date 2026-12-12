@@ -198,7 +198,7 @@ Function LeggiSchedaVideo
   ${EndIf}
 FunctionEnd
 
-; MB su disco: Python e librerie 1000, CUDA 1500 (solo NVIDIA), Ollama 2000, voci 150, Whisper (turbo 1600,
+; MB su disco: Python e librerie 1000, CUDA 1500 (solo NVIDIA), Ollama 3000 (misurato sul portatile: 8,6 GB in tutto), voci 150, Whisper (turbo 1600,
 ; small 500), traduzione (8B 5200, 4B 2500, 1.7B 1400). Si scarica circa l'80 % (le librerie sono compresse).
 Function PrimaDeiComponenti
   ${If} $Aggiornamento == "1"
@@ -220,8 +220,8 @@ Function PrimaDeiComponenti
   ${EndIf}
   IntOp $1 $0 * 1024
   SectionSetSize ${SecBase} $1
-  SectionSetSize ${SecOllama} 2048000
-  IntOp $0 $0 + 2000
+  SectionSetSize ${SecOllama} 3072000
+  IntOp $0 $0 + 3000
   IntOp $SpazioGB $0 + 512
   IntOp $SpazioGB $SpazioGB / 1024
   IntOp $1 $0 * 8

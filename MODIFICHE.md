@@ -15,7 +15,20 @@
   permesso di amministratore). Usa lo stesso script del setup.
 - Chi aggiorna e lo aveva attivo trova la casella già spuntata nel setup.
 
+### Configurazione guidata (dalla prima installazione sul portatile)
+- Hi-Fi Cable col driver nuovo: in un Windows italiano i suoi capi si chiamano «Altoparlanti (VB-Audio Hi-Fi Cable)»
+  e «Microfono (VB-Audio Hi-Fi Cable)». Call Bridge non li riconosceva come lo stesso cavo e nelle istruzioni per
+  Zoom scriveva «Hi-Fi Cable Input», che quel PC non ha. Ora il cavo si riconosce dal driver tra parentesi e le
+  istruzioni usano il nome vero.
+- Prima di installare Hi-Fi Cable si spiega che si apre una finestra di VB-Audio «ASIO Bridge Installation» (è il
+  suo installatore): premere «Install Driver» e chiuderla.
+- Appena Windows vede il cavo la pagina si aggiorna da sola, anche con la finestra di VB-Audio ancora aperta (prima
+  serviva «Ricontrolla»).
+- Ollama installato ma spento: la configurazione lo accende da sola.
+- Il pulsante per scaricare il modello dice quanto pesa (qwen3:4b circa 2,5 GB).
+
 ### Setup
+- Stima dello spazio corretta con la misura sul portatile (8,6 GB con una scheda da 4 GB).
 - Nomi dei componenti corti: non sono più tagliati. Le spiegazioni restano nella descrizione accanto.
 - Prima di installare il setup dice quanto scarica, quanto spazio serve e quanto ci vuole, secondo la scheda video
   (prima diceva 2,8 MB). README aggiornati con spazio su disco e Blocco di Internet.

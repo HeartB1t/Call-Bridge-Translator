@@ -675,7 +675,6 @@ TESTI = {
     "Voglio sentire l'interlocutore nella mia lingua in cuffia (modalità interprete)": "میں ہیڈفون میں دوسرے فریق کو اپنی زبان میں سننا چاہتا ہوں (ترجمان موڈ)",
     "Whisper: {modello} su processore": "Whisper: {modello} پروسیسر پر",
     "Whisper: {modello} su scheda video": "Whisper: {modello} گرافکس کارڈ پر",
-    "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma; quando si apre la finestra di VB-Audio premi «Install Driver» e chiudila…": "Windows ایڈمنسٹریٹر کی اجازت مانگے گا، پھر میں {nome} ڈاؤن لوڈ کر کے دستخط کی تصدیق کروں گا؛ جب VB-Audio کی ونڈو کھلے تو «Install Driver» دبائیں اور اسے بند کر دیں…",
     "cloud": "کلاؤڈ",
     "locale": "مقامی",
     "loro": "وہ",
@@ -710,4 +709,9 @@ TESTI = {
     "Togli il blocco": "بلاک ہٹائیں",
     "Windows ti chiede il permesso…": "Windows اجازت مانگ رہا ہے…",
     "controllo non riuscito ({name__}): controlla la connessione o il Blocco di Internet (Impostazioni, Privacy)": "چیک ناکام ({name__}): کنکشن یا انٹرنیٹ بلاک (ترتیبات، رازداری) چیک کریں",
+    "Scarica {modello} (circa {gb} GB)": "{modello} ڈاؤن لوڈ کریں (تقریباً {gb} GB)",
+    "Scarica {modello}": "{modello} ڈاؤن لوڈ کریں",
+    "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma. Si apre una finestra di VB-Audio intitolata «ASIO Bridge Installation»: è l'installatore di {nome}. Premi «Install Driver» e, quando ha finito, chiudi la finestra.": "Windows ایڈمنسٹریٹر کی اجازت مانگے گا، پھر میں {nome} ڈاؤن لوڈ کر کے اس کے دستخط کی جانچ کروں گا۔ VB-Audio کی «ASIO Bridge Installation» نام کی ایک ونڈو کھلے گی: یہی {nome} کا انسٹالر ہے۔ «Install Driver» دبائیں اور کام ختم ہونے پر ونڈو بند کر دیں۔",
+    "✓ Ollama è acceso e ha {modello}.": "✓ Ollama چل رہا ہے اور اس میں {modello} موجود ہے۔",
+    "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} انسٹال ہو گیا۔ اگر VB-Audio کی ونڈو ابھی کھلی ہے تو اسے بند کر دیں۔",
 }

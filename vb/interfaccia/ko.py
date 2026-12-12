@@ -675,7 +675,6 @@ TESTI = {
     "Voglio sentire l'interlocutore nella mia lingua in cuffia (modalità interprete)": "상대방의 말을 헤드폰에서 내 언어로 듣고 싶음(통역 모드)",
     "Whisper: {modello} su processore": "Whisper: {modello}, 프로세서",
     "Whisper: {modello} su scheda video": "Whisper: {modello}, 그래픽 카드",
-    "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma; quando si apre la finestra di VB-Audio premi «Install Driver» e chiudila…": "Windows에서 관리자 권한을 요청한 뒤 {nome}을(를) 다운로드하고 서명을 확인합니다. VB-Audio 창이 열리면 ‘Install Driver’를 누르고 창을 닫으세요…",
     "cloud": "클라우드",
     "locale": "로컬",
     "loro": "상대",
@@ -710,4 +709,9 @@ TESTI = {
     "Togli il blocco": "차단 해제",
     "Windows ti chiede il permesso…": "Windows에서 권한을 요청하고 있습니다…",
     "controllo non riuscito ({name__}): controlla la connessione o il Blocco di Internet (Impostazioni, Privacy)": "확인 실패({name__}): 연결 상태 또는 인터넷 차단(설정, 개인정보)을 확인하세요",
+    "Scarica {modello} (circa {gb} GB)": "{modello} 다운로드 (약 {gb} GB)",
+    "Scarica {modello}": "{modello} 다운로드",
+    "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma. Si apre una finestra di VB-Audio intitolata «ASIO Bridge Installation»: è l'installatore di {nome}. Premi «Install Driver» e, quando ha finito, chiudi la finestra.": "Windows에서 관리자 권한을 요청한 뒤 {nome}을 다운로드하고 서명을 확인합니다. ‘ASIO Bridge Installation’이라는 VB-Audio 창이 열립니다. 이것이 {nome} 설치 프로그램입니다. ‘Install Driver’를 누르고, 끝나면 창을 닫으세요.",
+    "✓ Ollama è acceso e ha {modello}.": "✓ Ollama가 실행 중이며 {modello}이(가) 있습니다.",
+    "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome}이(가) 설치되었습니다. VB-Audio 창이 아직 열려 있으면 닫으세요.",
 }

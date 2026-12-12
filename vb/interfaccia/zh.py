@@ -675,7 +675,6 @@ TESTI = {
     "Voglio sentire l'interlocutore nella mia lingua in cuffia (modalità interprete)": "我想在耳机里用我的语言听对方说话（口译模式）",
     "Whisper: {modello} su processore": "Whisper：{modello}，在处理器上运行",
     "Whisper: {modello} su scheda video": "Whisper：{modello}，在显卡上运行",
-    "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma; quando si apre la finestra di VB-Audio premi «Install Driver» e chiudila…": "Windows 会请求管理员权限，然后下载 {nome} 并验证签名；VB-Audio 的窗口打开后，请点“Install Driver”，然后关闭它…",
     "cloud": "云端",
     "locale": "本地",
     "loro": "对方",
@@ -710,4 +709,9 @@ TESTI = {
     "Togli il blocco": "解除阻止",
     "Windows ti chiede il permesso…": "Windows 正在请求权限…",
     "controllo non riuscito ({name__}): controlla la connessione o il Blocco di Internet (Impostazioni, Privacy)": "检查失败（{name__}）：请检查网络连接或阻止联网（设置，隐私）",
+    "Scarica {modello} (circa {gb} GB)": "下载 {modello}（约 {gb} GB）",
+    "Scarica {modello}": "下载 {modello}",
+    "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma. Si apre una finestra di VB-Audio intitolata «ASIO Bridge Installation»: è l'installatore di {nome}. Premi «Install Driver» e, quando ha finito, chiudi la finestra.": "Windows 会请求管理员权限，然后我下载 {nome} 并验证签名。会打开一个名为“ASIO Bridge Installation”的 VB-Audio 窗口：这就是 {nome} 的安装程序。点击“Install Driver”，完成后关闭该窗口。",
+    "✓ Ollama è acceso e ha {modello}.": "✓ Ollama 已运行，且有 {modello}。",
+    "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} 已安装。如果 VB-Audio 窗口仍然打开，请关闭它。",
 }

@@ -675,7 +675,6 @@ TESTI = {
     "Voglio sentire l'interlocutore nella mia lingua in cuffia (modalità interprete)": "Tôi muốn nghe người bên kia bằng ngôn ngữ của tôi trong tai nghe (chế độ phiên dịch)",
     "Whisper: {modello} su processore": "Whisper: {modello} trên bộ xử lý",
     "Whisper: {modello} su scheda video": "Whisper: {modello} trên card màn hình",
-    "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma; quando si apre la finestra di VB-Audio premi «Install Driver» e chiudila…": "Windows hỏi quyền quản trị, sau đó tôi tải {nome} và kiểm tra chữ ký; khi cửa sổ VB-Audio mở ra, hãy nhấn «Install Driver» rồi đóng nó…",
     "cloud": "đám mây",
     "locale": "cục bộ",
     "loro": "họ",
@@ -710,4 +709,9 @@ TESTI = {
     "Togli il blocco": "Bỏ chặn",
     "Windows ti chiede il permesso…": "Windows đang hỏi quyền…",
     "controllo non riuscito ({name__}): controlla la connessione o il Blocco di Internet (Impostazioni, Privacy)": "kiểm tra không thành công ({name__}): hãy kiểm tra kết nối hoặc Chặn Internet (Cài đặt, Quyền riêng tư)",
+    "Scarica {modello} (circa {gb} GB)": "Tải {modello} (khoảng {gb} GB)",
+    "Scarica {modello}": "Tải {modello}",
+    "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma. Si apre una finestra di VB-Audio intitolata «ASIO Bridge Installation»: è l'installatore di {nome}. Premi «Install Driver» e, quando ha finito, chiudi la finestra.": "Windows sẽ hỏi quyền quản trị, sau đó tôi tải {nome} và kiểm tra chữ ký. Một cửa sổ VB-Audio tên «ASIO Bridge Installation» sẽ mở ra: đó là trình cài đặt của {nome}. Bấm «Install Driver» và khi xong thì đóng cửa sổ.",
+    "✓ Ollama è acceso e ha {modello}.": "✓ Ollama đang chạy và đã có {modello}.",
+    "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ Đã cài {nome}. Nếu cửa sổ VB-Audio vẫn mở, hãy đóng nó.",
 }

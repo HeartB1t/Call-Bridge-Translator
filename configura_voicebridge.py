@@ -295,8 +295,17 @@ class PaginaCavi(Pagina):
         self.pulsante_riavvia.setVisible(bool(self._da_riavviare) and not remota)
 
     def aggiorna_da_solo(self):
-        if not self.lavoro.in_corso and self.guida.dispositivi_cambiati():
-            self.aggiorna()
+        if not self.guida.dispositivi_cambiati():
+            return
+        self.aggiorna()
+        # Mentre l'installatore di VB-Audio è ancora aperto (Hi-Fi Cable: si chiude a mano) il cavo può già esserci.
+        # Prova sul portatile della 1.12.0: la pagina restava sulla barra di avanzamento finché non si premeva
+        # «Ricontrolla», perché durante il lavoro non si guardavano i dispositivi.
+        componente = self._in_verifica
+        if self.lavoro.in_corso and componente and not self._manca(componente):
+            nome = "VB-Cable" if componente == "vbcable" else "Hi-Fi Cable"
+            self.esito.setText(_t("✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.", nome=nome))
+            self.esito.setStyleSheet(f"color: {VERDE};")
 
     def _installa(self, componente: str):
         if componente in cavi_in_attesa.in_attesa() or (
@@ -413,7 +422,10 @@ def installa_driver_vb(componente: str, avanza) -> str:
         avanza(_t("Windows chiede il permesso di amministratore, poi scarico VB-Cable, verifico la firma e lo installo "
                "(se Windows chiede di installare il driver, rispondi Installa)…"))
     else:
-        avanza(_t('Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma; quando si apre la finestra di VB-Audio premi «Install Driver» e chiudila…', nome=nome))
+        # La finestra di VB-Audio si chiama «ASIO Bridge Installation»: sembra un altro programma (prova sul portatile).
+        avanza(_t("Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma. Si apre una "
+                  "finestra di VB-Audio intitolata «ASIO Bridge Installation»: è l'installatore di {nome}. Premi "
+                  "«Install Driver» e, quando ha finito, chiudi la finestra.", nome=nome))
     comando = ["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command",
                # -PassThru e WaitForExit: aspetta solo lo script, non i processi che lascia aperti
                # (Start-Process -Wait in PowerShell 5.1 aspetterebbe anche quelli). Lo script gira nascosto.
@@ -668,6 +680,17 @@ class PaginaAudio(Pagina):
 
 # ---------------------------------------------------------------------------------------------- 4. Ollama
 
+# Quanto pesa lo scaricamento di ogni modello (GB, libreria di Ollama, quantizzazione di serie).
+PESO_MODELLI_GB = {"qwen3:0.6b": 0.5, "qwen3:1.7b": 1.4, "qwen3:4b": 2.5, "qwen3:8b": 5.2, "qwen3:14b": 9.3}
+
+
+def _numero(valore: float) -> str:
+    """2.5 -> «2,5» nelle lingue che usano la virgola, «2.5» nelle altre."""
+    from vb.interfaccia import lingua
+    testo = f"{valore:g}"
+    return testo.replace(".", ",") if lingua() in ("it", "es", "fr", "de", "pt", "ru", "tr", "id", "vi") else testo
+
+
 class PaginaOllama(Pagina):
     def __init__(self):
         super().__init__("4. Traduzione", _t("La traduzione la fa Ollama, sul tuo PC: deve essere acceso e avere il modello."))
@@ -686,19 +709,29 @@ class PaginaOllama(Pagina):
                                    "Se lo chiudi, Call Bridge non può tradurre.")))
         self.corpo.addStretch(1)
         self._stato = ""
+        self._avvio_automatico = False
 
     def initializePage(self):
         self.aggiorna()
+        # Il setup installa Ollama ma non lo accende (prova sul portatile della 1.12.0): lo si accende da soli, una
+        # volta. Se non parte, resta il pulsante «Avvia Ollama».
+        if self._stato == "spento" and not self._avvio_automatico:
+            self._avvio_automatico = True
+            self._azione()
 
     def aggiorna(self):
         g = self.guida
         self._stato, _ = stato_ollama(g.imp.indirizzo_ollama, g.motori.modello_ollama)
+        modello = g.motori.modello_ollama
+        peso = PESO_MODELLI_GB.get(modello.lower())
+        scarica = (_t("Scarica {modello} (circa {gb} GB)", modello=modello, gb=_numero(peso)) if peso
+                   else _t("Scarica {modello}", modello=modello))
         testi = {
             "assente": (_t("✗ Ollama non è installato."), _t("Installa Ollama")),
             "spento": (_t("✗ Ollama è installato ma spento."), _t("Avvia Ollama")),
             "senza_modello": (_t('✗ Ollama è acceso ma manca il modello {modello_ollama}.', modello_ollama=g.motori.modello_ollama),
-                              f"Scarica {g.motori.modello_ollama}"),
-            "pronto": (f"✓ Ollama è acceso e ha {g.motori.modello_ollama}.", ""),
+                              scarica),
+            "pronto": (_t("✓ Ollama è acceso e ha {modello}.", modello=modello), ""),
         }
         testo, azione = testi[self._stato]
         self.stato.setText(testo)

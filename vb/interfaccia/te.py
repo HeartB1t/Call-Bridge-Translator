@@ -675,7 +675,6 @@ TESTI = {
     "Voglio sentire l'interlocutore nella mia lingua in cuffia (modalità interprete)": "అవతలి వ్యక్తి మాటలు హెడ్‌సెట్‌లో నా భాషలో వినాలి (ఇంటర్‌ప్రెటర్ మోడ్)",
     "Whisper: {modello} su processore": "Whisper: {modello}, ప్రాసెసర్‌పై",
     "Whisper: {modello} su scheda video": "Whisper: {modello}, గ్రాఫిక్స్ కార్డ్‌పై",
-    "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma; quando si apre la finestra di VB-Audio premi «Install Driver» e chiudila…": "Windows అడ్మినిస్ట్రేటర్ అనుమతి అడుగుతుంది, తర్వాత {nome} డౌన్‌లోడ్ చేసి సంతకాన్ని ధృవీకరిస్తుంది; VB-Audio విండో తెరుచుకున్నప్పుడు “Install Driver” నొక్కి దాన్ని మూసివేయండి…",
     "cloud": "క్లౌడ్",
     "locale": "లోకల్",
     "loro": "వారు",
@@ -710,4 +709,9 @@ TESTI = {
     "Togli il blocco": "బ్లాక్ తీసివేయండి",
     "Windows ti chiede il permesso…": "Windows అనుమతి అడుగుతోంది…",
     "controllo non riuscito ({name__}): controlla la connessione o il Blocco di Internet (Impostazioni, Privacy)": "తనిఖీ విఫలమైంది ({name__}): కనెక్షన్‌ను లేదా ఇంటర్నెట్ బ్లాక్‌ను (సెట్టింగ్‌లు, ప్రైవసీ) తనిఖీ చేయండి",
+    "Scarica {modello} (circa {gb} GB)": "{modello} డౌన్‌లోడ్ చేయండి (సుమారు {gb} GB)",
+    "Scarica {modello}": "{modello} డౌన్‌లోడ్ చేయండి",
+    "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma. Si apre una finestra di VB-Audio intitolata «ASIO Bridge Installation»: è l'installatore di {nome}. Premi «Install Driver» e, quando ha finito, chiudi la finestra.": "Windows అడ్మినిస్ట్రేటర్ అనుమతి అడుగుతుంది, తర్వాత నేను {nome}ను డౌన్‌లోడ్ చేసి దాని సంతకాన్ని తనిఖీ చేస్తాను. “ASIO Bridge Installation” అనే VB-Audio విండో తెరుచుకుంటుంది: అదే {nome} ఇన్‌స్టాలర్. “Install Driver” నొక్కి, పూర్తయ్యాక విండోను మూసివేయండి.",
+    "✓ Ollama è acceso e ha {modello}.": "✓ Ollama నడుస్తోంది, అందులో {modello} ఉంది.",
+    "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} ఇన్‌స్టాల్ అయింది. VB-Audio విండో ఇంకా తెరిచి ఉంటే దాన్ని మూసివేయండి.",
 }

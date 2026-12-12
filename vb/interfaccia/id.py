@@ -675,7 +675,6 @@ TESTI = {
     "Voglio sentire l'interlocutore nella mia lingua in cuffia (modalità interprete)": "Saya ingin mendengar lawan bicara dalam bahasa saya di headset (mode juru bahasa)",
     "Whisper: {modello} su processore": "Whisper: {modello} di prosesor",
     "Whisper: {modello} su scheda video": "Whisper: {modello} di kartu grafis",
-    "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma; quando si apre la finestra di VB-Audio premi «Install Driver» e chiudila…": "Windows meminta izin administrator, lalu saya mengunduh {nome} dan memeriksa tanda tangannya; saat jendela VB-Audio terbuka, tekan “Install Driver” lalu tutup jendelanya…",
     "cloud": "cloud",
     "locale": "lokal",
     "loro": "mereka",
@@ -710,4 +709,9 @@ TESTI = {
     "Togli il blocco": "Cabut blokir",
     "Windows ti chiede il permesso…": "Windows meminta izin…",
     "controllo non riuscito ({name__}): controlla la connessione o il Blocco di Internet (Impostazioni, Privacy)": "pemeriksaan gagal ({name__}): periksa koneksi atau Blokir Internet (Pengaturan, Privasi)",
+    "Scarica {modello} (circa {gb} GB)": "Unduh {modello} (sekitar {gb} GB)",
+    "Scarica {modello}": "Unduh {modello}",
+    "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma. Si apre una finestra di VB-Audio intitolata «ASIO Bridge Installation»: è l'installatore di {nome}. Premi «Install Driver» e, quando ha finito, chiudi la finestra.": "Windows meminta izin administrator, lalu saya mengunduh {nome} dan memeriksa tanda tangannya. Jendela VB-Audio berjudul “ASIO Bridge Installation” akan terbuka: itu penginstal {nome}. Klik “Install Driver” dan tutup jendelanya setelah selesai.",
+    "✓ Ollama è acceso e ha {modello}.": "✓ Ollama menyala dan sudah punya {modello}.",
+    "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} terpasang. Jika jendela VB-Audio masih terbuka, tutup saja.",
 }

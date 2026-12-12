@@ -675,7 +675,6 @@ TESTI = {
     "Voglio sentire l'interlocutore nella mia lingua in cuffia (modalità interprete)": "相手の声をヘッドホンで自分の言語で聞きたい（通訳モード）",
     "Whisper: {modello} su processore": "Whisper：{modello}（プロセッサー）",
     "Whisper: {modello} su scheda video": "Whisper：{modello}（グラフィックボード）",
-    "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma; quando si apre la finestra di VB-Audio premi «Install Driver» e chiudila…": "Windows が管理者の許可を求めます。その後 {nome} をダウンロードして署名を確認します。VB-Audio のウィンドウが開いたら「Install Driver」を押して閉じてください…",
     "cloud": "クラウド",
     "locale": "ローカル",
     "loro": "相手",
@@ -710,4 +709,9 @@ TESTI = {
     "Togli il blocco": "ブロックを解除",
     "Windows ti chiede il permesso…": "Windows が許可を求めています…",
     "controllo non riuscito ({name__}): controlla la connessione o il Blocco di Internet (Impostazioni, Privacy)": "確認に失敗しました（{name__}）。接続、またはインターネットのブロック（設定、プライバシー）を確認してください",
+    "Scarica {modello} (circa {gb} GB)": "{modello} をダウンロード（約 {gb} GB）",
+    "Scarica {modello}": "{modello} をダウンロード",
+    "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma. Si apre una finestra di VB-Audio intitolata «ASIO Bridge Installation»: è l'installatore di {nome}. Premi «Install Driver» e, quando ha finito, chiudi la finestra.": "Windows が管理者の許可を求めます。そのあと {nome} をダウンロードして署名を確認します。「ASIO Bridge Installation」という VB-Audio のウィンドウが開きます。これが {nome} のインストーラーです。「Install Driver」を押し、終わったらウィンドウを閉じてください。",
+    "✓ Ollama è acceso e ha {modello}.": "✓ Ollama は起動していて、{modello} があります。",
+    "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} をインストールしました。VB-Audio のウィンドウがまだ開いていたら閉じてください。",
 }

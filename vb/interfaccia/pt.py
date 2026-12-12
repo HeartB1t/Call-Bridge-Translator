@@ -675,7 +675,6 @@ TESTI = {
     "Voglio sentire l'interlocutore nella mia lingua in cuffia (modalità interprete)": "Quero ouvir o interlocutor no meu idioma no fone de ouvido (modo intérprete)",
     "Whisper: {modello} su processore": "Whisper: {modello} no processador",
     "Whisper: {modello} su scheda video": "Whisper: {modello} na placa de vídeo",
-    "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma; quando si apre la finestra di VB-Audio premi «Install Driver» e chiudila…": "O Windows pede permissão de administrador, depois baixo o {nome} e verifico a assinatura; quando a janela da VB-Audio abrir, clique em “Install Driver” e feche-a…",
     "cloud": "nuvem",
     "locale": "local",
     "loro": "eles",
@@ -710,4 +709,9 @@ TESTI = {
     "Togli il blocco": "Remover o bloqueio",
     "Windows ti chiede il permesso…": "O Windows vai pedir permissão…",
     "controllo non riuscito ({name__}): controlla la connessione o il Blocco di Internet (Impostazioni, Privacy)": "falha na verificação ({name__}): verifique a conexão ou o Bloqueio de Internet (Configurações, Privacidade)",
+    "Scarica {modello} (circa {gb} GB)": "Baixar {modello} (cerca de {gb} GB)",
+    "Scarica {modello}": "Baixar {modello}",
+    "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma. Si apre una finestra di VB-Audio intitolata «ASIO Bridge Installation»: è l'installatore di {nome}. Premi «Install Driver» e, quando ha finito, chiudi la finestra.": "O Windows pede permissão de administrador; depois baixo o {nome} e verifico a assinatura. Abre uma janela da VB-Audio chamada “ASIO Bridge Installation”: é o instalador do {nome}. Clique em “Install Driver” e, quando terminar, feche a janela.",
+    "✓ Ollama è acceso e ha {modello}.": "✓ O Ollama está ligado e tem o {modello}.",
+    "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} instalado. Se a janela da VB-Audio ainda estiver aberta, feche-a.",
 }

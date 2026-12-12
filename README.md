@@ -56,9 +56,9 @@ in the language lists: check the sentences, especially days, numbers and dates.
 - An NVIDIA graphics card is recommended (about 1 s per sentence). Without one it works on the processor, slower
   (about 2-4 s per sentence).
 - Headphones (a loudspeaker would feed the translation back into the call).
-- Disk space: about 6 GB without an NVIDIA card, 8-9 GB with a 4-8 GB card, 12 GB with a card of 10 GB or more.
+- Disk space: about 7 GB without an NVIDIA card, 9-10 GB with a 4-8 GB card, 12-13 GB with a card of 10 GB or more.
   The setup tells you before downloading.
-- An Internet connection during installation only: it downloads 5-10 GB, about 15-30 minutes at 50 Mbit/s.
+- An Internet connection during installation only: it downloads 6-11 GB, about 20-35 minutes at 50 Mbit/s.
 
 ## Installation
 

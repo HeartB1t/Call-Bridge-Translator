@@ -56,9 +56,9 @@ las frases, sobre todo días, cifras y fechas.
 - Se recomienda una tarjeta gráfica NVIDIA (alrededor de 1 s por frase). Sin ella funciona en el procesador, más
   lento (unos 2-4 s por frase).
 - Auriculares (con altavoces la traducción volvería a entrar en la llamada).
-- Espacio en disco: unos 6 GB sin tarjeta NVIDIA, 8-9 GB con una tarjeta de 4-8 GB, 12 GB con una tarjeta de 10 GB
+- Espacio en disco: unos 7 GB sin tarjeta NVIDIA, 9-10 GB con una tarjeta de 4-8 GB, 12-13 GB con una tarjeta de 10 GB
   o más. El instalador lo indica antes de descargar.
-- Conexión a Internet solo durante la instalación: se descargan 5-10 GB, unos 15-30 minutos a 50 Mbit/s.
+- Conexión a Internet solo durante la instalación: se descargan 6-11 GB, unos 20-35 minutos a 50 Mbit/s.
 
 ## Instalación
 

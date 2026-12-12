@@ -57,9 +57,9 @@ frases, sobretudo dias, números e datas.
 - Recomenda-se uma placa de vídeo NVIDIA (cerca de 1 s por frase). Sem ela funciona no processador, mais devagar
   (cerca de 2-4 s por frase).
 - Fones de ouvido (com alto-falantes a tradução voltaria para a chamada).
-- Espaço em disco: cerca de 6 GB sem placa NVIDIA, 8-9 GB com uma placa de 4-8 GB, 12 GB com uma placa de 10 GB
+- Espaço em disco: cerca de 7 GB sem placa NVIDIA, 9-10 GB com uma placa de 4-8 GB, 12-13 GB com uma placa de 10 GB
   ou mais. O instalador avisa antes de baixar.
-- Conexão à Internet apenas durante a instalação: são baixados 5-10 GB, cerca de 15-30 minutos a 50 Mbit/s.
+- Conexão à Internet apenas durante a instalação: são baixados 6-11 GB, cerca de 20-35 minutos a 50 Mbit/s.
 
 ## Instalação
 

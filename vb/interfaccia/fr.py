@@ -675,7 +675,6 @@ TESTI = {
     "Voglio sentire l'interlocutore nella mia lingua in cuffia (modalità interprete)": "Je veux entendre mon interlocuteur dans ma langue dans le casque (mode interprète)",
     "Whisper: {modello} su processore": "Whisper : {modello} sur le processeur",
     "Whisper: {modello} su scheda video": "Whisper : {modello} sur la carte graphique",
-    "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma; quando si apre la finestra di VB-Audio premi «Install Driver» e chiudila…": "Windows demande l'autorisation administrateur, puis je télécharge {nome} et vérifie la signature ; quand la fenêtre de VB-Audio s'ouvre, cliquez sur « Install Driver » et fermez-la…",
     "cloud": "cloud",
     "locale": "local",
     "loro": "eux",
@@ -710,4 +709,9 @@ TESTI = {
     "Togli il blocco": "Retirer le blocage",
     "Windows ti chiede il permesso…": "Windows vous demande l'autorisation…",
     "controllo non riuscito ({name__}): controlla la connessione o il Blocco di Internet (Impostazioni, Privacy)": "vérification échouée ({name__}) : vérifiez la connexion ou le Blocage d'Internet (Paramètres, Confidentialité)",
+    "Scarica {modello} (circa {gb} GB)": "Télécharger {modello} (environ {gb} Go)",
+    "Scarica {modello}": "Télécharger {modello}",
+    "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma. Si apre una finestra di VB-Audio intitolata «ASIO Bridge Installation»: è l'installatore di {nome}. Premi «Install Driver» e, quando ha finito, chiudi la finestra.": "Windows demande l'autorisation d'administrateur, puis je télécharge {nome} et vérifie sa signature. Une fenêtre VB-Audio intitulée « ASIO Bridge Installation » s'ouvre : c'est l'installateur de {nome}. Cliquez sur « Install Driver » puis, une fois terminé, fermez la fenêtre.",
+    "✓ Ollama è acceso e ha {modello}.": "✓ Ollama est lancé et dispose de {modello}.",
+    "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} installé. Si la fenêtre VB-Audio est encore ouverte, fermez-la.",
 }

@@ -675,7 +675,6 @@ TESTI = {
     "Voglio sentire l'interlocutore nella mia lingua in cuffia (modalità interprete)": "Karşı tarafı kulaklıkta kendi dilimde duymak istiyorum (tercüman modu)",
     "Whisper: {modello} su processore": "Whisper: {modello} işlemcide",
     "Whisper: {modello} su scheda video": "Whisper: {modello} ekran kartında",
-    "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma; quando si apre la finestra di VB-Audio premi «Install Driver» e chiudila…": "Windows yönetici izni ister, ardından {nome} indirilir ve imzası doğrulanır; VB-Audio penceresi açılınca «Install Driver»a basın ve pencereyi kapatın…",
     "cloud": "bulut",
     "locale": "yerel",
     "loro": "onlar",
@@ -710,4 +709,9 @@ TESTI = {
     "Togli il blocco": "Engeli kaldır",
     "Windows ti chiede il permesso…": "Windows izin istiyor…",
     "controllo non riuscito ({name__}): controlla la connessione o il Blocco di Internet (Impostazioni, Privacy)": "denetim başarısız ({name__}): bağlantıyı veya İnternet engelini denetleyin (Ayarlar, Gizlilik)",
+    "Scarica {modello} (circa {gb} GB)": "{modello} indir (yaklaşık {gb} GB)",
+    "Scarica {modello}": "{modello} indir",
+    "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma. Si apre una finestra di VB-Audio intitolata «ASIO Bridge Installation»: è l'installatore di {nome}. Premi «Install Driver» e, quando ha finito, chiudi la finestra.": "Windows yönetici izni ister, ardından {nome} indirip imzasını denetlerim. VB-Audio'nun «ASIO Bridge Installation» adlı bir penceresi açılır: bu, {nome} yükleyicisidir. «Install Driver» düğmesine basın ve bitince pencereyi kapatın.",
+    "✓ Ollama è acceso e ha {modello}.": "✓ Ollama açık ve {modello} yüklü.",
+    "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} yüklendi. VB-Audio penceresi hâlâ açıksa kapatın.",
 }

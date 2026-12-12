@@ -675,7 +675,6 @@ TESTI = {
     "Voglio sentire l'interlocutore nella mia lingua in cuffia (modalità interprete)": "மற்றவர் பேசுவதை ஹெட்செட்டில் என் மொழியில் கேட்க வேண்டும் (மொழிபெயர்ப்பாளர் பயன்முறை)",
     "Whisper: {modello} su processore": "Whisper: {modello}, பிராசஸரில்",
     "Whisper: {modello} su scheda video": "Whisper: {modello}, கிராஃபிக்ஸ் கார்டில்",
-    "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma; quando si apre la finestra di VB-Audio premi «Install Driver» e chiudila…": "Windows நிர்வாகி அனுமதி கேட்கும், பிறகு {nome} பதிவிறக்கப்பட்டு கையொப்பம் சரிபார்க்கப்படும்; VB-Audio சாளரம் திறந்ததும் “Install Driver” அழுத்தி அதை மூடவும்…",
     "cloud": "கிளவுட்",
     "locale": "உள்ளூர்",
     "loro": "அவர்கள்",
@@ -710,4 +709,9 @@ TESTI = {
     "Togli il blocco": "தடையை நீக்கு",
     "Windows ti chiede il permesso…": "Windows அனுமதி கேட்கிறது…",
     "controllo non riuscito ({name__}): controlla la connessione o il Blocco di Internet (Impostazioni, Privacy)": "சரிபார்ப்பு தோல்வியடைந்தது ({name__}): இணைப்பையோ இணையத் தடையையோ (அமைப்புகள், தனியுரிமை) சரிபார்க்கவும்",
+    "Scarica {modello} (circa {gb} GB)": "{modello} பதிவிறக்கு (சுமார் {gb} GB)",
+    "Scarica {modello}": "{modello} பதிவிறக்கு",
+    "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma. Si apre una finestra di VB-Audio intitolata «ASIO Bridge Installation»: è l'installatore di {nome}. Premi «Install Driver» e, quando ha finito, chiudi la finestra.": "Windows நிர்வாகி அனுமதி கேட்கும், பிறகு நான் {nome}-ஐப் பதிவிறக்கி அதன் கையொப்பத்தைச் சரிபார்க்கிறேன். “ASIO Bridge Installation” என்ற VB-Audio சாளரம் திறக்கும்: அதுதான் {nome} நிறுவி. “Install Driver” அழுத்தி, முடிந்ததும் சாளரத்தை மூடவும்.",
+    "✓ Ollama è acceso e ha {modello}.": "✓ Ollama இயங்குகிறது, அதில் {modello} உள்ளது.",
+    "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} நிறுவப்பட்டது. VB-Audio சாளரம் இன்னும் திறந்திருந்தால் அதை மூடவும்.",
 }
