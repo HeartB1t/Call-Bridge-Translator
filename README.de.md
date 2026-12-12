@@ -55,6 +55,8 @@ Englisch, Französisch, Deutsch und Spanisch gemessen (mindestens 9 von 10 Sätz
 inbegriffen). Alle anderen Sprachen, auch Portugiesisch und Chinesisch, sind in den Listen als **experimentell**
 markiert: Sätze prüfen, besonders Wochentage, Zahlen und Daten.
 
+**Oberfläche in 100 Sprachen.** Menüs, Schaltflächen und Meldungen gibt es in allen 100 Sprachen, die Call Bridge in Anrufen erkennt (Einstellungen > Sprachen). Italienisch ist das Original; alle anderen Sprachen wurden mit KI übersetzt und noch von keinem Muttersprachler geprüft. 38 gelten als zuverlässig, die übrigen 62 sind unter dem Menü als *zu prüfen* markiert. Vollständige Liste: [docs/LINGUE-INTERFACCIA.md](docs/LINGUE-INTERFACCIA.md).
+
 ## Voraussetzungen
 
 - Windows 10 oder 11, 64 Bit.

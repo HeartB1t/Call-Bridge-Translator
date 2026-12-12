@@ -351,7 +351,13 @@ class TestBarraFinestra(ProvaBarra):
 
     def test_una_fase_sconosciuta_non_rompe_la_barra(self):
         self.ponte.stato("caricamento_modello")
-        self.assertEqual(self.barra.etichetta_fase.text(), "Caricamento modello")
+        # Più lunga delle fasi note: dalla 1.13 si accorcia con «…» invece di essere tagliata a metà lettera,
+        # e il testo intero resta nel suggerimento.
+        testo = self.barra.etichetta_fase.text()
+        self.assertTrue(testo == "Caricamento modello" or ("Caricamento modello".startswith(testo[:-1])
+                                                         and testo.endswith("…")), testo)
+        if testo != "Caricamento modello":
+            self.assertEqual(self.barra.etichetta_fase.toolTip(), "Caricamento modello")
         self.assertEqual(self.barra.punto_fase.tinta(), GRIGIO)
 
     def test_l_etichetta_della_fase_ha_larghezza_fissa(self):

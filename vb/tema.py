@@ -22,10 +22,15 @@ BORDO_TENUE = "#2A2E37"
 DISATTIVO = "#5F6573"
 
 # Caratteri di Windows per le scritture che Segoe UI non copre bene: vanno prima, così testo e misure della barra
-# usano quelli giusti invece di un ripiego qualsiasi.
+# usano quelli giusti invece di un ripiego qualsiasi. Tutti di serie in Windows 10/11 (C:\Windows\Fonts); la copertura
+# dei caratteri di ogni lingua è stata controllata su Windows 11 (12 dic 2026). Segoe UI basta per le scritture latine,
+# greco, cirillico (anche ҡ ҙ ҷ ң), armeno, georgiano, ebraico (con ײַ) e arabo (anche persiano, pashto, sindhi, urdu).
+_INDIANE = ("hi", "mr", "bn", "te", "ta", "gu", "kn", "ml", "pa", "ne", "as", "sa", "si")
 _PER_LINGUA = {
-    "zh": "Microsoft YaHei UI", "ja": "Yu Gothic UI", "ko": "Malgun Gothic",
-    "hi": "Nirmala UI", "mr": "Nirmala UI", "bn": "Nirmala UI", "te": "Nirmala UI", "ta": "Nirmala UI",
+    "zh": "Microsoft YaHei UI", "yue": "Microsoft JhengHei UI", "ja": "Yu Gothic UI", "ko": "Malgun Gothic",
+    **{codice: "Nirmala UI" for codice in _INDIANE},
+    "th": "Leelawadee UI", "lo": "Leelawadee UI", "km": "Leelawadee UI",
+    "my": "Myanmar Text", "am": "Ebrima", "bo": "Microsoft Himalaya",
 }
 
 
@@ -56,7 +61,7 @@ def carattere(pixel: int, peso: QFont.Weight = QFont.Weight.Normal, corsivo: boo
 
 
 def applica_direzione(app) -> None:
-    """Arabo e urdu si leggono da destra: tutta l'interfaccia si specchia."""
+    """Arabo, urdu, persiano, ebraico, pashto, sindhi e yiddish si leggono da destra: tutta l'interfaccia si specchia."""
     from PySide6.QtCore import Qt
     from .interfaccia import da_destra
     app.setLayoutDirection(Qt.LayoutDirection.RightToLeft if da_destra() else Qt.LayoutDirection.LeftToRight)

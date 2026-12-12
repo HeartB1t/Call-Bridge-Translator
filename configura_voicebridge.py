@@ -143,6 +143,10 @@ class PaginaPC(Pagina):
         riga_lingua.addWidget(self.lingua, 1)
         self.corpo.addLayout(riga_lingua)
         self.corpo.addWidget(_nota(_t("Vale per menu e messaggi di Call Bridge, non per le lingue della call.")))
+        # La configurazione è già nella lingua scelta: se quella traduzione non l'ha ancora rivista un madrelingua, lo dice.
+        self.lingua_da_rivedere = _nota(_t("Questa lingua è tradotta con l'intelligenza artificiale e non è ancora stata rivista da un madrelingua: qualche testo può suonare strano."), AMBRA)
+        self.lingua_da_rivedere.setVisible(interfaccia.da_rivedere(interfaccia.lingua()))
+        self.corpo.addWidget(self.lingua_da_rivedere)
         self.corpo.addSpacing(6)
         self.descrizione = _nota()
         self.scelta = _nota()

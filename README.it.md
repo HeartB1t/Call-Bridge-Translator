@@ -50,6 +50,8 @@ della traduzione è misurata per italiano, inglese, francese, tedesco e spagnolo
 cifre e date comprese). Tutte le altre lingue, portoghese e cinese compresi, sono segnate **sperimentali**
 negli elenchi: controlla le frasi, soprattutto giorni, cifre e date.
 
+**Interfaccia in 100 lingue.** Menu, pulsanti e messaggi esistono in tutte le 100 lingue che Call Bridge sa riconoscere nelle call (Impostazioni > Lingue). L'italiano è l'originale; tutte le altre lingue sono tradotte con l'intelligenza artificiale e nessuna è ancora stata rivista da un madrelingua. 38 sono giudicate affidabili; le altre 62 hanno sotto la tendina la nota *da rivedere*, e un testo non ancora tradotto esce in inglese. Elenco completo, con direzione di scrittura, carattere di Windows e affidabilità: [docs/LINGUE-INTERFACCIA.md](docs/LINGUE-INTERFACCIA.md).
+
 ## Requisiti
 
 - Windows 10 o 11 a 64 bit.
