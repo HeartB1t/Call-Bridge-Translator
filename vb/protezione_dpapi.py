@@ -1,6 +1,6 @@
 """Cifratura del campione vocale con DPAPI di Windows: legata al tuo account, nessuna chiave da gestire.
 
-Il file WAV originale viene importato e cifrato in %APPDATA%\\VoiceBridge\\campione_voce.dpapi;
+Il file WAV originale viene importato e cifrato in %APPDATA%\\CallBridge\\campione_voce.dpapi;
 da quel momento Call Bridge non usa più il file in chiaro (cancellalo tu, se vuoi).
 Copiato su un altro PC o letto da un altro utente, il file cifrato è inutilizzabile.
 """
@@ -12,6 +12,7 @@ from pathlib import Path
 
 from .impostazioni import cartella_dati
 
+# Resta «VoiceBridge» anche dopo il cambio di nome (1.11): cambiarla renderebbe illeggibile il campione già cifrato.
 ENTROPIA = b"VoiceBridge/campione-voce/v1"
 _UI_VIETATA = 0x1
 

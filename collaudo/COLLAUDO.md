@@ -102,7 +102,7 @@ Tutti i comandi si lanciano da `voicebridge\` con il venv attivo (`.venv\Scripts
        - dal telefono **non** si sente né la voce italiana né un'eco di sé stessi;
        - i sottotitoli compaiono come prima.
     4. Parla tu col tasto mentre dal telefono continuano a parlare: la tua frase inglese deve arrivare al telefono e la voce italiana in cuffia non deve fermarsi.
-    5. Lascia la call aperta 15 minuti con qualcuno che parla (anche un video dal telefono) e poi guarda `%APPDATA%\VoiceBridge\voicebridge.log`: cerca "buchi" e "interrotta". L'originale dopo 15 minuti deve suonare come all'inizio (è la prova della deriva tra cavo e cuffie).
+    5. Lascia la call aperta 15 minuti con qualcuno che parla (anche un video dal telefono) e poi guarda `%APPDATA%\CallBridge\callbridge.log`: cerca "buchi" e "interrotta". L'originale dopo 15 minuti deve suonare come all'inizio (è la prova della deriva tra cavo e cuffie).
     6. Prova i tre errori del README (cattura = `CABLE Output`; cuffie = `CABLE Input`; cuffie = `Hi-Fi Cable Input`): la scheda deve avvisare in giallo e, salvando, la barra deve mostrare il messaggio invece di partire.
     7. Togli la spunta, rimetti le cuffie come altoparlante in Zoom: tutto deve tornare come al passo 8.
 13. **Traduzioni (nuovo nella 1.5.1).** Con Ollama acceso:
@@ -128,7 +128,7 @@ Tutti i comandi si lanciano da `voicebridge\` con il venv attivo (`.venv\Scripts
        Non è firmato: SmartScreen avvisa, «Ulteriori informazioni» › «Esegui comunque».
        Per vedere PowerShell in una sua finestra (solo collaudo): `.\CallBridge-Setup-1.10.6.exe /FINESTRA`.
     2. Copia il setup nella Sandbox e lancialo: annota ogni passo che non è chiaro, quanto dura il passo 4,
-       e il contenuto di `%LOCALAPPDATA%\VoiceBridge\installazione.log`.
+       e il contenuto di `%LOCALAPPDATA%\CallBridge\installazione.log`.
     3. Al passo 2 della configurazione premi «Installa VB-Cable»: deve scaricare, dire «firma valida» e aprire
        l'installatore VB-Audio. Se l'indirizzo del pacchetto è cambiato deve aprire il sito invece di fermarsi.
     4. Poi sul PC vero (sopra l'installazione esistente): deve riconoscere Jabra Link 370, VB-Cable, Hi-Fi Cable,
