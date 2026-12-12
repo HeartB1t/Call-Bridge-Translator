@@ -22,6 +22,10 @@
   tendina una frase dice cosa spuntare, e la voce si attiva appena lo si spunta.
 - Chiave ElevenLabs senza il permesso «Text to Speech» (o chiave rifiutata): la barra lo dice con le parole giuste
   e si resta sulla voce locale fino al riavvio, invece di riprovare e sbagliare a ogni frase.
+- Impostazioni resta sempre dentro lo schermo: Salva e Annulla non finiscono più sotto la barra delle applicazioni.
+- La rotella del mouse sopra una tendina scorre la pagina; il valore cambia solo dopo aver cliccato la tendina.
+- «Volume del sottofondo» è grigio quando la voce in sottofondo è spenta. Testi più chiari per Whisper con 4 GB
+  e per Ollama («la traduzione resta sul PC», anche quando la voce va a ElevenLabs).
 
 ## 1.12.1, 12 dicembre 2026: dalla prima installazione sul portatile
 

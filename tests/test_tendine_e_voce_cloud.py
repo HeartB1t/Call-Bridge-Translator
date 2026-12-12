@@ -35,6 +35,17 @@ class TestTendinaLunga(unittest.TestCase):
         tendina.hidePopup()
         finestra.close()
 
+    def test_rotella_senza_fuoco_non_cambia_il_valore(self):
+        from PySide6.QtCore import QPoint, QPointF
+        from PySide6.QtGui import QWheelEvent
+        tendina = Tendina(elenco_con_livello(), "it")
+        prima = tendina.currentIndex()
+        evento = QWheelEvent(QPointF(5, 5), QPointF(5, 5), QPoint(0, 0), QPoint(0, -120),
+                             Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier, Qt.ScrollPhase.NoScrollPhase,
+                             False)
+        app.sendEvent(tendina, evento)
+        self.assertEqual(tendina.currentIndex(), prima)
+
 
 class TestVoceElevenLabs(unittest.TestCase):
     def finestra(self, consenso: bool):

@@ -4,6 +4,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+from PySide6.QtCore import QObject
 from PySide6.QtGui import QColor, QFont
 
 ACCENTO = "#E8552B"
@@ -88,7 +89,26 @@ def tendina_scorrevole(tendina, righe: int = RIGHE_TENDINA):
     from PySide6.QtCore import Qt
     tendina.setMaxVisibleItems(righe)
     tendina.view().setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+    # La rotella sopra una tendina non ancora cliccata scorre la pagina, non cambia il valore (prova 1.12.1:
+    # scorrendo la scheda Motori è cambiato il modello di Ollama senza volerlo).
+    tendina.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+    tendina.installEventFilter(_FILTRO_ROTELLA)
     return tendina
+
+
+class _RotellaSoloColFuoco(QObject):
+    def eventFilter(self, oggetto, evento):
+        from PySide6.QtCore import QEvent
+        from PySide6.QtWidgets import QApplication
+        if evento.type() == QEvent.Type.Wheel and not oggetto.hasFocus():
+            genitore = oggetto.parentWidget()
+            if genitore is not None:
+                QApplication.sendEvent(genitore, evento)
+            return True
+        return False
+
+
+_FILTRO_ROTELLA = _RotellaSoloColFuoco()
 
 
 def barra_titolo_scura(finestra) -> None:
@@ -167,6 +187,10 @@ QSlider::groove:horizontal {{ height: 4px; background: {BORDO}; border-radius: 2
 QSlider::sub-page:horizontal {{ background: {ACCENTO}; border-radius: 2px; }}
 QSlider::handle:horizontal {{ width: 16px; margin: -6px 0; border-radius: 8px; background: {TESTO}; }}
 QSlider::handle:horizontal:focus {{ background: white; border: 2px solid {ACCENTO}; }}
+/* Spento si vede spento (prova 1.12.1: «Volume del sottofondo» sembrava attivo con il sottofondo spento). */
+QSlider::sub-page:horizontal:disabled {{ background: {BORDO}; }}
+QSlider::handle:horizontal:disabled {{ background: {DISATTIVO}; }}
+QLabel#valore:disabled, QLabel#etichetta:disabled {{ color: {DISATTIVO}; }}
 
 QPushButton {{ background: {CAMPO}; border: 1px solid {BORDO}; border-radius: 7px; padding: 6px 14px; min-height: 20px; }}
 QPushButton:hover {{ border-color: {GRIGIO}; }}

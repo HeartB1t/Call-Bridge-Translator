@@ -497,13 +497,14 @@ class _Pagina(QWidget):
     def minimumSizeHint(self) -> QSize:
         return QSize(self._griglia.totalMinimumSize().width(), self._altezza_necessaria())
 
-    def campo(self, etichetta: str, widget: QWidget) -> None:
+    def campo(self, etichetta: str, widget: QWidget) -> QLabel:
         nome = QLabel(etichetta)
         nome.setObjectName("etichetta")
         self._griglia.addWidget(nome, self._riga, 0)
         self._griglia.addWidget(widget, self._riga, 1)
         self._griglia.setRowMinimumHeight(self._riga, self.ALTEZZA_CAMPO)
         self._riga += 1
+        return nome
 
     def intera(self, widget: QWidget) -> None:
         self._griglia.addWidget(widget, self._riga, 0, 1, 2)
@@ -695,7 +696,6 @@ class FinestraImpostazioni(QDialog):
         self.volume_sottofondo = QSlider(Qt.Orientation.Horizontal)
         self.volume_sottofondo.setRange(5, 50)
         self.volume_sottofondo.setValue(min(50, max(5, self._imp.volume_sottofondo)))
-        self.voce_sottofondo.toggled.connect(self.volume_sottofondo.setEnabled)
         self.volume_sottofondo.setEnabled(self._imp.voce_sottofondo)
         self.voce_diretta.setToolTip(_t("Per le call miste: chi parla la tua lingua ti sente subito. "
                                      "Col tasto premuto la tua voce si abbassa e passa quella tradotta."))
@@ -703,7 +703,11 @@ class FinestraImpostazioni(QDialog):
                                         "come un interprete in TV."))
         pagina.intera(self.voce_diretta)
         pagina.intera(self.voce_sottofondo)
-        pagina.campo(_t("Volume del sottofondo"), self._con_valore(self.volume_sottofondo, "{} %"))
+        riga_sottofondo = self._con_valore(self.volume_sottofondo, "{} %")
+        etichetta_sottofondo = pagina.campo(_t("Volume del sottofondo"), riga_sottofondo)
+        for parte in (riga_sottofondo, etichetta_sottofondo):
+            parte.setEnabled(self._imp.voce_sottofondo)
+            self.voce_sottofondo.toggled.connect(parte.setEnabled)
         self.cancella_eco = Casella(_t("Cancellazione dell'eco: uso le casse, non le cuffie"), self._imp.cancella_eco)
         self.cancella_eco.setToolTip(_t("Con le casse il microfono risente la call: tenendo premuto il tasto mentre "
                                      "l'altro parla, la sua voce verrebbe tradotta come se fosse tua. Questo filtro "
@@ -800,8 +804,8 @@ class FinestraImpostazioni(QDialog):
 
         pagina = _Pagina()
         pagina.campo(_t("Riconoscimento vocale"), self.modello_whisper)
-        pagina.nota(_t("Modello Whisper: più è grande, più è preciso e lento. Su CPU resta su small; "
-                    "con la GPU va bene large-v3-turbo."))
+        pagina.nota(_t("Modello Whisper: più è grande, più è preciso e lento. Senza scheda video o con 4 GB resta su "
+                    "small; con 6 GB o più va bene large-v3-turbo."))
         pagina.campo("", self.whisper_su_gpu)
         pagina.stacco()
         pagina.campo(_t("Traduzione"), self.motore_traduzione)
@@ -1704,6 +1708,7 @@ class FinestraImpostazioni(QDialog):
             # (se lo schermo la permette), poi ci si accosta alla barra, accorciandosi solo se manca spazio.
             self._cresci_se_serve()
             self._accosta_alla_barra()
+            self._dentro_lo_schermo()
             if self.parentWidget() is not None:
                 self.parentWidget().installEventFilter(self)
 
@@ -1714,6 +1719,22 @@ class FinestraImpostazioni(QDialog):
                 and self.isVisible() and self.frameGeometry().intersects(oggetto.frameGeometry())):
             self._accosta_alla_barra()
         return super().eventFilter(oggetto, evento)
+
+    def _dentro_lo_schermo(self) -> None:
+        """Salva e Annulla devono sempre vedersi. Prova 1.12.1 sul portatile (1536x864, scala 125 %): a volte la
+        finestra si apriva più alta dello spazio libero e i pulsanti finivano sotto la barra delle applicazioni."""
+        schermo = self.screen()
+        if schermo is None:
+            return
+        libero, cornice = schermo.availableGeometry(), self.frameGeometry()
+        bordi = cornice.height() - self.height()
+        if cornice.height() > libero.height():
+            self.resize(self.width(), max(self.minimumSizeHint().height(), libero.height() - bordi))
+            cornice = self.frameGeometry()
+        y = min(max(cornice.top(), libero.top()), libero.bottom() + 1 - cornice.height())
+        x = min(max(cornice.left(), libero.left()), libero.right() + 1 - cornice.width())
+        if (x, y) != (cornice.left(), cornice.top()):
+            self.move(x, y)
 
     def _accosta_alla_barra(self) -> None:
         """Si apre sopra la barra (o sotto, se sopra non c'è posto) invece che davanti: la barra resta visibile."""

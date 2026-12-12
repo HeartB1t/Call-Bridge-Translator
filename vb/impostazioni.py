@@ -17,7 +17,7 @@ LINGUE = _elenco_lingue()   # le 100 lingue di Whisper; livelli e limiti in vb/l
 MODELLI_WHISPER = ["small", "medium", "large-v3-turbo", "large-v3"]
 
 MOTORI_TRADUZIONE = {
-    "ollama": _t("Ollama in locale (nessun dato esce dal PC)"),
+    "ollama": _t("Ollama in locale (la traduzione resta sul PC)"),
     "claude": _t("Claude API in cloud (Haiku 5.5)"),
 }
 
