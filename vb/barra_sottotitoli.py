@@ -27,11 +27,11 @@ ETICHETTE_FASE = {
     "riconoscimento": "Riconosco…",
     "traduzione": "Traduco…",
     "sintesi": "Sintetizzo…",
-    "riproduzione": "Parlo…",
+    "riproduzione": "Nella call",   # 1.12: si vede quando la tua frase tradotta esce nella call
     "errore": "Errore",
     "spento": "Avvio…",
 }
-_TINTE_FASE = {"pronto": VERDE, "errore": ROSSO, "spento": GRIGIO}
+_TINTE_FASE = {"pronto": VERDE, "riproduzione": VERDE, "errore": ROSSO, "spento": GRIGIO}
 
 ETICHETTE_LATENZA = {
     "riconoscimento": "Riconoscimento",
@@ -908,6 +908,7 @@ class BarraSottotitoli(QWidget):
         self.pulsante_voce.imposta(imp.voce_diretta)
         self.pulsante_sottofondo.imposta(imp.voce_sottofondo)
         self._mostra_muto(imp.muto)
+        self._aggiorna_in_call()
 
         if imp.solo_locale:
             self.distintivo_modo.imposta("solo locale", VERDE)
@@ -944,6 +945,28 @@ class BarraSottotitoli(QWidget):
             self._cronometro.start()
             self._orologio_misuratori.start()
 
+    def _aggiorna_in_call(self) -> None:
+        """Cosa esce adesso verso la call (1.12). Il «niente» lo dice già il Muto (rosso); gli altri due stati in
+        verde, senza allargare la testata: la fase diventa «Nella call» mentre suona la tua frase tradotta, e «tu»
+        accanto al tuo microfono è verde quando la tua voce dal vivo passa (Diretta accesa, tasto non premuto)."""
+        muto = self.pulsante_muto.acceso
+        dal_vivo = (not muto and self._imp.voce_diretta
+                    and self._fase not in ("spento", "errore", "registrazione", "riproduzione"))
+        if muto:
+            tinta, suggerimento = QColor(ROSSO), "Muto: il microfono resta acceso per i sottotitoli, ma nella call " \
+                                                 "non va niente."
+        elif dal_vivo:
+            tinta, suggerimento = QColor(VERDE), "Adesso la tua voce dal vivo va nella call (Diretta accesa)."
+        else:
+            tinta, suggerimento = colore(GRIGIO, 0.9), ""
+        _tingi(self.etichetta_tu, tinta)
+        f = self.etichetta_tu.font()
+        f.setBold(dal_vivo)
+        self.etichetta_tu.setFont(f)
+        self.etichetta_tu.setToolTip(suggerimento)
+        self.misuratore_mio.setToolTip(suggerimento)
+        self.etichetta_tu.setAccessibleName("tu: voce dal vivo nella call" if dal_vivo else "tu")
+
     @Slot(str)
     def imposta_fase(self, fase: str) -> None:
         precedente, self._fase = self._fase, fase
@@ -968,6 +991,7 @@ class BarraSottotitoli(QWidget):
                 self.riga_avviso.trattieni()
             elif precedente == "errore":
                 self.riga_avviso.congeda(self.durata_avviso_ms, self.durata_dissolvenza_ms)
+        self._aggiorna_in_call()
         self._aggiorna_suggerimento_fase()
         self._aggiorna_pulsante_parla()
         if self._sottotitolo is None:
@@ -1126,11 +1150,7 @@ class BarraSottotitoli(QWidget):
     def _mostra_muto(self, muto: bool) -> None:
         self.pulsante_muto.imposta(muto)
         self.misuratore_mio.imposta_muto(muto)
-        _tingi(self.etichetta_tu, QColor(ROSSO) if muto else colore(GRIGIO, 0.9))
-        suggerimento = ("Muto: il microfono resta acceso per i sottotitoli, ma nella call non va niente."
-                        if muto else "")
-        self.etichetta_tu.setToolTip(suggerimento)
-        self.misuratore_mio.setToolTip(suggerimento)
+        self._aggiorna_in_call()
 
     def _parla_dal_pulsante(self, premuto: bool) -> None:
         self._aggiorna_pulsante_parla()

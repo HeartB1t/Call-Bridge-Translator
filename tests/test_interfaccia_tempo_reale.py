@@ -338,16 +338,16 @@ class TestBarraFinestra(ProvaBarra):
 
     def test_ogni_fase_ha_un_etichetta_italiana_e_un_colore(self):
         self.assertEqual(set(ETICHETTE_FASE), set(FASI))
-        attivi = set(FASI) - {"pronto", "errore", "spento"}
+        attivi = set(FASI) - {"pronto", "errore", "spento", "riproduzione"}
         for fase in FASI:
             self.ponte.stato(fase)
             self.assertEqual(self.barra.fase, fase)
             self.assertEqual(self.barra.etichetta_fase.text(), ETICHETTE_FASE[fase])
-            atteso = ACCENTO if fase in attivi else {"pronto": VERDE, "errore": ROSSO, "spento": GRIGIO}[fase]
+            atteso = ACCENTO if fase in attivi else {"pronto": VERDE, "riproduzione": VERDE, "errore": ROSSO, "spento": GRIGIO}[fase]
             self.assertEqual(self.barra.punto_fase.tinta(), atteso.upper(), fase)
         self.assertEqual([ETICHETTE_FASE[f] for f in ("pronto", "ascolto_loro", "registrazione", "riconoscimento",
                                                       "traduzione", "riproduzione")],
-                         ["Pronto", "Ascolto…", "Registro…", "Riconosco…", "Traduco…", "Parlo…"])
+                         ["Pronto", "Ascolto…", "Registro…", "Riconosco…", "Traduco…", "Nella call"])
 
     def test_una_fase_sconosciuta_non_rompe_la_barra(self):
         self.ponte.stato("caricamento_modello")
@@ -757,7 +757,7 @@ class TestBarraAvvisiELatenza(ProvaBarra):
         self.ponte.frase_mia("Yes.", "Sì.")
         self.barra.applica(replace(self.IMPOSTAZIONI, opacita=60))
         self.assertEqual(self.barra.fase, "riproduzione")
-        self.assertEqual(self.barra.etichetta_fase.text(), "Parlo…")
+        self.assertEqual(self.barra.etichetta_fase.text(), "Nella call")
         self.assertEqual(self.barra.riga_loro.text(), "Ciao")
         self.assertEqual(self.barra.riga_mia.text(), "Tu → Yes.")
 
@@ -2161,6 +2161,30 @@ class TestMutoRicordato(ProvaFinestra):
             ponte.avviso_importante("L'uscita predefinita è il cavo")
             self.app.processEvents()
         congeda.assert_called_once_with(30000, barra.durata_dissolvenza_ms)
+
+    def test_cosa_esce_nella_call(self):
+        """1.12: «tu» verde quando la voce dal vivo va nella call, fase «Nella call» mentre suona la traduzione."""
+        from vb.tema import ROSSO, VERDE
+        barra = self.chiudi_alla_fine(BarraSottotitoli(Impostazioni(voce_diretta=True), PonteEventi()))
+
+        def tinta_tu():
+            return barra.etichetta_tu.palette().color(barra.etichetta_tu.foregroundRole()).name().upper()
+
+        barra.imposta_fase("pronto")
+        self.assertEqual(tinta_tu(), VERDE.upper())
+        self.assertIn("dal vivo", barra.etichetta_tu.toolTip())
+        barra.imposta_fase("registrazione")          # tasto premuto: la voce dal vivo si abbassa
+        self.assertNotEqual(tinta_tu(), VERDE.upper())
+        barra.imposta_fase("riproduzione")
+        self.assertEqual(barra.etichetta_fase.text(), "Nella call")
+        self.assertEqual(barra.punto_fase._tinta.name().upper(), VERDE.upper())
+        self.assertNotEqual(tinta_tu(), VERDE.upper())
+        barra.imposta_fase("pronto")
+        barra.alterna_muto()
+        self.assertEqual(tinta_tu(), ROSSO.upper())
+        barra.alterna_muto()
+        barra.alterna_voce_diretta()                 # Diretta spenta: dal vivo non passa niente
+        self.assertNotEqual(tinta_tu(), VERDE.upper())
 
     def test_avvisi_importanti_dopo_pronto(self):
         sorgente = (Path(__file__).resolve().parents[1] / "voice_bridge.py").read_text(encoding="utf-8")

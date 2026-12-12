@@ -30,6 +30,11 @@
 - Prove simulate: eco tolta di 30-40 dB; con orologi di casse e microfono diversi di 20 parti per milione circa
   25 dB; la tua voce passa intatta quando parlate in due. Non ancora provata con casse vere.
 
+### Barra: cosa esce nella call
+- Il Muto (rosso) dice già «niente». Gli altri due stati ora si vedono in verde, senza allargare la barra:
+  «tu» accanto al tuo microfono diventa verde quando la tua voce dal vivo va nella call (Diretta accesa, tasto non
+  premuto), e la fase diventa «Nella call» col pallino verde mentre suona la tua frase tradotta.
+
 ### Dalla prova della 1.11.90 sul PC
 - Chi aggiorna da una versione che il Muto non lo salvava e ha la Diretta accesa riparte col Muto, con un avviso
   sulla barra (prima ripartiva smutato: la voce dal vivo andava subito nella call).
