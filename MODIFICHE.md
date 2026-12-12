@@ -1,6 +1,6 @@
 # Modifiche
 
-## 1.12.8, in preparazione
+## 1.12.8, 13 dicembre 2026: modelli con Ollama 0.40 e anteprima dell'aspetto
 
 - Controllo dei modelli con Ollama 0.40: i modelli stanno in «manifests-v2». La 1.12.7 leggeva la cartella vecchia,
   dove la migrazione di Ollama lascia un involucro, e bloccava il modello ufficiale. Ora si legge prima il posto
