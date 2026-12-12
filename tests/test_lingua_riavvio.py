@@ -101,3 +101,59 @@ def test_riavvio_toglie_la_lingua_forzata(app, monkeypatch):
     assert args[1].endswith("voice_bridge.py")
     assert interfaccia.VARIABILE not in kw["env"]
     assert chiusa == [True]
+
+
+_BARRA_NUOVA = """
+from vb import qt_senza_schermo
+from PySide6.QtWidgets import QApplication
+app = QApplication([])
+from vb import impostazioni as imp_mod, interfaccia
+from vb.barra_sottotitoli import BarraSottotitoli
+from vb.ponte_segnali_qt import PonteEventi
+ponte = PonteEventi()
+barra = BarraSottotitoli(imp_mod.carica(), ponte)
+ponte.stato("pronto")
+app.processEvents()
+print(interfaccia.lingua(), barra.etichetta_fase.text(), sep="|")
+"""
+
+
+def _barra_dopo_il_riavvio(appdata) -> list[str]:
+    """Una barra nuova in un processo nuovo, come dopo «Riavvia ora»: legge solo impostazioni.json."""
+    import os
+    import subprocess
+    import sys
+    from pathlib import Path
+    radice = Path(voice_bridge.__file__).resolve().parent
+    ambiente = {k: v for k, v in os.environ.items() if k != interfaccia.VARIABILE}
+    ambiente.update(APPDATA=str(appdata), QT_QPA_PLATFORM="offscreen", VB_SENZA_DISPOSITIVI="1")
+    uscita = subprocess.run([sys.executable, "-c", _BARRA_NUOVA], cwd=radice, env=ambiente,
+                            capture_output=True, text=True, timeout=60)
+    assert uscita.returncode == 0, uscita.stderr
+    return uscita.stdout.strip().splitlines()[-1].split("|")
+
+
+@pytest.mark.parametrize("vecchio", [{}, {"tasto_parla": "Ctrl+Space"}], ids=["nuovo", "chi_aggiorna"])
+def test_percorso_completo_impostazioni_salva_riavvio_barra_in_inglese(app, tmp_path, monkeypatch, vecchio):
+    """Il percorso dell'utente: Impostazioni > Lingue > English > Salva, poi la barra riaperta è in inglese.
+    Anche per chi aggiorna da una versione senza la chiave (parte in italiano)."""
+    from vb import impostazioni as imp_mod
+    from vb.finestra_impostazioni import FinestraImpostazioni
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    monkeypatch.setenv("VB_SENZA_DISPOSITIVI", "1")
+    monkeypatch.delenv(interfaccia.VARIABILE, raising=False)
+    if vecchio:
+        imp_mod.percorso_file().write_text(json.dumps(vecchio), encoding="utf-8")
+        assert _barra_dopo_il_riavvio(tmp_path) == ["it", "Pronto"]
+
+    f = FinestraImpostazioni(imp_mod.carica())
+    tendina = f.lingua_interfaccia
+    tendina.setCurrentIndex(tendina.findData("en"))
+    ricevute = []
+    f.salvate.connect(ricevute.append)
+    f._salva()
+    f.deleteLater()
+    assert ricevute and ricevute[0].lingua_interfaccia == "en"
+    assert json.loads(imp_mod.percorso_file().read_text(encoding="utf-8"))["lingua_interfaccia"] == "en"
+
+    assert _barra_dopo_il_riavvio(tmp_path) == ["en", "Ready"]
