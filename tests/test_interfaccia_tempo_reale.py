@@ -1694,7 +1694,7 @@ class TestSalvataggio(ProvaFinestra):
         f.cattura_loro.scegli("Microfono di prova")
         f.uscita_cuffie.scegli("Altoparlanti di prova")
         f.volume_originale.setValue(35)
-        f.voce_diretta.setChecked(False)
+        f.voce_diretta.setChecked(True)
         f.voce_sottofondo.setChecked(True)
         f.volume_sottofondo.setValue(30)
         f.mia_lingua.scegli("fr")
@@ -1722,7 +1722,7 @@ class TestSalvataggio(ProvaFinestra):
             microfono="Microfono di prova", uscita_chiamata="Altoparlanti di prova",
             microfono_virtuale="Altoparlanti di prova", tasto_parla="Ctrl+Alt+P", modalita_tasto="alterna",
             modalita_interprete=True, cattura_loro="Microfono di prova", uscita_cuffie="Altoparlanti di prova",
-            volume_originale=35, voce_diretta=False, voce_sottofondo=True, volume_sottofondo=30,
+            volume_originale=35, voce_diretta=True, voce_sottofondo=True, volume_sottofondo=30,
             mia_lingua="fr", lingua_interlocutore="de", rileva_lingua_auto=False,
             modello_whisper="small", whisper_su_gpu=False, motore_traduzione="claude", modello_ollama="gemma3:12b",
             indirizzo_ollama="http://192.168.1.20:11434", usa_glossario=False,
@@ -1763,7 +1763,8 @@ class TestSalvataggio(ProvaFinestra):
         partenza = asdict(Impostazioni())
         immutati = [campo for campo in partenza if attese[campo] == partenza[campo]]
         # voci_piper la scrive la configurazione guidata (voci scaricate per le lingue scelte), non la finestra
-        self.assertEqual(sorted(immutati), ["campione_voce", "extra", "voci_piper"],
+        # muto: si cambia solo dalla barra (test_muto_ricordato)
+        self.assertEqual(sorted(immutati), ["campione_voce", "extra", "muto", "voci_piper"],
                          "ogni altro campo deve cambiare nel test, altrimenti il salvataggio non lo copre")
 
     def test_il_pulsante_salva_e_il_pulsante_annulla(self):
@@ -2106,6 +2107,33 @@ class TestDemoSchermate(unittest.TestCase):
                 self.assertLess(max(canali) - min(canali), 16, f"{nome}: lo sfondo non è grigio neutro")
                 self.assertLess(centro.lightness(), angolo.lightness(), f"{nome}: manca la finestra scura al centro")
             self.assertIn("17 schermate", esito.stdout)
+
+
+class TestMutoRicordato(ProvaFinestra):
+    """Revisione di sicurezza M4: una barra riaperta ripartiva senza Muto (e con la Diretta accesa di serie)."""
+
+    def test_il_muto_si_salva_e_una_barra_nuova_riparte_muta(self):
+        barra = self.chiudi_alla_fine(BarraSottotitoli(Impostazioni(), PonteEventi()))
+        scelti = []
+        barra.muto_scelto.connect(scelti.append)
+        barra.alterna_muto()
+        self.assertEqual(scelti, [True])
+        self.assertTrue(barra.impostazioni.muto)
+        imp_mod.salva(barra.impostazioni)
+        nuova = self.chiudi_alla_fine(BarraSottotitoli(imp_mod.carica(), PonteEventi()))
+        self.assertTrue(nuova.pulsante_muto.acceso)
+        self.assertTrue(nuova.misuratore_mio.muto)
+
+    def test_salvare_le_impostazioni_non_toglie_il_muto_messo_dopo_averle_aperte(self):
+        barra = self.chiudi_alla_fine(BarraSottotitoli(Impostazioni(), PonteEventi()))
+        f = self.chiudi_alla_fine(FinestraImpostazioni(barra.impostazioni, barra))
+        barra.alterna_muto()
+        self.assertTrue(f.impostazioni_correnti().muto)
+
+    def test_all_avvio_il_muto_salvato_vale_prima_dell_audio(self):
+        sorgente = (Path(__file__).resolve().parents[1] / "voice_bridge.py").read_text(encoding="utf-8")
+        self.assertLess(sorgente.index("controllore.imposta_muto(imp.muto)"), sorgente.index("controllore.avvia(imp)"))
+        self.assertIn("barra.muto_scelto.connect(lambda *_: imp_mod.salva(barra.impostazioni))", sorgente)
 
 
 if __name__ == "__main__":

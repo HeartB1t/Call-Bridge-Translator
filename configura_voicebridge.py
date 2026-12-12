@@ -382,6 +382,21 @@ def _ultimo_errore_del_registro() -> str:
     return errori[-1] if errori else ""
 
 
+def _rimetti_predefiniti(prima, attese=(1.0, 3.0)) -> list[str]:
+    """Dopo il driver: se Windows ha reso predefinito il cavo, si rimette l'uscita/ingresso di prima. L'elenco dei
+    dispositivi si aggiorna con un attimo di ritardo: due tentativi."""
+    import time
+
+    from vb import dispositivi_predefiniti
+    rimessi: list[str] = []
+    for attesa in attese:
+        time.sleep(attesa)
+        rimessi += dispositivi_predefiniti.ripristina(prima)
+    if rimessi:
+        _nel_registro("dispositivi predefiniti rimessi dopo il driver: " + ", ".join(rimessi))
+    return rimessi
+
+
 def installa_driver_vb(componente: str, avanza) -> str:
     """Lancia installa_driver.ps1 come amministratore (Windows chiede il permesso) e aspetta solo lui."""
     nome = "VB-Cable" if componente == "vbcable" else "Hi-Fi Cable"
@@ -397,8 +412,14 @@ def installa_driver_vb(componente: str, avanza) -> str:
                f"try {{ $p = Start-Process powershell -Verb RunAs -WindowStyle Hidden -PassThru -ArgumentList "
                f"'-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File','\"{INSTALLA_DRIVER}\"','-Componente','{componente}' }} "
                f"catch {{ exit 2 }}; if (-not $p.WaitForExit(900000)) {{ exit 3 }}; exit $p.ExitCode"]
+    from vb import dispositivi_predefiniti
+    prima = dispositivi_predefiniti.leggi()   # Windows spesso rende predefinito il cavo appena installato
     esito = subprocess.run(comando, timeout=960, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    rimessi = _rimetti_predefiniti(prima)
     if esito.returncode == 0:
+        if rimessi:
+            return (f"{nome}: installatore finito. Windows aveva messo il cavo come dispositivo predefinito: "
+                    f"ho rimesso {' e '.join('«' + n + '»' for n in rimessi)}.")
         return f"{nome}: installatore finito."
     if esito.returncode == 2:
         raise RuntimeError("Permesso di amministratore non concesso: senza, il driver non si può installare.")

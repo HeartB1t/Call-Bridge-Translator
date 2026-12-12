@@ -905,6 +905,7 @@ class BarraSottotitoli(QWidget):
         self.pulsante_lingue.imposta(imp.mia_lingua, imp.lingua_interlocutore)
         self.pulsante_voce.imposta(imp.voce_diretta)
         self.pulsante_sottofondo.imposta(imp.voce_sottofondo)
+        self._mostra_muto(imp.muto)
 
         if imp.solo_locale:
             self.distintivo_modo.imposta("solo locale", VERDE)
@@ -1104,8 +1105,13 @@ class BarraSottotitoli(QWidget):
         self.sottofondo_scelto.emit(imp.voce_sottofondo)
 
     def alterna_muto(self) -> None:
-        # Non salvato nelle impostazioni: al riavvio si riparte sempre senza muto (lo stato resta visibile).
+        # Dalla 1.12 il Muto si salva (revisione di sicurezza M4): una barra riaperta riparte come l'avevi lasciata.
         muto = not self.pulsante_muto.acceso
+        self._imp = replace(self._imp, muto=muto)
+        self._mostra_muto(muto)
+        self.muto_scelto.emit(muto)
+
+    def _mostra_muto(self, muto: bool) -> None:
         self.pulsante_muto.imposta(muto)
         self.misuratore_mio.imposta_muto(muto)
         _tingi(self.etichetta_tu, QColor(ROSSO) if muto else colore(GRIGIO, 0.9))
@@ -1113,7 +1119,6 @@ class BarraSottotitoli(QWidget):
                         if muto else "")
         self.etichetta_tu.setToolTip(suggerimento)
         self.misuratore_mio.setToolTip(suggerimento)
-        self.muto_scelto.emit(muto)
 
     def _parla_dal_pulsante(self, premuto: bool) -> None:
         self._aggiorna_pulsante_parla()

@@ -53,7 +53,12 @@ class Impostazioni:
     volume_originale: int = 20                     # percento: la voce originale sotto la traduzione
     # Call miste (colleghi italiani + supporto inglese), dalla 1.9.0. Voce diretta: senza tasto la tua voce passa
     # nella call così com'è (dal microfono virtuale); col tasto premuto passa solo la traduzione.
-    voce_diretta: bool = True
+    # 1.12: spenta di serie per chi installa da zero (revisione di sicurezza M4: senza tasto la voce dal vivo va nella
+    # call, e una barra riaperta la rimandava subito). Chi aggiorna la ritrova com'era: è salvata nelle impostazioni.
+    voce_diretta: bool = False
+    # Muto ricordato: una barra riaperta (menu Start, aggiornamento, riavvio dopo le impostazioni) riparte col Muto
+    # com'era. Prima della 1.12 ripartiva sempre senza, con la Diretta accesa: la voce andava subito nella call.
+    muto: bool = False
     # Voce in sottofondo: col tasto premuto e mentre suona la traduzione, la tua voce resta a volume basso.
     voce_sottofondo: bool = False
     volume_sottofondo: int = 10                    # percento (1.10.5: da 20, al 20 % l'altra parte la trascriveva)

@@ -234,7 +234,8 @@ class TestInterruttoreVoceDiretta(unittest.TestCase):
 class TestImpostazioniNuove(unittest.TestCase):
     def test_predefinite(self):
         imp = Impostazioni()
-        self.assertEqual((imp.voce_diretta, imp.voce_sottofondo, imp.volume_sottofondo), (True, False, 10))
+        # 1.12 (revisione di sicurezza M4): Diretta spenta e Muto spento per chi installa da zero
+        self.assertEqual((imp.voce_diretta, imp.voce_sottofondo, imp.volume_sottofondo, imp.muto), (False, False, 10, False))
 
     def test_volume_sottofondo_limitato(self):
         with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"APPDATA": d}):

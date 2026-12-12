@@ -1333,8 +1333,14 @@ class FinestraImpostazioni(QDialog):
 
     def impostazioni_correnti(self) -> Impostazioni:
         predefinite = Impostazioni()
+        base = self._imp
+        # Il Muto si cambia solo dalla barra: se l'hai toccato con questa finestra aperta, vale quello della barra
+        # (salvando non deve mai tornare come all'apertura).
+        barra_imp = getattr(self.parent(), "impostazioni", None)
+        if isinstance(barra_imp, Impostazioni):
+            base = replace(base, muto=barra_imp.muto)
         return replace(
-            self._imp,
+            base,
             microfono=self.microfono.currentData(),
             uscita_chiamata=self.uscita_chiamata.currentData(),
             microfono_virtuale=self.microfono_virtuale.currentData() or predefinite.microfono_virtuale,

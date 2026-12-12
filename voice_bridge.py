@@ -137,6 +137,13 @@ class Controllore(QObject):
                 audio = aperti["audio"] = AudioWindows(imp.microfono, imp.uscita_chiamata,
                                                        imp.microfono_virtuale, **voce_live)
             log.info("audio aperto; preparo la pipeline")
+            virtuale = getattr(getattr(audio, "virtuale", None), "name", "")
+            if virtuale:
+                from vb.dispositivi_predefiniti import avviso_cavo_predefinito
+                avviso = avviso_cavo_predefinito(virtuale)
+                if avviso:
+                    log.warning("uscita predefinita di Windows = microfono virtuale")
+                    self.ponte.avviso(avviso)
             pipeline = aperti["pipeline"] = PipelineVoiceBridge(
                 imp, motori.riconoscitore, motori.traduttore, motori.sintesi, audio.riproduci,
                 mascheratore=motori.mascheratore, eventi=self.ponte, sintesi_riserva=motori.sintesi_riserva,
@@ -354,11 +361,13 @@ def main() -> int:
     barra.sottofondo_scelto.connect(controllore.imposta_sottofondo)
     barra.sottofondo_scelto.connect(lambda *_: imp_mod.salva(barra.impostazioni))
     barra.muto_scelto.connect(controllore.imposta_muto)
+    barra.muto_scelto.connect(lambda *_: imp_mod.salva(barra.impostazioni))
     schermo = app.primaryScreen().availableGeometry()
     barra.adjustSize()
     barra.move(schermo.center().x() - barra.width() // 2, schermo.bottom() - barra.height() - 40)
     barra.show()
     app.aboutToQuit.connect(controllore.ferma)
+    controllore.imposta_muto(imp.muto)   # prima di aprire l'audio: col Muto salvato non esce niente, nemmeno all'avvio
     controllore.avvia(imp)
     if migrazione_nome.avviso_per_utente():
         ponte.avviso(migrazione_nome.avviso_per_utente())
