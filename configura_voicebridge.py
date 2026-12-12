@@ -368,7 +368,8 @@ class PaginaCavi(Pagina):
 
 
 def _ultimo_errore_del_registro() -> str:
-    registro = Path(os.environ.get("LOCALAPPDATA", "")) / "VoiceBridge" / "installazione.log"
+    from vb.migrazione_nome import cartella
+    registro = cartella("LOCALAPPDATA", Path.home() / ".local" / "share") / "installazione.log"
     try:
         righe = registro.read_text(encoding="utf-8-sig", errors="replace").splitlines()[-40:]
     except OSError:
@@ -404,10 +405,11 @@ def installa_driver_vb(componente: str, avanza) -> str:
 
 
 def _nel_registro(titolo: str, *testi: str) -> None:
-    """Accoda al registro di installazione (%LOCALAPPDATA%\\VoiceBridge\\installazione.log)."""
+    """Accoda al registro di installazione (%LOCALAPPDATA%\\CallBridge\\installazione.log)."""
     if not os.environ.get("LOCALAPPDATA"):
         return   # fuori da Windows (test): mai un registro nella cartella corrente
-    registro = Path(os.environ["LOCALAPPDATA"]) / "VoiceBridge" / "installazione.log"
+    from vb.migrazione_nome import cartella
+    registro = cartella("LOCALAPPDATA", Path.home() / ".local" / "share") / "installazione.log"
     try:
         registro.parent.mkdir(parents=True, exist_ok=True)
         with registro.open("a", encoding="utf-8") as f:
@@ -1072,7 +1074,7 @@ class ConfigurazioneGuidata(QWizard):
 
 
 CHIAVE_RUNONCE = r"Software\Microsoft\Windows\CurrentVersion\RunOnce"
-NOME_RUNONCE = "VoiceBridgeConfigura"
+NOME_RUNONCE = "CallBridgeConfigura"   # fino alla 1.10 «VoiceBridgeConfigura» (lo toglie vb/migrazione_nome.py)
 
 
 def riprendi_dopo_riavvio() -> bool:
@@ -1093,6 +1095,9 @@ def riprendi_dopo_riavvio() -> bool:
 
 def main() -> int:
     usa_certificati_di_sistema()
+    from vb import migrazione_nome
+    imp_mod.cartella_dati()          # dati di prima (cartella «VoiceBridge») sotto il nome nuovo
+    migrazione_nome.migra_tutto()    # e le chiavi nel Credential Manager
     app = QApplication.instance() or QApplication(sys.argv)
     from vb.tema import applica_icona
     applica_icona(app)

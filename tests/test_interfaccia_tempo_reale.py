@@ -1824,7 +1824,7 @@ class TestSalvataggio(ProvaFinestra):
             dialogo.getOpenFileName.return_value = ("C:/voci/en_US-lessac-medium.onnx", "Voci Piper (*.onnx)")
             f.voce_piper_en.pulsante.click()
         partenza, filtro = dialogo.getOpenFileName.call_args.args[2:4]
-        self.assertEqual(Path(partenza), self.cartella / "VoiceBridge" / "voci")
+        self.assertEqual(Path(partenza), self.cartella / "CallBridge" / "voci")
         self.assertIn("*.onnx", filtro)
         self.assertEqual(Path(f.impostazioni_correnti().voce_piper_en), Path("C:/voci/en_US-lessac-medium.onnx"))
         with mock.patch("vb.finestra_impostazioni.QFileDialog") as dialogo:
@@ -1838,7 +1838,7 @@ class TestSalvataggio(ProvaFinestra):
             f.pulsante_glossario.click()
         servizi.openUrl.assert_called_once_with(QUrl.fromLocalFile(str(imp_mod.percorso_glossario())))
         self.assertTrue(imp_mod.percorso_glossario().exists())
-        self.assertEqual(imp_mod.percorso_glossario().parent, self.cartella / "VoiceBridge")
+        self.assertEqual(imp_mod.percorso_glossario().parent, self.cartella / "CallBridge")
 
 
 class TestChiaviApi(ProvaFinestra):
@@ -1897,8 +1897,8 @@ class TestChiaviApi(ProvaFinestra):
 
         self._inserisci(f.pulsante_chiave_claude, f"  {CHIAVE_CLAUDE}  ")
         self._inserisci(f.pulsante_chiave_elevenlabs, CHIAVE_ELEVENLABS)
-        self.assertEqual(portachiavi.voci, {("VoiceBridge", "anthropic"): CHIAVE_CLAUDE,
-                                            ("VoiceBridge", "elevenlabs"): CHIAVE_ELEVENLABS})
+        self.assertEqual(portachiavi.voci, {("CallBridge", "anthropic"): CHIAVE_CLAUDE,
+                                            ("CallBridge", "elevenlabs"): CHIAVE_ELEVENLABS})
         self.assertEqual(leggi_chiave("anthropic"), CHIAVE_CLAUDE)
         self.assertEqual(f.stato_chiave_claude.text(), "sk-a…cdef")
         self.assertEqual(f.stato_chiave_elevenlabs.text(), "el-S…wvu"[:4] + "…" + CHIAVE_ELEVENLABS[-4:])
@@ -1942,9 +1942,9 @@ class TestChiaviApi(ProvaFinestra):
         f = self.apri()
         self._inserisci(f.pulsante_chiave_claude, CHIAVE_CLAUDE)
         self._inserisci(f.pulsante_chiave_claude, "altra-chiave-da-non-salvare", confermato=False)
-        self.assertEqual(portachiavi.voci[("VoiceBridge", "anthropic")], CHIAVE_CLAUDE)
+        self.assertEqual(portachiavi.voci[("CallBridge", "anthropic")], CHIAVE_CLAUDE)
         self._inserisci(f.pulsante_chiave_claude, "", confermato=False)
-        self.assertEqual(portachiavi.voci[("VoiceBridge", "anthropic")], CHIAVE_CLAUDE)
+        self.assertEqual(portachiavi.voci[("CallBridge", "anthropic")], CHIAVE_CLAUDE)
 
     def test_il_campo_vuoto_rimuove_la_chiave(self):
         portachiavi = self.usa_portachiavi_in_memoria()
@@ -2002,7 +2002,7 @@ class TestCampioneVocale(ProvaFinestra):
         self.assertTrue(f.pulsante_elimina_campione.isEnabled())
         self.assertTrue(f.avviso_campione.isHidden())
         cifrato = protezione_dpapi.percorso_campione()
-        self.assertEqual(cifrato, self.cartella / "VoiceBridge" / "campione_voce.dpapi")
+        self.assertEqual(cifrato, self.cartella / "CallBridge" / "campione_voce.dpapi")
         self.assertTrue(cifrato.read_bytes().startswith(b"CIFRATO"))
         self.assertNotIn(b"RIFF", cifrato.read_bytes()[:16])
 

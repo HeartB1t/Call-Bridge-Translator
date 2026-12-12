@@ -460,7 +460,7 @@ class TestProceduraGuidata(unittest.TestCase):
         self.assertNotIn("No matching", str(e.exception))
         self.assertEqual(run.call_count, 2)
         self.assertEqual(spiega_errore(OSError("[WinError 10051] rete non raggiungibile")), FIREWALL)
-        registro = Path(os.environ["LOCALAPPDATA"]) / "VoiceBridge" / "installazione.log"
+        registro = Path(os.environ["LOCALAPPDATA"]) / "CallBridge" / "installazione.log"
         self.assertIn("No matching distribution", registro.read_text(encoding="utf-8"))
 
     def test_messaggio_cuda_con_il_punto(self):
