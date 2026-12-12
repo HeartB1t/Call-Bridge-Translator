@@ -1,6 +1,6 @@
 # Modifiche
 
-## In arrivo (dopo la 1.12.7): interfaccia in 100 lingue
+## In arrivo (dopo la 1.12.8): interfaccia in 100 lingue
 
 - L'interfaccia (barra, Impostazioni, configurazione guidata, messaggi) passa da 21 a 100 lingue: tutte quelle che
   Call Bridge riconosce nelle call. Tradotte con l'intelligenza artificiale, nessuna ancora rivista da un
