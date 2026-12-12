@@ -1,6 +1,37 @@
 # Modifiche
 
-## 1.12.0, 12 dicembre 2026: correzioni dalla prova 1.11.0, revisione di sicurezza, migliorie (in lavorazione)
+## 1.12.0, 12 dicembre 2026: correzioni dalla prova 1.11.0, revisione di sicurezza, migliorie
+
+### Interfaccia in 21 lingue (nuovo)
+- Menu, pulsanti, messaggi e setup in: italiano, inglese, spagnolo, francese, tedesco, portoghese, cinese, hindi,
+  arabo, bengali, russo, urdu, indonesiano, giapponese, swahili, marathi, telugu, turco, tamil, vietnamita, coreano.
+- Chi installa da zero ha la lingua di Windows (se non c'è, inglese). Chi aggiorna resta in italiano.
+- Si cambia in Impostazioni › Lingue › «Lingua dell'interfaccia» (vale dal prossimo avvio) o al primo passo della
+  configurazione guidata, che si riapre subito nella lingua scelta.
+- Arabo e urdu: finestre specchiate da destra a sinistra. Caratteri adatti per cinese, giapponese, coreano e lingue
+  indiane.
+- Il setup è tradotto nelle lingue che il suo programma conosce; per bengali, urdu, swahili, marathi, telugu e tamil
+  è in inglese.
+- Non cambia le lingue della call: quelle restano nella scheda Lingue come prima.
+- Da far rivedere a un madrelingua: indonesiano, swahili, urdu, bengali, marathi, telugu, tamil.
+
+### Barra configurabile
+- Impostazioni › Aspetto › «Mostra sulla barra»: si sceglie quali comandi vedere. Il livello «tu» resta sempre.
+- Tasto destro sulla barra: menu con «Mostra tutti i comandi».
+- La versione in uso si vede in piccolo in basso a destra, con la (i) accanto. La versione è scritta anche nel registro.
+
+### Memoria video
+- Contesto di Ollama fisso a 4096: meno memoria video e uguale su ogni PC.
+- La configurazione guidata sceglie Whisper e traduttore in base alla memoria video del PC. Se i modelli salvati non
+  ci stanno (per esempio impostazioni copiate da un PC più grande), all'avvio la barra lo dice e consiglia quali usare.
+
+### Traduttore e collaudo
+- A ogni modello si chiede di non ragionare prima di rispondere (risposta più veloce); `/no_think` resta solo per qwen3.
+  Se un modello non accetta la richiesta, si riprova senza.
+- Modelli che non vogliono istruzioni separate (Hy-MT): le ricevono dentro il messaggio.
+- Collaudo: `misura --modello-traduzione <nome>` confronta un altro modello sulle stesse frasi, senza cambiare quello
+  di serie (qwen3:8b).
+
 
 ### Resoconto di ogni call (nuovo)
 - Impostazioni › **Resoconti**: «Crea un resoconto di ogni call». Spento di serie (dentro c'è tutto quello che si è

@@ -82,6 +82,7 @@ Tutti i comandi si lanciano da `voicebridge\` con il venv attivo (`.venv\Scripts
 6. **Chiudi Zoom/Teams e altre app pesanti sulla GPU**, poi misura: `python collaudo\collaudo_voicebridge.py misura --ripeti 3`.
    Lo script fa 2 frasi di riscaldamento (escluse), poi 60 misure. Esempio di uscita: `[01]  1430 ms  WER 0%  «Isolate SRV-WEB02 by 3 PM.»`.
    Senza registrazioni puoi usare `--sorgente piper` (voce sintetica italiana), ma il risultato è ottimista sul riconoscimento.
+   Per confrontare un altro modello di traduzione sulle stesse frasi: `misura --modello-traduzione qwen3.5:9b` (il modello di serie non cambia; il nome del modello finisce nel nome del CSV). `--senza-sistema` manda le istruzioni dentro il messaggio, per i modelli che non le vogliono separate.
 7. **Giudica le traduzioni:** apri il `risultati_....csv` con Excel e scrivi `OK` o `KO` nella colonna `giudizio` (OK = la diresti così in una call; i termini SOC devono restare in inglese). La colonna `controllo_auto` ti indica le frasi da guardare meglio. Salva come CSV, poi:
    `python collaudo\collaudo_voicebridge.py valuta collaudo\risultati_....csv`
 8. **Prova dal vivo (qualitativa):** apri una riunione Zoom di prova con un secondo account sul telefono, microfono = `CABLE Output`. Avvia `python voice_bridge.py`, parla 5 frasi col tasto e confronta il badge di latenza sulla barra con quello misurato al passo 6. Poi condividi lo schermo e verifica dal telefono che **la barra non si vede**.
