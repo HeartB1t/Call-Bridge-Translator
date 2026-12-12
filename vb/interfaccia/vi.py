@@ -729,4 +729,5 @@ TESTI = {
     "La chiave ElevenLabs non ha il permesso «Text to Speech»: su elevenlabs.io, API Keys, modifica la chiave e attivalo, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "Khóa ElevenLabs không có quyền «Text to Speech»: trên elevenlabs.io, mục API Keys, sửa khóa và bật quyền này, rồi khởi động lại Call Bridge. Trong lúc đó tôi nói bằng giọng cục bộ.",
     "ElevenLabs rifiuta la chiave: inseriscila di nuovo in Impostazioni, Voce, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "ElevenLabs từ chối khóa: nhập lại trong Cài đặt, Giọng nói, rồi khởi động lại Call Bridge. Trong lúc đó tôi nói bằng giọng cục bộ.",
     "ElevenLabs: crediti finiti o troppe richieste. Per questa frase uso la voce locale.": "ElevenLabs: hết tín dụng hoặc quá nhiều yêu cầu. Với câu này tôi dùng giọng cục bộ.",
+    "Senza consenso la voce clonata è spenta: «Voce in uscita» torna alla voce locale (Piper). Rimetti la spunta per riaverla.": "Không có sự đồng ý thì giọng nhân bản bị tắt: «Giọng đầu ra» quay về giọng cục bộ (Piper). Đánh dấu lại để dùng lại.",
 }

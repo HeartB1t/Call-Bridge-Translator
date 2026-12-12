@@ -729,4 +729,5 @@ TESTI = {
     "La chiave ElevenLabs non ha il permesso «Text to Speech»: su elevenlabs.io, API Keys, modifica la chiave e attivalo, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "ElevenLabs anahtarının «Text to Speech» izni yok: elevenlabs.io'da API Keys bölümünde anahtarı düzenleyip izni açın, sonra Call Bridge'i yeniden başlatın. O zamana kadar yerel sesle konuşuyorum.",
     "ElevenLabs rifiuta la chiave: inseriscila di nuovo in Impostazioni, Voce, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "ElevenLabs anahtarı reddediyor: Ayarlar, Ses bölümüne yeniden girin, sonra Call Bridge'i yeniden başlatın. O zamana kadar yerel sesle konuşuyorum.",
     "ElevenLabs: crediti finiti o troppe richieste. Per questa frase uso la voce locale.": "ElevenLabs: kredi bitti ya da çok fazla istek var. Bu cümle için yerel sesi kullanıyorum.",
+    "Senza consenso la voce clonata è spenta: «Voce in uscita» torna alla voce locale (Piper). Rimetti la spunta per riaverla.": "Onay olmadan klonlanmış ses kapalı: «Çıkış sesi» yerel sese (Piper) döner. Geri almak için yeniden işaretleyin.",
 }

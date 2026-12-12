@@ -604,6 +604,10 @@ class FinestraImpostazioni(QDialog):
         self.setWindowTitle(_t("Impostazioni di Call Bridge"))
         self.setStyleSheet(FOGLIO_STILE)
         self.setMinimumWidth(680)
+        if parent is not None:
+            # La barra sta sempre in primo piano: senza, con la barra visibile nelle catture copriva Salva e
+            # Annulla (prova 1.12.2 sul portatile). Anche questa finestra sta sopra, finché è aperta.
+            self.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, True)
         self._imp = imp
         self._gia_mostrata = False
         self._stato_chiavi: dict[str, QLabel] = {}
@@ -637,6 +641,7 @@ class FinestraImpostazioni(QDialog):
         disposizione.addLayout(pulsanti)
 
         self.solo_locale.toggled.connect(self._applica_regole)
+        self.consenso_clonazione.toggled.connect(self._consenso_prima)
         self.consenso_clonazione.toggled.connect(self._applica_regole)
         self.consenso_clonazione.toggled.connect(self._consenso_cambiato)
         self.motore_traduzione.currentIndexChanged.connect(self._aggiorna_avvisi)
@@ -1488,6 +1493,12 @@ class FinestraImpostazioni(QDialog):
             self._spiega_voci()
         else:
             self._stato_voci(_t("Per usare questa voce spunta «Il campione è la mia voce (o ho il consenso scritto della persona)» qui sopra: «Voce in uscita» passa da sola a ElevenLabs."), True)
+
+    def _consenso_prima(self, attivo: bool) -> None:
+        """Prima delle regole: togliendo il consenso la voce clonata si spegne, e lo si dice (prova 1.12.2: tornava
+        a Piper in silenzio)."""
+        if not attivo and self.motore_voce.currentData() == "clone_cloud":
+            self._stato_voci(_t("Senza consenso la voce clonata è spenta: «Voce in uscita» torna alla voce locale (Piper). Rimetti la spunta per riaverla."), True)
 
     def _consenso_cambiato(self, attivo: bool) -> None:
         if attivo and self._voce_scelta_ora and self.motore_voce.abilitata("clone_cloud"):

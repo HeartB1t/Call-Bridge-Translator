@@ -729,4 +729,5 @@ TESTI = {
     "La chiave ElevenLabs non ha il permesso «Text to Speech»: su elevenlabs.io, API Keys, modifica la chiave e attivalo, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "Ufunguo wa ElevenLabs hauna ruhusa ya «Text to Speech»: kwenye elevenlabs.io, API Keys, hariri ufunguo na uiwashe, kisha anzisha upya Call Bridge. Kwa sasa nazungumza kwa sauti ya ndani.",
     "ElevenLabs rifiuta la chiave: inseriscila di nuovo in Impostazioni, Voce, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "ElevenLabs inakataa ufunguo: uweke tena katika Mipangilio, Sauti, kisha anzisha upya Call Bridge. Kwa sasa nazungumza kwa sauti ya ndani.",
     "ElevenLabs: crediti finiti o troppe richieste. Per questa frase uso la voce locale.": "ElevenLabs: salio limeisha au maombi ni mengi mno. Kwa sentensi hii natumia sauti ya ndani.",
+    "Senza consenso la voce clonata è spenta: «Voce in uscita» torna alla voce locale (Piper). Rimetti la spunta per riaverla.": "Bila ridhaa sauti iliyoigwa imezimwa: «Sauti ya kutoa» inarudi kwenye sauti ya ndani (Piper). Weka alama tena kuirudisha.",
 }

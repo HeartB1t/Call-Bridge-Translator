@@ -729,4 +729,5 @@ TESTI = {
     "La chiave ElevenLabs non ha il permesso «Text to Speech»: su elevenlabs.io, API Keys, modifica la chiave e attivalo, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "The ElevenLabs key doesn't have the “Text to Speech” permission: on elevenlabs.io, API Keys, edit the key and turn it on, then restart Call Bridge. Meanwhile I'm speaking with the local voice.",
     "ElevenLabs rifiuta la chiave: inseriscila di nuovo in Impostazioni, Voce, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "ElevenLabs rejects the key: enter it again in Settings, Voice, then restart Call Bridge. Meanwhile I'm speaking with the local voice.",
     "ElevenLabs: crediti finiti o troppe richieste. Per questa frase uso la voce locale.": "ElevenLabs: credits used up or too many requests. For this sentence I'm using the local voice.",
+    "Senza consenso la voce clonata è spenta: «Voce in uscita» torna alla voce locale (Piper). Rimetti la spunta per riaverla.": "Without consent the cloned voice is off: “Output voice” goes back to the local voice (Piper). Tick it again to get it back.",
 }

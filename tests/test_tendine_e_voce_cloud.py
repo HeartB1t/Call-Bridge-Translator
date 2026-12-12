@@ -72,6 +72,9 @@ class TestVoceElevenLabs(unittest.TestCase):
         f.consenso_clonazione.setChecked(True)
         self.assertEqual(f.motore_voce.currentData(), "clone_cloud")
         self.assertTrue(f.perche_voce_grigia.isHidden())
+        f.consenso_clonazione.setChecked(False)
+        self.assertEqual(f.motore_voce.currentData(), "piper")
+        self.assertIn("Senza consenso", f.stato_voci.text())
 
 
 class TestChiaveSenzaPermesso(unittest.TestCase):

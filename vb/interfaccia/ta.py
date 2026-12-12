@@ -729,4 +729,5 @@ TESTI = {
     "La chiave ElevenLabs non ha il permesso «Text to Speech»: su elevenlabs.io, API Keys, modifica la chiave e attivalo, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "ElevenLabs விசைக்கு «Text to Speech» அனுமதி இல்லை: elevenlabs.io-இல் API Keys-இல் விசையைத் திருத்தி அதை இயக்கவும், பிறகு Call Bridge-ஐ மீண்டும் தொடங்கவும். அதுவரை உள்ளூர் குரலில் பேசுகிறேன்.",
     "ElevenLabs rifiuta la chiave: inseriscila di nuovo in Impostazioni, Voce, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "ElevenLabs விசையை நிராகரிக்கிறது: அமைப்புகள், குரலில் மீண்டும் உள்ளிட்டு Call Bridge-ஐ மீண்டும் தொடங்கவும். அதுவரை உள்ளூர் குரலில் பேசுகிறேன்.",
     "ElevenLabs: crediti finiti o troppe richieste. Per questa frase uso la voce locale.": "ElevenLabs: கிரெடிட் தீர்ந்தது அல்லது கோரிக்கைகள் அதிகம். இந்த வாக்கியத்திற்கு உள்ளூர் குரலைப் பயன்படுத்துகிறேன்.",
+    "Senza consenso la voce clonata è spenta: «Voce in uscita» torna alla voce locale (Piper). Rimetti la spunta per riaverla.": "ஒப்புதல் இல்லாமல் நகல் குரல் அணைக்கப்படும்: «வெளியீட்டுக் குரல்» உள்ளூர் குரலுக்கு (Piper) திரும்பும். மீண்டும் பெற மீண்டும் தேர்ந்தெடுக்கவும்.",
 }

@@ -1,6 +1,6 @@
 # Modifiche
 
-## 1.12.3 (in lavorazione): dalla prova della 1.12.2 sul portatile
+## 1.12.3, 12 dicembre 2026: dalla prova della 1.12.2 sul portatile
 
 - Il ragionamento di qwen3:4b cominciava in un modo nuovo («We are translating from English to Italian…») ed è
   finito nei sottotitoli. Ora si riconosce anche da com'è fatto, non solo da come comincia: una risposta che parla
@@ -9,6 +9,8 @@
 - La traduzione di prova all'avvio trattava il ragionamento troncato come un errore qualsiasi e non cambiava
   modello: ora lo riconosce e passa al modello instruct.
 - Il limite di lunghezza della risposta è più stretto (sul portatile il ragionamento durava ancora 16 s).
+- Impostazioni resta sopra la barra mentre è aperta: con la barra visibile nelle catture copriva Salva e Annulla.
+- Togliendo il consenso sul campione, la scheda Voce dice che la voce clonata si spegne e torna a Piper.
 
 ## 1.12.2, 12 dicembre 2026: dalla prova finale della 1.12.1 sul portatile
 

@@ -729,4 +729,5 @@ TESTI = {
     "La chiave ElevenLabs non ha il permesso «Text to Speech»: su elevenlabs.io, API Keys, modifica la chiave e attivalo, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "ElevenLabs 키에 ‘Text to Speech’ 권한이 없습니다. elevenlabs.io의 API Keys에서 키를 수정해 권한을 켠 뒤 Call Bridge를 다시 시작하세요. 그동안은 로컬 목소리로 말합니다.",
     "ElevenLabs rifiuta la chiave: inseriscila di nuovo in Impostazioni, Voce, poi riavvia Call Bridge. Intanto parlo con la voce locale.": "ElevenLabs가 키를 거부합니다. 설정, 목소리에서 다시 입력한 뒤 Call Bridge를 다시 시작하세요. 그동안은 로컬 목소리로 말합니다.",
     "ElevenLabs: crediti finiti o troppe richieste. Per questa frase uso la voce locale.": "ElevenLabs: 크레딧이 소진되었거나 요청이 너무 많습니다. 이 문장은 로컬 목소리로 말합니다.",
+    "Senza consenso la voce clonata è spenta: «Voce in uscita» torna alla voce locale (Piper). Rimetti la spunta per riaverla.": "동의가 없으면 복제 목소리가 꺼지고 ‘출력 음성’은(는) 로컬 목소리(Piper)로 돌아갑니다. 다시 체크하면 되돌릴 수 있습니다.",
 }
