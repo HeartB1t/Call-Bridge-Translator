@@ -420,13 +420,18 @@ class TestProceduraGuidata(unittest.TestCase):
         g = cv.ConfigurazioneGuidata(pc=ProfiloPC("NVIDIA GeForce RTX 3090", 24, 32), dispositivi=lambda: ([], []))
         self.addCleanup(g.deleteLater)
         pc = g.pagine[0]
+        # Si contano gli avvii di QUESTA pagina: il patch di installa_librerie_cuda è globale e il timer di una
+        # procedura guidata di un test precedente (non ancora distrutta) poteva contare anche lui.
+        avvii = mock.Mock(wraps=pc.lavoro.avvia)
         with mock.patch.object(cv, "librerie_cuda_presenti", return_value=False), \
-                mock.patch.object(cv, "installa_librerie_cuda", return_value="ok") as installa, \
+                mock.patch.object(cv, "installa_librerie_cuda", return_value="ok"), \
+                mock.patch.object(pc.lavoro, "avvia", avvii), \
                 mock.patch.object(cv.QTimer, "singleShot", side_effect=lambda ms, f: f()):
             pc.initializePage()
             self.assertTrue(attendi_qt(lambda: "✓ Librerie CUDA" in pc.cuda.text()))
             pc.initializePage()   # tornando sulla pagina non si reinstalla
-        installa.assert_called_once()
+            pc._installa_cuda()   # nemmeno se un timer rimasto in coda scatta dopo
+        avvii.assert_called_once()
         self.assertTrue(pc.isComplete())
         self.assertIn("large-v3-turbo", pc.scelta.text())
 
@@ -586,6 +591,11 @@ class TestMessaggiChiari(unittest.TestCase):
                 mock.patch.object(ci.subprocess, "Popen") as popen:
             ci.avvia_ollama()
         self.assertEqual(popen.call_args[0][0][1:], ["serve"])
+        self.assertIn("startupinfo", popen.call_args[1])
+        sorgente = (RADICE / "vb" / "configurazione_iniziale.py").read_text(encoding="utf-8")
+        # 1.11.0 sul PC: con DETACHED_PROCESS il runner di Ollama apriva una finestra di Windows Terminal
+        self.assertNotIn('getattr(subprocess, "DETACHED_PROCESS"', sorgente)
+        self.assertIn('getattr(subprocess, "CREATE_NO_WINDOW"', sorgente)
         testo = (RADICE / "installatore" / "installa_dipendenze.ps1").read_text(encoding="utf-8")
         self.assertIn('Get-Process -Name "ollama app"', testo)
 

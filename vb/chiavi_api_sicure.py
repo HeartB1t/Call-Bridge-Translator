@@ -19,14 +19,17 @@ def imposta_chiave(servizio: str, valore: str) -> bool:
         raise ValueError(f"servizio sconosciuto: {servizio}")
     try:
         import keyring
-        if valore.strip():
-            keyring.set_password(SERVIZIO, servizio, valore.strip())
-        else:
-            for nome in (SERVIZIO, SERVIZIO_VECCHIO):   # cancellata davvero: anche l'eventuale copia vecchia
+        # Prima si cancella sempre: su Windows keyring, salvando sopra una voce esistente, ricopia il valore
+        # precedente in «servizio@CallBridge». Una chiave sostituita (magari revocata) resterebbe nel Credential
+        # Manager (prova 1.11.0 sul PC: «elevenlabs@VoiceBridge»).
+        for nome in (SERVIZIO, SERVIZIO_VECCHIO):
+            for _ in range(3):   # la voce semplice e l'eventuale copia «servizio@nome»
                 try:
                     keyring.delete_password(nome, servizio)
                 except keyring.errors.PasswordDeleteError:
-                    pass
+                    break
+        if valore.strip():
+            keyring.set_password(SERVIZIO, servizio, valore.strip())
         return True
     except Exception:  # noqa: BLE001
         return False

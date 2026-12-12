@@ -321,10 +321,19 @@ def avvia_ollama() -> bool:
     if not eseguibile:
         return False
     comando = [eseguibile, "serve"]
-    flag = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    # CREATE_NO_WINDOW da solo: Ollama riceve una console SENZA finestra. Con DETACHED_PROCESS (prima) non aveva
+    # console, Windows ne apriva una nuova al primo bisogno e con Windows Terminal come terminale predefinito
+    # compariva una finestra visibile; chiudendola si fermava Ollama (prova sul PC, 1.11.0).
+    # CREATE_NEW_PROCESS_GROUP: chiudere la configurazione non ferma Ollama.
+    flag = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+    avvio = None
+    if hasattr(subprocess, "STARTUPINFO"):
+        avvio = subprocess.STARTUPINFO()
+        avvio.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        avvio.wShowWindow = 0   # SW_HIDE
     try:
-        subprocess.Popen(comando, creationflags=flag, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                         stderr=subprocess.DEVNULL, close_fds=True)
+        subprocess.Popen(comando, creationflags=flag, startupinfo=avvio, stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True)
     except OSError:
         return False
     return True

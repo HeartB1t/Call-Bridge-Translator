@@ -1,5 +1,18 @@
 # Modifiche
 
+## 1.11.1 — 12 dicembre 2026: dalla prova della 1.11.0 sul PC
+
+- **Ollama si avvia senza finestre.** «Avvia Ollama» nella configurazione apriva `ollama serve` in una finestra di
+  Windows Terminal, e chiudendola Ollama si fermava. Ora parte con una console senza finestra (CREATE_NO_WINDOW,
+  non più DETACHED_PROCESS, che con Windows Terminal come terminale predefinito faceva comparire una finestra) e in un
+  gruppo di processi suo: chiudere la configurazione non lo ferma.
+- **Credential Manager, verificato.** Prima della 1.11 si vedevano due voci, «elevenlabs@VoiceBridge» e «VoiceBridge»:
+  è il modo in cui keyring salva su Windows una chiave salvata due volte (la precedente viene ricopiata in
+  «utente@servizio»). La migrazione porta sotto «CallBridge» la più recente e toglie tutte e due le copie vecchie.
+  Due test nuovi rifanno esattamente il comportamento di Windows.
+- Chi aveva salvato il volume del sottofondo al 20 % lo ritrova al 20 %: il predefinito 10 % vale per chi non l'ha mai
+  cambiato (scelta voluta, non si toccano le impostazioni salvate).
+
 ## 1.11.0 — 12 dicembre 2026: anche i nomi interni diventano Call Bridge
 
 Dalla 1.8.0 il nome visibile era Call Bridge, ma cartelle, chiavi e regola del firewall restavano «VoiceBridge»

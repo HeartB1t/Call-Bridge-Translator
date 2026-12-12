@@ -90,6 +90,17 @@ class TestCattura(unittest.TestCase):
         self.assertGreater(ca.BUCHI.totale, 3)
         self.assertEqual([str(a[0]) for a in stampati], ["un altro avviso"], "gli altri avvisi restano visibili")
 
+    def test_buchi_dicono_da_quale_thread_e_di_che_tipo(self):
+        c = ca.ContatoreBuchi(ogni=0)
+        with self.assertLogs("voicebridge", level="WARNING") as registro:
+            t = threading.Thread(target=c.segnala, name="microfono")
+            t.start(); t.join()
+            c.segnala("coda", origine="call")
+        self.assertEqual(c.per_origine, {("microfono", "wasapi"): 1, ("call", "coda"): 1})
+        testo = "\n".join(registro.output)
+        self.assertIn("microfono/wasapi: 1", testo)
+        self.assertNotIn("cuffie", testo)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -134,6 +134,20 @@ def frase_incompleta(testo: str, lingua: str) -> bool:
     return ultima in _PAROLE_SOSPESE.get(lingua, set())
 
 
+
+def _ollama_su_questo_pc(indirizzo: str) -> bool:
+    from urllib.parse import urlparse
+    host = (urlparse(indirizzo if "://" in indirizzo else "http://" + indirizzo).hostname or "").lower()
+    return host in ("127.0.0.1", "localhost", "::1")
+
+
+def _avvia_ollama_nascosto() -> bool:
+    try:
+        from .configurazione_iniziale import avvia_ollama
+        return avvia_ollama()
+    except Exception:  # noqa: BLE001 - solo un tentativo: il messaggio resta comunque
+        return False
+
 class EventiNulli:
     def livello_audio(self, canale, rms): pass
     def stato(self, fase): pass
@@ -645,8 +659,15 @@ class PipelineVoiceBridge:
             log.warning("traduzione non riuscita, Ollama non risponde su %s: %s", indirizzo, e)
             if time.monotonic() - self._ultimo_avviso_ollama > 30:
                 self._ultimo_avviso_ollama = time.monotonic()
-                self.eventi.errore("Traduzione non disponibile: Ollama non risponde. Avvialo dal menu Start "
-                                   "(«Ollama»): riparte da solo appena risponde.")
+                if _ollama_su_questo_pc(indirizzo) and _avvia_ollama_nascosto():
+                    # Non «Ollama» dal menu Start: apre l'app con la finestra di chat. Si avvia il solo motore,
+                    # senza finestre, come fa la configurazione.
+                    log.info("Ollama spento: lo avvio senza finestre")
+                    self.eventi.errore("Traduzione non disponibile: Ollama era spento, lo sto avviando. "
+                                       "Riparte da sola appena risponde.")
+                else:
+                    self.eventi.errore(f"Traduzione non disponibile: Ollama non risponde ({indirizzo}). "
+                                       "Riparte da sola appena risponde.")
             return
         log.exception("errore nella corsia %s", dove)
         self.eventi.errore(f"{dove}: {type(e).__name__}: {e}"[:200])

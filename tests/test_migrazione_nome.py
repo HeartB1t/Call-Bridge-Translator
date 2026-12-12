@@ -28,6 +28,79 @@ class PortachiaviFinto:
         self.voci.pop((servizio, nome), None)
 
 
+class CassafortiWindowsFinta:
+    """Come keyring su Windows (WinVaultKeyring): una voce «Servizio» con l'ultimo utente salvato; salvando un altro
+    utente (o lo stesso di nuovo) il precedente viene RICOPIATO in «utente@Servizio». Così una chiave salvata due
+    volte compare due volte nel Credential Manager («elevenlabs@VoiceBridge» e «VoiceBridge»)."""
+
+    def __init__(self):
+        self.voci = {}   # destinazione -> (utente, valore)
+
+    def get_password(self, servizio, utente):
+        v = self.voci.get(servizio)
+        if not v or v[0] != utente:
+            v = self.voci.get(f"{utente}@{servizio}")
+        return v and v[1]
+
+    def set_password(self, servizio, utente, valore):
+        if servizio in self.voci:
+            vecchio = self.voci[servizio]
+            self.voci[f"{vecchio[0]}@{servizio}"] = vecchio
+        self.voci[servizio] = (utente, valore)
+
+    def delete_password(self, servizio, utente):
+        for d in (servizio, f"{utente}@{servizio}"):
+            if d in self.voci and self.voci[d][0] == utente:
+                del self.voci[d]
+
+
+class TestChiaviComeSuWindows(unittest.TestCase):
+    """Prova 1.11.0 sul PC: prima «elevenlabs@VoiceBridge» e «VoiceBridge», dopo solo «CallBridge»."""
+
+    def test_chiave_salvata_due_volte_resta_una_e_la_piu_recente(self):
+        kr = CassafortiWindowsFinta()
+        kr.set_password("VoiceBridge", "elevenlabs", "chiave-vecchia")
+        kr.set_password("VoiceBridge", "elevenlabs", "chiave-nuova")
+        self.assertEqual(sorted(kr.voci), ["VoiceBridge", "elevenlabs@VoiceBridge"])
+        self.assertEqual(mn.migra_chiavi(keyring_mod=kr), [])
+        self.assertEqual(kr.voci, {"CallBridge": ("elevenlabs", "chiave-nuova")})
+
+    def test_due_chiavi_diverse_restano_tutte_e_due(self):
+        kr = CassafortiWindowsFinta()
+        kr.set_password("VoiceBridge", "elevenlabs", "chiave-el")
+        kr.set_password("VoiceBridge", "anthropic", "chiave-an")
+        self.assertEqual(mn.migra_chiavi(keyring_mod=kr), [])
+        self.assertEqual(kr.get_password("CallBridge", "elevenlabs"), "chiave-el")
+        self.assertEqual(kr.get_password("CallBridge", "anthropic"), "chiave-an")
+        self.assertFalse([d for d in kr.voci if "VoiceBridge" in d])
+
+
+class TestSalvataggioChiave(unittest.TestCase):
+    def test_chiave_sostituita_non_lascia_la_vecchia_nel_credential_manager(self):
+        import sys
+        import types
+
+        from vb import chiavi_api_sicure as cas
+        kr = CassafortiWindowsFinta()
+
+        class NonTrovata(Exception):
+            pass
+
+        def cancella(servizio, utente):
+            prima = dict(kr.voci)
+            kr.delete_password(servizio, utente)
+            if kr.voci == prima:
+                raise NonTrovata(servizio)
+        finto = types.SimpleNamespace(get_password=kr.get_password, set_password=kr.set_password,
+                                      delete_password=cancella, errors=types.SimpleNamespace(PasswordDeleteError=NonTrovata))
+        with mock.patch.dict(sys.modules, {"keyring": finto}):
+            self.assertTrue(cas.imposta_chiave("elevenlabs", "chiave-revocata"))
+            self.assertTrue(cas.imposta_chiave("elevenlabs", "chiave-nuova"))
+            self.assertEqual(kr.voci, {"CallBridge": ("elevenlabs", "chiave-nuova")})
+            self.assertTrue(cas.imposta_chiave("elevenlabs", ""))
+            self.assertEqual(kr.voci, {})
+
+
 class TestCartelle(unittest.TestCase):
     def setUp(self):
         self._t = tempfile.TemporaryDirectory()

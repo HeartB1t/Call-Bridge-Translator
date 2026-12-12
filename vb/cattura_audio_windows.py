@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import logging
 import queue
+import sys
 import threading
 import time
 import warnings
@@ -32,25 +33,35 @@ MESSAGGIO_BUCO = "data discontinuity in recording"
 
 
 class ContatoreBuchi:
-    """Conta i buchi nella cattura invece di inondare la console: un riepilogo nel log ogni 30 s al massimo."""
+    """Conta i buchi nella cattura invece di inondare la console: un riepilogo nel log ogni 30 s al massimo.
+
+    Ogni buco dice DA DOVE viene (il thread che legge: «microfono», «call»…) e DI CHE TIPO è:
+    - «wasapi»: Windows ha segnalato una discontinuità, cioè il nostro thread non ha letto in tempo;
+    - «coda»: la coda verso il resto dell'app era piena (elaborazione ferma da 10 s).
+    Prova sul PC (1.11.0): un lettore esterno con gli stessi parametri non ne ha nessuno, l'app circa uno al minuto
+    anche col Muto: serve sapere quale thread e perché, non incolpare le cuffie."""
 
     def __init__(self, ogni: float = 30.0):
         self.totale = 0
-        self._dall_ultimo = 0
+        self.per_origine: dict[tuple[str, str], int] = {}
+        self._dall_ultimo: dict[tuple[str, str], int] = {}
         self._ultimo = 0.0
         self._ogni = ogni
         self._lock = threading.Lock()
 
-    def segnala(self) -> None:
+    def segnala(self, tipo: str = "wasapi", origine: str | None = None) -> None:
+        chiave = (origine or threading.current_thread().name, tipo)
         with self._lock:
             self.totale += 1
-            self._dall_ultimo += 1
+            self.per_origine[chiave] = self.per_origine.get(chiave, 0) + 1
+            self._dall_ultimo[chiave] = self._dall_ultimo.get(chiave, 0) + 1
             adesso = time.monotonic()
             if adesso - self._ultimo < self._ogni:
                 return
-            n, self._dall_ultimo, self._ultimo = self._dall_ultimo, 0, adesso
-        log.warning("cattura audio: %d buchi (discontinuità) dall'ultimo avviso, %d in tutto. "
-                    "Se sono tanti: CPU sovraccarica, driver audio o cuffie USB/wireless (prova un altro dispositivo).", n, self.totale)
+            recenti, self._dall_ultimo, self._ultimo = self._dall_ultimo, {}, adesso
+        dettaglio = ", ".join(f"{o}/{t}: {n}" for (o, t), n in sorted(recenti.items()))
+        log.warning("cattura audio: buchi dall'ultimo avviso (%s), %d in tutto. «wasapi» = il lettore non ha letto "
+                    "in tempo (PC occupato); «coda» = elaborazione ferma.", dettaglio, self.totale)
 
 
 BUCHI = ContatoreBuchi()
@@ -73,6 +84,23 @@ def aggancia_avvisi_soundcard() -> None:
         originale(messaggio, categoria, file, riga, flusso, testo)
 
     warnings.showwarning = mostra
+
+
+def priorita_audio() -> bool:
+    """Il thread che legge l'audio passa nella classe «Pro Audio» di Windows (MMCSS), come fanno i programmi audio:
+    il sistema lo fa girare prima degli altri quando il PC è carico. Non cambia niente sugli altri sistemi."""
+    if sys.platform != "win32":
+        return False
+    try:
+        import ctypes
+        from ctypes import wintypes
+        avrt = ctypes.WinDLL("avrt")
+        avrt.AvSetMmThreadCharacteristicsW.argtypes = [wintypes.LPCWSTR, ctypes.POINTER(wintypes.DWORD)]
+        avrt.AvSetMmThreadCharacteristicsW.restype = wintypes.HANDLE
+        indice = wintypes.DWORD(0)
+        return bool(avrt.AvSetMmThreadCharacteristicsW("Pro Audio", ctypes.byref(indice)))
+    except Exception:  # noqa: BLE001 - solo un aiuto: senza, si cattura come prima
+        return False
 
 
 def _sc():
@@ -132,6 +160,7 @@ class _Registratore(threading.Thread):
         except ImportError:
             pass
         self._elabora.start()
+        priorita_audio()
         try:
             with self.sorgente.recorder(samplerate=FREQ_DISPOSITIVO, blocksize=BUFFER_WASAPI) as rec:
                 while not self._ferma.is_set():
@@ -140,8 +169,8 @@ class _Registratore(threading.Thread):
                         self._passa_grezzo(dati)
                     try:
                         self._coda.put_nowait(dati)
-                    except queue.Full:  # elaborazione bloccata da 10 s: meglio buttare il vecchio che fermarsi
-                        BUCHI.segnala()
+                    except queue.Full:  # elaborazione bloccata da 10 s: si butta il blocco invece di fermarsi
+                        BUCHI.segnala("coda")
         except Exception:  # noqa: BLE001
             log.exception("cattura %s interrotta", self.name)
         finally:

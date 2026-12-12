@@ -144,6 +144,7 @@ class PaginaPC(Pagina):
         self.corpo.addWidget(self.riprova_cuda, 0, Qt.AlignmentFlag.AlignLeft)
         self.corpo.addStretch(1)
         self._cuda_tentata = False
+        self._cuda_ok = False
 
     def initializePage(self):
         g = self.guida
@@ -163,6 +164,8 @@ class PaginaPC(Pagina):
             QTimer.singleShot(300, self._installa_cuda)
 
     def _installa_cuda(self):
+        if self._cuda_ok:   # già installate (un timer rimasto in coda non deve ripartire)
+            return
         self.riprova_cuda.hide()
         self.cuda.setStyleSheet(f"color: {GRIGIO};")
         self.lavoro.avvia(installa_librerie_cuda)
@@ -170,6 +173,7 @@ class PaginaPC(Pagina):
 
     def _cuda_finito(self, ok: bool, messaggio: str):
         if ok:
+            self._cuda_ok = True
             self.cuda.setText("✓ Librerie CUDA installate: Whisper userà la scheda video.")
             self.cuda.setStyleSheet(f"color: {VERDE};")
         else:
