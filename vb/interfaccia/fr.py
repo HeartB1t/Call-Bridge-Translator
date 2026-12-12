@@ -715,4 +715,10 @@ TESTI = {
     "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} installé. Si la fenêtre VB-Audio est encore ouverte, fermez-la.",
     "Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {nomi}.": "Windows avait mis le câble comme périphérique par défaut : j'ai remis {nomi}.",
     "L'uscita audio predefinita di Windows è «{nome}», un cavo virtuale: i suoni del PC non arrivano alle casse né alle cuffie. Scegli casse o cuffie come uscita predefinita nelle impostazioni audio di Windows.": "La sortie audio par défaut de Windows est « {nome} », un câble virtuel : les sons du PC n'arrivent ni aux haut-parleurs ni au casque. Choisissez les haut-parleurs ou le casque comme sortie par défaut dans les paramètres de son de Windows.",
+    "Provo una traduzione…": "J'essaie une traduction…",
+    "✓ Traduzione di prova riuscita in {secondi} s: «{tradotto}»": "✓ Traduction d'essai réussie en {secondi} s : « {tradotto} »",
+    "Traduzione di prova riuscita ma lenta ({secondi} s): in call le frasi arriveranno in ritardo.": "Traduction d'essai réussie mais lente ({secondi} s) : pendant l'appel les phrases arriveront en retard.",
+    "✗ Il modello {modello} scrive il suo ragionamento invece della traduzione: in call non va. Da PowerShell «ollama pull {consigliato}», poi sceglilo in Impostazioni, Traduzione.": "✗ Le modèle {modello} écrit son raisonnement au lieu de la traduction : il ne convient pas aux appels. Dans PowerShell, « ollama pull {consigliato} », puis choisissez-le dans Paramètres, Traduction.",
+    "✗ La traduzione di prova non è riuscita: {messaggio}": "✗ La traduction d'essai a échoué : {messaggio}",
+    "Il modello {modello} scrive il suo ragionamento invece della traduzione. In Impostazioni, Traduzione scegli {consigliato}, oppure riapri Configura Call Bridge.": "Le modèle {modello} écrit son raisonnement au lieu de la traduction. Dans Paramètres, Traduction choisissez {consigliato}, ou rouvrez «Configura Call Bridge».",
 }

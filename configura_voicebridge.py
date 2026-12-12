@@ -37,6 +37,7 @@ from vb.configurazione_iniziale import (
     scarica_modello_ollama, scegli_motori, stato_ollama,
 )
 from vb.certificati import spiega_errore, usa_certificati_di_sistema
+from vb.traduzione_motori import MODELLO_SENZA_RAGIONAMENTO
 from vb.finestra_impostazioni import Casella, Tendina, dispositivi_audio, scelte_lingua_interfaccia
 from vb.tema import AMBRA, CARTA, DISATTIVO, FOGLIO_STILE, GRIGIO, SFONDO, TESTO, VERDE
 from vb import interfaccia
@@ -705,7 +706,7 @@ class PaginaAudio(Pagina):
 # ---------------------------------------------------------------------------------------------- 4. Ollama
 
 # Quanto pesa lo scaricamento di ogni modello (GB, libreria di Ollama, quantizzazione di serie).
-PESO_MODELLI_GB = {"qwen3:0.6b": 0.5, "qwen3:1.7b": 1.4, "qwen3:4b": 2.5, "qwen3:8b": 5.2, "qwen3:14b": 9.3}
+PESO_MODELLI_GB = {"qwen3:0.6b": 0.5, "qwen3:1.7b": 1.4, "qwen3:4b": 2.5, "qwen3:4b-instruct-2507-q4_k_m": 2.5, "qwen3:8b": 5.2, "qwen3:14b": 9.3}
 
 
 def _numero(valore: float) -> str:
@@ -729,6 +730,13 @@ class PaginaOllama(Pagina):
         self.corpo.addWidget(self.azione, 0, Qt.AlignmentFlag.AlignLeft)
         self.corpo.addWidget(self.barra)
         self.corpo.addWidget(self.dettaglio)
+        # Traduzione di prova appena il modello c'è: prova sul portatile della 1.12.0, qwen3:4b ragionava invece di
+        # tradurre e lo si è scoperto solo in call. Non blocca «Avanti»: dice cosa non va.
+        self.prova = _nota()
+        self._segnali_prova = _Segnali()
+        self._segnali_prova.fine.connect(self._fine_prova)
+        self._provato = ""
+        self.corpo.addWidget(self.prova)
         self.corpo.addWidget(_nota(_t("Ollama parte da solo all'accensione del PC (icona vicino all'orologio). "
                                    "Se lo chiudi, Call Bridge non può tradurre.")))
         self.corpo.addStretch(1)
@@ -763,6 +771,32 @@ class PaginaOllama(Pagina):
         self.azione.setText(azione)
         self.azione.setVisible(bool(azione))
         self.completeChanged.emit()
+        if self._stato == "pronto" and self._provato != modello:
+            self._prova_traduzione(modello)
+
+    def _prova_traduzione(self, modello: str) -> None:
+        from vb.traduzione_motori import ModelloCheRagiona, prova_traduzione
+        self._provato = modello
+        self.prova.setText(_t("Provo una traduzione…"))
+        self.prova.setStyleSheet(f"color: {GRIGIO};")
+        indirizzo = self.guida.imp.indirizzo_ollama
+
+        def corpo():
+            try:
+                secondi, tradotto = prova_traduzione(indirizzo, modello)
+                testo = (_t("✓ Traduzione di prova riuscita in {secondi} s: «{tradotto}»", secondi=_numero(round(secondi, 1)), tradotto=tradotto) if secondi <= 8
+                         else _t("Traduzione di prova riuscita ma lenta ({secondi} s): in call le frasi arriveranno in ritardo.", secondi=_numero(round(secondi, 1))))
+                self._segnali_prova.fine.emit(secondi <= 8, testo)
+            except ModelloCheRagiona:
+                self._segnali_prova.fine.emit(False, _t("✗ Il modello {modello} scrive il suo ragionamento invece della traduzione: in call non va. Da PowerShell «ollama pull {consigliato}», poi sceglilo in Impostazioni, Traduzione.", modello=modello, consigliato=MODELLO_SENZA_RAGIONAMENTO))
+            except Exception as e:  # noqa: BLE001 - il messaggio va all'utente, in parole semplici
+                self._segnali_prova.fine.emit(False, _t("✗ La traduzione di prova non è riuscita: {messaggio}", messaggio=spiega_errore(e)))
+
+        threading.Thread(target=corpo, daemon=True).start()
+
+    def _fine_prova(self, ok: bool, testo: str) -> None:
+        self.prova.setText(testo)
+        self.prova.setStyleSheet(f"color: {VERDE if ok else AMBRA};")
 
     def _azione(self):
         g = self.guida

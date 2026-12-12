@@ -12,6 +12,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "collaudo"))
 
+from vb.configurazione_iniziale import MODELLO_4B  # noqa: E402
 from vb.impostazioni import Impostazioni  # noqa: E402
 from vb.pipeline_traduzione_live import PipelineVoiceBridge  # noqa: E402
 from vb.riconoscimento_whisper import Trascrizione  # noqa: E402
@@ -289,7 +290,7 @@ class TestProfiliDiProva(unittest.TestCase):
         standard = collaudo.impostazioni_profilo("standard", salvate, pc=ProfiloPC("GTX 1650 Ti", 4.0, 16))
         # i modelli che la configurazione sceglie per questa scheda, le voci installate su questo PC
         self.assertEqual((standard.modello_whisper, standard.whisper_su_gpu, standard.modello_ollama),
-                         ("small", False, "qwen3:4b"))
+                         ("small", False, MODELLO_4B))
         self.assertEqual(standard.voce_piper_it, "C:/voci/it.onnx")
         self.assertEqual((standard.microfono, standard.microfono_virtuale, standard.lingua_interlocutore),
                          ("Jabra", "CABLE Input", "de"))

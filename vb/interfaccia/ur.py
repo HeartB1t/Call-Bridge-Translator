@@ -715,4 +715,10 @@ TESTI = {
     "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} انسٹال ہو گیا۔ اگر VB-Audio کی ونڈو ابھی کھلی ہے تو اسے بند کر دیں۔",
     "Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {nomi}.": "Windows نے کیبل کو ڈیفالٹ ڈیوائس بنا دیا تھا: میں نے {nomi} واپس لگا دیا۔",
     "L'uscita audio predefinita di Windows è «{nome}», un cavo virtuale: i suoni del PC non arrivano alle casse né alle cuffie. Scegli casse o cuffie come uscita predefinita nelle impostazioni audio di Windows.": "Windows کا ڈیفالٹ آڈیو آؤٹ پٹ «{nome}» ہے، جو ایک ورچوئل کیبل ہے: پی سی کی آوازیں اسپیکر یا ہیڈ فون تک نہیں پہنچتیں۔ Windows کی ساؤنڈ سیٹنگز میں اسپیکر یا ہیڈ فون کو ڈیفالٹ آؤٹ پٹ منتخب کریں۔",
+    "Provo una traduzione…": "ایک ترجمہ آزما رہا ہوں…",
+    "✓ Traduzione di prova riuscita in {secondi} s: «{tradotto}»": "✓ آزمائشی ترجمہ {secondi} سیکنڈ میں کامیاب: «{tradotto}»",
+    "Traduzione di prova riuscita ma lenta ({secondi} s): in call le frasi arriveranno in ritardo.": "آزمائشی ترجمہ کامیاب مگر سست ({secondi} سیکنڈ): کال میں جملے دیر سے پہنچیں گے۔",
+    "✗ Il modello {modello} scrive il suo ragionamento invece della traduzione: in call non va. Da PowerShell «ollama pull {consigliato}», poi sceglilo in Impostazioni, Traduzione.": "✗ ماڈل {modello} ترجمے کی بجائے اپنی سوچ لکھتا ہے: کال میں کام نہیں کرے گا۔ PowerShell سے «ollama pull {consigliato}»، پھر اسے ترتیبات، ترجمہ میں منتخب کریں۔",
+    "✗ La traduzione di prova non è riuscita: {messaggio}": "✗ آزمائشی ترجمہ نہیں ہو سکا: {messaggio}",
+    "Il modello {modello} scrive il suo ragionamento invece della traduzione. In Impostazioni, Traduzione scegli {consigliato}, oppure riapri Configura Call Bridge.": "ماڈل {modello} ترجمے کی بجائے اپنی سوچ لکھتا ہے۔ ترتیبات، ترجمہ میں {consigliato} منتخب کریں، یا «Configura Call Bridge» دوبارہ کھولیں۔",
 }

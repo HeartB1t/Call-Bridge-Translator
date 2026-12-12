@@ -29,7 +29,7 @@ from .impostazioni import Impostazioni
 from .mascheramento_dati_sensibili import MascheratoreDati
 from .segmentatore_vad import FINESTRA, FREQ, SegmentatoreVAD
 from .sintesi_vocale_motori import VoceAssente
-from .traduzione_motori import frasi_in_streaming, nome_lingua, nomi_aggiunti, rifinisci
+from .traduzione_motori import MODELLO_SENZA_RAGIONAMENTO, frasi_in_streaming, nome_lingua, nomi_aggiunti, rifinisci
 from .registro_trascrizioni import RegistroTrascrizioni
 from .riconoscimento_whisper import SOGLIA_VOCE_RMS, energia_voce, saturazione
 from .lingue import cifre_verificabili
@@ -893,6 +893,15 @@ class PipelineVoiceBridge:
         return False
 
     def _errore(self, dove: str, e: Exception) -> None:
+        from .traduzione_motori import ModelloCheRagiona
+        if isinstance(e, ModelloCheRagiona):
+            # La frase non esce (meglio niente che un ragionamento in inglese nella call), la barra resta pronta e
+            # dice cosa fare, al massimo ogni 30 s.
+            log.warning("traduzione scartata: %s", e)
+            if time.monotonic() - self._ultimo_avviso_ollama > 30:
+                self._ultimo_avviso_ollama = time.monotonic()
+                self.eventi.errore(_t("Il modello {modello} scrive il suo ragionamento invece della traduzione. In Impostazioni, Traduzione scegli {consigliato}, oppure riapri Configura Call Bridge.", modello=e.modello, consigliato=MODELLO_SENZA_RAGIONAMENTO))
+            return
         indirizzo = getattr(self.traduttore, "indirizzo", None)
         if indirizzo and isinstance(e, (urllib.error.URLError, ConnectionError, TimeoutError)):
             # Ollama spento o bloccato (Traceback dell'11/12 sulla 1.9): un messaggio che dice cosa fare, una volta

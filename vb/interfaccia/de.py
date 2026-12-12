@@ -715,4 +715,10 @@ TESTI = {
     "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} installiert. Wenn das VB-Audio-Fenster noch offen ist, schließe es.",
     "Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {nomi}.": "Windows hatte das Kabel zum Standardgerät gemacht: Ich habe {nomi} wiederhergestellt.",
     "L'uscita audio predefinita di Windows è «{nome}», un cavo virtuale: i suoni del PC non arrivano alle casse né alle cuffie. Scegli casse o cuffie come uscita predefinita nelle impostazioni audio di Windows.": "Die Standard-Audioausgabe von Windows ist „{nome}“, ein virtuelles Kabel: Die Töne des PCs kommen weder bei Lautsprechern noch bei Kopfhörern an. Wähle in den Soundeinstellungen von Windows Lautsprecher oder Kopfhörer als Standardausgabe.",
+    "Provo una traduzione…": "Ich teste eine Übersetzung…",
+    "✓ Traduzione di prova riuscita in {secondi} s: «{tradotto}»": "✓ Testübersetzung in {secondi} s gelungen: „{tradotto}“",
+    "Traduzione di prova riuscita ma lenta ({secondi} s): in call le frasi arriveranno in ritardo.": "Testübersetzung gelungen, aber langsam ({secondi} s): im Anruf kommen die Sätze verspätet.",
+    "✗ Il modello {modello} scrive il suo ragionamento invece della traduzione: in call non va. Da PowerShell «ollama pull {consigliato}», poi sceglilo in Impostazioni, Traduzione.": "✗ Das Modell {modello} schreibt seine Überlegungen statt der Übersetzung: für Anrufe ungeeignet. In PowerShell „ollama pull {consigliato}“ ausführen und es dann unter Einstellungen, Übersetzung wählen.",
+    "✗ La traduzione di prova non è riuscita: {messaggio}": "✗ Die Testübersetzung ist fehlgeschlagen: {messaggio}",
+    "Il modello {modello} scrive il suo ragionamento invece della traduzione. In Impostazioni, Traduzione scegli {consigliato}, oppure riapri Configura Call Bridge.": "Das Modell {modello} schreibt seine Überlegungen statt der Übersetzung. Unter Einstellungen, Übersetzung {consigliato} wählen oder «Configura Call Bridge» erneut öffnen.",
 }

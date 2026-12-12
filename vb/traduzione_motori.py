@@ -353,6 +353,45 @@ def messaggi_senza_sistema(istruzioni: str, messaggi: list[dict]) -> list[dict]:
     return [{"role": "user", "content": istruzioni}, *messaggi]
 
 
+# Il modello 4B per le schede piccole: la versione «instruct» traduce e basta, senza ragionare. «qwen3:4b» senza
+# altro nel registro di Ollama è la versione «thinking-2507», che ragiona sempre (vedi ModelloCheRagiona).
+MODELLO_SENZA_RAGIONAMENTO = "qwen3:4b-instruct-2507-q4_K_M"
+
+
+class ModelloCheRagiona(RuntimeError):
+    """Il modello scrive il suo ragionamento al posto della traduzione. Prova sul portatile della 1.12.0: «qwen3:4b»
+    di Ollama oggi è la versione «thinking-2507», che ragiona SEMPRE e ignora sia "think": false sia /no_think.
+    Ogni «traduzione» era un ragionamento in inglese di decine di righe, 2-4 minuti a frase, 0 frasi giuste su 19."""
+
+    def __init__(self, modello: str):
+        super().__init__(f"il modello {modello} ragiona invece di tradurre")
+        self.modello = modello
+
+
+# Come comincia un ragionamento scritto al posto della traduzione (qwen3 «thinking», deepseek-r1 e simili).
+# Si guarda solo l'inizio della risposta e solo se la frase da tradurre non contiene già quelle parole. Frasi
+# che possono essere traduzioni vere («Okay, let's see», «the user wants», «First, I need to») apposta non ci sono.
+_INIZIO_RAGIONAMENTO = re.compile(
+    r"</think>|let'?s tackle|we are given|\b(?:i|we) (?:need|have|should|must) to translate|translation request|"
+    r"the user (?:wants|is asking|asked|would like|has asked) me|let me (?:start|begin) by|"
+    r"okay, let me (?:think|start|begin|analy)|the (?:sentence|text|phrase) to translate|in the context (?:provided|given)", re.I)
+# Quanti caratteri si tengono da parte prima di far partire la traduzione: bastano per riconoscere l'inizio di
+# un ragionamento e sono meno di una frase (la voce parte comunque a frase finita).
+TRATTIENI_INIZIO = 60
+
+
+def _ragionamento_al_posto_della_traduzione(testo: str, inizio: str) -> bool:
+    m = _INIZIO_RAGIONAMENTO.search(inizio)
+    return bool(m) and m.group(0).lower() not in testo.lower()
+
+
+def _limite_uscita(testo: str) -> int:
+    """Token massimi della risposta: una traduzione è lunga più o meno come l'originale (con il cinese e il
+    giapponese circa un token a carattere). Un modello che si mette a ragionare si ferma in pochi secondi
+    invece di andare avanti minuti (prova 1.12.0 sul portatile: 2-4 minuti a frase)."""
+    return 96 + len(testo)
+
+
 class TraduttoreOllama:
     cloud = False
 
@@ -395,7 +434,8 @@ class TraduttoreOllama:
             "think": False,
             "keep_alive": KEEP_ALIVE_OLLAMA,
             # Temperatura 0 e seme fisso: la stessa frase dà sempre la stessa traduzione (ripetibile, niente fantasia).
-            "options": {"temperature": 0, "seed": 42, "num_ctx": self.contesto},
+            "options": {"temperature": 0, "seed": 42, "num_ctx": self.contesto,
+                        "num_predict": _limite_uscita(testo)},
         }
         if self.senza_think:
             corpo.pop("think")
@@ -409,14 +449,54 @@ class TraduttoreOllama:
             corpo.pop("think")
             risposta = urllib.request.urlopen(self._richiesta(corpo), timeout=self.timeout)
         with risposta as r:
-            yield from _senza_pensieri(
+            pezzi = _senza_pensieri(
                 json.loads(riga).get("message", {}).get("content", "") for riga in r if riga.strip())
+            yield from self._controlla_inizio(testo, pezzi)
+
+    def _controlla_inizio(self, testo: str, pezzi: Iterable[str]) -> Iterator[str]:
+        """Tiene da parte l'inizio della risposta: se è un ragionamento non esce niente (né voce né sottotitolo)."""
+        inizio, controllato = "", False
+        for p in pezzi:
+            if controllato:
+                yield p
+                continue
+            inizio += p
+            if len(inizio) < TRATTIENI_INIZIO:
+                continue
+            controllato = True
+            if _ragionamento_al_posto_della_traduzione(testo, inizio):
+                raise ModelloCheRagiona(self.modello)
+            yield inizio
+        if not controllato and inizio:
+            if _ragionamento_al_posto_della_traduzione(testo, inizio):
+                raise ModelloCheRagiona(self.modello)
+            yield inizio
 
     senza_think = False
 
     def _richiesta(self, corpo: dict) -> urllib.request.Request:
         return urllib.request.Request(f"{self.indirizzo}/api/chat", data=json.dumps(corpo).encode(),
                                       headers={"Content-Type": "application/json"})
+
+
+FRASE_DI_PROVA = ("Ci sentiamo domani alle dieci.", "it", "en")
+
+
+def prova_traduzione(indirizzo: str, modello: str, timeout: float = 120.0) -> tuple[float, str]:
+    """Una traduzione vera con il modello scelto, per la configurazione guidata: (secondi, traduzione). Il tempo
+    si misura dopo il caricamento del modello, come in call. Solleva ModelloCheRagiona se il modello ragiona invece
+    di tradurre e ValueError se la risposta è vuota o troppo lunga (prova 1.12.0 sul portatile: nessuno se ne
+    accorgeva prima della call)."""
+    import time
+    testo, da, a = FRASE_DI_PROVA
+    traduttore = TraduttoreOllama(modello, indirizzo, timeout=timeout)
+    traduttore.precarica(timeout=timeout)
+    inizio = time.monotonic()
+    tradotto = "".join(traduttore.traduci_stream(testo, da, a)).strip()
+    secondi = time.monotonic() - inizio
+    if not tradotto or len(tradotto) > 4 * len(testo):
+        raise ValueError(f"risposta inattesa dal modello: {tradotto[:80]!r}")
+    return secondi, tradotto
 
 
 class TraduttoreClaude:

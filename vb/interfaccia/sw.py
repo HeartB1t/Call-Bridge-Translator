@@ -715,4 +715,10 @@ TESTI = {
     "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} imesakinishwa. Ikiwa dirisha la VB-Audio bado liko wazi, lifunge.",
     "Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {nomi}.": "Windows ilikuwa imeweka kebo kuwa kifaa chaguomsingi: nimerudisha {nomi}.",
     "L'uscita audio predefinita di Windows è «{nome}», un cavo virtuale: i suoni del PC non arrivano alle casse né alle cuffie. Scegli casse o cuffie come uscita predefinita nelle impostazioni audio di Windows.": "Sauti ya chaguomsingi ya Windows inatoka kwenye «{nome}», kebo pepe: sauti za kompyuta hazifiki kwenye spika wala vipokea sauti. Chagua spika au vipokea sauti kuwa chaguomsingi kwenye mipangilio ya sauti ya Windows.",
+    "Provo una traduzione…": "Najaribu tafsiri moja…",
+    "✓ Traduzione di prova riuscita in {secondi} s: «{tradotto}»": "✓ Tafsiri ya majaribio imefaulu kwa sek {secondi}: «{tradotto}»",
+    "Traduzione di prova riuscita ma lenta ({secondi} s): in call le frasi arriveranno in ritardo.": "Tafsiri ya majaribio imefaulu lakini ni polepole (sek {secondi}): kwenye simu sentensi zitachelewa.",
+    "✗ Il modello {modello} scrive il suo ragionamento invece della traduzione: in call non va. Da PowerShell «ollama pull {consigliato}», poi sceglilo in Impostazioni, Traduzione.": "✗ Muundo {modello} unaandika mawazo yake badala ya tafsiri: haufai kwa simu. Kutoka PowerShell «ollama pull {consigliato}», kisha uuchague katika Mipangilio, Tafsiri.",
+    "✗ La traduzione di prova non è riuscita: {messaggio}": "✗ Tafsiri ya majaribio haikufaulu: {messaggio}",
+    "Il modello {modello} scrive il suo ragionamento invece della traduzione. In Impostazioni, Traduzione scegli {consigliato}, oppure riapri Configura Call Bridge.": "Muundo {modello} unaandika mawazo yake badala ya tafsiri. Katika Mipangilio, Tafsiri chagua {consigliato}, au fungua tena «Configura Call Bridge».",
 }

@@ -52,9 +52,9 @@ cosa scarica e dove salva i dati: `LEGGIMI-PRIVACY.txt`. Per ricompilarlo: `inst
 | PC | Whisper | Traduzione | Ritardo atteso a frase |
 |---|---|---|---|
 | NVIDIA con 10 GB o più (es. RTX 3080/3090/4070 Ti) | large-v3-turbo su GPU | qwen3:8b | ~1 s |
-| NVIDIA 6-8 GB (es. RTX 3060/4060) | large-v3-turbo su GPU | qwen3:4b | ~1-1,5 s |
-| NVIDIA 4 GB | small su GPU | qwen3:4b | ~1,5-2 s |
-| Solo processore, 16 GB o più | small su CPU | qwen3:4b | ~2-4 s |
+| NVIDIA 6-8 GB (es. RTX 3060/4060) | large-v3-turbo su GPU | qwen3:4b-instruct-2507-q4_K_M | ~1-1,5 s |
+| NVIDIA 4 GB | small su CPU, modello sulla GPU | qwen3:4b-instruct-2507-q4_K_M | ~1,5-2 s |
+| Solo processore, 16 GB o più | small su CPU | qwen3:4b-instruct-2507-q4_K_M | ~2-4 s |
 | Solo processore, meno di 16 GB | small su CPU | qwen3:1.7b | 3 s e oltre, traduzioni meno precise |
 
 I tempi senza GPU sono stime da misurare. Se il PC non ce la fa, c'è Claude (cloud) nelle impostazioni, solo

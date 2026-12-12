@@ -715,4 +715,10 @@ TESTI = {
     "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} ఇన్‌స్టాల్ అయింది. VB-Audio విండో ఇంకా తెరిచి ఉంటే దాన్ని మూసివేయండి.",
     "Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {nomi}.": "Windows కేబుల్‌ను డిఫాల్ట్ డివైస్‌గా పెట్టింది: నేను {nomi}ను తిరిగి పెట్టాను.",
     "L'uscita audio predefinita di Windows è «{nome}», un cavo virtuale: i suoni del PC non arrivano alle casse né alle cuffie. Scegli casse o cuffie come uscita predefinita nelle impostazioni audio di Windows.": "Windows డిఫాల్ట్ ఆడియో అవుట్‌పుట్ “{nome}”, ఇది ఒక వర్చువల్ కేబుల్: PC శబ్దాలు స్పీకర్లకు గానీ హెడ్‌ఫోన్లకు గానీ చేరవు. Windows సౌండ్ సెట్టింగ్స్‌లో స్పీకర్లు లేదా హెడ్‌ఫోన్లను డిఫాల్ట్ అవుట్‌పుట్‌గా ఎంచుకోండి.",
+    "Provo una traduzione…": "ఒక అనువాదం ప్రయత్నిస్తున్నాను…",
+    "✓ Traduzione di prova riuscita in {secondi} s: «{tradotto}»": "✓ పరీక్ష అనువాదం {secondi} సెకన్లలో విజయవంతం: «{tradotto}»",
+    "Traduzione di prova riuscita ma lenta ({secondi} s): in call le frasi arriveranno in ritardo.": "పరీక్ష అనువాదం విజయవంతం కానీ నెమ్మదిగా ఉంది ({secondi} సెకన్లు): కాల్‌లో వాక్యాలు ఆలస్యంగా వస్తాయి.",
+    "✗ Il modello {modello} scrive il suo ragionamento invece della traduzione: in call non va. Da PowerShell «ollama pull {consigliato}», poi sceglilo in Impostazioni, Traduzione.": "✗ మోడల్ {modello} అనువాదానికి బదులు తన ఆలోచనను రాస్తుంది: కాల్‌లకు పనికిరాదు. PowerShellలో «ollama pull {consigliato}» నడపండి, తర్వాత సెట్టింగ్‌లు, అనువాదంలో దాన్ని ఎంచుకోండి.",
+    "✗ La traduzione di prova non è riuscita: {messaggio}": "✗ పరీక్ష అనువాదం విఫలమైంది: {messaggio}",
+    "Il modello {modello} scrive il suo ragionamento invece della traduzione. In Impostazioni, Traduzione scegli {consigliato}, oppure riapri Configura Call Bridge.": "మోడల్ {modello} అనువాదానికి బదులు తన ఆలోచనను రాస్తుంది. సెట్టింగ్‌లు, అనువాదంలో {consigliato} ఎంచుకోండి, లేదా Configura Call Bridge‌ను మళ్లీ తెరవండి.",
 }

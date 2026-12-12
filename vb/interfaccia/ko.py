@@ -715,4 +715,10 @@ TESTI = {
     "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome}이(가) 설치되었습니다. VB-Audio 창이 아직 열려 있으면 닫으세요.",
     "Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {nomi}.": "Windows가 케이블을 기본 장치로 바꿔 두었습니다. {nomi}(으)로 되돌렸습니다.",
     "L'uscita audio predefinita di Windows è «{nome}», un cavo virtuale: i suoni del PC non arrivano alle casse né alle cuffie. Scegli casse o cuffie come uscita predefinita nelle impostazioni audio di Windows.": "Windows 기본 오디오 출력이 가상 케이블인 ‘{nome}’입니다. PC 소리가 스피커나 헤드폰으로 나오지 않습니다. Windows 소리 설정에서 스피커나 헤드폰을 기본 출력으로 선택하세요.",
+    "Provo una traduzione…": "번역을 시험하는 중…",
+    "✓ Traduzione di prova riuscita in {secondi} s: «{tradotto}»": "✓ 시험 번역 성공 ({secondi}초): ‘{tradotto}’",
+    "Traduzione di prova riuscita ma lenta ({secondi} s): in call le frasi arriveranno in ritardo.": "시험 번역은 성공했지만 느립니다({secondi}초). 통화 중 문장이 늦게 도착합니다.",
+    "✗ Il modello {modello} scrive il suo ragionamento invece della traduzione: in call non va. Da PowerShell «ollama pull {consigliato}», poi sceglilo in Impostazioni, Traduzione.": "✗ 모델 {modello}은(는) 번역 대신 추론 과정을 씁니다. 통화에는 쓸 수 없습니다. PowerShell에서 ‘ollama pull {consigliato}’를 실행한 뒤 설정, 번역에서 선택하세요.",
+    "✗ La traduzione di prova non è riuscita: {messaggio}": "✗ 시험 번역에 실패했습니다: {messaggio}",
+    "Il modello {modello} scrive il suo ragionamento invece della traduzione. In Impostazioni, Traduzione scegli {consigliato}, oppure riapri Configura Call Bridge.": "모델 {modello}은(는) 번역 대신 추론 과정을 씁니다. 설정, 번역에서 {consigliato}을(를) 선택하거나 ‘Configura Call Bridge’을(를) 다시 여세요.",
 }

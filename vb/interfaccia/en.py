@@ -715,4 +715,10 @@ TESTI = {
     "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} installed. If the VB-Audio window is still open, close it.",
     "Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {nomi}.": "Windows had made the cable the default device: I put back {nomi}.",
     "L'uscita audio predefinita di Windows è «{nome}», un cavo virtuale: i suoni del PC non arrivano alle casse né alle cuffie. Scegli casse o cuffie come uscita predefinita nelle impostazioni audio di Windows.": "The Windows default audio output is “{nome}”, a virtual cable: PC sounds don't reach your speakers or headphones. Choose speakers or headphones as the default output in the Windows sound settings.",
+    "Provo una traduzione…": "Trying a translation…",
+    "✓ Traduzione di prova riuscita in {secondi} s: «{tradotto}»": "✓ Test translation worked in {secondi} s: “{tradotto}”",
+    "Traduzione di prova riuscita ma lenta ({secondi} s): in call le frasi arriveranno in ritardo.": "Test translation worked but it is slow ({secondi} s): in calls the sentences will arrive late.",
+    "✗ Il modello {modello} scrive il suo ragionamento invece della traduzione: in call non va. Da PowerShell «ollama pull {consigliato}», poi sceglilo in Impostazioni, Traduzione.": "✗ The model {modello} writes its reasoning instead of the translation: it won't work in calls. In PowerShell run “ollama pull {consigliato}”, then choose it in Settings, Translation.",
+    "✗ La traduzione di prova non è riuscita: {messaggio}": "✗ The test translation failed: {messaggio}",
+    "Il modello {modello} scrive il suo ragionamento invece della traduzione. In Impostazioni, Traduzione scegli {consigliato}, oppure riapri Configura Call Bridge.": "The model {modello} writes its reasoning instead of the translation. In Settings, Translation choose {consigliato}, or open “Configura Call Bridge” again.",
 }

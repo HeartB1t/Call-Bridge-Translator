@@ -715,4 +715,10 @@ TESTI = {
     "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} установлен. Если окно VB-Audio ещё открыто, закройте его.",
     "Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {nomi}.": "Windows сделала кабель устройством по умолчанию: я вернул {nomi}.",
     "L'uscita audio predefinita di Windows è «{nome}», un cavo virtuale: i suoni del PC non arrivano alle casse né alle cuffie. Scegli casse o cuffie come uscita predefinita nelle impostazioni audio di Windows.": "Аудиовыход Windows по умолчанию сейчас «{nome}». Это виртуальный кабель: звуки ПК не доходят до колонок и наушников. Выберите колонки или наушники выходом по умолчанию в настройках звука Windows.",
+    "Provo una traduzione…": "Пробую перевод…",
+    "✓ Traduzione di prova riuscita in {secondi} s: «{tradotto}»": "✓ Пробный перевод выполнен за {secondi} с: «{tradotto}»",
+    "Traduzione di prova riuscita ma lenta ({secondi} s): in call le frasi arriveranno in ritardo.": "Пробный перевод выполнен, но медленно ({secondi} с): во время звонка фразы будут приходить с задержкой.",
+    "✗ Il modello {modello} scrive il suo ragionamento invece della traduzione: in call non va. Da PowerShell «ollama pull {consigliato}», poi sceglilo in Impostazioni, Traduzione.": "✗ Модель {modello} пишет свои рассуждения вместо перевода: для звонков не подходит. В PowerShell выполните «ollama pull {consigliato}», затем выберите её в Настройки, Перевод.",
+    "✗ La traduzione di prova non è riuscita: {messaggio}": "✗ Пробный перевод не удался: {messaggio}",
+    "Il modello {modello} scrive il suo ragionamento invece della traduzione. In Impostazioni, Traduzione scegli {consigliato}, oppure riapri Configura Call Bridge.": "Модель {modello} пишет свои рассуждения вместо перевода. В Настройки, Перевод выберите {consigliato} или снова откройте «Configura Call Bridge».",
 }

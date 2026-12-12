@@ -715,4 +715,10 @@ TESTI = {
     "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ Đã cài {nome}. Nếu cửa sổ VB-Audio vẫn mở, hãy đóng nó.",
     "Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {nomi}.": "Windows đã đặt dây cáp làm thiết bị mặc định: tôi đã đặt lại {nomi}.",
     "L'uscita audio predefinita di Windows è «{nome}», un cavo virtuale: i suoni del PC non arrivano alle casse né alle cuffie. Scegli casse o cuffie come uscita predefinita nelle impostazioni audio di Windows.": "Đầu ra âm thanh mặc định của Windows là «{nome}», một dây cáp ảo: âm thanh của máy không đến loa hay tai nghe. Hãy chọn loa hoặc tai nghe làm đầu ra mặc định trong cài đặt âm thanh của Windows.",
+    "Provo una traduzione…": "Đang thử một bản dịch…",
+    "✓ Traduzione di prova riuscita in {secondi} s: «{tradotto}»": "✓ Dịch thử thành công trong {secondi} giây: «{tradotto}»",
+    "Traduzione di prova riuscita ma lenta ({secondi} s): in call le frasi arriveranno in ritardo.": "Dịch thử thành công nhưng chậm ({secondi} giây): trong cuộc gọi các câu sẽ đến trễ.",
+    "✗ Il modello {modello} scrive il suo ragionamento invece della traduzione: in call non va. Da PowerShell «ollama pull {consigliato}», poi sceglilo in Impostazioni, Traduzione.": "✗ Mô hình {modello} viết phần suy luận thay vì bản dịch: không dùng được cho cuộc gọi. Trong PowerShell chạy «ollama pull {consigliato}», rồi chọn nó trong Cài đặt, Dịch.",
+    "✗ La traduzione di prova non è riuscita: {messaggio}": "✗ Dịch thử không thành công: {messaggio}",
+    "Il modello {modello} scrive il suo ragionamento invece della traduzione. In Impostazioni, Traduzione scegli {consigliato}, oppure riapri Configura Call Bridge.": "Mô hình {modello} viết phần suy luận thay vì bản dịch. Trong Cài đặt, Dịch hãy chọn {consigliato}, hoặc mở lại «Configura Call Bridge».",
 }

@@ -715,4 +715,10 @@ TESTI = {
     "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} 已安装。如果 VB-Audio 窗口仍然打开，请关闭它。",
     "Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {nomi}.": "Windows 曾把虚拟线设为默认设备：我已改回 {nomi}。",
     "L'uscita audio predefinita di Windows è «{nome}», un cavo virtuale: i suoni del PC non arrivano alle casse né alle cuffie. Scegli casse o cuffie come uscita predefinita nelle impostazioni audio di Windows.": "Windows 的默认音频输出是“{nome}”，这是一条虚拟线：电脑的声音不会到达扬声器或耳机。请在 Windows 声音设置中把扬声器或耳机设为默认输出。",
+    "Provo una traduzione…": "正在试翻译…",
+    "✓ Traduzione di prova riuscita in {secondi} s: «{tradotto}»": "✓ 测试翻译成功，用时 {secondi} 秒：“{tradotto}”",
+    "Traduzione di prova riuscita ma lenta ({secondi} s): in call le frasi arriveranno in ritardo.": "测试翻译成功但较慢（{secondi} 秒）：通话中句子会延迟到达。",
+    "✗ Il modello {modello} scrive il suo ragionamento invece della traduzione: in call non va. Da PowerShell «ollama pull {consigliato}», poi sceglilo in Impostazioni, Traduzione.": "✗ 模型 {modello} 输出的是推理过程而不是译文：不能用于通话。在 PowerShell 中运行“ollama pull {consigliato}”，然后在“设置 > 翻译”中选择它。",
+    "✗ La traduzione di prova non è riuscita: {messaggio}": "✗ 测试翻译失败：{messaggio}",
+    "Il modello {modello} scrive il suo ragionamento invece della traduzione. In Impostazioni, Traduzione scegli {consigliato}, oppure riapri Configura Call Bridge.": "模型 {modello} 输出的是推理过程而不是译文。请在“设置 > 翻译”中选择 {consigliato}，或重新打开“Configura Call Bridge”。",
 }

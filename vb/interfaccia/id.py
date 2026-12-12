@@ -715,4 +715,10 @@ TESTI = {
     "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} terpasang. Jika jendela VB-Audio masih terbuka, tutup saja.",
     "Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {nomi}.": "Windows sempat menjadikan kabel sebagai perangkat default: saya sudah mengembalikan {nomi}.",
     "L'uscita audio predefinita di Windows è «{nome}», un cavo virtuale: i suoni del PC non arrivano alle casse né alle cuffie. Scegli casse o cuffie come uscita predefinita nelle impostazioni audio di Windows.": "Output audio default Windows adalah “{nome}”, sebuah kabel virtual: suara PC tidak sampai ke speaker atau headphone. Pilih speaker atau headphone sebagai output default di pengaturan suara Windows.",
+    "Provo una traduzione…": "Mencoba satu terjemahan…",
+    "✓ Traduzione di prova riuscita in {secondi} s: «{tradotto}»": "✓ Terjemahan uji berhasil dalam {secondi} dtk: “{tradotto}”",
+    "Traduzione di prova riuscita ma lenta ({secondi} s): in call le frasi arriveranno in ritardo.": "Terjemahan uji berhasil tetapi lambat ({secondi} dtk): saat panggilan kalimat akan datang terlambat.",
+    "✗ Il modello {modello} scrive il suo ragionamento invece della traduzione: in call non va. Da PowerShell «ollama pull {consigliato}», poi sceglilo in Impostazioni, Traduzione.": "✗ Model {modello} menulis penalarannya, bukan terjemahan: tidak bisa dipakai untuk panggilan. Dari PowerShell “ollama pull {consigliato}”, lalu pilih di Pengaturan, Terjemahan.",
+    "✗ La traduzione di prova non è riuscita: {messaggio}": "✗ Terjemahan uji gagal: {messaggio}",
+    "Il modello {modello} scrive il suo ragionamento invece della traduzione. In Impostazioni, Traduzione scegli {consigliato}, oppure riapri Configura Call Bridge.": "Model {modello} menulis penalarannya, bukan terjemahan. Di Pengaturan, Terjemahan pilih {consigliato}, atau buka lagi “Configura Call Bridge”.",
 }

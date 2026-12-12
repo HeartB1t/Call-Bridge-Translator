@@ -1,6 +1,17 @@
 # Modifiche
 
-## 1.12.1 (in lavorazione): dalla prima installazione sul portatile
+## 1.12.1, 12 dicembre 2026: dalla prima installazione sul portatile
+
+### Traduzione che ragionava invece di tradurre (difetto grave)
+- Sul portatile con 4 GB nessuna frase era tradotta: «qwen3:4b» di Ollama oggi è una versione che ragiona sempre,
+  anche quando Call Bridge chiede di non farlo. Al posto della traduzione usciva il suo ragionamento in inglese, e
+  ogni frase durava minuti.
+- Le schede da 4 a 9 GB e i PC senza scheda video ora usano «qwen3:4b-instruct-2507-q4_K_M», la versione che traduce
+  e basta (stesse dimensioni).
+- Se un modello scrive comunque il suo ragionamento, la frase non esce (né voce né sottotitolo) e la barra dice
+  quale modello scegliere. La risposta ha un limite di lunghezza, quindi non può più andare avanti per minuti.
+- La configurazione guidata, appena il modello è pronto, fa una traduzione di prova e dice se funziona e quanto ci
+  mette.
 
 ### Schede video da 4 GB
 - Con 4 GB Whisper e il modello di traduzione 4B insieme non ci stavano: Ollama spostava una parte del modello sul

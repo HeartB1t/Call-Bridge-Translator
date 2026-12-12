@@ -715,4 +715,10 @@ TESTI = {
     "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} をインストールしました。VB-Audio のウィンドウがまだ開いていたら閉じてください。",
     "Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {nomi}.": "Windows がケーブルを既定のデバイスにしていたので、{nomi} に戻しました。",
     "L'uscita audio predefinita di Windows è «{nome}», un cavo virtuale: i suoni del PC non arrivano alle casse né alle cuffie. Scegli casse o cuffie come uscita predefinita nelle impostazioni audio di Windows.": "Windows の既定のオーディオ出力が「{nome}」（仮想ケーブル）になっています。PC の音がスピーカーにもヘッドホンにも届きません。Windows のサウンド設定でスピーカーかヘッドホンを既定の出力にしてください。",
+    "Provo una traduzione…": "翻訳を試しています…",
+    "✓ Traduzione di prova riuscita in {secondi} s: «{tradotto}»": "✓ テスト翻訳に成功しました（{secondi} 秒）：「{tradotto}」",
+    "Traduzione di prova riuscita ma lenta ({secondi} s): in call le frasi arriveranno in ritardo.": "テスト翻訳は成功しましたが遅いです（{secondi} 秒）。通話では文が遅れて届きます。",
+    "✗ Il modello {modello} scrive il suo ragionamento invece della traduzione: in call non va. Da PowerShell «ollama pull {consigliato}», poi sceglilo in Impostazioni, Traduzione.": "✗ モデル {modello} は翻訳ではなく考えた過程を書きます。通話には使えません。PowerShell で「ollama pull {consigliato}」を実行し、「設定」の「翻訳」で選んでください。",
+    "✗ La traduzione di prova non è riuscita: {messaggio}": "✗ テスト翻訳に失敗しました：{messaggio}",
+    "Il modello {modello} scrive il suo ragionamento invece della traduzione. In Impostazioni, Traduzione scegli {consigliato}, oppure riapri Configura Call Bridge.": "モデル {modello} は翻訳ではなく考えた過程を書きます。「設定」の「翻訳」で {consigliato} を選ぶか、「Configura Call Bridge」をもう一度開いてください。",
 }

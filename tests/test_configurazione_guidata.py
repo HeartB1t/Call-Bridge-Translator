@@ -14,6 +14,7 @@ RADICE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RADICE))
 
 from vb.configurazione_iniziale import (  # noqa: E402
+    MODELLO_4B,
     ProfiloPC, impostazioni_proposte, istruzioni_videochiamata, leggi_nvidia_smi, proponi_dispositivi,
     scarica_modello_ollama, scegli_motori, stato_ollama,
 )
@@ -49,11 +50,11 @@ class TestProfiloPC(unittest.TestCase):
 
     def test_profili(self):
         casi = [(ProfiloPC("RTX 3090", 24, 32), ("large-v3-turbo", True, "qwen3:8b")),
-                (ProfiloPC("RTX 3060", 8, 16), ("large-v3-turbo", True, "qwen3:4b")),
-                (ProfiloPC("GTX 1650 Ti", 4, 16), ("small", False, "qwen3:4b")),
-                (ProfiloPC("GTX 1650", 3.9, 16), ("small", False, "qwen3:4b")),
+                (ProfiloPC("RTX 3060", 8, 16), ("large-v3-turbo", True, MODELLO_4B)),
+                (ProfiloPC("GTX 1650 Ti", 4, 16), ("small", False, MODELLO_4B)),
+                (ProfiloPC("GTX 1650", 3.9, 16), ("small", False, MODELLO_4B)),
                 (ProfiloPC("MX450", 2.9, 16), ("small", False, "qwen3:1.7b")),
-                (ProfiloPC("", 0, 16), ("small", False, "qwen3:4b")),
+                (ProfiloPC("", 0, 16), ("small", False, MODELLO_4B)),
                 (ProfiloPC("", 0, 8), ("small", False, "qwen3:1.7b")),
                 (ProfiloPC("GT 710", 2, 8), ("small", False, "qwen3:1.7b"))]
         for pc, atteso in casi:
@@ -140,7 +141,7 @@ class TestDispositivi(unittest.TestCase):
         self.assertEqual(nuove.microfono, "Microfono (Jabra Link 370)")
         self.assertEqual(nuove.uscita_cuffie, "Altoparlanti (Jabra Link 370)")
         self.assertEqual(nuove.cattura_loro, "Hi-Fi Cable Output (VB-Audio Hi-Fi Cable)")
-        self.assertEqual((nuove.modello_whisper, nuove.whisper_su_gpu, nuove.modello_ollama), ("small", False, "qwen3:4b"))
+        self.assertEqual((nuove.modello_whisper, nuove.whisper_su_gpu, nuove.modello_ollama), ("small", False, MODELLO_4B))
         self.assertTrue(nuove.solo_locale)
         self.assertEqual(nuove.motore_traduzione, "ollama")
 

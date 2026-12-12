@@ -715,4 +715,10 @@ TESTI = {
     "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} इंस्टॉल झाले. VB-Audio ची विंडो अजून उघडी असल्यास ती बंद करा.",
     "Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {nomi}.": "Windows ने केबलला डीफॉल्ट डिव्हाइस केले होते: मी {nomi} परत लावले.",
     "L'uscita audio predefinita di Windows è «{nome}», un cavo virtuale: i suoni del PC non arrivano alle casse né alle cuffie. Scegli casse o cuffie come uscita predefinita nelle impostazioni audio di Windows.": "Windows चे डीफॉल्ट ऑडिओ आउटपुट «{nome}» आहे, एक व्हर्च्युअल केबल: PC चे आवाज स्पीकर किंवा हेडफोनपर्यंत पोहोचत नाहीत. Windows च्या साउंड सेटिंग्जमध्ये स्पीकर किंवा हेडफोन डीफॉल्ट आउटपुट म्हणून निवडा.",
+    "Provo una traduzione…": "एक भाषांतर करून पाहतो…",
+    "✓ Traduzione di prova riuscita in {secondi} s: «{tradotto}»": "✓ चाचणी भाषांतर {secondi} सेकंदात यशस्वी: «{tradotto}»",
+    "Traduzione di prova riuscita ma lenta ({secondi} s): in call le frasi arriveranno in ritardo.": "चाचणी भाषांतर यशस्वी पण संथ ({secondi} सेकंद): कॉलमध्ये वाक्ये उशिरा येतील.",
+    "✗ Il modello {modello} scrive il suo ragionamento invece della traduzione: in call non va. Da PowerShell «ollama pull {consigliato}», poi sceglilo in Impostazioni, Traduzione.": "✗ मॉडेल {modello} भाषांतराऐवजी स्वतःचा विचार लिहिते: कॉलसाठी चालणार नाही. PowerShell मध्ये «ollama pull {consigliato}» चालवा, मग सेटिंग्ज, भाषांतर मध्ये ते निवडा.",
+    "✗ La traduzione di prova non è riuscita: {messaggio}": "✗ चाचणी भाषांतर झाले नाही: {messaggio}",
+    "Il modello {modello} scrive il suo ragionamento invece della traduzione. In Impostazioni, Traduzione scegli {consigliato}, oppure riapri Configura Call Bridge.": "मॉडेल {modello} भाषांतराऐवजी स्वतःचा विचार लिहिते. सेटिंग्ज, भाषांतर मध्ये {consigliato} निवडा, किंवा «Configura Call Bridge» पुन्हा उघडा.",
 }

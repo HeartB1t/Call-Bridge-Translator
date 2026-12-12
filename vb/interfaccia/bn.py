@@ -715,4 +715,10 @@ TESTI = {
     "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} ইনস্টল হয়েছে। VB-Audio-র উইন্ডো এখনও খোলা থাকলে বন্ধ করুন।",
     "Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {nomi}.": "Windows কেবলটিকে ডিফল্ট ডিভাইস করে দিয়েছিল: আমি {nomi} ফিরিয়ে দিয়েছি।",
     "L'uscita audio predefinita di Windows è «{nome}», un cavo virtuale: i suoni del PC non arrivano alle casse né alle cuffie. Scegli casse o cuffie come uscita predefinita nelle impostazioni audio di Windows.": "Windows-এর ডিফল্ট অডিও আউটপুট «{nome}», একটি ভার্চুয়াল কেবল: PC-র শব্দ স্পিকার বা হেডফোনে পৌঁছায় না। Windows-এর সাউন্ড সেটিংসে স্পিকার বা হেডফোনকে ডিফল্ট আউটপুট করুন।",
+    "Provo una traduzione…": "একটি অনুবাদ চেষ্টা করছি…",
+    "✓ Traduzione di prova riuscita in {secondi} s: «{tradotto}»": "✓ পরীক্ষামূলক অনুবাদ {secondi} সেকেন্ডে সফল: «{tradotto}»",
+    "Traduzione di prova riuscita ma lenta ({secondi} s): in call le frasi arriveranno in ritardo.": "পরীক্ষামূলক অনুবাদ সফল কিন্তু ধীর ({secondi} সেকেন্ড): কলে বাক্য দেরিতে আসবে।",
+    "✗ Il modello {modello} scrive il suo ragionamento invece della traduzione: in call non va. Da PowerShell «ollama pull {consigliato}», poi sceglilo in Impostazioni, Traduzione.": "✗ মডেল {modello} অনুবাদের বদলে নিজের যুক্তি লেখে: কলে চলবে না। PowerShell-এ «ollama pull {consigliato}» চালান, তারপর সেটিংস, অনুবাদ থেকে সেটি বেছে নিন।",
+    "✗ La traduzione di prova non è riuscita: {messaggio}": "✗ পরীক্ষামূলক অনুবাদ সফল হয়নি: {messaggio}",
+    "Il modello {modello} scrive il suo ragionamento invece della traduzione. In Impostazioni, Traduzione scegli {consigliato}, oppure riapri Configura Call Bridge.": "মডেল {modello} অনুবাদের বদলে নিজের যুক্তি লেখে। সেটিংস, অনুবাদ থেকে {consigliato} বেছে নিন, অথবা «Configura Call Bridge» আবার খুলুন।",
 }

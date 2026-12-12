@@ -21,6 +21,7 @@ from dataclasses import dataclass, field
 
 from .interprete_cuffie import cavo_virtuale
 from .interfaccia import t as _t
+from .traduzione_motori import MODELLO_SENZA_RAGIONAMENTO
 
 # ---------------------------------------------------------------------------------------------- PC
 
@@ -111,7 +112,10 @@ class SceltaMotori:
 VIDEO_WHISPER = {"tiny": 0.2, "base": 0.3, "small": 0.5, "medium": 1.8, "large-v3-turbo": 1.8, "turbo": 1.8,
                  "large-v3": 3.2, "large-v2": 3.2}
 # qwen3:4b: 2,5 GB di pesi + 0,6 GB di contesto (36 strati x 8 teste x 128 x 2 x 2 byte x 4096) + lavoro.
-VIDEO_OLLAMA = {"qwen3:0.6b": 0.8, "qwen3:1.7b": 1.6, "qwen3:4b": 3.4, "qwen3:8b": 5.6, "qwen3:14b": 9.5}
+# La 4B è la versione «instruct-2507» (stessa misura): «qwen3:4b» da solo ragiona sempre (prova 1.12.0 sul portatile).
+MODELLO_4B = MODELLO_SENZA_RAGIONAMENTO
+VIDEO_OLLAMA = {"qwen3:0.6b": 0.8, "qwen3:1.7b": 1.6, "qwen3:4b": 3.4, MODELLO_4B.lower(): 3.4, "qwen3:8b": 5.6,
+                "qwen3:14b": 9.5}
 MARGINE_VIDEO_GB = 0.5   # schermo, browser e la call stessa usano un po' di memoria video
 
 
@@ -147,13 +151,13 @@ def scegli_motori(pc: ProfiloPC) -> SceltaMotori:
         return SceltaMotori("large-v3-turbo", True, "qwen3:8b",
                             _t('{gpu} con {vram_gb:g} GB: riconoscimento preciso e traduzione col modello 8B, tutto sulla scheda video (circa 7,5 GB occupati).', gpu=pc.gpu, vram_gb=pc.vram_gb))
     if pc.gpu and pc.vram_gb >= 6:
-        return SceltaMotori("large-v3-turbo", True, "qwen3:4b",
+        return SceltaMotori("large-v3-turbo", True, MODELLO_4B,
                             _t("{gpu} con {vram_gb:g} GB: riconoscimento preciso sulla scheda video e modello di traduzione 4B, che ci sta accanto (circa 5 GB occupati). Il modello 8B traduce un po' meglio ma qui non ci starebbe insieme a Whisper.", gpu=pc.gpu, vram_gb=pc.vram_gb))
     if pc.gpu and pc.vram_gb >= 3.9:
         # 4 GB (portatili con GTX 1650, RTX 3050 4 GB): Whisper e il modello 4B insieme non ci stanno, e Ollama
         # sposterebbe una parte del modello sul processore. Il traduttore è quello che rallenta di più: lui resta
         # tutto sulla scheda, Whisper small va sul processore (int8, mezzo secondo in più a frase).
-        return SceltaMotori("small", False, "qwen3:4b",
+        return SceltaMotori("small", False, MODELLO_4B,
                             _t('{gpu} con {vram_gb:g} GB: il modello di traduzione 4B tutto sulla scheda video, Whisper small sul processore.', gpu=pc.gpu, vram_gb=pc.vram_gb),
                             _t("Con poca memoria video il riconoscimento è un po' meno preciso dei PC più grandi."))
     if pc.gpu and pc.vram_gb >= 2.5:
@@ -162,7 +166,7 @@ def scegli_motori(pc: ProfiloPC) -> SceltaMotori:
                             _t("Con questo PC la traduzione locale è lenta e meno precisa: per chiamate personali puoi "
                             "valutare Claude (cloud) nelle impostazioni."))
     if pc.ram_gb >= 16:
-        return SceltaMotori("small", False, "qwen3:4b",
+        return SceltaMotori("small", False, MODELLO_4B,
                             _t("Nessuna scheda NVIDIA: Whisper small e modello 4B sul processore."),
                             _t("Senza scheda NVIDIA la traduzione arriva più lenta (2-4 s a frase)."))
     return SceltaMotori("small", False, "qwen3:1.7b",

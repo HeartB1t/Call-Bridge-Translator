@@ -715,4 +715,10 @@ TESTI = {
     "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} yüklendi. VB-Audio penceresi hâlâ açıksa kapatın.",
     "Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {nomi}.": "Windows kabloyu varsayılan aygıt yapmıştı: {nomi} geri ayarlandı.",
     "L'uscita audio predefinita di Windows è «{nome}», un cavo virtuale: i suoni del PC non arrivano alle casse né alle cuffie. Scegli casse o cuffie come uscita predefinita nelle impostazioni audio di Windows.": "Windows'un varsayılan ses çıkışı «{nome}», yani sanal bir kablo: bilgisayarın sesleri hoparlöre ya da kulaklığa ulaşmıyor. Windows ses ayarlarında hoparlörü ya da kulaklığı varsayılan çıkış yapın.",
+    "Provo una traduzione…": "Bir çeviri deniyorum…",
+    "✓ Traduzione di prova riuscita in {secondi} s: «{tradotto}»": "✓ Deneme çevirisi {secondi} sn'de başarılı: «{tradotto}»",
+    "Traduzione di prova riuscita ma lenta ({secondi} s): in call le frasi arriveranno in ritardo.": "Deneme çevirisi başarılı ama yavaş ({secondi} sn): aramada cümleler gecikmeli gelecek.",
+    "✗ Il modello {modello} scrive il suo ragionamento invece della traduzione: in call non va. Da PowerShell «ollama pull {consigliato}», poi sceglilo in Impostazioni, Traduzione.": "✗ {modello} modeli çeviri yerine kendi düşünme sürecini yazıyor: aramalarda işe yaramaz. PowerShell'de «ollama pull {consigliato}» çalıştırın, sonra Ayarlar, Çeviri'den seçin.",
+    "✗ La traduzione di prova non è riuscita: {messaggio}": "✗ Deneme çevirisi başarısız: {messaggio}",
+    "Il modello {modello} scrive il suo ragionamento invece della traduzione. In Impostazioni, Traduzione scegli {consigliato}, oppure riapri Configura Call Bridge.": "{modello} modeli çeviri yerine kendi düşünme sürecini yazıyor. Ayarlar, Çeviri'den {consigliato} seçin ya da Configura Call Bridge'i yeniden açın.",
 }

@@ -715,4 +715,10 @@ TESTI = {
     "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} நிறுவப்பட்டது. VB-Audio சாளரம் இன்னும் திறந்திருந்தால் அதை மூடவும்.",
     "Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {nomi}.": "Windows கேபிளை இயல்புநிலைச் சாதனமாக்கியிருந்தது: நான் {nomi}-ஐ மீண்டும் அமைத்தேன்.",
     "L'uscita audio predefinita di Windows è «{nome}», un cavo virtuale: i suoni del PC non arrivano alle casse né alle cuffie. Scegli casse o cuffie come uscita predefinita nelle impostazioni audio di Windows.": "Windows இயல்புநிலை ஆடியோ வெளியீடு “{nome}”, இது ஒரு மெய்நிகர் கேபிள்: PC ஒலிகள் ஸ்பீக்கருக்கோ ஹெட்ஃபோனுக்கோ செல்லாது. Windows ஒலி அமைப்புகளில் ஸ்பீக்கர் அல்லது ஹெட்ஃபோனை இயல்புநிலை வெளியீடாகத் தேர்வு செய்யவும்.",
+    "Provo una traduzione…": "ஒரு மொழிபெயர்ப்பை முயல்கிறேன்…",
+    "✓ Traduzione di prova riuscita in {secondi} s: «{tradotto}»": "✓ சோதனை மொழிபெயர்ப்பு {secondi} வினாடிகளில் வெற்றி: «{tradotto}»",
+    "Traduzione di prova riuscita ma lenta ({secondi} s): in call le frasi arriveranno in ritardo.": "சோதனை மொழிபெயர்ப்பு வெற்றி, ஆனால் மெதுவாக ({secondi} வினாடிகள்): அழைப்பில் வாக்கியங்கள் தாமதமாக வரும்.",
+    "✗ Il modello {modello} scrive il suo ragionamento invece della traduzione: in call non va. Da PowerShell «ollama pull {consigliato}», poi sceglilo in Impostazioni, Traduzione.": "✗ {modello} மாடல் மொழிபெயர்ப்புக்குப் பதிலாக தன் சிந்தனையை எழுதுகிறது: அழைப்புகளுக்குப் பயன்படாது. PowerShell-இல் «ollama pull {consigliato}», பிறகு அமைப்புகள், மொழிபெயர்ப்பில் அதைத் தேர்ந்தெடுக்கவும்.",
+    "✗ La traduzione di prova non è riuscita: {messaggio}": "✗ சோதனை மொழிபெயர்ப்பு தோல்வியடைந்தது: {messaggio}",
+    "Il modello {modello} scrive il suo ragionamento invece della traduzione. In Impostazioni, Traduzione scegli {consigliato}, oppure riapri Configura Call Bridge.": "{modello} மாடல் மொழிபெயர்ப்புக்குப் பதிலாக தன் சிந்தனையை எழுதுகிறது. அமைப்புகள், மொழிபெயர்ப்பில் {consigliato} தேர்ந்தெடுக்கவும், அல்லது Configura Call Bridge-ஐ மீண்டும் திறக்கவும்.",
 }
