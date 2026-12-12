@@ -91,6 +91,60 @@ class TestCartelle(unittest.TestCase):
         self.assertIn("niente è perso", mn.avviso_per_utente())
         self.assertTrue(any("problema" in r for r in mn.riepilogo()))
 
+    def test_cartella_vicina_col_nome_simile_non_si_tocca(self):
+        v = self.vecchia_con_dati()
+        vicina = str(self.base / "VoiceBridge-backup" / "it.onnx")
+        imp = json.loads((v / "impostazioni.json").read_text(encoding="utf-8"))
+        imp["voce_piper_it"] = vicina
+        (v / "impostazioni.json").write_text(json.dumps(imp), encoding="utf-8")
+        mn.migra_cartella(self.base)
+        imp = json.loads((self.base / "CallBridge" / "impostazioni.json").read_text(encoding="utf-8"))
+        self.assertEqual(imp["voce_piper_it"], vicina)
+        self.assertEqual(imp["voci_piper"]["fr"], str(self.base / "CallBridge" / "voci" / "fr.onnx"))
+
+    def test_unione_fallita_a_meta_riporta_indietro_tutto(self):
+        v = self.vecchia_con_dati()
+        n = self.base / "CallBridge"
+        n.mkdir()
+        (n / "installazione.log").write_text("setup\n", encoding="utf-8")
+        vero = os.rename
+
+        def rename(a, b):
+            if Path(a).name == "voci":
+                raise PermissionError("in uso")
+            return vero(a, b)
+        with mock.patch("vb.migrazione_nome.os.rename", side_effect=rename):
+            e = mn.migra_cartella(self.base)
+        self.assertEqual(e.cartella, v)
+        self.assertFalse(e.spostata)
+        for nome in ("impostazioni.json", "glossario.txt", "modelli", "voci"):
+            self.assertTrue((v / nome).exists(), nome)
+            self.assertFalse((n / nome).exists(), nome)
+        imp = json.loads((v / "impostazioni.json").read_text(encoding="utf-8"))
+        self.assertEqual(imp["voce_piper_it"], str(v / "voci" / "it.onnx"))
+        # al giro dopo, senza blocchi, va tutto
+        e = mn.migra_cartella(self.base)
+        self.assertEqual((e.cartella, e.problemi), (n, []))
+        self.assertTrue((n / "voci" / "it.onnx").exists())
+
+    def test_correzione_percorsi_fallita_riporta_indietro_la_cartella(self):
+        v = self.vecchia_con_dati()
+        with mock.patch("vb.migrazione_nome.riscrivi_percorsi_impostazioni", side_effect=OSError("disco")):
+            e = mn.migra_cartella(self.base)
+        self.assertEqual(e.cartella, v)
+        self.assertTrue((v / "voci" / "it.onnx").exists())
+        self.assertFalse((self.base / "CallBridge").exists())
+        self.assertTrue(e.problemi)
+
+    def test_correzione_percorsi_rimasta_indietro_si_ritenta(self):
+        v = self.vecchia_con_dati()
+        n = self.base / "CallBridge"
+        os.rename(v, n)   # come se la cartella fosse passata ma i percorsi no
+        e = mn.migra_cartella(self.base)
+        self.assertEqual((e.cartella, e.problemi), (n, []))
+        imp = json.loads((n / "impostazioni.json").read_text(encoding="utf-8"))
+        self.assertEqual(imp["voce_piper_it"], str(n / "voci" / "it.onnx"))
+
     def test_impostazioni_le_trova_dopo_lo_spostamento(self):
         self.vecchia_con_dati()
         from vb import impostazioni as imp_mod

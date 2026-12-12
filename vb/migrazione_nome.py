@@ -40,10 +40,17 @@ class Esito:
     problemi: list[str] = field(default_factory=list)
 
 
+def _sotto(valore: str, cartella: str) -> bool:
+    """True se `valore` è la cartella stessa o qualcosa DENTRO di essa (non una cartella vicina come «X-backup»)."""
+    v, c = valore.lower(), cartella.lower()
+    return v == c or (v.startswith(c) and v[len(c)] in "\\/")
+
+
 def _sostituisci_percorsi(valore, vecchia: str, nuova: str):
     if isinstance(valore, str):
-        if valore.lower().startswith(vecchia.lower()):
-            return nuova + valore[len(vecchia):]
+        vecchia = vecchia.rstrip("\\/")
+        if _sotto(valore, vecchia):
+            return nuova.rstrip("\\/") + valore[len(vecchia):]
         return valore
     if isinstance(valore, dict):
         return {k: _sostituisci_percorsi(v, vecchia, nuova) for k, v in valore.items()}
@@ -65,21 +72,51 @@ def riscrivi_percorsi_impostazioni(cartella: Path, vecchia: Path, nuova: Path) -
     if nuovi == dati:
         return False
     temporaneo = p.with_suffix(".json.tmp")
-    temporaneo.write_text(json.dumps(nuovi, ensure_ascii=False, indent=2), encoding="utf-8")
-    os.replace(temporaneo, p)
+    try:
+        temporaneo.write_text(json.dumps(nuovi, ensure_ascii=False, indent=2), encoding="utf-8")
+        os.replace(temporaneo, p)
+    except OSError:
+        try:
+            temporaneo.unlink()
+        except OSError:
+            pass
+        raise
     return True
 
 
+def _riporta_indietro(spostate: list[tuple[Path, Path]], esito: Esito) -> None:
+    """Annulla gli spostamenti già fatti (dal più recente), così impostazioni e file restano insieme."""
+    for origine, destinazione in reversed(spostate):
+        try:
+            os.rename(destinazione, origine)
+        except OSError as e:
+            log.warning("non riesco a riportare %s in %s: %s", destinazione, origine, e)
+            esito.problemi.append(f"{destinazione.name} rimasto in {destinazione.parent}, non riportato indietro")
+
+
 def migra_cartella(base: Path, da: str = VECCHIO, a: str = NUOVO) -> Esito:
-    """Porta base/da in base/a. Restituisce la cartella da usare: la nuova se tutto è andato, altrimenti la vecchia."""
+    """Porta base/da in base/a. Restituisce la cartella da usare: la nuova se tutto è andato, altrimenti la vecchia.
+
+    Tutto o niente: se uno spostamento o la correzione dei percorsi non riesce, quello già spostato torna indietro
+    e si continua sulla vecchia, così le impostazioni non puntano mai a file rimasti nell'altra cartella.
+    """
     vecchia, nuova = base / da, base / a
     if not vecchia.is_dir():
-        return Esito(nuova)
+        # Niente da spostare. Se una volta la correzione dei percorsi non era riuscita, la si ritenta qui:
+        # non scrive niente se non c'è niente da cambiare.
+        esito = Esito(nuova)
+        try:
+            if riscrivi_percorsi_impostazioni(nuova, vecchia, nuova):
+                log.info("percorsi nelle impostazioni portati sotto %s", nuova)
+        except OSError as e:
+            esito.problemi.append(f"percorsi nelle impostazioni non aggiornati ({e.__class__.__name__})")
+        return esito
     esito = Esito(nuova)
+    spostate: list[tuple[Path, Path]] = []
     if not nuova.exists():
         try:
             os.rename(vecchia, nuova)
-            esito.spostata = True
+            spostate.append((vecchia, nuova))
         except OSError as e:
             log.warning("non riesco a rinominare %s in %s: %s", vecchia, nuova, e)
             esito.problemi.append(f"{vecchia} non spostata ({e.__class__.__name__})")
@@ -93,35 +130,36 @@ def migra_cartella(base: Path, da: str = VECCHIO, a: str = NUOVO) -> Esito:
                 continue
             try:
                 os.rename(voce, destinazione)
-                esito.spostata = True
+                spostate.append((voce, destinazione))
             except OSError as e:
                 log.warning("non riesco a spostare %s: %s", voce, e)
-                esito.problemi.append(f"{voce.name} rimasto in {vecchia}")
-        try:
-            rimaste = list(vecchia.iterdir())
-            if not rimaste:
-                vecchia.rmdir()
-            elif not esito.problemi:
-                # Doppioni (già presenti nella nuova): restano nella vecchia, che non si usa più.
-                log.info("in %s restano %d voci già presenti anche in %s", vecchia, len(rimaste), nuova)
-        except OSError:
-            pass
-        if any("rimasto" in p for p in esito.problemi) and (vecchia / "impostazioni.json").exists() \
-                and not (nuova / "impostazioni.json").exists():
-            esito.cartella = vecchia   # le impostazioni non sono passate: meglio restare tutto sul vecchio
-            return esito
-    if esito.spostata:
-        try:
-            riscrivi_percorsi_impostazioni(nuova, vecchia, nuova)
-        except OSError as e:
-            esito.problemi.append(f"percorsi nelle impostazioni non aggiornati ({e.__class__.__name__})")
-        try:
-            (nuova / NOTA).write_text(
-                f"Cartella spostata da {vecchia} a {nuova} da Call Bridge 1.11.\n"
-                f"Per tornare indietro: python -m vb.migrazione_nome --indietro\n", encoding="utf-8")
-        except OSError:
-            pass
-        log.info("cartella %s spostata in %s", vecchia, nuova)
+                esito.problemi.append(f"{voce.name} non spostato da {vecchia} ({e.__class__.__name__})")
+                _riporta_indietro(spostate, esito)
+                esito.cartella = vecchia
+                return esito
+    if not spostate:
+        return esito   # solo doppioni già presenti nella nuova: la vecchia resta com'è, non si usa più
+    try:
+        riscrivi_percorsi_impostazioni(nuova, vecchia, nuova)
+    except OSError as e:
+        log.warning("percorsi nelle impostazioni non aggiornati: %s", e)
+        esito.problemi.append(f"percorsi nelle impostazioni non aggiornati ({e.__class__.__name__})")
+        _riporta_indietro(spostate, esito)
+        esito.cartella = vecchia
+        return esito
+    esito.spostata = True
+    try:
+        if vecchia.is_dir() and not any(vecchia.iterdir()):
+            vecchia.rmdir()
+    except OSError:
+        pass
+    try:
+        (nuova / NOTA).write_text(
+            f"Cartella spostata da {vecchia} a {nuova} da Call Bridge 1.11.\n"
+            f"Per tornare indietro: python -m vb.migrazione_nome --indietro\n", encoding="utf-8")
+    except OSError:
+        pass
+    log.info("cartella %s spostata in %s", vecchia, nuova)
     return esito
 
 
