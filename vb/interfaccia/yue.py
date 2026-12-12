@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': '{gpu}，{vram_gb:g} GB：Whisper small 和 4B 翻譯模型都在顯示卡上執行。',
     '{modello} riscaricato e verificato. La traduzione riparte.': '{modello} 已重新下載並驗證。翻譯重新開始。',
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': '「用 ElevenLabs 複製的我的聲音（雲端）」會保持灰色，直到你勾選「我的聲音」下方的「樣本是我自己的聲音（或我有本人的書面同意）」。然後選擇 ElevenLabs 聲音：「輸出語音」會自動切換到 ElevenLabs。',
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': '令翻譯器配合你的通話。「一般」適合所有人；「資訊科技與保安」熟悉該行業的術語。',
+    'Generale': '一般',
+    'Informatica e sicurezza': '資訊科技與保安',
+    'Tipo di call': '通話類型',
 }

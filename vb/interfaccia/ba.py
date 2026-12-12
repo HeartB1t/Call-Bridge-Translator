@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': '{gpu}, {vram_gb:g} GB: Whisper small һәм 4B тәржемә моделе видеокартала.',
     '{modello} riscaricato e verificato. La traduzione riparte.': '{modello} яңынан күсереп алынды һәм тикшерелде. Тәржемә яңынан башлана.',
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': '«ElevenLabs менән клонланған тауышым (болот)» һин «Минең тауыш» аҫтындағы «Өлгө: минең тауышым (йәки миндә был кешенең яҙма ризалығы бар)» билдәләмәйенсә һоро булып тора. Шунан ElevenLabs тауышын һайла: «Сығыш тауышы» үҙенән-үҙе ElevenLabs-ҡа күсә.',
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': 'Тәржемәсене һинең шылтыратыуҙарыңа яраҡлаштыра. Дөйөм бөтәһенә лә яраҡлы; Информатика һәм хәүефһеҙлек был эштең терминдарын белә.',
+    'Generale': 'Дөйөм',
+    'Informatica e sicurezza': 'Информатика һәм хәүефһеҙлек',
+    'Tipo di call': 'Шылтыратыу төрө',
 }

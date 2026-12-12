@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': '{gpu} gant {vram_gb:g} GB: Whisper small hag ar patrom troidigezh 4B war ar gartenn grafek.',
     '{modello} riscaricato e verificato. La traduzione riparte.': '{modello} pellgarget en-dro ha gwiriet. An droidigezh a adlañs.',
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': "«Ma mouezh klonet gant ElevenLabs (koumoulenn)» a chom gris betek ma vo merket ganeoc'h «Ma mouezh eo ar standilhon (pe em eus asant skrivet an den)», dindan «Ma mouezh». Goude-se dibabit ar vouezh ElevenLabs: «Mouezh ezmont» a dremen e-unan da ElevenLabs.",
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': "Azasaat an troer d'ho kalvoù. Hollek a ya mat evit an holl; Stlenneg ha surentez a anavez gerioù ar vicher-se.",
+    'Generale': 'Hollek',
+    'Informatica e sicurezza': 'Stlenneg ha surentez',
+    'Tipo di call': 'Seurt galv',
 }

@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': '{gpu} {vram_gb:g} GB ཡོད་པ: Whisper small དང་ཡིག་སྒྱུར་དཔེ་དབྱིབས་ 4B རི་མོའི་བྱང་བུའི་སྟེང་།',
     '{modello} riscaricato e verificato. La traduzione riparte.': '{modello} ཡང་བསྐྱར་ཕབ་ལེན་དང་ར་སྤྲོད་བྱས་ཟིན། ཡིག་སྒྱུར་ཡང་བསྐྱར་འགོ་འཛུགས་བཞིན།',
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': '«ElevenLabs ཡིས་འདྲ་བཟོ་བྱས་པའི་ངའི་སྐད། (སྤྲིན།)» ནི་«ངའི་སྐད།»འོག་གི་«དཔེ་ཚད་ནི་ངའི་སྐད་ཡིན། (ཡང་ན་མི་དེའི་ཡི་གེའི་མོས་མཐུན་ཡོད།)»ལ་རྟགས་མ་བརྒྱབ་བར་དུ་སྐྱ་བོར་སྡོད། དེ་རྗེས་ ElevenLabs སྐད་གདངས་འདེམས: «ཕྱིར་གཏོང་སྐད་གདངས།»རང་བཞིན་གྱིས་ ElevenLabs ལ་འགྱུར།',
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': 'ལོ་ཙཱ་བ་ཁྱེད་ཀྱི་ཁ་པར་དང་མཐུན་པར་སྒྲིག་གི་ཡོད། སྤྱིར་བཏང་ནི་ཚང་མར་འཚམ། ཆ་འཕྲིན་ལག་རྩལ་དང་བདེ་འཇགས་ཀྱིས་ལས་ཀ་དེའི་ཐ་སྙད་ཤེས།',
+    'Generale': 'སྤྱིར་བཏང་།',
+    'Informatica e sicurezza': 'ཆ་འཕྲིན་ལག་རྩལ་དང་བདེ་འཇགས།',
+    'Tipo di call': 'ཁ་པར་གྱི་རིགས།',
 }

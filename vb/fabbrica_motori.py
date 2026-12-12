@@ -78,6 +78,7 @@ def costruisci(imp: Impostazioni, avanzamento=None, scarica_voci: bool = False) 
             avvisi.append(_t("Chiave Claude API mancante (Impostazioni › Motori): uso Ollama"))
         else:
             traduttore = TraduttoreClaude(chiave, termini=glossario.per_traduttore(cloud=True))
+    traduttore.ambito = imp.ambito   # tipo di call: istruzioni ed esempi del traduttore (Impostazioni, Lingue)
 
     voci = imp.percorsi_voci()
     # La voce locale della lingua in cui parli nella call (e di quella in cuffia, con l'interprete): se manca e se ne

@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': "{gpu} gyda {vram_gb:g} GB: Whisper small a'r model cyfieithu 4B ar y cerdyn graffeg.",
     '{modello} riscaricato e verificato. La traduzione riparte.': "{modello} wedi'i lwytho i lawr eto a'i wirio. Mae'r cyfieithu'n ailddechrau.",
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': "Mae “Fy llais wedi'i glonio gydag ElevenLabs (cwmwl)” yn llwyd nes i chi dicio “Fy llais i yw'r sampl (neu mae gen i ganiatâd ysgrifenedig y person)”, o dan “Fy llais”. Yna dewiswch y llais ElevenLabs: mae “Llais allan” yn newid i ElevenLabs ar ei ben ei hun.",
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': "Mae'n addasu'r cyfieithydd i'ch galwadau. Mae Cyffredinol yn addas i bawb; mae TG a diogelwch yn gwybod termau'r gwaith hwnnw.",
+    'Generale': 'Cyffredinol',
+    'Informatica e sicurezza': 'TG a diogelwch',
+    'Tipo di call': 'Math o alwad',
 }

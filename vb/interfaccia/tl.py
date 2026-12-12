@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': '{gpu} na may {vram_gb:g} GB: Whisper small at ang 4B translation model sa graphics card.',
     '{modello} riscaricato e verificato. La traduzione riparte.': 'Na-download ulit at na-verify ang {modello}. Nagsisimula ulit ang pagsasalin.',
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': "Naka-gray ang «Ang boses kong na-clone gamit ang ElevenLabs (cloud)» hangga't hindi mo nilalagyan ng check ang «Boses ko ang sample (o may nakasulat akong pahintulot ng tao)», sa ilalim ng «Ang boses ko». Pagkatapos, piliin ang boses ng ElevenLabs: kusang lilipat sa ElevenLabs ang «Output na boses».",
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': 'Iniaangkop ang tagasalin sa mga call mo. Para sa lahat ang Pangkalahatan; alam ng IT at seguridad ang mga termino ng trabahong iyon.',
+    'Generale': 'Pangkalahatan',
+    'Informatica e sicurezza': 'IT at seguridad',
+    'Tipo di call': 'Uri ng call',
 }

@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': '{gpu} มี {vram_gb:g} GB: Whisper small และโมเดลการแปล 4B บนการ์ดจอ',
     '{modello} riscaricato e verificato. La traduzione riparte.': 'ดาวน์โหลด {modello} ใหม่และตรวจสอบแล้ว การแปลกำลังเริ่มใหม่',
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': '“เสียงของฉันที่โคลนด้วย ElevenLabs (คลาวด์)” จะเป็นสีเทาจนกว่าคุณจะติ๊ก “ตัวอย่างเสียงนี้เป็นเสียงของฉัน (หรือฉันได้รับความยินยอมเป็นลายลักษณ์อักษรจากเจ้าของเสียง)” ใต้ “เสียงของฉัน” จากนั้นเลือกเสียง ElevenLabs: “เสียงขาออก” จะเปลี่ยนเป็น ElevenLabs เอง',
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': 'ปรับตัวแปลให้เข้ากับการโทรของคุณ ทั่วไปเหมาะกับทุกคน ส่วนไอทีและความปลอดภัยรู้จักศัพท์ของงานด้านนั้น',
+    'Generale': 'ทั่วไป',
+    'Informatica e sicurezza': 'ไอทีและความปลอดภัย',
+    'Tipo di call': 'ประเภทการโทร',
 }

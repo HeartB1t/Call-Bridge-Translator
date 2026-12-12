@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': '{gpu}, {vram_gb:g} GB-rekin: Whisper small eta 4B itzulpen-eredua txartel grafikoan.',
     '{modello} riscaricato e verificato. La traduzione riparte.': '{modello} berriro deskargatu eta egiaztatu da. Itzulpena berriro abiarazten ari da.',
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': '«Nire ahotsa ElevenLabs-ekin klonatuta (hodeia)» grisa dago «Lagina nire ahotsa da (edo pertsonaren idatzizko baimena dut)» markatu arte, «Nire ahotsa» atalaren azpian. Gero aukeratu ElevenLabs ahotsa: «Irteerako ahotsa» bere kabuz aldatzen da ElevenLabs-era.',
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': 'Itzultzailea zure deietara egokitzen du. Orokorra denentzat da egokia; Informatika eta segurtasuna lan horretako terminoak ezagutzen ditu.',
+    'Generale': 'Orokorra',
+    'Informatica e sicurezza': 'Informatika eta segurtasuna',
+    'Tipo di call': 'Dei mota',
 }

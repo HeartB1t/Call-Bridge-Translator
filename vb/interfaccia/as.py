@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': '{gpu} {vram_gb:g} GBৰ সৈতে: Whisper small আৰু 4B অনুবাদ মডেল গ্ৰাফিক্স কাৰ্ডত।',
     '{modello} riscaricato e verificato. La traduzione riparte.': "{modello} পুনৰ ডাউনল'ড আৰু সত্যাপন কৰা হ'ল। অনুবাদ পুনৰ আৰম্ভ হৈছে।",
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': "“ElevenLabsৰে ক্ল'ন কৰা মোৰ কণ্ঠ (ক্লাউড)” ধূসৰ হৈ থাকে যেতিয়ালৈকে আপুনি “মোৰ কণ্ঠ”ৰ তলত “নমুনাটো মোৰ কণ্ঠ (বা মোৰ ওচৰত ব্যক্তিজনৰ লিখিত সন্মতি আছে)” টিক নকৰে। তাৰ পিছত ElevenLabs কণ্ঠ বাছক: “আউটপুট কণ্ঠ” নিজে নিজে ElevenLabsলৈ সলনি হয়।",
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': 'অনুবাদকক আপোনাৰ কলৰ লগত খাপ খুৱায়। সাধাৰণ সকলোৰে বাবে উপযুক্ত; আইটি আৰু সুৰক্ষাই সেই কামৰ শব্দবোৰ জানে।',
+    'Generale': 'সাধাৰণ',
+    'Informatica e sicurezza': 'আইটি আৰু সুৰক্ষা',
+    'Tipo di call': 'কলৰ প্ৰকাৰ',
 }

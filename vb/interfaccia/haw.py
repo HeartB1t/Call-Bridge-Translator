@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': '{gpu} me {vram_gb:g} GB: Whisper small a me ke kumu hoʻohālike unuhi 4B ma ke kāleka kiʻi.',
     '{modello} riscaricato e verificato. La traduzione riparte.': 'Ua hoʻoiho hou ʻia a ua hōʻoia ʻia ʻo {modello}. Ke hoʻomaka hou nei ka unuhi.',
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': 'Hina ʻo «Koʻu leo i kope ʻia me ElevenLabs (ao lewa)» a hiki i kou kaha ʻana iā «ʻO koʻu leo ka laʻana (a i ʻole ua loaʻa iaʻu ka ʻae palapala a ka mea nona ka leo)», ma lalo o «Koʻu leo». A laila e koho i ka leo ElevenLabs: neʻe wale ʻo «Leo puka» iā ElevenLabs.',
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': 'Hoʻoponopono i ka mea unuhi no kāu mau kelepona. Maikaʻi ʻo Laulā no nā mea a pau; ʻike ʻo ʻEnehana a me ka palekana i nā huaʻōlelo o ia hana.',
+    'Generale': 'Laulā',
+    'Informatica e sicurezza': 'ʻEnehana a me ka palekana',
+    'Tipo di call': 'ʻAno kelepona',
 }

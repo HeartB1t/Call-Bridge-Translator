@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': '{gpu} {vram_gb:g} GB سان: Whisper small ۽ 4B ترجمي جو ماڊل گرافڪس ڪارڊ تي.',
     '{modello} riscaricato e verificato. La traduzione riparte.': '{modello} ٻيهر ڊائونلوڊ ۽ تصديق ٿي ويو. ترجمو ٻيهر شروع ٿي رهيو آهي.',
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': '«منهنجو آواز ElevenLabs سان ڪلون ٿيل (ڪلائوڊ)» تيستائين خاڪي (بند) رهي ٿو جيستائين توهان «منهنجو آواز» هيٺ «نمونو منهنجو آواز آهي (يا مون وٽ ان ماڻهوءَ جي لکيل رضامندي آهي)» تي نشان نه لڳايو. پوءِ ElevenLabs آواز چونڊيو: «نڪرندڙ آواز» پاڻمرادو ElevenLabs تي هليو ويندو.',
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': 'ترجمان کي توهان جي ڪالن مطابق ٺاهي ٿو. عام سڀني لاءِ ٺيڪ آهي؛ آءِ ٽي ۽ سيڪيورٽي ان ڪم جا اصطلاح ڄاڻي ٿو.',
+    'Generale': 'عام',
+    'Informatica e sicurezza': 'آءِ ٽي ۽ سيڪيورٽي',
+    'Tipo di call': 'ڪال جو قسم',
 }

@@ -765,4 +765,8 @@ TESTI = {
     "{modello} riscaricato e verificato. La traduzione riparte.": "{modello} を再ダウンロードし、検証しました。翻訳を再開します。",
     "Riscarico {modello}:{percento}": "再ダウンロード中 {modello}:{percento}",
     "Riscaricamento di {modello} non riuscito: {errore} Riprova, oppure riapri Configura Call Bridge.": "{modello} の再ダウンロードに失敗しました：{errore} もう一度試すか、Configura Call Bridge を開き直してください。",
+    "Generale": "一般",
+    "Informatica e sicurezza": "IT とセキュリティ",
+    "Tipo di call": "通話の種類",
+    "Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.": "翻訳を通話の内容に合わせます。一般はどなたにも合います。IT とセキュリティはその分野の用語を知っています。",
 }

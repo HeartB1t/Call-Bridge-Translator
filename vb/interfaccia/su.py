@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': '{gpu} kalawan {vram_gb:g} GB: Whisper small jeung modél tarjamahan 4B dina kartu grafis.',
     '{modello} riscaricato e verificato. La traduzione riparte.': '{modello} geus diundeur deui jeung diverifikasi. Tarjamahan dimimitian deui.',
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': '“Sora kuring dikloning ku ElevenLabs (cloud)” tetep kulawu nepi ka anjeun nyentang “Sampel ieu sora kuring (atawa kuring boga idin tinulis ti jalmana)”, di handapeun “Sora kuring”. Terus pilih sora ElevenLabs: “Sora kaluaran” pindah sorangan ka ElevenLabs.',
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': 'Nyaluyukeun penerjemah kana telepon anjeun. Umum cocog pikeun saréréa; IT jeung kaamanan apal kana istilah-istilah dina pagawéan éta.',
+    'Generale': 'Umum',
+    'Informatica e sicurezza': 'IT jeung kaamanan',
+    'Tipo di call': 'Jenis telepon',
 }

@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': '{gpu} amb {vram_gb:g} GB: Whisper small i el model de traducció 4B a la targeta gràfica.',
     '{modello} riscaricato e verificato. La traduzione riparte.': "{modello} s'ha tornat a baixar i s'ha verificat. La traducció es reprèn.",
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': "«La meva veu clonada amb ElevenLabs (núvol)» queda en gris fins que marquis «La mostra és la meva veu (o tinc el consentiment per escrit de la persona)», a sota de «La meva veu». Després tria la veu d'ElevenLabs: «Veu de sortida» passa sola a ElevenLabs.",
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': "Adapta el traductor a les teves trucades. General va bé per a tothom; Informàtica i seguretat coneix els termes d'aquesta feina.",
+    'Generale': 'General',
+    'Informatica e sicurezza': 'Informàtica i seguretat',
+    'Tipo di call': 'Tipus de trucada',
 }

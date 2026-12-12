@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': '{gpu} ມີ {vram_gb:g} GB: Whisper small ແລະ ໂມເດວການແປ 4B ເທິງກາດຈໍ.',
     '{modello} riscaricato e verificato. La traduzione riparte.': 'ດາວໂຫຼດ {modello} ໃໝ່ ແລະ ກວດສອບແລ້ວ. ການແປກຳລັງເລີ່ມຄືນ.',
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': '«ສຽງຂອງຂ້ອຍທີ່ໂຄລນດ້ວຍ ElevenLabs (ຄລາວ)» ຈະເປັນສີເທົາຈົນກວ່າເຈົ້າຈະໝາຍຕິກ «ຕົວຢ່າງນີ້ແມ່ນສຽງຂອງຂ້ອຍ (ຫຼື ຂ້ອຍມີການຍິນຍອມເປັນລາຍລັກອັກສອນຈາກເຈົ້າຂອງສຽງ)», ຢູ່ກ້ອງ «ສຽງຂອງຂ້ອຍ». ຈາກນັ້ນເລືອກສຽງ ElevenLabs: «ສຽງຂາອອກ» ຈະປ່ຽນເປັນ ElevenLabs ເອງ.',
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': 'ປັບຕົວແປໃຫ້ເຂົ້າກັບການໂທຂອງເຈົ້າ. ທົ່ວໄປ ເໝາະກັບທຸກຄົນ; ໄອທີ ແລະ ຄວາມປອດໄພ ຮູ້ຈັກຄຳສັບຂອງວຽກນັ້ນ.',
+    'Generale': 'ທົ່ວໄປ',
+    'Informatica e sicurezza': 'ໄອທີ ແລະ ຄວາມປອດໄພ',
+    'Tipo di call': 'ປະເພດການໂທ',
 }

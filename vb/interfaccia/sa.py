@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': '{gpu} {vram_gb:g} GB सह: Whisper small 4B अनुवाद-प्रतिरूपं च ग्राफिक्स्-कार्ड् इत्यत्र।',
     '{modello} riscaricato e verificato. La traduzione riparte.': '{modello} पुनः अवतारितं सत्यापितं च। अनुवादः पुनः आरभते।',
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': '«ElevenLabs द्वारा प्रतिकृतः मम स्वरः (मेघः)» तावत् धूसरः तिष्ठति यावत् «मम स्वरः» इत्यस्य अधः «प्रतिदर्शः मम स्वरः (अथवा तस्य जनस्य लिखिता अनुमतिः मम पार्श्वे अस्ति)» इति न चिह्नयसि। ततः ElevenLabs-स्वरं चिनु: «निर्गम-स्वरः» स्वयम् एव ElevenLabs प्रति परिवर्तते।',
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': 'अनुवादकं तव आह्वानेभ्यः अनुकूलयति। सामान्यम् सर्वेभ्यः उचितम्; सूचना-प्रौद्योगिकी सुरक्षा च तस्य कार्यस्य पदानि जानाति।',
+    'Generale': 'सामान्यम्',
+    'Informatica e sicurezza': 'सूचना-प्रौद्योगिकी सुरक्षा च',
+    'Tipo di call': 'आह्वान-प्रकारः',
 }

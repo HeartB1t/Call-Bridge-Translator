@@ -1,6 +1,7 @@
 """Qualità delle traduzioni: esempi e contesto nel prompt, rifinitura dell'italiano, comando di collaudo."""
 import http.server
 import json
+from pathlib import Path
 import os
 import sys
 import threading
@@ -72,7 +73,7 @@ class TestRifinitura(unittest.TestCase):
 
 class TestPrompt(unittest.TestCase):
     def test_esempi_e_contesto(self):
-        m = messaggi_interprete("Not yet.", "en", "it", ["Did you restart it?"])
+        m = messaggi_interprete("Not yet.", "en", "it", ["Did you restart it?"], ambito="it_sicurezza")
         coppie = ESEMPI[("en", "it")]
         self.assertEqual(len(m), 2 * len(coppie) + 1)
         self.assertEqual([x["role"] for x in m[:2]], ["user", "assistant"])
@@ -91,9 +92,83 @@ class TestPrompt(unittest.TestCase):
                          [{"role": "user", "content": "Translate:\nCiao."}])
 
     def test_regola_dei_prestiti_solo_verso_l_italiano(self):
-        self.assertIn("invariable", istruzioni_interprete("en", "it"))
+        self.assertIn("invariable", istruzioni_interprete("en", "it", ambito="it_sicurezza"))
+        self.assertIn("stay the same in the plural", istruzioni_interprete("en", "it"))
         self.assertNotIn("invariable", istruzioni_interprete("it", "en"))
+        self.assertNotIn("stay the same in the plural", istruzioni_interprete("it", "en"))
         self.assertIn("never translate them", istruzioni_interprete("en", "it"))
+
+
+class TestAmbito(unittest.TestCase):
+    """Generale per chi installa da zero, Informatica e sicurezza per chi aggiorna (com'era)."""
+
+    PRIMA = ("You are a professional simultaneous interpreter. Translate the speaker's words from English to "
+             "Italian. This is live speech in a work call of a cybersecurity team (SOC, EDR, IT support, tickets): ")
+
+    def test_informatica_e_sicurezza_come_prima(self):
+        """Le istruzioni di chi aggiorna non cambiano di una lettera: stesse traduzioni, stessa cache di Ollama."""
+        testo = istruzioni_interprete("en", "it", "EDR", "it_sicurezza")
+        self.assertTrue(testo.startswith(self.PRIMA))
+        self.assertIn("Hash is masculine (lo stesso hash, un hash). Translate English idioms", testo)
+        self.assertIn("(not fixare). False positive = falso positivo; the uninstall = la disinstallazione. Speak to",
+                      testo)
+        m = messaggi_interprete("x", "en", "it", ambito="it_sicurezza")
+        self.assertEqual(m[1]["content"], "Do un'occhiata alla console.")
+
+    def test_generale_senza_termini_di_settore(self):
+        for da, a in (("en", "it"), ("it", "en"), ("fr", "de")):
+            testo = istruzioni_interprete(da, a)
+            for parola in ("cybersecurity", "SOC", "EDR", "endpoint", "firewall", "False positive"):
+                self.assertNotIn(parola, testo, (da, a))
+            esempi = " ".join(m["content"] for m in messaggi_interprete("x", da, a)[:-1])
+            for parola in ("endpoint", "host", "log", "ticket", "policy", "console", "server"):
+                self.assertNotRegex(esempi.lower(), rf"\b{parola}s?\b", (da, a))
+
+    def test_stesse_lezioni_negli_esempi(self):
+        from vb.traduzione_motori import ESEMPI_GENERALI
+        for coppia in (("en", "it"), ("it", "en")):
+            self.assertEqual(len(ESEMPI_GENERALI[coppia]), len(ESEMPI[coppia]))
+        self.assertIn(("Can you hear me?", "Sì, ti sento.", "Yes, I can hear you."), ESEMPI_GENERALI[("it", "en")])
+
+    def test_chi_installa_e_chi_aggiorna(self):
+        import tempfile
+        from unittest import mock
+        from vb import impostazioni as imp
+        self.assertEqual(imp.Impostazioni().ambito, "generale")
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(imp, "cartella_dati", lambda: Path(d)):
+            imp.percorso_file().write_text(json.dumps({"opacita": 80}), encoding="utf-8")
+            self.assertEqual(imp.carica().ambito, "it_sicurezza", "chi aggiorna resta com'era")
+            imp.percorso_file().write_text(json.dumps({"ambito": "boh"}), encoding="utf-8")
+            self.assertEqual(imp.carica().ambito, "generale")
+
+    def test_la_fabbrica_passa_l_ambito(self):
+        from vb import fabbrica_motori
+        from vb.impostazioni import Impostazioni
+        for ambito in ("generale", "it_sicurezza"):
+            self.assertEqual(fabbrica_motori.costruisci(Impostazioni(ambito=ambito)).traduttore.ambito, ambito)
+
+    def test_il_traduttore_usa_l_ambito(self):
+        ricevuti = []
+
+        class Gestore(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):
+                ricevuti.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(json.dumps({"message": {"content": "Ciao."}}).encode() + b"\n")
+
+            def log_message(self, *a):
+                pass
+
+        server = http.server.HTTPServer(("127.0.0.1", 0), Gestore)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        for ambito, atteso in (("generale", "in a work call:"), ("it_sicurezza", "cybersecurity team")):
+            t = TraduttoreOllama("qwen3:8b", f"http://127.0.0.1:{server.server_address[1]}")
+            t.ambito = ambito
+            "".join(t.traduci_stream("Hello.", "en", "it"))
+            self.assertIn(atteso, ricevuti[-1]["messages"][0]["content"], ambito)
 
     def test_corpo_della_richiesta_a_ollama(self):
         ricevuti = []

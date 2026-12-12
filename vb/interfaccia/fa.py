@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': '{gpu} با {vram_gb:g} GB: Whisper small و مدل ترجمه 4B روی کارت گرافیک.',
     '{modello} riscaricato e verificato. La traduzione riparte.': '{modello} دوباره دانلود و تأیید شد. ترجمه دوباره شروع می\u200cشود.',
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': '«صدای شبیه\u200cسازی\u200cشده من با ElevenLabs (ابری)» خاکستری می\u200cماند تا وقتی که «نمونه صدای خود من است (یا رضایت کتبی آن شخص را دارم)» را زیر «صدای من» تیک بزنید. بعد صدای ElevenLabs را انتخاب کنید: «صدای خروجی» خودش به ElevenLabs تغییر می\u200cکند.',
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': 'مترجم را با تماس\u200cهای شما سازگار می\u200cکند. «عمومی» برای همه مناسب است؛ «فناوری اطلاعات و امنیت» اصطلاحات آن حوزه را می\u200cشناسد.',
+    'Generale': 'عمومی',
+    'Informatica e sicurezza': 'فناوری اطلاعات و امنیت',
+    'Tipo di call': 'نوع تماس',
 }

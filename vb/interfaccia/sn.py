@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': '{gpu} ine {vram_gb:g} GB: Whisper small nemodhi yeshanduro 4B pakadhi regirafiki.',
     '{modello} riscaricato e verificato. La traduzione riparte.': '{modello} yadhaunirodhwa zvakare uye yasimbiswa. Shanduro yotangazve.',
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': '“Inzwi rangu rakakopwa neElevenLabs (rugore)” rinoramba risingashande kusvikira wamaka “Muenzaniso inzwi rangu (kana ndine mvumo yakanyorwa yemunhu wacho)”, pasi pe“Inzwi rangu”. Wobva wasarudza inzwi reElevenLabs: “Inzwi rinobuda” rinochinja roga kuenda kuElevenLabs.',
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': 'Inogadzirisa muturikiri kuti aenderane nekufona kwako. Zvese zvinoshanda kune wese; IT nekuchengetedza inoziva mazwi ebasa iroro.',
+    'Generale': 'Zvese',
+    'Informatica e sicurezza': 'IT nekuchengetedza',
+    'Tipo di call': 'Rudzi rwekufona',
 }

@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': '{gpu}၊ {vram_gb:g} GB: ဂရပ်ဖစ်ကတ်ပေါ်မှာ Whisper small နှင့် 4B ဘာသာပြန်မော်ဒယ်။',
     '{modello} riscaricato e verificato. La traduzione riparte.': '{modello} ကို ပြန်ဒေါင်းလုဒ်လုပ်ပြီး စစ်ဆေးပြီးပါပြီ။ ဘာသာပြန် ပြန်စနေပါပြီ။',
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': '“ကျွန်ုပ်၏ အသံ” အောက်ရှိ “နမူနာက ကျွန်ုပ်ရဲ့ အသံ ဖြစ်ပါတယ် (သို့မဟုတ် ထိုသူ၏ စာဖြင့်ရေးသော သဘောတူညီချက် ရှိပါတယ်)” ကို အမှန်ခြစ် မပေးမချင်း “ElevenLabs ဖြင့် ပုံတူပွားထားသော ကျွန်ုပ်၏ အသံ (cloud)” သည် မီးခိုးရောင် ဖြစ်နေပါမယ်။ ထို့နောက် ElevenLabs အသံကို ရွေးပါ: “အထွက်အသံ” သည် ElevenLabs သို့ အလိုအလျောက် ပြောင်းသွားပါမယ်။',
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': 'ဘာသာပြန်စက်ကို သင့်ခေါ်ဆိုမှုတွေနဲ့ ကိုက်ညီအောင် ညှိပေးပါတယ်။ “အထွေထွေ” က လူတိုင်းအတွက် အဆင်ပြေပါတယ်၊ “IT နှင့် လုံခြုံရေး” က အဲဒီအလုပ်ရဲ့ ဝေါဟာရတွေကို သိပါတယ်။',
+    'Generale': 'အထွေထွေ',
+    'Informatica e sicurezza': 'IT နှင့် လုံခြုံရေး',
+    'Tipo di call': 'ခေါ်ဆိုမှု အမျိုးအစား',
 }

@@ -1772,6 +1772,7 @@ class TestSalvataggio(ProvaFinestra):
         f.dimensione_testo.setValue(21)
         f.mostra_originale.setChecked(False)
         f.mostra_tempi.setChecked(True)
+        f.ambito.scegli("it_sicurezza")
         for chiave, casella in f.caselle_barra.items():   # tutti visibili tranne il Muto
             casella.setChecked(chiave != "muto")
         return Impostazioni(
@@ -1789,7 +1790,8 @@ class TestSalvataggio(ProvaFinestra):
             conferma_cifre_capite=True,
             salva_trascrizioni=True, resoconto_call=True, giorni_resoconti=90,
             nascondi_in_condivisione=False, opacita=64, dimensione_testo=21,
-            mostra_originale=False, mostra_tempi=True, barra_nascosti=["muto"], lingua_interfaccia="de")
+            mostra_originale=False, mostra_tempi=True, barra_nascosti=["muto"], lingua_interfaccia="de",
+            ambito="it_sicurezza")
 
     def test_senza_modifiche_si_salvano_le_impostazioni_di_partenza(self):
         f = self.apri()

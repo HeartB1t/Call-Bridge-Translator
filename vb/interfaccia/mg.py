@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': "{gpu} misy {vram_gb:g} GB: Whisper small sy modely fandikana 4B amin'ny karatra grafika.",
     '{modello} riscaricato e verificato. La traduzione riparte.': 'Voasintona indray sy voamarina ny {modello}. Manomboka indray ny fandikana.',
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': "Volondavenona ny «Ny feoko nalaina tahaka tamin'ny ElevenLabs (cloud)» raha tsy manisy marika ny «Ny feoko ilay santionany (na manana fanekena an-tsoratra avy amin'ilay olona aho)» ianao, eo ambanin'ny «Ny feoko». Avy eo fidio ny feo ElevenLabs: miova ho ElevenLabs ho azy ny «Feo mivoaka».",
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': "Mampifanaraka ny mpandika amin'ny antsonao. Ankapobeny dia mety amin'ny rehetra; Informatika sy fiarovana dia mahafantatra ny teny amin'io asa io.",
+    'Generale': 'Ankapobeny',
+    'Informatica e sicurezza': 'Informatika sy fiarovana',
+    'Tipo di call': 'Karazana antso',
 }

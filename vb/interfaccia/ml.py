@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': '{gpu}, {vram_gb:g} GB: Whisper small, 4B വിവർത്തന മോഡൽ എന്നിവ ഗ്രാഫിക്സ് കാർഡിൽ.',
     '{modello} riscaricato e verificato. La traduzione riparte.': '{modello} വീണ്ടും ഡൗൺലോഡ് ചെയ്ത് പരിശോധിച്ചു. വിവർത്തനം വീണ്ടും തുടങ്ങുന്നു.',
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': '“എന്റെ ശബ്ദം” എന്നതിന് താഴെയുള്ള “സാമ്പിൾ എന്റെ ശബ്ദമാണ് (അല്ലെങ്കിൽ ആ വ്യക്തിയുടെ രേഖാമൂലമുള്ള സമ്മതം എനിക്കുണ്ട്)” ടിക്ക് ചെയ്യുന്നതുവരെ “ElevenLabs ഉപയോഗിച്ച് ക്ലോൺ ചെയ്ത എന്റെ ശബ്ദം (ക്ലൗഡ്)” ചാരനിറത്തിൽ തുടരും. തുടർന്ന് ElevenLabs ശബ്ദം തിരഞ്ഞെടുക്കുക: “ഔട്ട്\u200cപുട്ട് ശബ്ദം” സ്വയം ElevenLabs-ലേക്ക് മാറും.',
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': 'വിവർത്തകനെ നിങ്ങളുടെ കോളുകൾക്ക് അനുയോജ്യമാക്കുന്നു. ‘പൊതുവായത്’ എല്ലാവർക്കും അനുയോജ്യമാണ്; ‘ഐടിയും സുരക്ഷയും’ ആ ജോലിയിലെ പദങ്ങൾ അറിയുന്നു.',
+    'Generale': 'പൊതുവായത്',
+    'Informatica e sicurezza': 'ഐടിയും സുരക്ഷയും',
+    'Tipo di call': 'കോൾ തരം',
 }

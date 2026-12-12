@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': '{gpu}, {vram_gb:g} GB: Whisper small ja 4B tõlkemudel graafikakaardil.',
     '{modello} riscaricato e verificato. La traduzione riparte.': '{modello} on uuesti alla laaditud ja kontrollitud. Tõlge käivitub uuesti.',
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': '„Minu hääl, kloonitud ElevenLabsiga (pilv)“ on hall, kuni märgid valiku „Näidis on minu hääl (või mul on selle inimese kirjalik nõusolek)“ jaotises „Minu hääl“. Seejärel vali ElevenLabsi hääl: „Väljundhääl“ lülitub ise ElevenLabsile.',
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': 'Kohandab tõlkija sinu kõnedele. Üldine sobib kõigile; IT ja turvalisus tunneb selle töö termineid.',
+    'Generale': 'Üldine',
+    'Informatica e sicurezza': 'IT ja turvalisus',
+    'Tipo di call': 'Kõne tüüp',
 }

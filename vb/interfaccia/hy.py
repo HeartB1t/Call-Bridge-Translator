@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': '{gpu}, {vram_gb:g} GB: Whisper small և 4B թարգմանության մոդելը վիդեոքարտի վրա։',
     '{modello} riscaricato e verificato. La traduzione riparte.': '{modello}-ը նորից ներբեռնվեց և ստուգվեց։ Թարգմանությունը վերսկսվում է։',
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': '«Իմ ձայնը՝ կլոնավորված ElevenLabs-ով (ամպ)» տարբերակը մոխրագույն է, քանի դեռ չեք նշել «Նմուշն իմ ձայնն է (կամ ունեմ անձի գրավոր համաձայնությունը)»-ը՝ «Իմ ձայնը» բաժնի տակ։ Հետո ընտրեք ElevenLabs-ի ձայնը. «Ելքային ձայն»-ը ինքնաբերաբար կանցնի ElevenLabs-ի։',
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': 'Թարգմանիչը հարմարեցնում է ձեր զանգերին։ «Ընդհանուր»-ը հարմար է բոլորին, իսկ «ՏՏ և անվտանգություն»-ը գիտի այդ աշխատանքի տերմինները։',
+    'Generale': 'Ընդհանուր',
+    'Informatica e sicurezza': 'ՏՏ և անվտանգություն',
+    'Tipo di call': 'Զանգի տեսակ',
 }

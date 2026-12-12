@@ -44,6 +44,18 @@ def _testi_motori_voce():
     return {"MOTORI_VOCE": MOTORI_VOCE}
 
 
+AMBITI: dict[str, str] = {}
+
+
+@testi_fissi(globals())
+def _testi_ambiti():
+    AMBITI = {
+        "generale": _t("Generale"),
+        "it_sicurezza": _t("Informatica e sicurezza"),
+    }
+    return {"AMBITI": AMBITI}
+
+
 MODALITA_TASTO: dict[str, str] = {}
 
 
@@ -186,6 +198,9 @@ class Impostazioni:
     barra_nascosti: list = field(default_factory=lambda: list(NASCOSTI_DI_SERIE))
     # Lingua dei menu e dei messaggi (vb/interfaccia), separata dalle lingue della call. "" = quella di Windows.
     lingua_interfaccia: str = ""
+    # Tipo di call (AMBITI): istruzioni ed esempi del traduttore. Chi installa da zero parte da «generale»; chi
+    # aggiorna resta su «it_sicurezza», le istruzioni con cui ha usato Call Bridge finora.
+    ambito: str = "generale"
     opacita: int = 88
     dimensione_testo: int = 15
     mostra_originale: bool = True
@@ -285,6 +300,10 @@ def carica() -> Impostazioni:
     imp.barra_nascosti = [k for k in imp.barra_nascosti if k in ELEMENTI_BARRA]
     if isinstance(dati, dict) and "lingua_interfaccia" not in dati:
         imp.lingua_interfaccia = "it"   # chi aggiorna aveva tutto in italiano e lo ritrova così
+    if isinstance(dati, dict) and "ambito" not in dati:
+        imp.ambito = "it_sicurezza"
+    if imp.ambito not in AMBITI:
+        imp.ambito = "generale"
     if imp.lingua_interfaccia not in ("", *LINGUE_INTERFACCIA):
         imp.lingua_interfaccia = ""
     if imp.whisper_precisione not in PRECISIONI_WHISPER:

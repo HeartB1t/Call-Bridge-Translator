@@ -251,7 +251,7 @@ def test_testi_fissi_dei_moduli_ritradotti_sul_posto():
     assert voce["sistema"] == "Voce di Windows (riserva)" and ETICHETTE_FASE["pronto"] == "Pronto"
 
 
-# ---- anteprima dell'aspetto: quello che scegli si vede subito sulla barra (Fabio, 12 dic sera)
+# ---- anteprima dell'aspetto: quello che scegli si vede subito sulla barra (richiesta del 12 dic sera)
 
 def _salvato(imp_mod):
     p = imp_mod.percorso_file()

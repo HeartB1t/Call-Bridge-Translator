@@ -765,4 +765,8 @@ TESTI = {
     "{modello} riscaricato e verificato. La traduzione riparte.": "{modello} descargado de nuevo y verificado. La traducción se reanuda.",
     "Riscarico {modello}:{percento}": "Volviendo a descargar {modello}:{percento}",
     "Riscaricamento di {modello} non riuscito: {errore} Riprova, oppure riapri Configura Call Bridge.": "No se pudo volver a descargar {modello}: {errore} Inténtalo de nuevo o vuelve a abrir Configura Call Bridge.",
+    "Generale": "General",
+    "Informatica e sicurezza": "Informática y seguridad",
+    "Tipo di call": "Tipo de llamada",
+    "Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.": "Adapta el traductor a tus llamadas. General sirve para todos; Informática y seguridad conoce los términos de ese trabajo.",
 }

@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': '{gpu} מיט {vram_gb:g} GB: Whisper small און דער איבערזעצונג־מאָדעל 4B אויף דער גראַפֿיק־קאַרטע.',
     '{modello} riscaricato e verificato. La traduzione riparte.': '{modello} ווידער אַראָפּגעלאָדן און קאָנטראָלירט. די איבערזעצונג הייבט זיך ווידער אָן.',
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': '„מײַן קול קלאָנירט מיט ElevenLabs (וואָלקן)“ איז גרוי ביז דו צייכנסט אָן „דער מוסטער איז מײַן קול (אָדער איך האָב די שריפֿטלעכע הסכּמה פֿון דעם מענטש)“, אונטער „מײַן קול“. דערנאָך קלײַב אויס דאָס ElevenLabs־קול: „אַרויסגאַנג־קול“ גייט אַליין איבער אויף ElevenLabs.',
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': 'פּאַסט צו דעם איבערזעצער צו דײַנע שמועסן. אַלגעמיין פּאַסט פֿאַר אַלעמען; אינפֿאָרמאַטיק און זיכערהייט קען די טערמינען פֿון יענער אַרבעט.',
+    'Generale': 'אַלגעמיין',
+    'Informatica e sicurezza': 'אינפֿאָרמאַטיק און זיכערהייט',
+    'Tipo di call': 'סאָרט שמועס',
 }

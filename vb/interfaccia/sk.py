@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': '{gpu} s {vram_gb:g} GB: Whisper small a prekladový model 4B na grafickej karte.',
     '{modello} riscaricato e verificato. La traduzione riparte.': '{modello} je znova stiahnutý a overený. Preklad sa znova spúšťa.',
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': '«Môj hlas klonovaný cez ElevenLabs (cloud)» je sivý, kým nezaškrtneš «Vzorka je môj hlas (alebo mám písomný súhlas danej osoby)» pod «Môj hlas». Potom zvoľ hlas ElevenLabs: «Výstupný hlas» sa sám prepne na ElevenLabs.',
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': 'Prispôsobí prekladač tvojim hovorom. Všeobecné sa hodí pre každého; IT a bezpečnosť pozná termíny z tejto oblasti.',
+    'Generale': 'Všeobecné',
+    'Informatica e sicurezza': 'IT a bezpečnosť',
+    'Tipo di call': 'Typ hovoru',
 }

@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': '{gpu} ar {vram_gb:g} GB: Whisper small un tulkošanas modelis 4B uz videokartes.',
     '{modello} riscaricato e verificato. La traduzione riparte.': '{modello} lejupielādēts no jauna un pārbaudīts. Tulkošana atsākas.',
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': '«Mana balss, klonēta ar ElevenLabs (mākonis)» ir pelēka, kamēr neatzīmē «Paraugs ir mana balss (vai man ir personas rakstiska piekrišana)» zem «Mana balss». Pēc tam izvēlies ElevenLabs balsi: «Izvades balss» pati pārslēdzas uz ElevenLabs.',
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': 'Pielāgo tulkotāju taviem zvaniem. Vispārīgs der visiem; IT un drošība zina šīs jomas terminus.',
+    'Generale': 'Vispārīgs',
+    'Informatica e sicurezza': 'IT un drošība',
+    'Tipo di call': 'Zvana veids',
 }

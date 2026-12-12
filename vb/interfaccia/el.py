@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': '{gpu} με {vram_gb:g} GB: Whisper small και το μοντέλο μετάφρασης 4B στην κάρτα γραφικών.',
     '{modello} riscaricato e verificato. La traduzione riparte.': 'Το {modello} κατέβηκε ξανά και επαληθεύτηκε. Η μετάφραση ξεκινά πάλι.',
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': 'Το «Η κλωνοποιημένη φωνή μου με ElevenLabs (cloud)» είναι γκρι μέχρι να τσεκάρεις το «Το δείγμα είναι η φωνή μου (ή έχω τη γραπτή συναίνεση του ατόμου)», κάτω από το «Η φωνή μου». Μετά διάλεξε τη φωνή ElevenLabs: η «Φωνή εξόδου» αλλάζει μόνη της σε ElevenLabs.',
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': 'Προσαρμόζει τον μεταφραστή στις κλήσεις σου. Το Γενικό ταιριάζει σε όλους· το Πληροφορική και ασφάλεια ξέρει τους όρους αυτής της δουλειάς.',
+    'Generale': 'Γενικό',
+    'Informatica e sicurezza': 'Πληροφορική και ασφάλεια',
+    'Tipo di call': 'Τύπος κλήσης',
 }

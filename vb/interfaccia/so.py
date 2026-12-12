@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': '{gpu} oo leh {vram_gb:g} GB: Whisper small iyo moodeelka turjumaadda 4B oo ku jira kaarka garaafigga.',
     '{modello} riscaricato e verificato. La traduzione riparte.': '{modello} dib ayaa loo soo dejiyay oo waa la hubiyay. Turjumaaddu dib ayay u bilaabanaysaa.',
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': '«Codkayga oo lagu koobiyeeyay ElevenLabs (daruur)» wuu cawlanaanayaa ilaa aad calaamadayso «Muunaddu waa codkayga (ama waxaan haystaa oggolaanshaha qoraalka ah ee qofka)», oo ku hoos jira «Codkayga». Kadib dooro codka ElevenLabs: «Codka baxa» iskiis ayuu ugu wareegayaa ElevenLabs.',
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': 'Turjubaanka waxay la jaanqaadaysaa wicitaannadaada. Guud wuu ku habboon yahay qof kasta; IT iyo amniga waxay taqaannaa ereyada shaqadaas.',
+    'Generale': 'Guud',
+    'Informatica e sicurezza': 'IT iyo amniga',
+    'Tipo di call': 'Nooca wicitaanka',
 }

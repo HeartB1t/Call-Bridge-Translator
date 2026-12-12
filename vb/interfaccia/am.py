@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': '{gpu} ከ{vram_gb:g} GB ጋር: Whisper small እና የ4B የትርጉም ሞዴል በግራፊክስ ካርዱ ላይ።',
     '{modello} riscaricato e verificato. La traduzione riparte.': '{modello} እንደገና ወርዶ ተረጋግጧል። ትርጉሙ እንደገና እየጀመረ ነው።',
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': '«በElevenLabs የተባዛ የእኔ ድምጽ (ደመና)» ከ«የእኔ ድምጽ» በታች ያለውን «ናሙናው የእኔ ድምጽ ነው (ወይም የሰውየው የጽሑፍ ስምምነት አለኝ)» እስክትመርጥ ድረስ ግራጫ ሆኖ ይቆያል። ከዚያ የElevenLabs ድምጹን ምረጥ: «የሚወጣ ድምጽ» በራሱ ወደ ElevenLabs ይቀየራል።',
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': 'ተርጓሚውን ከጥሪዎችህ ጋር ያስማማል። አጠቃላይ ለሁሉም ይሆናል፤ አይቲ እና ደህንነት የዚያን ሥራ ቃላት ያውቃል።',
+    'Generale': 'አጠቃላይ',
+    'Informatica e sicurezza': 'አይቲ እና ደህንነት',
+    'Tipo di call': 'የጥሪ አይነት',
 }

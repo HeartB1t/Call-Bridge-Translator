@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': '{gpu} mai {vram_gb:g} GB: Whisper small da model na fassara 4B a kan katin bidiyo.',
     '{modello} riscaricato e verificato. La traduzione riparte.': 'An sake sauke {modello} kuma an tabbatar da shi. Fassara tana sake farawa.',
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': '“Muryata da aka kwafa da ElevenLabs (cloud)” tana da launin toka har sai ka yi alama a “Samfurin muryata ce (ko ina da rubutacciyar yardar mutumin)”, a ƙarƙashin “Muryata”. Sannan zaɓi muryar ElevenLabs: “Muryar fitarwa” za ta koma ElevenLabs da kanta.',
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': 'Yana daidaita mai fassara da kiranka. Gaba ɗaya ya dace da kowa; IT da tsaro ya san kalmomin wannan aiki.',
+    'Generale': 'Gaba ɗaya',
+    'Informatica e sicurezza': 'IT da tsaro',
+    'Tipo di call': 'Irin kira',
 }

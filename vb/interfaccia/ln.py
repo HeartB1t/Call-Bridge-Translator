@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': '{gpu} na {vram_gb:g} GB: Whisper small mpe modèle ya libongoli 4B na carte graphique.',
     '{modello} riscaricato e verificato. La traduzione riparte.': '{modello} ekitisami lisusu mpe etalami. Libongoli ebandi lisusu.',
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': '«Mongongo na ngai oyo emekolami na ElevenLabs (cloud)» etikalaka gris tii ntango okotia elembo na «Ndakisa ezali mongongo na ngai (to nazali na bondimi ya moto yango na makomi)», na nse ya «Mongongo na ngai». Sima pona mongongo ya ElevenLabs: «Mongongo ya kobima» ekobaluka yango moko na ElevenLabs.',
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': 'Ebongisi mobongoli na mabiangi na yo. Ya bato nyonso ebongi na moto nyonso; Informatiki mpe kobatela eyebi maloba ya mosala yango.',
+    'Generale': 'Ya bato nyonso',
+    'Informatica e sicurezza': 'Informatiki mpe kobatela',
+    'Tipo di call': 'Lolenge ya libiangi',
 }

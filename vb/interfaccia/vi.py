@@ -765,4 +765,8 @@ TESTI = {
     "{modello} riscaricato e verificato. La traduzione riparte.": "Đã tải lại và xác minh {modello}. Tiếp tục dịch.",
     "Riscarico {modello}:{percento}": "Đang tải lại {modello}:{percento}",
     "Riscaricamento di {modello} non riuscito: {errore} Riprova, oppure riapri Configura Call Bridge.": "Không tải lại được {modello}: {errore} Hãy thử lại, hoặc mở lại Configura Call Bridge.",
+    "Generale": "Chung",
+    "Informatica e sicurezza": "CNTT và bảo mật",
+    "Tipo di call": "Loại cuộc gọi",
+    "Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.": "Điều chỉnh trình dịch theo cuộc gọi của bạn. Chung phù hợp với mọi người; CNTT và bảo mật biết thuật ngữ của công việc đó.",
 }

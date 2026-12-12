@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': '{gpu} met {vram_gb:g} GB: Whisper small en het 4B-vertaalmodel op de videokaart.',
     '{modello} riscaricato e verificato. La traduzione riparte.': '{modello} opnieuw gedownload en geverifieerd. De vertaling start opnieuw.',
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': '“Mijn stem gekloond met ElevenLabs (cloud)” blijft grijs tot je “Het sample is mijn stem (of ik heb schriftelijke toestemming van de persoon)” aanvinkt, onder “Mijn stem”. Kies daarna de ElevenLabs-stem: “Uitvoerstem” schakelt vanzelf over naar ElevenLabs.',
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': 'Stemt de vertaler af op je gesprekken. Algemeen is geschikt voor iedereen; IT en beveiliging kent de termen van dat vak.',
+    'Generale': 'Algemeen',
+    'Informatica e sicurezza': 'IT en beveiliging',
+    'Tipo di call': 'Soort gesprek',
 }

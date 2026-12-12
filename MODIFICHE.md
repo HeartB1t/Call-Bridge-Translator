@@ -15,6 +15,12 @@
 - Barra: se in una lingua la riga dei comandi non ci sta, la scritta della fase (e se serve il distintivo «solo
   locale») si accorcia con «…» e il testo intero va nel suggerimento.
 - Controllo del pacchetto: «Oekraïens» (ucraino in olandese) non è più scambiato per una parola vietata.
+## 1.12.9, in preparazione
+
+- Nuova impostazione «Tipo di call» (scheda Lingue): Generale oppure Informatica e sicurezza. Chi installa da zero
+  parte da Generale: istruzioni ed esempi del traduttore senza termini di un settore. Chi aggiorna resta su
+  Informatica e sicurezza, con le istruzioni di prima identiche.
+
 ## 1.12.8, 13 dicembre 2026: modelli con Ollama 0.40 e anteprima dell'aspetto
 
 - Controllo dei modelli con Ollama 0.40: i modelli stanno in «manifests-v2». La 1.12.7 leggeva la cartella vecchia,

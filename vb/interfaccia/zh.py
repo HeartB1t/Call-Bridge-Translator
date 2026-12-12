@@ -765,4 +765,8 @@ TESTI = {
     "{modello} riscaricato e verificato. La traduzione riparte.": "{modello} 已重新下载并通过验证。翻译重新开始。",
     "Riscarico {modello}:{percento}": "正在重新下载 {modello}:{percento}",
     "Riscaricamento di {modello} non riuscito: {errore} Riprova, oppure riapri Configura Call Bridge.": "重新下载 {modello} 失败：{errore} 请重试，或重新打开 Configura Call Bridge。",
+    "Generale": "通用",
+    "Informatica e sicurezza": "信息技术与安全",
+    "Tipo di call": "通话类型",
+    "Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.": "让翻译器适应你的通话。通用适合所有人；信息技术与安全熟悉该领域的术语。",
 }

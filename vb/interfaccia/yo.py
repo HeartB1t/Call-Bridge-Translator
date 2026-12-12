@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': '{gpu} pẹ̀lú {vram_gb:g} GB: Whisper small àti àwòṣe ìtúmọ̀ 4B lórí káàdì àwòrán.',
     '{modello} riscaricato e verificato. La traduzione riparte.': 'A ti tún {modello} gbà sílẹ̀, a sì ti ṣàyẹ̀wò rẹ̀. Ìtúmọ̀ ń bẹ̀rẹ̀ padà.',
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': '“Ẹ̀dà ohùn mi pẹ̀lú ElevenLabs (cloud)” máa ṣì jẹ́ eérú títí o fi máa sàmì sí “Àpẹẹrẹ náà ni ohùn mi (tàbí mo ní ìfọwọ́sí ẹni náà ní kíkọ)”, lábẹ́ “Ohùn mi”. Lẹ́yìn náà yan ohùn ElevenLabs: “Ohùn ìjáde” máa yí padà sí ElevenLabs fúnra rẹ̀.',
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': 'Ó ń mú atúmọ̀ bá àwọn ìpè rẹ mu. Gbogbogbò dára fún gbogbo ènìyàn; Ìmọ̀ kọ̀mpútà àti ààbò mọ àwọn ọ̀rọ̀ iṣẹ́ náà.',
+    'Generale': 'Gbogbogbò',
+    'Informatica e sicurezza': 'Ìmọ̀ kọ̀mpútà àti ààbò',
+    'Tipo di call': 'Irú ìpè',
 }

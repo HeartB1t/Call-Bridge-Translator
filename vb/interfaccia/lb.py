@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': '{gpu} mat {vram_gb:g} GB: Whisper small an den Iwwersetzungsmodell 4B op der Grafikkaart.',
     '{modello} riscaricato e verificato. La traduzione riparte.': "{modello} nei erofgelueden an iwwerpréift. D'Iwwersetzung fänkt nees un.",
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': "«Meng Stëmm klonéiert mat ElevenLabs (Cloud)» bleift gro, bis s de «D'Prouf ass meng Stëmm (oder ech hunn déi schrëftlech Zoustëmmung vun der Persoun)» ënner «Meng Stëmm» ukräizt. Duerno wiel d'ElevenLabs-Stëmm: «Ausgangsstëmm» wiesselt eleng op ElevenLabs.",
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': "Passt den Iwwersetzer un deng Uriff un. Allgemeng passt fir jiddereen; IT a Sécherheet kennt d'Begrëffer vun där Aarbecht.",
+    'Generale': 'Allgemeng',
+    'Informatica e sicurezza': 'IT a Sécherheet',
+    'Tipo di call': 'Typ vum Uruff',
 }

@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': '{gpu} við {vram_gb:g} GB: Whisper small og 4B-umsetingarmodellið á skíggjakortinum.',
     '{modello} riscaricato e verificato. La traduzione riparte.': '{modello} tikið niður aftur og kannað. Umsetingin byrjar aftur.',
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': '«Mín rødd klonað við ElevenLabs (ský)» er grá, til tú krossar av við «Sýnið er mín rødd (ella havi eg skrivligt samtykki frá viðkomandi)», undir «Mín rødd». Vel síðan ElevenLabs-røddina: «Útgangsrødd» skiftir sjálv til ElevenLabs.',
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': 'Lagar týðaran til tínar samtalur. Vanligt hóskar øllum; KT og trygd kennir orðini í tí arbeiðinum.',
+    'Generale': 'Vanligt',
+    'Informatica e sicurezza': 'KT og trygd',
+    'Tipo di call': 'Slag av samtalu',
 }

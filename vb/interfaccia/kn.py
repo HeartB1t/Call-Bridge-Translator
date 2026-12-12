@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': '{gpu} {vram_gb:g} GB ಜೊತೆ: Whisper small ಮತ್ತು 4B ಅನುವಾದ ಮಾಡೆಲ್ ಗ್ರಾಫಿಕ್ಸ್ ಕಾರ್ಡ್\u200cನಲ್ಲಿ.',
     '{modello} riscaricato e verificato. La traduzione riparte.': '{modello} ಮರು ಡೌನ್\u200cಲೋಡ್ ಆಗಿ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಅನುವಾದ ಮತ್ತೆ ಆರಂಭವಾಗುತ್ತಿದೆ.',
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': '«ElevenLabs ನಿಂದ ಕ್ಲೋನ್ ಮಾಡಿದ ನನ್ನ ಧ್ವನಿ (ಕ್ಲೌಡ್)» ನೀವು «ನನ್ನ ಧ್ವನಿ» ಅಡಿಯಲ್ಲಿ «ಮಾದರಿ ನನ್ನ ಧ್ವನಿ (ಅಥವಾ ಆ ವ್ಯಕ್ತಿಯ ಲಿಖಿತ ಒಪ್ಪಿಗೆ ನನ್ನ ಬಳಿ ಇದೆ)» ಅನ್ನು ಟಿಕ್ ಮಾಡುವವರೆಗೆ ಬೂದು ಬಣ್ಣದಲ್ಲಿರುತ್ತದೆ. ನಂತರ ElevenLabs ಧ್ವನಿಯನ್ನು ಆರಿಸಿ: «ಔಟ್\u200cಪುಟ್ ಧ್ವನಿ» ತಾನಾಗಿಯೇ ElevenLabs ಗೆ ಬದಲಾಗುತ್ತದೆ.',
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': 'ಅನುವಾದಕವನ್ನು ನಿಮ್ಮ ಕರೆಗಳಿಗೆ ಹೊಂದಿಸುತ್ತದೆ. ಸಾಮಾನ್ಯ ಎಲ್ಲರಿಗೂ ಸೂಕ್ತ; ಐಟಿ ಮತ್ತು ಭದ್ರತೆ ಆ ಕೆಲಸದ ಪದಗಳನ್ನು ತಿಳಿದಿದೆ.',
+    'Generale': 'ಸಾಮಾನ್ಯ',
+    'Informatica e sicurezza': 'ಐಟಿ ಮತ್ತು ಭದ್ರತೆ',
+    'Tipo di call': 'ಕರೆಯ ಪ್ರಕಾರ',
 }

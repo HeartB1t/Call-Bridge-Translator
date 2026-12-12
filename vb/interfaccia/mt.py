@@ -767,4 +767,8 @@ TESTI = {
     '{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.': "{gpu} b'{vram_gb:g} GB: Whisper small u l-mudell tat-traduzzjoni 4B fuq il-karta grafika.",
     '{modello} riscaricato e verificato. La traduzione riparte.': "{modello} tniżżel mill-ġdid u ġie vverifikat. It-traduzzjoni qed terġa' tibda.",
     '«La mia voce clonata con ElevenLabs (cloud)» è grigia finché non spunti «Il campione è la mia voce (o ho il consenso scritto della persona)», sotto «La mia voce». Poi scegli la voce ElevenLabs: «Voce in uscita» passa da sola a ElevenLabs.': "«Il-vuċi tiegħi kklonata b'ElevenLabs (cloud)» tibqa' griża sakemm timmarka «Il-kampjun huwa l-vuċi tiegħi (jew għandi l-kunsens bil-miktub tal-persuna)», taħt «Il-vuċi tiegħi». Imbagħad agħżel il-vuċi ElevenLabs: «Vuċi tal-ħruġ» taqleb waħedha għal ElevenLabs.",
+    'Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.': "Jadatta t-traduttur għas-sejħiet tiegħek. Ġenerali jaqbel għal kulħadd; IT u sigurtà jaf it-termini ta' dak ix-xogħol.",
+    'Generale': 'Ġenerali',
+    'Informatica e sicurezza': 'IT u sigurtà',
+    'Tipo di call': "Tip ta' sejħa",
 }

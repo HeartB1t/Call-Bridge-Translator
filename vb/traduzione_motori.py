@@ -18,11 +18,20 @@ _MAX_RISPOSTA_MODELLI = 4 * 1024 * 1024
 _NOMI_EN = {c: nome_inglese(c) for c in LINGUE}
 
 
-def istruzioni_interprete(da: str, a: str, termini: str = "") -> str:
+# Ambito delle call: cambia solo la riga sul tipo di call, la regola sui prestiti inglesi e una parte degli esempi.
+# «generale» per chi installa da zero (Call Bridge è per tutti); «it_sicurezza» per chi aggiorna, come prima.
+AMBITI = ("generale", "it_sicurezza")
+_TIPO_DI_CALL = {
+    "generale": "This is live speech in a work call",
+    "it_sicurezza": "This is live speech in a work call of a cybersecurity team (SOC, EDR, IT support, tickets)",
+}
+
+
+def istruzioni_interprete(da: str, a: str, termini: str = "", ambito: str = "generale") -> str:
     parti = [
         f"You are a professional simultaneous interpreter. Translate the speaker's words from "
         f"{_NOMI_EN.get(da, da)} to {_NOMI_EN.get(a, a)}.",
-        "This is live speech in a work call of a cybersecurity team (SOC, EDR, IT support, tickets): "
+        _TIPO_DI_CALL.get(ambito, _TIPO_DI_CALL["generale"]) + ": "
         "translate the meaning the way a native speaker would say it, natural and spoken, same register; "
         "never word by word.",
         "Courtesy formulas and short replies have fixed equivalents: use them (see the examples). Goodbyes are "
@@ -39,13 +48,18 @@ def istruzioni_interprete(da: str, a: str, termini: str = "") -> str:
         "Keep numbers, dates, times and amounts exactly equivalent; do not convert time formats.",
     ]
     if a == "it":
-        parti.append("In Italian, English IT nouns are invariable: host, server, endpoint, ticket, log, alert, file, "
-                     "patch, policy, tenant, agent, firewall, cluster stay the same in the plural (10 host, i log); "
-                     "never add an Italian ending. Use the correct article (il problema, lo script, l'host). "
-                     "Hash is masculine (lo stesso hash, un hash). Translate English idioms by meaning, never literally "
+        prestiti = ("In Italian, English IT nouns are invariable: host, server, endpoint, ticket, log, alert, file, "
+                    "patch, policy, tenant, agent, firewall, cluster stay the same in the plural (10 host, i log); "
+                    "never add an Italian ending. Use the correct article (il problema, lo script, l'host). "
+                    "Hash is masculine (lo stesso hash, un hash). ") if ambito == "it_sicurezza" else (
+                    "In Italian, English loanwords stay the same in the plural (i file, due computer, i report); "
+                    "never add an Italian ending. Use the correct article (il problema, lo script, l'email). ")
+        settore = ("False positive = falso positivo; the uninstall = la disinstallazione. "
+                   if ambito == "it_sicurezza" else "")
+        parti.append(prestiti + "Translate English idioms by meaning, never literally "
                      "(\"Sounds good\" = \"Va bene\" or \"Perfetto\"). Use real Italian verbs, never Italianized "
                      "English verbs: segnalare/comunicare (not reportare), controllare (not checkare), correggere "
-                     "(not fixare). False positive = falso positivo; the uninstall = la disinstallazione. "
+                     "(not fixare). " + settore +
                      "Speak to one person (tu): \"Let me know\" = \"Fammi sapere\", never \"Fatemi sapere\".")
     if termini:
         parti.append(f"Never translate these technical terms, keep them as written: {termini}.")
@@ -82,6 +96,37 @@ ESEMPI: dict[tuple[str, str], list[tuple[str, str, str]]] = {
 }
 
 
+# Gli stessi esempi per chi non lavora nell'IT: stesse lezioni (cortesia, numeri, singolare e plurale, prestiti
+# inglesi invariabili, articoli), senza termini di un settore.
+ESEMPI_GENERALI: dict[tuple[str, str], list[tuple[str, str, str]]] = {
+    ("en", "it"): [
+        ("", "Let me take a look at the document.", "Do un'occhiata al documento."),
+        ("", "Let me ask my colleague.", "Chiedo al mio collega."),
+        ("", "You're welcome, anytime.", "Prego, quando vuoi."),
+        ("How's it going?", "Good, thank you. And you?", "Bene, grazie. E tu?"),
+        ("", "We shipped 25 orders over the last month.", "Abbiamo spedito 25 ordini nell'ultimo mese."),
+        ("", "The issue is in the second file, not in the first one.", "Il problema è nel secondo file, non nel primo."),
+        ("", "Please attach the reports to the email.", "Allega i report all'email, per favore."),
+        ("Did you update the budget?", "Yes, I did it this morning.", "Sì, l'ho fatto stamattina."),
+        ("", "Great, talk to you tomorrow.", "Perfetto, ci sentiamo domani."),
+        ("Can we move the call to Friday?", "That works for me.", "Per me va bene."),
+    ],
+    ("it", "en"): [
+        ("", "Ci guardo io adesso.", "I'll look into it now."),
+        ("", "Figurati, nessun problema.", "No worries, no problem at all."),
+        ("", "Abbiamo chiuso 12 contratti la settimana scorsa.", "We closed 12 contracts last week."),
+        ("", "Allego i report alla mail.", "I'm attaching the reports to the email."),
+        ("Hai aggiornato il preventivo?", "Sì, l'ho fatto stamattina.", "Yes, I did it this morning."),
+        ("Can you hear me?", "Sì, ti sento.", "Yes, I can hear you."),
+        ("", "Grazie, a domani.", "Thanks, see you tomorrow."),
+    ],
+}
+
+
+def esempi_per(ambito: str) -> dict[tuple[str, str], list[tuple[str, str, str]]]:
+    return ESEMPI if ambito == "it_sicurezza" else ESEMPI_GENERALI
+
+
 def richiesta_utente(testo: str, contesto: list[str] | None = None) -> str:
     righe = []
     if contesto:
@@ -93,11 +138,11 @@ def richiesta_utente(testo: str, contesto: list[str] | None = None) -> str:
 
 
 def messaggi_interprete(testo: str, da: str, a: str, contesto: list[str] | None = None,
-                        esempi: bool = True) -> list[dict]:
+                        esempi: bool = True, ambito: str = "generale") -> list[dict]:
     """La conversazione da mandare al modello: esempi fissi come turni già fatti, poi la frase vera."""
     messaggi: list[dict] = []
     if esempi:
-        for ctx, originale, traduzione in ESEMPI.get((da, a), []):
+        for ctx, originale, traduzione in esempi_per(ambito).get((da, a), []):
             messaggi.append({"role": "user", "content": richiesta_utente(originale, [ctx] if ctx else None)})
             messaggi.append({"role": "assistant", "content": traduzione})
     messaggi.append({"role": "user", "content": richiesta_utente(testo, contesto)})
@@ -451,6 +496,7 @@ class TraduttoreOllama:
     # Controllo del modello prima della prima frase (vb/verifica_ollama). Spento solo nei test che simulano Ollama
     # senza /api/tags e /api/show (tests/conftest.py); l'app e il collaudo lo tengono sempre acceso.
     controlla_modello = True
+    ambito = "generale"   # la fabbrica dei motori lo prende dalle impostazioni
 
     def __init__(self, modello: str = "qwen3:8b", indirizzo: str = "http://127.0.0.1:11434", termini: str = "",
                  timeout: float = 30.0, senza_sistema: bool | None = None):
@@ -534,8 +580,8 @@ class TraduttoreOllama:
 
     def traduci_stream(self, testo: str, da: str, a: str, contesto: list[str] | None = None) -> Iterator[str]:
         self.verifica()
-        istruzioni = _senza_ragionamento(self.modello, istruzioni_interprete(da, a, self.termini))
-        messaggi = messaggi_interprete(testo, da, a, contesto, self.esempi)
+        istruzioni = _senza_ragionamento(self.modello, istruzioni_interprete(da, a, self.termini, self.ambito))
+        messaggi = messaggi_interprete(testo, da, a, contesto, self.esempi, self.ambito)
         if self.senza_sistema:
             messaggi = messaggi_senza_sistema(istruzioni, messaggi)
         else:
@@ -628,6 +674,7 @@ def prova_traduzione(indirizzo: str, modello: str, timeout: float = 120.0) -> tu
 
 class TraduttoreClaude:
     cloud = True
+    ambito = "generale"
 
     def __init__(self, chiave: str, modello: str = MODELLO_CLAUDE, termini: str = ""):
         import anthropic
@@ -641,8 +688,8 @@ class TraduttoreClaude:
         with self.client.messages.stream(
             model=self.modello,
             max_tokens=600,
-            system=istruzioni_interprete(da, a, self.termini),
-            messages=messaggi_interprete(testo, da, a, contesto, self.esempi),
+            system=istruzioni_interprete(da, a, self.termini, self.ambito),
+            messages=messaggi_interprete(testo, da, a, contesto, self.esempi, self.ambito),
         ) as stream:
             yield from stream.text_stream
 
