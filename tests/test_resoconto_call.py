@@ -182,6 +182,27 @@ class TestRiassunto(Base):
         self.assertEqual(chiamate, [1])
 
 
+class TestPausaPerLaCall(Base):
+    def test_attivita_vista_anche_da_un_altro_processo(self):
+        self.assertFalse(self.reg.in_call())
+        self.reg.segnala_attivita()          # qualcuno parla, prima ancora della prima traduzione
+        self.assertTrue(self.reg.in_call())
+        altro = rc.RegistroResoconti(self.cartella, sorveglia=False)   # come il processo dei riassunti
+        self.assertTrue(altro.in_call())
+        passato = time.time() - 120
+        os.utime(self.cartella / rc.FILE_ATTIVITA, (passato, passato))
+        self.assertFalse(altro.in_call())
+
+    def test_la_pipeline_segnala_chi_parla(self):
+        from vb.pipeline_traduzione_live import PipelineVoiceBridge
+        visto = []
+        finta = SimpleNamespace(resoconto=SimpleNamespace(segnala_attivita=lambda: visto.append(1)))
+        PipelineVoiceBridge._attivita(finta)
+        finta.resoconto = None
+        PipelineVoiceBridge._attivita(finta)
+        self.assertEqual(visto, [1])
+
+
 class TestRispostaDelModello(unittest.TestCase):
     def test_json_con_pensieri_e_testo_attorno(self):
         r = rc._da_json('<think>hmm</think>Ecco: {"title": "T", "points": "uno solo"} fine')

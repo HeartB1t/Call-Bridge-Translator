@@ -40,6 +40,10 @@ GIORNI_DI_SERIE = 30
 LIMITE_PEZZO = 6000
 # Prima di ogni richiesta al modello: se è ripartita una call (frasi negli ultimi secondi), il riassunto aspetta.
 PAUSA_SE_CALL_S = 60
+# All'avvio i riassunti rimasti da fare aspettano un po': la prima frase della call non deve fare la coda dietro di
+# loro in Ollama (che di solito risponde a una richiesta per volta, e la traduzione ha 30 s di tempo massimo).
+ATTESA_AVVIO_S = 90
+FILE_ATTIVITA = ".attivita"   # toccato quando qualcuno parla: lo vede anche il processo separato dei riassunti
 
 PREFISSO = "call_"
 _INTESTAZIONE = "<!-- callbridge-resoconto "
@@ -383,10 +387,13 @@ class RegistroResoconti:
         self._ultima = 0.0                # time.monotonic() dell'ultima frase
         self._lock = threading.RLock()
         self._sveglia = threading.Event()
+        self._sveglia_fine = threading.Event()
         self._fermo = False
         self._lavori: list[threading.Thread] = []
         self._sorveglia = sorveglia
         self._sorvegliante: threading.Thread | None = None
+        self._attivita = -1e9        # time.monotonic() dell'ultimo parlato sentito dalla catena
+        self._toccato = -1e9
 
     # ---- impostazioni ----
     def configura(self, riassuntore, giorni: int = GIORNI_DI_SERIE) -> None:
@@ -394,7 +401,7 @@ class RegistroResoconti:
         if self._sorveglia and self._sorvegliante is None:
             self._sorvegliante = threading.Thread(target=self._sorveglia_silenzio, daemon=True, name="resoconti")
             self._sorvegliante.start()
-            self._in_sottofondo(self._manutenzione, "resoconti-manutenzione")
+            self._in_sottofondo(self._manutenzione_dopo_avvio, "resoconti-manutenzione")
 
     # ---- durante la call ----
     def scrivi(self, chi: str, originale: str, traduzione: str, lingue: tuple[str, str] = ("it", "en")) -> None:
@@ -426,9 +433,31 @@ class RegistroResoconti:
             p, n = self.cartella / f"{base}_{n}.md", n + 1
         return p
 
+    def segnala_attivita(self) -> None:
+        """Dalla catena, appena qualcuno parla (prima ancora della traduzione): i riassunti si mettono in pausa.
+        Costa un'assegnazione; il file per gli altri processi si tocca al massimo ogni 5 s."""
+        adesso = time.monotonic()
+        self._attivita = adesso
+        if adesso - self._toccato >= 5:
+            self._toccato = adesso
+            try:
+                self.cartella.mkdir(parents=True, exist_ok=True)
+                (self.cartella / FILE_ATTIVITA).touch()
+            except OSError:
+                pass
+
     def in_call(self, entro_s: float = PAUSA_SE_CALL_S) -> bool:
+        """Qualcuno ha parlato negli ultimi `entro_s` secondi, in questo processo o nella barra (file di attività)."""
+        adesso = time.monotonic()
         with self._lock:
-            return self.call is not None and time.monotonic() - self._ultima < entro_s
+            if self.call is not None and adesso - self._ultima < entro_s:
+                return True
+        if adesso - self._attivita < entro_s:
+            return True
+        try:
+            return time.time() - (self.cartella / FILE_ATTIVITA).stat().st_mtime < entro_s
+        except OSError:
+            return False
 
     # ---- fine call ----
     def controlla_silenzio(self) -> Path | None:
@@ -489,6 +518,12 @@ class RegistroResoconti:
             time.sleep(5)
 
     # ---- manutenzione ----
+    def _manutenzione_dopo_avvio(self) -> None:
+        self.pulisci_vecchi()
+        if self._sveglia_fine.wait(ATTESA_AVVIO_S):
+            return
+        self.completa_in_attesa()
+
     def _manutenzione(self) -> None:
         self.pulisci_vecchi()
         self.completa_in_attesa()
@@ -573,6 +608,7 @@ class RegistroResoconti:
         percorso = self.chiudi_call(riassumi_ora=False)
         self._fermo = True
         self._sveglia.set()
+        self._sveglia_fine.set()
         return percorso
 
 
