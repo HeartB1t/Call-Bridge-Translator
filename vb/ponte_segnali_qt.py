@@ -27,6 +27,8 @@ class PonteEventi(QObject):
     segnale_avviso_importante = Signal(str)
     segnale_latenza = Signal(object)
     segnale_errore = Signal(str)
+    segnale_allarme = Signal(str)
+    segnale_blocco = Signal(str, str)
 
     conferma_frase = Signal(int, bool)
     parla = Signal(bool)
@@ -76,3 +78,13 @@ class PonteEventi(QObject):
 
     def errore(self, testo: str) -> None:
         self._emetti("segnale_errore", testo)
+
+    def allarme(self, testo: str) -> None:
+        """Avviso di sicurezza che non deve passare inosservato (per esempio un modello di traduzione cambiato):
+        una finestra che resta aperta finché l'utente non la chiude."""
+        self._emetti("segnale_allarme", testo)
+
+    def blocco(self, testo: str, tipo: str) -> None:
+        """La traduzione non può partire (tipo "manomesso" o "cloud", vedi vb/verifica_ollama): la barra lo dice in
+        rosso al posto di «Pronto» finché la catena non riparte, e apre una finestra con il rimedio."""
+        self._emetti("segnale_blocco", testo, tipo)

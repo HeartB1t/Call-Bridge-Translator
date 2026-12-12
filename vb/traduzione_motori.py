@@ -483,6 +483,8 @@ class TraduttoreOllama:
             log.info("modello %s verificato: impronta, stampo e parametri originali", modello)
         elif esito.stato == "non_verificato":
             log.warning("modello %s non verificato: non è tra quelli che Call Bridge conosce %s", modello, esito.motivo)
+        elif esito.utilizzabile:
+            log.warning("modello %s con impronta ufficiale ma non verificabile del tutto: %s", modello, esito.motivo)
         else:
             log.error("modello %s NON usato: %s", modello, esito.motivo or esito.stato)
             raise ModelloManomesso(modello, esito)

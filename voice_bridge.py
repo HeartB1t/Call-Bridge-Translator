@@ -41,6 +41,7 @@ def configura_log() -> None:
 class Controllore(QObject):
     """Accende e spegne motori, audio e tasto; li ricrea quando cambi le impostazioni."""
     pronto = Signal()
+    _riavvia = Signal(object)   # da un thread di lavoro: il riavvio della catena parte dal thread dell'interfaccia
 
     def __init__(self, ponte: PonteEventi):
         super().__init__()
@@ -56,11 +57,14 @@ class Controllore(QObject):
         self._pronta = False                # la catena in corso ha già detto «Pronto»
         self._avviso_modello = None         # esito del controllo del modello arrivato prima di «Pronto»
         self._lucchetto_avviso_modello = threading.Lock()
+        self._modelli_avvisati: set = set()
         self._da_riprendere: tuple[tuple[str, str], list] | None = None   # frasi in attesa di conferma
         # Un avvio alla volta: salvare le impostazioni mentre il primo avvio è ancora in corso ne lanciava un
         # secondo in parallelo (due Whisper sulla CPU e due aperture WASAPI insieme), e la barra restava su «Avvio…».
         self._un_avvio_alla_volta = threading.Lock()
         ponte.conferma_frase.connect(self._conferma)
+        self._riavvia.connect(self.avvia)
+        self._riscarico = threading.Lock()
         ponte.parla.connect(self._parla)
 
     def avvia(self, imp: imp_mod.Impostazioni) -> None:
@@ -83,30 +87,41 @@ class Controllore(QObject):
         threading.Thread(target=self._prepara, args=(imp, self._generazione), daemon=True).start()
 
     def _avvisa_modello(self, traduttore) -> None:
-        """Esito del controllo del modello (vb/verifica_ollama) all'avvio, ben visibile sulla barra: in rosso se il
-        modello non si usa, come avviso lungo se è un modello dell'utente che Call Bridge non sa verificare."""
-        from vb.verifica_ollama import testo_modello_bloccato, testo_non_verificato
+        """Esito del controllo del modello (vb/verifica_ollama) all'avvio, ben visibile: una finestra che resta finché
+        non la chiudi, più la riga rossa se il modello non si usa. Per un modello che si usa con un dubbio la
+        finestra compare una volta per modello, poi basta l'avviso lungo sulla barra (ogni Salva riavvia la catena)."""
+        from vb.verifica_ollama import testo_avviso
         esito, modello = getattr(traduttore, "esito", None), getattr(traduttore, "modello", "")
-        if esito is None:
+        testo = testo_avviso(modello, esito) if esito is not None else ""
+        if not testo:
             return
         if not esito.utilizzabile:
-            avviso = (self.ponte.errore, testo_modello_bloccato(modello, esito))
-        elif esito.stato == "non_verificato":
-            avviso = (self.ponte.avviso_importante, testo_non_verificato(modello, esito))
+            stato = esito.stato
+            azioni = [lambda t: self.ponte.blocco(t, stato)]
+        elif (modello, esito.stato) not in self._modelli_avvisati:
+            self._modelli_avvisati.add((modello, esito.stato))
+            azioni = [self.ponte.allarme]
         else:
-            return
+            azioni = [self.ponte.avviso_importante]
+        avviso = (azioni, testo)
         with self._lucchetto_avviso_modello:
             if not self._pronta:   # detto prima di «Pronto» sparirebbe: lo dice la catena appena è pronta
                 self._avviso_modello = avviso
                 return
-        avviso[0](avviso[1])
+        self._di(avviso)
+
+    @staticmethod
+    def _di(avviso) -> None:
+        azioni, testo = avviso
+        for azione in azioni:
+            azione(testo)
 
     def _dopo_pronto(self) -> None:
         with self._lucchetto_avviso_modello:
             self._pronta = True
             avviso, self._avviso_modello = self._avviso_modello, None
         if avviso:
-            avviso[0](avviso[1])
+            self._di(avviso)
 
     def salvate(self, imp: imp_mod.Impostazioni) -> None:
         """Salva dalle Impostazioni: la catena si riavvia solo se cambia qualcosa che la riguarda. Se cambia solo
@@ -119,6 +134,42 @@ class Controllore(QObject):
             log.info("salvate impostazioni dell'aspetto: la catena audio continua")
             return
         self.avvia(imp)
+
+    def riscarica_modello(self) -> None:
+        """Dalla finestra del modello bloccato: toglie il modello da Ollama, lo riscarica dal registro ufficiale,
+        lo ricontrolla (vb/configurazione_iniziale.scarica_modello_ollama) e riavvia la catena."""
+        traduttore = getattr(self._motori, "traduttore", None)
+        modello, indirizzo = getattr(traduttore, "modello", ""), getattr(traduttore, "indirizzo", "")
+        imp = copy.deepcopy(self._in_uso)
+        if not modello or not indirizzo or imp is None or not self._riscarico.acquire(blocking=False):
+            return
+
+        def lavoro():
+            from vb.configurazione_iniziale import scarica_modello_ollama
+            from vb.verifica_ollama import elimina
+            ultimo = [0.0]
+
+            def avanzamento(testo, frazione):
+                import time
+                if time.monotonic() - ultimo[0] > 2:
+                    ultimo[0] = time.monotonic()
+                    percento = f" {round(frazione * 100)} %" if isinstance(frazione, float) else ""
+                    self.ponte.avviso(_t("Riscarico {modello}:{percento}", modello=modello, percento=percento))
+            try:
+                log.warning("riscarico il modello %s su richiesta dell'utente", modello)
+                self.ponte.avviso_importante(_t("Riscarico {modello} dal registro ufficiale di Ollama. Può volerci qualche minuto.", modello=modello))
+                elimina(indirizzo, modello)
+                scarica_modello_ollama(indirizzo, modello, avanzamento, timeout=60)
+                log.info("modello %s riscaricato e verificato: riavvio la catena", modello)
+                self.ponte.avviso_importante(_t("{modello} riscaricato e verificato. La traduzione riparte.", modello=modello))
+                self._riavvia.emit(imp)
+            except Exception as e:  # noqa: BLE001 - il messaggio va all'utente, in parole semplici
+                from vb.certificati import spiega_errore
+                log.warning("riscaricamento di %s non riuscito", modello, exc_info=True)
+                self.ponte.allarme(_t("Riscaricamento di {modello} non riuscito: {errore} Riprova, oppure riapri Configura Call Bridge.", modello=modello, errore=spiega_errore(e)))
+            finally:
+                self._riscarico.release()
+        threading.Thread(target=lavoro, daemon=True, name="riscarica-modello").start()
 
     def _ricorda(self, **valori) -> None:
         """Un interruttore della barra applicato a caldo vale anche per il confronto del prossimo Salva."""
@@ -539,6 +590,7 @@ class AppBarra:
             segnale.connect(azione)
             segnale.connect(salva)
         barra.comandi_cambiati.connect(salva)
+        barra.riscarica_modello.connect(c.riscarica_modello)
         return barra
 
     def apri_impostazioni(self, valori=None, lingua_all_apertura=None, scheda: int = 0):

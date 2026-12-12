@@ -6,9 +6,15 @@ testo SYSTEM e usa i parametri del modello (stop, top_p...). Chi rifà un modell
 Call Bridge prima controllava solo che il nome esistesse.
 
 Ora, prima della prima traduzione con un modello:
-- per i modelli che Call Bridge installa (MODELLI_FISSATI) l'impronta del manifest deve essere quella ufficiale
-  del registro di Ollama, l'impronta dello stampo quella ufficiale, nessun SYSTEM e gli stessi parametri. Se una
-  cosa non combacia il modello non si usa e la barra dice cosa fare;
+- per i modelli che Call Bridge installa (MODELLI_FISSATI) l'impronta del manifest (/api/tags) deve essere quella
+  ufficiale del registro di Ollama. Il manifest elenca le impronte di tutti i pezzi del modello (pesi, stampo,
+  parametri, licenza), quindi se è quello ufficiale lo sono anche i pezzi che elenca. Si controlla poi che i file
+  piccoli sul disco (stampo, parametri, configurazione) corrispondano davvero alle loro impronte e che i pesi abbiano
+  la misura giusta. Solo una prova certa (impronta diversa, file cambiato, indirizzo web nello stampo) blocca il
+  modello; se qualcosa non si riesce a verificare il modello si usa con un avviso chiaro («non verificabile»).
+  Prova 1.12.6 sul portatile: con Ollama 0.40.22 /api/show per qwen3:4b-instruct restituisce lo stampo Jinja scritto
+  nei pesi (GGUF) e non quello del manifest, e il controllo sul solo testo di /api/show bloccava il modello vero.
+  Il testo di /api/show resta una conferma, non la prova;
 - un modello scelto dall'utente non ha un riferimento ufficiale: si usa, con un avviso chiaro «non verificato».
   Si blocca solo se lo stampo o il SYSTEM contengono un indirizzo web (una traduzione non ne ha bisogno);
 - i modelli «cloud» di Ollama non si usano: il testo uscirebbe dal PC passando da Ollama, fuori dalla guardia di
@@ -22,8 +28,10 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import os
 import re
 import urllib.request
+from pathlib import Path
 from typing import NamedTuple
 
 from .interfaccia import t as _t
@@ -33,8 +41,13 @@ log = logging.getLogger("voicebridge.verifica_ollama")
 
 class Riferimento(NamedTuple):
     manifest: str          # SHA-256 del manifest: il «digest» di /api/tags (le prime 12 cifre sono l'ID di ollama list)
-    stampo: str            # SHA-256 del TEMPLATE (il testo che /api/show restituisce)
+    stampo: str            # SHA-256 del TEMPLATE del manifest (il blob «template»)
     parametri: dict        # i parametri del modello, come nel blob «params» ufficiale
+    altri_stampi: tuple = ()   # altri testi ufficiali che /api/show può restituire (per esempio il Jinja del GGUF)
+
+    @property
+    def stampi(self) -> tuple:
+        return (self.stampo, *self.altri_stampi)
 
 
 _PARAMETRI_QWEN3 = {"repeat_penalty": 1, "stop": ["<|im_start|>", "<|im_end|>"], "temperature": 0.6, "top_k": 20,
@@ -53,7 +66,10 @@ MODELLI_FISSATI: dict[str, Riferimento] = {
     "qwen3:4b-instruct-2507-q4_k_m": Riferimento(
         "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
         "eade0a07cac7712787bbce23d12f9306adb4781d873d1df6e16f7840fa37afec",
-        {"repeat_penalty": 1, "stop": ["<|im_start|>", "<|im_end|>"], "temperature": 0.7, "top_k": 20, "top_p": 0.8}),
+        {"repeat_penalty": 1, "stop": ["<|im_start|>", "<|im_end|>"], "temperature": 0.7, "top_k": 20, "top_p": 0.8},
+        # Ollama 0.40.22 (banco 1.12.6): /api/show dà il chat_template Jinja scritto nei pesi ufficiali 85e4a5b7…,
+        # 4040 byte, identico byte per byte a tokenizer.chat_template del GGUF.
+        ("40c21f34cf67d8c760ef72f8ad3ae5afad514299d4b06e91dd9a8d705af7b541",)),
 }
 
 _INDIRIZZO_WEB = re.compile(r"https?://|www\.|\]\(", re.IGNORECASE)
@@ -61,12 +77,14 @@ _MAX_RISPOSTA = 4 * 1024 * 1024
 
 
 class Esito(NamedTuple):
-    stato: str        # "verificato", "non_verificato" (modello dell'utente), "manomesso", "cloud"
-    motivo: str = ""  # per «manomesso»: cosa non combacia, in parole semplici (anche nel registro)
+    # "verificato"; "non_verificato" (modello dell'utente, senza riferimento); "non_verificabile" (modello ufficiale
+    # per impronta, ma un controllo non si è potuto fare o non torna in modo certo); "manomesso"; "cloud"
+    stato: str
+    motivo: str = ""  # cosa non combacia, in parole semplici (anche nel registro)
 
     @property
     def utilizzabile(self) -> bool:
-        return self.stato in ("verificato", "non_verificato")
+        return self.stato in ("verificato", "non_verificato", "non_verificabile")
 
 
 class ModelloManomesso(RuntimeError):
@@ -148,7 +166,81 @@ def _stessi_parametri(trovati: dict, attesi: dict) -> bool:
     return True
 
 
-def controlla(indirizzo: str, modello: str, timeout: float = 5.0) -> Esito:
+_MAX_FILE_PICCOLO = 1024 * 1024
+
+
+def cartella_modelli() -> Path:
+    """Dove Ollama tiene i modelli: OLLAMA_MODELS se c'è, altrimenti .ollama/models nella cartella dell'utente."""
+    scelta = os.environ.get("OLLAMA_MODELS", "").strip()
+    return Path(scelta) if scelta else Path.home() / ".ollama" / "models"
+
+
+def _ollama_locale(indirizzo: str) -> bool:
+    from urllib.parse import urlsplit
+    host = (urlsplit(indirizzo if "//" in indirizzo else f"http://{indirizzo}").hostname or "").lower()
+    return host in ("127.0.0.1", "localhost", "::1")
+
+
+def _file_del_manifest(cartella: Path, modello: str) -> Path | None:
+    nome = modello.strip()
+    nome, _, tag = nome.rpartition(":") if ":" in nome.rsplit("/", 1)[-1] else (nome, "", "latest")
+    parti = nome.split("/")
+    if len(parti) == 1:
+        parti = ["registry.ollama.ai", "library", *parti]
+    elif len(parti) == 2:
+        parti = ["registry.ollama.ai", *parti]
+    base = cartella / "manifests"
+    for candidato in (base.joinpath(*parti, tag), base.joinpath(*parti, tag.lower())):
+        if candidato.is_file():
+            return candidato
+    cartella_tag = base.joinpath(*parti)
+    if cartella_tag.is_dir():   # Linux distingue le maiuscole: «4b-instruct-2507-q4_K_M» scritto in minuscolo
+        for f in cartella_tag.iterdir():
+            if f.name.lower() == tag.lower() and f.is_file():
+                return f
+    return None
+
+
+def _sha256_file(percorso: Path) -> str:
+    h = hashlib.sha256()
+    with open(percorso, "rb") as f:
+        for pezzo in iter(lambda: f.read(1 << 20), b""):
+            h.update(pezzo)
+    return h.hexdigest()
+
+
+def controlla_disco(modello: str, rif: Riferimento, cartella: Path | None = None) -> tuple[str, str]:
+    """I file del modello sul disco di questo PC. ("ok", ""), ("diverso", motivo) se un file non è quello ufficiale
+    (prova certa), ("ignoto", motivo) se non si riesce a controllare (cartella diversa, file mancanti). Il motivo
+    di «ignoto» va solo nel registro e resta in italiano."""
+    cartella = cartella or cartella_modelli()
+    try:
+        percorso = _file_del_manifest(cartella, modello)
+        if percorso is None:
+            return "ignoto", "file del modello non trovati sul disco"
+        grezzo = percorso.read_bytes()[:_MAX_FILE_PICCOLO + 1]
+        if hashlib.sha256(grezzo).hexdigest() != rif.manifest:
+            return "diverso", _t("l'elenco dei file del modello è cambiato sul disco")
+        manifest = json.loads(grezzo)
+        pezzi = [manifest.get("config") or {}, *(manifest.get("layers") or [])]
+        for pezzo in pezzi:
+            impronta = str(pezzo.get("digest") or "")
+            if not re.fullmatch(r"sha256:[0-9a-f]{64}", impronta):
+                return "diverso", _t("l'elenco dei file del modello è cambiato sul disco")
+            blob = cartella / "blobs" / impronta.replace(":", "-")
+            if not blob.is_file():
+                return "ignoto", "file del modello non trovati sul disco"
+            misura = pezzo.get("size")
+            if isinstance(misura, int) and blob.stat().st_size != misura:
+                return "diverso", _t("un file del modello ha una misura diversa da quella ufficiale")
+            if blob.stat().st_size <= _MAX_FILE_PICCOLO and _sha256_file(blob) != impronta[7:]:
+                return "diverso", _t("un file del modello (stampo, parametri o configurazione) è stato cambiato")
+        return "ok", ""
+    except (OSError, ValueError) as e:
+        return "ignoto", f"file del modello non leggibili ({type(e).__name__})"
+
+
+def controlla(indirizzo: str, modello: str, timeout: float = 5.0, cartella: Path | None = None) -> Esito:
     """Controlla il modello installato in Ollama. Solleva OSError se Ollama non risponde e LookupError se il
     modello non c'è: chi chiama li tratta come oggi (Ollama spento, modello da scaricare)."""
     if e_cloud(modello):
@@ -165,23 +257,44 @@ def controlla(indirizzo: str, modello: str, timeout: float = 5.0) -> Esito:
     stampo = scheda.get("template") if isinstance(scheda.get("template"), str) else ""
     sistema = scheda.get("system") if isinstance(scheda.get("system"), str) else ""
     parametri = leggi_parametri(scheda.get("parameters") if isinstance(scheda.get("parameters"), str) else "")
+    con_indirizzi = bool(_INDIRIZZO_WEB.search(stampo) or _INDIRIZZO_WEB.search(sistema))
 
     rif = riferimento(modello)
     if rif is None:
-        if _INDIRIZZO_WEB.search(stampo) or _INDIRIZZO_WEB.search(sistema):
+        if con_indirizzi:
             return Esito("manomesso", _t("lo stampo delle frasi o le istruzioni nascoste contengono un indirizzo web"))
         return Esito("non_verificato", _t("ha istruzioni nascoste (SYSTEM)") if sistema.strip() else "")
+
+    # 1. Prova certa: il manifest. È quello che Ollama usa per trovare pesi, stampo e parametri.
     digest = str(voce.get("digest") or "").lower().removeprefix("sha256:")
     if digest != rif.manifest:
         return Esito("manomesso", _t("impronta {trovata} invece di {attesa}", trovata=digest[:12] or "?",
                                          attesa=rif.manifest[:12]))
-    if hashlib.sha256(stampo.encode("utf-8")).hexdigest() != rif.stampo:
-        return Esito("manomesso", _t("lo stampo delle frasi (template) non è quello originale"))
+    # 2. Una traduzione non ha mai bisogno di indirizzi web: se ci sono, qualcuno li ha messi.
+    if con_indirizzi:
+        return Esito("manomesso", _t("lo stampo delle frasi o le istruzioni nascoste contengono un indirizzo web"))
+    # 3. I file sul disco: chi riscrive un file al posto suo lascia il manifest com'era.
+    disco, motivo_disco = ("ignoto", "Ollama non è su questo PC") if not _ollama_locale(indirizzo) \
+        else controlla_disco(modello, rif, cartella)
+    if disco == "diverso":
+        return Esito("manomesso", motivo_disco)
+    # 4. Quello che Ollama dice di usare. Il testo cambia con la versione di Ollama: è una conferma, non la prova.
+    dubbi = []
+    if hashlib.sha256(stampo.encode("utf-8")).hexdigest() not in rif.stampi:
+        dubbi.append(_t("lo stampo delle frasi (template) non è quello originale"))
     if sistema.strip():
-        return Esito("manomesso", _t("ha istruzioni nascoste (SYSTEM)"))
+        dubbi.append(_t("ha istruzioni nascoste (SYSTEM)"))
     if not _stessi_parametri(parametri, rif.parametri):
-        return Esito("manomesso", _t("i parametri non sono quelli originali"))
-    return Esito("verificato")
+        dubbi.append(_t("i parametri non sono quelli originali"))
+    if disco == "ok":
+        if dubbi:
+            log.info("modello %s: file originali sul disco; Ollama descrive il modello in modo diverso (%s)",
+                     modello, "; ".join(dubbi))
+        return Esito("verificato")
+    if not dubbi:
+        return Esito("verificato")
+    log.warning("modello %s: file sul disco non controllati (%s)", modello, motivo_disco)
+    return Esito("non_verificabile", "; ".join(dubbi))
 
 
 def elimina(indirizzo: str, modello: str, timeout: float = 30.0) -> None:
@@ -197,9 +310,24 @@ def testo_modello_bloccato(modello: str, esito: Esito) -> str:
     """Il messaggio per l'utente quando il modello non si usa: cosa succede, perché, cosa fare."""
     if esito.stato == "cloud":
         return _t("Traduzione bloccata: {modello} è un modello cloud di Ollama e il testo delle frasi uscirebbe dal PC. Scegli un modello locale in Impostazioni, Traduzione.", modello=modello)
-    return _t("Traduzione bloccata per sicurezza: il modello {modello} non è quello originale ({motivo}). Qualcuno o un programma lo ha cambiato. Riapri Configura Call Bridge e premi «Riscarica»: lo toglie e lo scarica pulito.", modello=modello, motivo=esito.motivo)
+    return _t("Traduzione bloccata per sicurezza: il modello {modello} non è quello originale. Motivo: {motivo}. Qualcuno o un programma lo ha cambiato. Va riscaricato pulito: usa il pulsante «Riscarica».", modello=modello, motivo=esito.motivo)
 
 
 def testo_non_verificato(modello: str, esito: Esito) -> str:
     testo = _t("Attenzione: il modello di traduzione {modello} non è tra quelli che Call Bridge sa verificare. Funziona, ma nessuno ha controllato che sia quello originale. Se non l'hai scelto tu, torna al modello consigliato in Impostazioni, Traduzione.", modello=modello)
     return f"{testo} ({esito.motivo})" if esito.motivo else testo
+
+
+def testo_non_verificabile(modello: str, esito: Esito) -> str:
+    return _t("Attenzione: il modello {modello} ha l'impronta ufficiale, ma un controllo non torna. Motivo: {motivo}. Call Bridge lo usa lo stesso. Se l'avviso resta, riscaricalo con il pulsante «Riscarica».", modello=modello, motivo=esito.motivo)
+
+
+def testo_avviso(modello: str, esito: Esito) -> str:
+    """Il testo per l'utente di ogni esito che non è «verificato» ("" per verificato)."""
+    if not esito.utilizzabile:
+        return testo_modello_bloccato(modello, esito)
+    if esito.stato == "non_verificato":
+        return testo_non_verificato(modello, esito)
+    if esito.stato == "non_verificabile":
+        return testo_non_verificabile(modello, esito)
+    return ""

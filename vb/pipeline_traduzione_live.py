@@ -930,7 +930,11 @@ class PipelineVoiceBridge:
             log.warning("traduzione bloccata: %s", e)
             if time.monotonic() - self._ultimo_avviso_ollama > 30:
                 self._ultimo_avviso_ollama = time.monotonic()
-                self.eventi.errore(testo_modello_bloccato(e.modello, e.esito))
+                blocco = getattr(self.eventi, "blocco", None)
+                if callable(blocco):   # stato rosso e finestra col rimedio (anche se all'avvio Ollama era spento)
+                    blocco(testo_modello_bloccato(e.modello, e.esito), e.esito.stato)
+                else:
+                    self.eventi.errore(testo_modello_bloccato(e.modello, e.esito))
             return
         if isinstance(e, RispostaDiServizio):
             # «I don't understand.», «(No translation provided…)»: frasi del modello, non della persona. Non escono.

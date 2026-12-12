@@ -849,6 +849,7 @@ class BarraSottotitoli(QWidget):
     muto_scelto = Signal(bool)
     resoconto_scelto = Signal(bool)
     comandi_cambiati = Signal()   # comandi visibili cambiati dalla barra (menu): le impostazioni vanno salvate
+    riscarica_modello = Signal()  # dalla finestra del modello bloccato: toglierlo e riscaricarlo pulito
 
     LARGHEZZA = 760
     ALTEZZA_MINIMA = 60   # sotto questa la barra non è più leggibile: mai così bassa, qualunque cosa faccia Windows
@@ -1009,6 +1010,10 @@ class BarraSottotitoli(QWidget):
         ponte.segnale_avviso_importante.connect(self.mostra_avviso_importante)
         ponte.segnale_latenza.connect(self.mostra_latenza)
         ponte.segnale_errore.connect(self.mostra_errore)
+        ponte.segnale_allarme.connect(self.mostra_allarme)
+        ponte.segnale_blocco.connect(self.mostra_blocco)
+        self._allarme = None
+        self._blocco: tuple[str, str] | None = None   # (testo, tipo) finché la traduzione non può partire
 
         self.applica(imp)
         # Finché il motore non dice altro, la barra non promette niente: parte da "spento".
@@ -1197,7 +1202,15 @@ class BarraSottotitoli(QWidget):
 
     @Slot(str)
     def imposta_fase(self, fase: str) -> None:
+        if fase == "spento":
+            self._blocco = None   # la catena riparte e rifà il controllo del modello
+        elif self._blocco and fase == "pronto":
+            # Banco 1.12.6: col modello bloccato la barra diceva «Pronto» in verde. Non è pronta: non traduce.
+            fase = "errore"
         precedente, self._fase = self._fase, fase
+        if fase == "errore" and self._blocco:
+            self._ultimo_errore = self._blocco[0]
+            self.riga_avviso.mostra(self._blocco[0], True)
         self._dipingi_fase()
         if fase == "registrazione" and precedente != "registrazione":
             # Nuovo turno: l'anteprima del turno prima resta, ma attenuata, finché non arriva la prima frase nuova.
@@ -1271,6 +1284,49 @@ class BarraSottotitoli(QWidget):
         self.riga_avviso.congeda(self.durata_avviso_importante_ms, self.durata_dissolvenza_ms)
         self._pianifica_altezza()
 
+    @Slot(str, str)
+    def mostra_blocco(self, testo: str, tipo: str) -> None:
+        """La traduzione non può partire: stato rosso al posto di «Pronto», motivo sempre in vista, e una finestra
+        con il rimedio (riscaricare il modello, o sceglierne uno locale)."""
+        if not testo.strip():
+            return
+        self._blocco = (testo, tipo)
+        self.mostra_allarme(testo, tipo)
+        self.imposta_fase("pronto" if self._fase in ("pronto", "errore") else self._fase)
+
+    @Slot(str)
+    def mostra_allarme(self, testo: str, tipo: str = "") -> None:
+        """Una finestra sopra la barra, che resta finché non la chiudi: banco 1.12.6, un avviso sul modello di
+        traduzione detto solo nella riga della barra spariva dopo pochi secondi e nessuno lo vedeva."""
+        if not testo.strip():
+            return
+        from PySide6.QtWidgets import QMessageBox
+        finestra = self._allarme
+        if finestra is not None and tipo:
+            finestra.done(0)   # una finestra di blocco ha i suoi pulsanti: si rifà da capo
+            finestra = None
+        if finestra is None:
+            finestra = QMessageBox(QMessageBox.Icon.Critical if tipo else QMessageBox.Icon.Warning, "Call Bridge",
+                                   testo, QMessageBox.StandardButton.NoButton, self)
+            if tipo == "manomesso":
+                rimedio = finestra.addButton(_t("Riscarica"), QMessageBox.ButtonRole.AcceptRole)
+                rimedio.clicked.connect(self.riscarica_modello.emit)
+            elif tipo == "cloud":
+                rimedio = finestra.addButton(_t("Apri Impostazioni"), QMessageBox.ButtonRole.AcceptRole)
+                rimedio.clicked.connect(self.apri_impostazioni.emit)
+            finestra.addButton(_t("Chiudi"), QMessageBox.ButtonRole.RejectRole)
+            finestra.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, True)
+            finestra.setModal(False)
+            finestra.setWindowModality(Qt.WindowModality.NonModal)
+            finestra.finished.connect(lambda *_, f=finestra: self._allarme is f and setattr(self, "_allarme", None))
+            self._allarme = finestra
+        elif testo not in finestra.text():
+            finestra.setText(f"{finestra.text()}\n\n{testo}")
+        finestra.show()
+        finestra.raise_()
+        if not tipo:
+            self.mostra_avviso_importante(testo)
+
     @Slot(str)
     def mostra_errore(self, testo: str) -> None:
         self._ultimo_errore = testo.strip()
@@ -1301,6 +1357,7 @@ class BarraSottotitoli(QWidget):
         """Questa barra prende il posto di `vecchia`, rifatta nella nuova lingua dell'interfaccia: stessa fase, stesse
         frasi sullo schermo, stesse frasi in attesa di Invia/Scarta, stessi tempi, stesso posto."""
         self._ultimo_errore = vecchia._ultimo_errore
+        self._blocco = vecchia._blocco
         self.imposta_fase(vecchia._fase)
         self._sottotitolo = vecchia._sottotitolo
         self._frasi_mie = list(vecchia._frasi_mie)
