@@ -41,8 +41,26 @@ def _cavo(nome: str) -> bool:
     return bool(cavo_virtuale(nome))
 
 
+def _com_nel_thread() -> None:
+    """soundcard inizializza COM solo nel thread che lo importa. Prova sul portatile della 1.12.0: la fotografia
+    si faceva nel thread dell'installazione dei driver, dove COM non c'era, quindi leggi() dava sempre «non so» e
+    il ripristino non scattava mai (nessuna riga nel registro). CoInitializeEx su un thread già pronto non fa nulla."""
+    if sys.platform == "win32":
+        try:
+            import ctypes
+            ctypes.windll.ole32.CoInitializeEx(None, 0)   # COINIT_MULTITHREADED, come soundcard
+        except Exception:  # noqa: BLE001
+            pass
+
+
+def descrivi(f: Fotografia) -> str:
+    """Per il registro: «uscita X, ingresso Y»."""
+    return (f"uscita {f.uscita.nome if f.uscita else '?'}, ingresso {f.ingresso.nome if f.ingresso else '?'}")
+
+
 def leggi(sc=None) -> Fotografia:
     """Uscita e ingresso predefiniti adesso (None se non si sa)."""
+    _com_nel_thread()
     def uno(funzione):
         try:
             d = funzione()
@@ -130,4 +148,10 @@ def avviso_cavo_predefinito(microfono_virtuale: str, sc=None) -> str:
     uscita = leggi(sc).uscita
     if uscita and microfono_virtuale and (uscita.nome == microfono_virtuale or stesso_cavo(uscita.nome, microfono_virtuale)):
         return (_t("L'uscita audio predefinita di Windows è «{nome}»: i suoni del PC (notifiche, altri programmi) finiscono nella call, anche col Muto. Scegli le cuffie come uscita predefinita nelle impostazioni audio di Windows.", nome=uscita.nome))
+    if uscita and _cavo(uscita.nome):
+        # Anche l'altro cavo (Hi-Fi Cable): i suoni del PC non arrivano più alle casse né alle cuffie. Prova sul
+        # portatile della 1.12.0: dopo i cavi «si sentiva bassissimo» finché non si sono rimesse le casse a mano.
+        return _t("L'uscita audio predefinita di Windows è «{nome}», un cavo virtuale: i suoni del PC non arrivano "
+                  "alle casse né alle cuffie. Scegli casse o cuffie come uscita predefinita nelle impostazioni audio "
+                  "di Windows.", nome=uscita.nome)
     return ""

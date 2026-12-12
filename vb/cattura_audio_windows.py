@@ -137,6 +137,15 @@ def _trova(elenco, nome: str):
     for d in elenco:
         if nome in d.name.lower() or d.name.lower() in nome:
             return d
+    # Cavo VB-Audio salvato con un altro nome dello stesso capo: «CABLE Input (VB-Audio Virtual Cable)» (predefinito)
+    # su un Windows che lo chiama «Altoparlanti (VB-Audio Virtual Cable)» (portatile, 12 dicembre). L'elenco è già
+    # di una sola direzione (uscite o ingressi), quindi il driver tra parentesi basta.
+    from .interprete_cuffie import cavo_virtuale
+    cavo = cavo_virtuale(nome)
+    if cavo:
+        for d in elenco:
+            if cavo_virtuale(d.name) == cavo:
+                return d
     return None
 
 

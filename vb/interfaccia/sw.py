@@ -20,7 +20,6 @@ TESTI = {
     "Riavvia il PC": "Washa upya kompyuta",
     "Riavvio il PC tra 10 secondi? Salva prima il lavoro aperto. Dopo il riavvio la configurazione riparte da sola.": "Niwashe upya kompyuta baada ya sekunde 10? Hifadhi kwanza kazi zilizo wazi. Baada ya kuwasha upya, usanidi utaendelea wenyewe.",
     "Windows chiede il permesso di amministratore, poi scarico VB-Cable, verifico la firma e lo installo (se Windows chiede di installare il driver, rispondi Installa)…": "Windows itaomba ruhusa ya msimamizi, kisha nitapakua VB-Cable, nitathibitisha sahihi na kuisakinisha (Windows ikiuliza kama isakinishe kiendeshi, jibu Sakinisha)…",
-    "{nome}: installatore finito. Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {join}.": "{nome}: kisakinishi kimemaliza. Windows ilikuwa imeweka kebo kama kifaa chaguomsingi: nimerudisha {join}.",
     "Permesso di amministratore non concesso: senza, il driver non si può installare.": "Ruhusa ya msimamizi haikutolewa: bila ruhusa hiyo, kiendeshi hakiwezi kusakinishwa.",
     "L'installazione di {nome} non è finita in 15 minuti.": "Usakinishaji wa {nome} haukukamilika ndani ya dakika 15.",
     "{nome} non installato": "{nome} haijasakinishwa",
@@ -714,4 +713,6 @@ TESTI = {
     "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma. Si apre una finestra di VB-Audio intitolata «ASIO Bridge Installation»: è l'installatore di {nome}. Premi «Install Driver» e, quando ha finito, chiudi la finestra.": "Windows itaomba ruhusa ya msimamizi, kisha nitapakua {nome} na kukagua sahihi yake. Dirisha la VB-Audio liitwalo «ASIO Bridge Installation» litafunguka: hicho ndicho kisakinishi cha {nome}. Bonyeza «Install Driver» na likimaliza, funga dirisha.",
     "✓ Ollama è acceso e ha {modello}.": "✓ Ollama imewashwa na ina {modello}.",
     "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} imesakinishwa. Ikiwa dirisha la VB-Audio bado liko wazi, lifunge.",
+    "Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {nomi}.": "Windows ilikuwa imeweka kebo kuwa kifaa chaguomsingi: nimerudisha {nomi}.",
+    "L'uscita audio predefinita di Windows è «{nome}», un cavo virtuale: i suoni del PC non arrivano alle casse né alle cuffie. Scegli casse o cuffie come uscita predefinita nelle impostazioni audio di Windows.": "Sauti ya chaguomsingi ya Windows inatoka kwenye «{nome}», kebo pepe: sauti za kompyuta hazifiki kwenye spika wala vipokea sauti. Chagua spika au vipokea sauti kuwa chaguomsingi kwenye mipangilio ya sauti ya Windows.",
 }

@@ -7,6 +7,9 @@
   da altri viene cancellato e non parte.
 #>
 $ErrorActionPreference = "Stop"
+# I messaggi d'errore di Windows (in italiano: «può», «è») arrivano al riquadro del setup nella codifica della
+# console (OEM, 850) ma il setup li legge in quella di Windows (1252): «pu•», «Š» nella prova sul portatile.
+try { [Console]::OutputEncoding = [Text.Encoding]::GetEncoding([Globalization.CultureInfo]::CurrentCulture.TextInfo.ANSICodePage) } catch { }
 $ProgressPreference = "SilentlyContinue"   # la barra di Invoke-WebRequest rallenta lo scaricamento di 10 volte
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 -bor [Net.SecurityProtocolType]::Tls13
 
@@ -38,7 +41,15 @@ function Senza-Accenti([string]$Testo) {
 
 function Scrivi([string]$Testo, [string]$Colore = "Gray") {
     Write-Host (Senza-Accenti $Testo) -ForegroundColor $Colore
-    Add-Content -Path $Registro -Value ("{0:yyyy-MM-dd HH:mm:ss}  {1}" -f (Get-Date), $Testo) -Encoding UTF8
+    # Il registro è un aiuto, mai un motivo per fermare l'installazione: sul portatile era aperto da un altro
+    # processo e Add-Content, con ErrorActionPreference = Stop, interrompeva tutto. Tre tentativi, poi si lascia.
+    Nel-Registro ("{0:yyyy-MM-dd HH:mm:ss}  {1}" -f (Get-Date), $Testo)
+}
+
+function Nel-Registro([string]$Riga) {
+    for ($Tentativo = 0; $Tentativo -lt 3; $Tentativo++) {
+        try { Add-Content -Path $Registro -Value $Riga -Encoding UTF8 -ErrorAction Stop; return } catch { Start-Sleep -Milliseconds 200 }
+    }
 }
 
 function Scarica([string[]]$Indirizzi, [string]$Destinazione) {

@@ -20,7 +20,6 @@ TESTI = {
     "Riavvia il PC": "重启电脑",
     "Riavvio il PC tra 10 secondi? Salva prima il lavoro aperto. Dopo il riavvio la configurazione riparte da sola.": "10 秒后重启电脑？请先保存正在进行的工作。重启后配置会自动继续。",
     "Windows chiede il permesso di amministratore, poi scarico VB-Cable, verifico la firma e lo installo (se Windows chiede di installare il driver, rispondi Installa)…": "Windows 会请求管理员权限，然后下载 VB-Cable、验证签名并安装（如果 Windows 询问是否安装驱动，请选择“安装”）…",
-    "{nome}: installatore finito. Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {join}.": "{nome}：安装程序已完成。Windows 曾把音频线设为默认设备：已恢复为 {join}。",
     "Permesso di amministratore non concesso: senza, il driver non si può installare.": "未获得管理员权限：没有它就无法安装驱动。",
     "L'installazione di {nome} non è finita in 15 minuti.": "{nome} 的安装未在 15 分钟内完成。",
     "{nome} non installato": "{nome} 未安装",
@@ -714,4 +713,6 @@ TESTI = {
     "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma. Si apre una finestra di VB-Audio intitolata «ASIO Bridge Installation»: è l'installatore di {nome}. Premi «Install Driver» e, quando ha finito, chiudi la finestra.": "Windows 会请求管理员权限，然后我下载 {nome} 并验证签名。会打开一个名为“ASIO Bridge Installation”的 VB-Audio 窗口：这就是 {nome} 的安装程序。点击“Install Driver”，完成后关闭该窗口。",
     "✓ Ollama è acceso e ha {modello}.": "✓ Ollama 已运行，且有 {modello}。",
     "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} 已安装。如果 VB-Audio 窗口仍然打开，请关闭它。",
+    "Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {nomi}.": "Windows 曾把虚拟线设为默认设备：我已改回 {nomi}。",
+    "L'uscita audio predefinita di Windows è «{nome}», un cavo virtuale: i suoni del PC non arrivano alle casse né alle cuffie. Scegli casse o cuffie come uscita predefinita nelle impostazioni audio di Windows.": "Windows 的默认音频输出是“{nome}”，这是一条虚拟线：电脑的声音不会到达扬声器或耳机。请在 Windows 声音设置中把扬声器或耳机设为默认输出。",
 }

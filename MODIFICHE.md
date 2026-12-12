@@ -27,7 +27,23 @@
 - Ollama installato ma spento: la configurazione lo accende da sola.
 - Il pulsante per scaricare il modello dice quanto pesa (qwen3:4b circa 2,5 GB).
 
+### Dispositivi audio predefiniti (dalla prova sul portatile)
+- Dopo i cavi l'uscita di Windows restava sul cavo e si sentiva bassissimo. Causa: la fotografia dei predefiniti si
+  faceva nel thread dell'installazione, dove COM non era pronto, quindi «non so» e nessun ripristino (e nessuna riga
+  nel registro). Ora si fa nella finestra, il registro scrive i predefiniti prima e dopo ogni cavo, e per 5 minuti
+  dopo ogni driver si ricontrolla a ogni cambio di dispositivi.
+- La barra avvisa anche se l'uscita predefinita è l'altro cavo (Hi-Fi Cable), non solo il microfono virtuale.
+- Un cavo salvato col nome «CABLE Input (VB-Audio Virtual Cable)» si trova anche su un Windows che lo chiama
+  «Altoparlanti (VB-Audio Virtual Cable)».
+
+### Collaudo
+- «misura --profilo standard» usa i modelli che la configurazione sceglie per la scheda video di quel PC e le voci
+  Piper installate, e dice all'inizio quali modelli usa. `sviluppo/prova_memoria.py` è nel pacchetto.
+
 ### Setup
+- Lanciato da PowerShell 7 non rompe più la verifica delle firme (PSModulePath tolto). Il registro di installazione
+  non ferma mai l'installazione se è occupato, e i messaggi di Windows non hanno più lettere storpiate. La casella
+  «Icona sul desktop» si ricorda se l'installazione riprende.
 - Stima dello spazio corretta con la misura sul portatile (8,6 GB con una scheda da 4 GB).
 - Nomi dei componenti corti: non sono più tagliati. Le spiegazioni restano nella descrizione accanto.
 - Prima di installare il setup dice quanto scarica, quanto spazio serve e quanto ci vuole, secondo la scheda video

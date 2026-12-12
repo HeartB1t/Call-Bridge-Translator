@@ -20,7 +20,6 @@ TESTI = {
     "Riavvia il PC": "Bilgisayarı yeniden başlat",
     "Riavvio il PC tra 10 secondi? Salva prima il lavoro aperto. Dopo il riavvio la configurazione riparte da sola.": "Bilgisayar 10 saniye içinde yeniden başlatılsın mı? Önce açık çalışmalarınızı kaydedin. Yeniden başlatmadan sonra yapılandırma kendiliğinden devam eder.",
     "Windows chiede il permesso di amministratore, poi scarico VB-Cable, verifico la firma e lo installo (se Windows chiede di installare il driver, rispondi Installa)…": "Windows yönetici izni isteyecek, ardından VB-Cable indirilip imzası doğrulanacak ve yüklenecek (Windows sürücüyü yüklemek isterse Yükle deyin)…",
-    "{nome}: installatore finito. Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {join}.": "{nome}: yükleyici tamamlandı. Windows kabloyu varsayılan cihaz yapmıştı: {join} geri ayarlandı.",
     "Permesso di amministratore non concesso: senza, il driver non si può installare.": "Yönetici izni verilmedi: izin olmadan sürücü yüklenemez.",
     "L'installazione di {nome} non è finita in 15 minuti.": "{nome} yüklemesi 15 dakikada bitmedi.",
     "{nome} non installato": "{nome} yüklenmedi",
@@ -714,4 +713,6 @@ TESTI = {
     "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma. Si apre una finestra di VB-Audio intitolata «ASIO Bridge Installation»: è l'installatore di {nome}. Premi «Install Driver» e, quando ha finito, chiudi la finestra.": "Windows yönetici izni ister, ardından {nome} indirip imzasını denetlerim. VB-Audio'nun «ASIO Bridge Installation» adlı bir penceresi açılır: bu, {nome} yükleyicisidir. «Install Driver» düğmesine basın ve bitince pencereyi kapatın.",
     "✓ Ollama è acceso e ha {modello}.": "✓ Ollama açık ve {modello} yüklü.",
     "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} yüklendi. VB-Audio penceresi hâlâ açıksa kapatın.",
+    "Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {nomi}.": "Windows kabloyu varsayılan aygıt yapmıştı: {nomi} geri ayarlandı.",
+    "L'uscita audio predefinita di Windows è «{nome}», un cavo virtuale: i suoni del PC non arrivano alle casse né alle cuffie. Scegli casse o cuffie come uscita predefinita nelle impostazioni audio di Windows.": "Windows'un varsayılan ses çıkışı «{nome}», yani sanal bir kablo: bilgisayarın sesleri hoparlöre ya da kulaklığa ulaşmıyor. Windows ses ayarlarında hoparlörü ya da kulaklığı varsayılan çıkış yapın.",
 }

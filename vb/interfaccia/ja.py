@@ -20,7 +20,6 @@ TESTI = {
     "Riavvia il PC": "PC を再起動",
     "Riavvio il PC tra 10 secondi? Salva prima il lavoro aperto. Dopo il riavvio la configurazione riparte da sola.": "10 秒後に PC を再起動しますか？開いている作業を先に保存してください。再起動後、設定は自動的に再開されます。",
     "Windows chiede il permesso di amministratore, poi scarico VB-Cable, verifico la firma e lo installo (se Windows chiede di installare il driver, rispondi Installa)…": "Windows が管理者の許可を求めます。その後 VB-Cable をダウンロードし、署名を確認してインストールします（ドライバーのインストールを確認されたら「インストール」を選んでください）…",
-    "{nome}: installatore finito. Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {join}.": "{nome}：インストーラーが終了しました。Windows がケーブルを既定のデバイスにしていたため、{join} に戻しました。",
     "Permesso di amministratore non concesso: senza, il driver non si può installare.": "管理者の許可が得られませんでした。許可がないとドライバーをインストールできません。",
     "L'installazione di {nome} non è finita in 15 minuti.": "{nome} のインストールが 15 分以内に終わりませんでした。",
     "{nome} non installato": "{nome} はインストールされていません",
@@ -714,4 +713,6 @@ TESTI = {
     "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma. Si apre una finestra di VB-Audio intitolata «ASIO Bridge Installation»: è l'installatore di {nome}. Premi «Install Driver» e, quando ha finito, chiudi la finestra.": "Windows が管理者の許可を求めます。そのあと {nome} をダウンロードして署名を確認します。「ASIO Bridge Installation」という VB-Audio のウィンドウが開きます。これが {nome} のインストーラーです。「Install Driver」を押し、終わったらウィンドウを閉じてください。",
     "✓ Ollama è acceso e ha {modello}.": "✓ Ollama は起動していて、{modello} があります。",
     "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} をインストールしました。VB-Audio のウィンドウがまだ開いていたら閉じてください。",
+    "Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {nomi}.": "Windows がケーブルを既定のデバイスにしていたので、{nomi} に戻しました。",
+    "L'uscita audio predefinita di Windows è «{nome}», un cavo virtuale: i suoni del PC non arrivano alle casse né alle cuffie. Scegli casse o cuffie come uscita predefinita nelle impostazioni audio di Windows.": "Windows の既定のオーディオ出力が「{nome}」（仮想ケーブル）になっています。PC の音がスピーカーにもヘッドホンにも届きません。Windows のサウンド設定でスピーカーかヘッドホンを既定の出力にしてください。",
 }

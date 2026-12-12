@@ -20,7 +20,6 @@ TESTI = {
     "Riavvia il PC": "Restart PC",
     "Riavvio il PC tra 10 secondi? Salva prima il lavoro aperto. Dopo il riavvio la configurazione riparte da sola.": "Restart your PC in 10 seconds? Save any open work first. After the restart, setup continues on its own.",
     "Windows chiede il permesso di amministratore, poi scarico VB-Cable, verifico la firma e lo installo (se Windows chiede di installare il driver, rispondi Installa)…": "Windows will ask for administrator permission, then I'll download VB-Cable, check its signature and install it (if Windows asks to install the driver, answer Install)…",
-    "{nome}: installatore finito. Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {join}.": "{nome}: installer finished. Windows had made the cable the default device: I've set {join} back.",
     "Permesso di amministratore non concesso: senza, il driver non si può installare.": "Administrator permission not granted: the driver can't be installed without it.",
     "L'installazione di {nome} non è finita in 15 minuti.": "{nome} didn't finish installing within 15 minutes.",
     "{nome} non installato": "{nome} not installed",
@@ -714,4 +713,6 @@ TESTI = {
     "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma. Si apre una finestra di VB-Audio intitolata «ASIO Bridge Installation»: è l'installatore di {nome}. Premi «Install Driver» e, quando ha finito, chiudi la finestra.": "Windows asks for administrator permission, then I download {nome} and check its signature. A VB-Audio window called “ASIO Bridge Installation” opens: it is the {nome} installer. Click “Install Driver” and, when it has finished, close the window.",
     "✓ Ollama è acceso e ha {modello}.": "✓ Ollama is running and has {modello}.",
     "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} installed. If the VB-Audio window is still open, close it.",
+    "Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {nomi}.": "Windows had made the cable the default device: I put back {nomi}.",
+    "L'uscita audio predefinita di Windows è «{nome}», un cavo virtuale: i suoni del PC non arrivano alle casse né alle cuffie. Scegli casse o cuffie come uscita predefinita nelle impostazioni audio di Windows.": "The Windows default audio output is “{nome}”, a virtual cable: PC sounds don't reach your speakers or headphones. Choose speakers or headphones as the default output in the Windows sound settings.",
 }

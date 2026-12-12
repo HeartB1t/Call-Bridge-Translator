@@ -157,9 +157,20 @@ Function .onInit
       ${EndIf}
     ${EndIf}
   ${EndIf}
+  ; Lanciato da PowerShell 7, il setup passa a powershell.exe 5.1 il PSModulePath di pwsh 7: i moduli sbagliati
+  ; rompono la verifica delle firme digitali («Windows non riesce a verificare le firme», prova sul portatile).
+  ; Senza la variabile, PowerShell 5.1 usa i suoi percorsi. Vale per questo processo e per quelli che lancia.
+  System::Call 'Kernel32::SetEnvironmentVariable(t "PSModulePath", p 0)'
   ${If} ${FileExists} "$DESKTOP\Voice Bridge.lnk"
   ${OrIf} ${FileExists} "$DESKTOP\${NOME}.lnk"
     !insertmacro SelectSection ${SecDesktop}
+  ${EndIf}
+  ; Scelta fatta in un'installazione interrotta prima dei collegamenti (il setup «riprende da dove si è fermato»).
+  ReadRegStr $0 HKCU "Software\CallBridge" "IconaDesktop"
+  ${If} $0 == "1"
+    !insertmacro SelectSection ${SecDesktop}
+  ${ElseIf} $0 == "0"
+    !insertmacro UnselectSection ${SecDesktop}
   ${EndIf}
   StrCpy $Aggiornamento "0"
   ${If} ${FileExists} "$APPDATA\CallBridge\impostazioni.json"
@@ -254,6 +265,11 @@ FunctionEnd
 
 Section "-Componenti e configurazione"
   Call TrovaPowerShell
+  ${If} ${SectionIsSelected} ${SecDesktop}
+    WriteRegStr HKCU "Software\CallBridge" "IconaDesktop" "1"
+  ${Else}
+    WriteRegStr HKCU "Software\CallBridge" "IconaDesktop" "0"
+  ${EndIf}
   ; 0. La regola del firewall di un'installazione precedente la toglie installa_dipendenze.ps1 come primo passo
   ;    (Togli-Regola-Firewall in comune.ps1, con una riga nel registro): il controllo che stava qui nella 1.7.10
   ;    non partiva.

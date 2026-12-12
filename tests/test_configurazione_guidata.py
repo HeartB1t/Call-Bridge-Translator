@@ -66,16 +66,20 @@ class TestProfiloPC(unittest.TestCase):
 class TestDispositivi(unittest.TestCase):
     def test_hi_fi_cable_coi_nomi_di_windows_in_italiano(self):
         # Prova sul portatile della 1.12.0: il driver Hi-Fi Cable nuovo si chiama come Windows nella sua lingua.
-        ingressi = ["Microfono (Realtek(R) Audio)", "CABLE Output (VB-Audio Virtual Cable)",
-                    "Microfono (VB-Audio Hi-Fi Cable)"]
-        uscite = ["Altoparlanti (Realtek(R) Audio)", "CABLE Input (VB-Audio Virtual Cable)",
+        # Nomi letti sul portatile (Windows 11 in italiano, driver VB-Audio scaricati il 12 dicembre).
+        ingressi = ["Microphone Array (Realtek(R) Audio)", "CABLE Output (VB-Audio Virtual Cable)",
+                    "Hi-Fi Cable Output (VB-Audio Hi-Fi Cable)"]
+        uscite = ["Altoparlanti (Realtek(R) Audio)", "Altoparlanti (VB-Audio Virtual Cable)",
                   "Altoparlanti (VB-Audio Hi-Fi Cable)"]
         p = proponi_dispositivi(ingressi, uscite)
         self.assertFalse(p.manca_primo_cavo)
         self.assertFalse(p.manca_secondo_cavo)
         self.assertEqual(p.altoparlante_call, "Altoparlanti (VB-Audio Hi-Fi Cable)")
-        self.assertEqual(p.cattura_loro, "Microfono (VB-Audio Hi-Fi Cable)")
-        self.assertEqual(p.microfono, "Microfono (Realtek(R) Audio)")
+        self.assertEqual(p.cattura_loro, "Hi-Fi Cable Output (VB-Audio Hi-Fi Cable)")
+        self.assertEqual(p.microfono_virtuale, "Altoparlanti (VB-Audio Virtual Cable)")
+        self.assertEqual(p.microfono_call, "CABLE Output (VB-Audio Virtual Cable)")
+        self.assertEqual(p.microfono, "Microphone Array (Realtek(R) Audio)")
+        self.assertEqual(p.cuffie, "Altoparlanti (Realtek(R) Audio)")
         istruzioni = " ".join(istruzioni_videochiamata(p, interprete=True)["Zoom"])
         self.assertIn("«Altoparlanti (VB-Audio Hi-Fi Cable)»", istruzioni)
         self.assertNotIn("Hi-Fi Cable Input", istruzioni)

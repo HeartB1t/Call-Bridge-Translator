@@ -20,7 +20,6 @@ TESTI = {
     "Riavvia il PC": "Khởi động lại máy",
     "Riavvio il PC tra 10 secondi? Salva prima il lavoro aperto. Dopo il riavvio la configurazione riparte da sola.": "Khởi động lại máy sau 10 giây? Hãy lưu công việc đang mở trước. Sau khi khởi động lại, phần thiết lập sẽ tự chạy tiếp.",
     "Windows chiede il permesso di amministratore, poi scarico VB-Cable, verifico la firma e lo installo (se Windows chiede di installare il driver, rispondi Installa)…": "Windows sẽ hỏi quyền quản trị, sau đó VB-Cable được tải xuống, kiểm tra chữ ký và cài đặt (nếu Windows hỏi có cài driver không, hãy chọn Cài đặt)…",
-    "{nome}: installatore finito. Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {join}.": "{nome}: trình cài đặt đã xong. Windows đã đặt cáp làm thiết bị mặc định: đã đặt lại {join}.",
     "Permesso di amministratore non concesso: senza, il driver non si può installare.": "Không được cấp quyền quản trị: thiếu quyền này thì không cài được driver.",
     "L'installazione di {nome} non è finita in 15 minuti.": "Cài đặt {nome} chưa xong sau 15 phút.",
     "{nome} non installato": "Chưa cài {nome}",
@@ -714,4 +713,6 @@ TESTI = {
     "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma. Si apre una finestra di VB-Audio intitolata «ASIO Bridge Installation»: è l'installatore di {nome}. Premi «Install Driver» e, quando ha finito, chiudi la finestra.": "Windows sẽ hỏi quyền quản trị, sau đó tôi tải {nome} và kiểm tra chữ ký. Một cửa sổ VB-Audio tên «ASIO Bridge Installation» sẽ mở ra: đó là trình cài đặt của {nome}. Bấm «Install Driver» và khi xong thì đóng cửa sổ.",
     "✓ Ollama è acceso e ha {modello}.": "✓ Ollama đang chạy và đã có {modello}.",
     "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ Đã cài {nome}. Nếu cửa sổ VB-Audio vẫn mở, hãy đóng nó.",
+    "Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {nomi}.": "Windows đã đặt dây cáp làm thiết bị mặc định: tôi đã đặt lại {nomi}.",
+    "L'uscita audio predefinita di Windows è «{nome}», un cavo virtuale: i suoni del PC non arrivano alle casse né alle cuffie. Scegli casse o cuffie come uscita predefinita nelle impostazioni audio di Windows.": "Đầu ra âm thanh mặc định của Windows là «{nome}», một dây cáp ảo: âm thanh của máy không đến loa hay tai nghe. Hãy chọn loa hoặc tai nghe làm đầu ra mặc định trong cài đặt âm thanh của Windows.",
 }

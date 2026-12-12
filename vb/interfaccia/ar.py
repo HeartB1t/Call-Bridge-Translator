@@ -20,7 +20,6 @@ TESTI = {
     "Riavvia il PC": "إعادة تشغيل الجهاز",
     "Riavvio il PC tra 10 secondi? Salva prima il lavoro aperto. Dopo il riavvio la configurazione riparte da sola.": "إعادة تشغيل الجهاز خلال 10 ثوانٍ؟ احفظ عملك المفتوح أولاً. بعد إعادة التشغيل يُستأنف الإعداد تلقائياً.",
     "Windows chiede il permesso di amministratore, poi scarico VB-Cable, verifico la firma e lo installo (se Windows chiede di installare il driver, rispondi Installa)…": "سيطلب Windows إذن المسؤول، ثم سأنزّل VB-Cable وأتحقق من التوقيع وأثبّته (إذا سألك Windows عن تثبيت برنامج التشغيل، اختر «تثبيت»)…",
-    "{nome}: installatore finito. Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {join}.": "{nome}: انتهى المثبّت. جعل Windows الكابل جهازاً افتراضياً: أعدتُ {join}.",
     "Permesso di amministratore non concesso: senza, il driver non si può installare.": "لم يُمنح إذن المسؤول: لا يمكن تثبيت برنامج التشغيل بدونه.",
     "L'installazione di {nome} non è finita in 15 minuti.": "لم ينتهِ تثبيت {nome} خلال 15 دقيقة.",
     "{nome} non installato": "لم يُثبَّت {nome}",
@@ -714,4 +713,6 @@ TESTI = {
     "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma. Si apre una finestra di VB-Audio intitolata «ASIO Bridge Installation»: è l'installatore di {nome}. Premi «Install Driver» e, quando ha finito, chiudi la finestra.": "يطلب Windows صلاحيات المسؤول، ثم أنزّل {nome} وأتحقق من توقيعه. ستفتح نافذة من VB-Audio بعنوان «ASIO Bridge Installation»: إنها برنامج تثبيت {nome}. اضغط «Install Driver» وأغلق النافذة عند الانتهاء.",
     "✓ Ollama è acceso e ha {modello}.": "✓ Ollama يعمل ولديه {modello}.",
     "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ تم تثبيت {nome}. إذا كانت نافذة VB-Audio لا تزال مفتوحة، فأغلقها.",
+    "Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {nomi}.": "كان Windows قد جعل الكابل الجهاز الافتراضي: أعدت {nomi}.",
+    "L'uscita audio predefinita di Windows è «{nome}», un cavo virtuale: i suoni del PC non arrivano alle casse né alle cuffie. Scegli casse o cuffie come uscita predefinita nelle impostazioni audio di Windows.": "مخرج الصوت الافتراضي في Windows هو «{nome}»، وهو كابل افتراضي: أصوات الجهاز لا تصل إلى السماعات ولا إلى سماعات الرأس. اختر السماعات أو سماعات الرأس كمخرج افتراضي في إعدادات الصوت في Windows.",
 }

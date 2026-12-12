@@ -20,7 +20,6 @@ TESTI = {
     "Riavvia il PC": "PC रीस्टार्ट करें",
     "Riavvio il PC tra 10 secondi? Salva prima il lavoro aperto. Dopo il riavvio la configurazione riparte da sola.": "10 सेकंड में PC रीस्टार्ट करें? पहले अपना खुला काम सेव कर लें। रीस्टार्ट के बाद सेटअप अपने-आप फिर शुरू होगा।",
     "Windows chiede il permesso di amministratore, poi scarico VB-Cable, verifico la firma e lo installo (se Windows chiede di installare il driver, rispondi Installa)…": "Windows एडमिनिस्ट्रेटर की अनुमति मांगेगा, फिर VB-Cable डाउनलोड होगा, हस्ताक्षर जाँचा जाएगा और इंस्टॉल होगा (अगर Windows ड्राइवर इंस्टॉल करने के लिए पूछे, तो इंस्टॉल करें चुनें)…",
-    "{nome}: installatore finito. Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {join}.": "{nome}: इंस्टॉलर पूरा हुआ। Windows ने केबल को डिफ़ॉल्ट डिवाइस बना दिया था: {join} को वापस सेट कर दिया गया है।",
     "Permesso di amministratore non concesso: senza, il driver non si può installare.": "एडमिनिस्ट्रेटर की अनुमति नहीं मिली: इसके बिना ड्राइवर इंस्टॉल नहीं हो सकता।",
     "L'installazione di {nome} non è finita in 15 minuti.": "{nome} का इंस्टॉलेशन 15 मिनट में पूरा नहीं हुआ।",
     "{nome} non installato": "{nome} इंस्टॉल नहीं हुआ",
@@ -714,4 +713,6 @@ TESTI = {
     "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma. Si apre una finestra di VB-Audio intitolata «ASIO Bridge Installation»: è l'installatore di {nome}. Premi «Install Driver» e, quando ha finito, chiudi la finestra.": "Windows एडमिनिस्ट्रेटर अनुमति मांगता है, फिर मैं {nome} डाउनलोड करके उसका हस्ताक्षर जाँचता हूँ। VB-Audio की «ASIO Bridge Installation» नाम की एक विंडो खुलेगी: यही {nome} का इंस्टॉलर है। «Install Driver» दबाएँ और काम पूरा होने पर विंडो बंद कर दें।",
     "✓ Ollama è acceso e ha {modello}.": "✓ Ollama चालू है और उसमें {modello} है।",
     "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} इंस्टॉल हो गया। अगर VB-Audio की विंडो अभी भी खुली है, तो उसे बंद कर दें।",
+    "Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {nomi}.": "Windows ने केबल को डिफ़ॉल्ट डिवाइस बना दिया था: मैंने {nomi} वापस लगा दिया।",
+    "L'uscita audio predefinita di Windows è «{nome}», un cavo virtuale: i suoni del PC non arrivano alle casse né alle cuffie. Scegli casse o cuffie come uscita predefinita nelle impostazioni audio di Windows.": "Windows का डिफ़ॉल्ट ऑडियो आउटपुट «{nome}» है, जो एक वर्चुअल केबल है: PC की आवाज़ें स्पीकर या हेडफ़ोन तक नहीं पहुँचतीं। Windows की साउंड सेटिंग्स में स्पीकर या हेडफ़ोन को डिफ़ॉल्ट आउटपुट चुनें।",
 }

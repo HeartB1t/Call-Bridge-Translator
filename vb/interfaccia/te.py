@@ -20,7 +20,6 @@ TESTI = {
     "Riavvia il PC": "PCని రీస్టార్ట్ చేయండి",
     "Riavvio il PC tra 10 secondi? Salva prima il lavoro aperto. Dopo il riavvio la configurazione riparte da sola.": "10 సెకన్లలో PCని రీస్టార్ట్ చేయాలా? ముందుగా తెరిచి ఉన్న పనిని సేవ్ చేయండి. రీస్టార్ట్ తర్వాత కాన్ఫిగరేషన్ దానంతట అదే మళ్లీ మొదలవుతుంది.",
     "Windows chiede il permesso di amministratore, poi scarico VB-Cable, verifico la firma e lo installo (se Windows chiede di installare il driver, rispondi Installa)…": "Windows అడ్మినిస్ట్రేటర్ అనుమతి అడుగుతుంది, తర్వాత VB-Cableను డౌన్‌లోడ్ చేసి, సంతకాన్ని ధృవీకరించి, ఇన్‌స్టాల్ చేస్తుంది (డ్రైవర్ ఇన్‌స్టాల్ చేయాలా అని Windows అడిగితే, ఇన్‌స్టాల్ చేయి అని జవాబివ్వండి)…",
-    "{nome}: installatore finito. Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {join}.": "{nome}: ఇన్‌స్టాలర్ పూర్తయింది. Windows కేబుల్‌ను డిఫాల్ట్ పరికరంగా పెట్టింది: {join} తిరిగి సెట్ చేయబడింది.",
     "Permesso di amministratore non concesso: senza, il driver non si può installare.": "అడ్మినిస్ట్రేటర్ అనుమతి ఇవ్వలేదు: అది లేకుండా డ్రైవర్ ఇన్‌స్టాల్ కాదు.",
     "L'installazione di {nome} non è finita in 15 minuti.": "{nome} ఇన్‌స్టాలేషన్ 15 నిమిషాల్లో పూర్తి కాలేదు.",
     "{nome} non installato": "{nome} ఇన్‌స్టాల్ కాలేదు",
@@ -714,4 +713,6 @@ TESTI = {
     "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma. Si apre una finestra di VB-Audio intitolata «ASIO Bridge Installation»: è l'installatore di {nome}. Premi «Install Driver» e, quando ha finito, chiudi la finestra.": "Windows అడ్మినిస్ట్రేటర్ అనుమతి అడుగుతుంది, తర్వాత నేను {nome}ను డౌన్‌లోడ్ చేసి దాని సంతకాన్ని తనిఖీ చేస్తాను. “ASIO Bridge Installation” అనే VB-Audio విండో తెరుచుకుంటుంది: అదే {nome} ఇన్‌స్టాలర్. “Install Driver” నొక్కి, పూర్తయ్యాక విండోను మూసివేయండి.",
     "✓ Ollama è acceso e ha {modello}.": "✓ Ollama నడుస్తోంది, అందులో {modello} ఉంది.",
     "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} ఇన్‌స్టాల్ అయింది. VB-Audio విండో ఇంకా తెరిచి ఉంటే దాన్ని మూసివేయండి.",
+    "Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {nomi}.": "Windows కేబుల్‌ను డిఫాల్ట్ డివైస్‌గా పెట్టింది: నేను {nomi}ను తిరిగి పెట్టాను.",
+    "L'uscita audio predefinita di Windows è «{nome}», un cavo virtuale: i suoni del PC non arrivano alle casse né alle cuffie. Scegli casse o cuffie come uscita predefinita nelle impostazioni audio di Windows.": "Windows డిఫాల్ట్ ఆడియో అవుట్‌పుట్ “{nome}”, ఇది ఒక వర్చువల్ కేబుల్: PC శబ్దాలు స్పీకర్లకు గానీ హెడ్‌ఫోన్లకు గానీ చేరవు. Windows సౌండ్ సెట్టింగ్స్‌లో స్పీకర్లు లేదా హెడ్‌ఫోన్లను డిఫాల్ట్ అవుట్‌పుట్‌గా ఎంచుకోండి.",
 }

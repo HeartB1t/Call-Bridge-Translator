@@ -20,7 +20,6 @@ TESTI = {
     "Riavvia il PC": "PC রিস্টার্ট করুন",
     "Riavvio il PC tra 10 secondi? Salva prima il lavoro aperto. Dopo il riavvio la configurazione riparte da sola.": "10 সেকেন্ডে PC রিস্টার্ট করব? আগে খোলা কাজ সেভ করুন। রিস্টার্টের পর সেটআপ নিজে থেকেই আবার শুরু হবে।",
     "Windows chiede il permesso di amministratore, poi scarico VB-Cable, verifico la firma e lo installo (se Windows chiede di installare il driver, rispondi Installa)…": "Windows অ্যাডমিনিস্ট্রেটরের অনুমতি চাইবে, তারপর VB-Cable ডাউনলোড করব, স্বাক্ষর যাচাই করে ইনস্টল করব (Windows ড্রাইভার ইনস্টল করতে চাইলে, ইনস্টল বেছে নিন)…",
-    "{nome}: installatore finito. Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {join}.": "{nome}: ইনস্টলার শেষ হয়েছে। Windows কেবলটিকে ডিফল্ট ডিভাইস করে দিয়েছিল: {join} আবার সেট করে দিয়েছি।",
     "Permesso di amministratore non concesso: senza, il driver non si può installare.": "অ্যাডমিনিস্ট্রেটরের অনুমতি পাওয়া যায়নি: এটি ছাড়া ড্রাইভার ইনস্টল করা যায় না।",
     "L'installazione di {nome} non è finita in 15 minuti.": "{nome}-এর ইনস্টলেশন 15 মিনিটে শেষ হয়নি।",
     "{nome} non installato": "{nome} ইনস্টল হয়নি",
@@ -714,4 +713,6 @@ TESTI = {
     "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma. Si apre una finestra di VB-Audio intitolata «ASIO Bridge Installation»: è l'installatore di {nome}. Premi «Install Driver» e, quando ha finito, chiudi la finestra.": "Windows অ্যাডমিনিস্ট্রেটর অনুমতি চায়, তারপর আমি {nome} ডাউনলোড করে স্বাক্ষর যাচাই করি। VB-Audio-র «ASIO Bridge Installation» নামে একটি উইন্ডো খুলবে: এটিই {nome}-এর ইনস্টলার। «Install Driver» চাপুন এবং শেষ হলে উইন্ডোটি বন্ধ করুন।",
     "✓ Ollama è acceso e ha {modello}.": "✓ Ollama চালু আছে এবং এতে {modello} আছে।",
     "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} ইনস্টল হয়েছে। VB-Audio-র উইন্ডো এখনও খোলা থাকলে বন্ধ করুন।",
+    "Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {nomi}.": "Windows কেবলটিকে ডিফল্ট ডিভাইস করে দিয়েছিল: আমি {nomi} ফিরিয়ে দিয়েছি।",
+    "L'uscita audio predefinita di Windows è «{nome}», un cavo virtuale: i suoni del PC non arrivano alle casse né alle cuffie. Scegli casse o cuffie come uscita predefinita nelle impostazioni audio di Windows.": "Windows-এর ডিফল্ট অডিও আউটপুট «{nome}», একটি ভার্চুয়াল কেবল: PC-র শব্দ স্পিকার বা হেডফোনে পৌঁছায় না। Windows-এর সাউন্ড সেটিংসে স্পিকার বা হেডফোনকে ডিফল্ট আউটপুট করুন।",
 }

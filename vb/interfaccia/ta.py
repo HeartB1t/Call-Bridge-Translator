@@ -20,7 +20,6 @@ TESTI = {
     "Riavvia il PC": "PC-ஐ மறுதொடக்கம் செய்",
     "Riavvio il PC tra 10 secondi? Salva prima il lavoro aperto. Dopo il riavvio la configurazione riparte da sola.": "10 வினாடிகளில் PC-ஐ மறுதொடக்கம் செய்யவா? முதலில் திறந்திருக்கும் வேலையைச் சேமிக்கவும். மறுதொடக்கத்திற்குப் பிறகு அமைவு தானாகவே மீண்டும் தொடங்கும்.",
     "Windows chiede il permesso di amministratore, poi scarico VB-Cable, verifico la firma e lo installo (se Windows chiede di installare il driver, rispondi Installa)…": "Windows நிர்வாகி அனுமதி கேட்கும், பிறகு VB-Cable பதிவிறக்கப்பட்டு, கையொப்பம் சரிபார்க்கப்பட்டு, நிறுவப்படும் (டிரைவரை நிறுவவா என்று Windows கேட்டால், நிறுவு என்று பதிலளிக்கவும்)…",
-    "{nome}: installatore finito. Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {join}.": "{nome}: நிறுவி முடிந்தது. Windows கேபிளை இயல்புநிலைச் சாதனமாக அமைத்திருந்தது: {join} மீண்டும் அமைக்கப்பட்டது.",
     "Permesso di amministratore non concesso: senza, il driver non si può installare.": "நிர்வாகி அனுமதி வழங்கப்படவில்லை: அது இல்லாமல் டிரைவரை நிறுவ முடியாது.",
     "L'installazione di {nome} non è finita in 15 minuti.": "{nome} நிறுவல் 15 நிமிடங்களில் முடியவில்லை.",
     "{nome} non installato": "{nome} நிறுவப்படவில்லை",
@@ -714,4 +713,6 @@ TESTI = {
     "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma. Si apre una finestra di VB-Audio intitolata «ASIO Bridge Installation»: è l'installatore di {nome}. Premi «Install Driver» e, quando ha finito, chiudi la finestra.": "Windows நிர்வாகி அனுமதி கேட்கும், பிறகு நான் {nome}-ஐப் பதிவிறக்கி அதன் கையொப்பத்தைச் சரிபார்க்கிறேன். “ASIO Bridge Installation” என்ற VB-Audio சாளரம் திறக்கும்: அதுதான் {nome} நிறுவி. “Install Driver” அழுத்தி, முடிந்ததும் சாளரத்தை மூடவும்.",
     "✓ Ollama è acceso e ha {modello}.": "✓ Ollama இயங்குகிறது, அதில் {modello} உள்ளது.",
     "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} நிறுவப்பட்டது. VB-Audio சாளரம் இன்னும் திறந்திருந்தால் அதை மூடவும்.",
+    "Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {nomi}.": "Windows கேபிளை இயல்புநிலைச் சாதனமாக்கியிருந்தது: நான் {nomi}-ஐ மீண்டும் அமைத்தேன்.",
+    "L'uscita audio predefinita di Windows è «{nome}», un cavo virtuale: i suoni del PC non arrivano alle casse né alle cuffie. Scegli casse o cuffie come uscita predefinita nelle impostazioni audio di Windows.": "Windows இயல்புநிலை ஆடியோ வெளியீடு “{nome}”, இது ஒரு மெய்நிகர் கேபிள்: PC ஒலிகள் ஸ்பீக்கருக்கோ ஹெட்ஃபோனுக்கோ செல்லாது. Windows ஒலி அமைப்புகளில் ஸ்பீக்கர் அல்லது ஹெட்ஃபோனை இயல்புநிலை வெளியீடாகத் தேர்வு செய்யவும்.",
 }

@@ -342,21 +342,29 @@ def _audio_frase(r: dict, sorgente: str, imp) -> tuple[np.ndarray | None, str]:
 
 # Cosa resta delle impostazioni salvate nel profilo «standard»: solo i dispositivi audio e le lingue (cambiano da PC
 # a PC e da call a call). Tutto il resto torna come per chi installa da zero.
+# Anche le voci Piper installate: sono file di questo PC (senza, la prova sul portatile usava la voce di Windows).
 CAMPI_DEL_PC = ("microfono", "uscita_chiamata", "microfono_virtuale", "cattura_loro", "uscita_cuffie",
-                "modalita_interprete", "tasto_parla", "mia_lingua", "lingua_interlocutore", "indirizzo_ollama")
+                "modalita_interprete", "tasto_parla", "mia_lingua", "lingua_interlocutore", "indirizzo_ollama",
+                "voce_piper_en", "voce_piper_it", "voci_piper")
 
 
-def impostazioni_profilo(profilo: str, salvate=None):
-    """Le impostazioni del profilo di prova. «standard» = predefinite di chi installa (solo locale, Ollama, Piper,
-    nessuna chiave usata) con i dispositivi di questo PC. Non salva mai niente su disco."""
+def impostazioni_profilo(profilo: str, salvate=None, pc=None):
+    """Le impostazioni del profilo di prova. «standard» = come chi installa da zero su QUESTO PC: solo locale,
+    Ollama, Piper, nessuna chiave, e i modelli che la configurazione guidata sceglie per la sua scheda video (prova
+    sul portatile della 1.12.0: si usavano quelli della 3090 e Whisper large si scaricava in silenzio). Non salva
+    mai niente su disco."""
     salvate = salvate if salvate is not None else imp_mod.carica()
     if profilo == "salvate":
         return salvate
     if profilo != "standard":
         raise ValueError(profilo)
+    from vb.configurazione_iniziale import rileva_pc, scegli_motori
     imp = Impostazioni()
     for campo in CAMPI_DEL_PC:
         setattr(imp, campo, getattr(salvate, campo))
+    scelta = scegli_motori(pc or rileva_pc())
+    imp.modello_whisper, imp.whisper_su_gpu, imp.modello_ollama = (scelta.modello_whisper, scelta.whisper_su_gpu,
+                                                                   scelta.modello_ollama)
     return imp
 
 
@@ -370,6 +378,10 @@ def comando_misura(args) -> int:
     if modello:   # confronto tra modelli: solo per questa prova, le impostazioni salvate non cambiano
         imp.motore_traduzione, imp.modello_ollama = "ollama", modello
     print(f"Profilo: {profilo}" + (f"  modello di traduzione: {modello}" if modello else ""))
+    # Sempre detto prima: un modello che manca si scarica (Whisper large-v3-turbo sono 1,6 GB).
+    print(f"Whisper {imp.modello_whisper} ({'scheda video' if imp.whisper_su_gpu else 'processore'}), "
+          f"traduzione {imp.modello_ollama if imp.motore_traduzione == 'ollama' else imp.motore_traduzione}, "
+          f"voci Piper: {', '.join(sorted(imp.percorsi_voci())) or 'nessuna (voce di Windows)'}")
     imp.salva_trascrizioni = False  # il collaudo non scrive trascrizioni su disco
     # La conferma manuale delle cifre fermerebbe metà delle frasi: qui si misura la catena automatica.
     imp.conferma_cifre_capite = False

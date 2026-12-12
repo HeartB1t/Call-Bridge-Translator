@@ -20,7 +20,6 @@ TESTI = {
     "Riavvia il PC": "Reiniciar o PC",
     "Riavvio il PC tra 10 secondi? Salva prima il lavoro aperto. Dopo il riavvio la configurazione riparte da sola.": "Reiniciar o PC em 10 segundos? Salve antes o trabalho aberto. Depois de reiniciar, a configuração continua sozinha.",
     "Windows chiede il permesso di amministratore, poi scarico VB-Cable, verifico la firma e lo installo (se Windows chiede di installare il driver, rispondi Installa)…": "O Windows vai pedir permissão de administrador; depois baixo o VB-Cable, verifico a assinatura e o instalo (se o Windows perguntar se deseja instalar o driver, responda Instalar)…",
-    "{nome}: installatore finito. Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {join}.": "{nome}: instalador concluído. O Windows tinha definido o cabo como dispositivo padrão: voltei a definir {join}.",
     "Permesso di amministratore non concesso: senza, il driver non si può installare.": "Permissão de administrador não concedida: sem ela, o driver não pode ser instalado.",
     "L'installazione di {nome} non è finita in 15 minuti.": "A instalação de {nome} não terminou em 15 minutos.",
     "{nome} non installato": "{nome} não instalado",
@@ -714,4 +713,6 @@ TESTI = {
     "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma. Si apre una finestra di VB-Audio intitolata «ASIO Bridge Installation»: è l'installatore di {nome}. Premi «Install Driver» e, quando ha finito, chiudi la finestra.": "O Windows pede permissão de administrador; depois baixo o {nome} e verifico a assinatura. Abre uma janela da VB-Audio chamada “ASIO Bridge Installation”: é o instalador do {nome}. Clique em “Install Driver” e, quando terminar, feche a janela.",
     "✓ Ollama è acceso e ha {modello}.": "✓ O Ollama está ligado e tem o {modello}.",
     "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} instalado. Se a janela da VB-Audio ainda estiver aberta, feche-a.",
+    "Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {nomi}.": "O Windows tinha posto o cabo como dispositivo padrão: voltei a pôr {nomi}.",
+    "L'uscita audio predefinita di Windows è «{nome}», un cavo virtuale: i suoni del PC non arrivano alle casse né alle cuffie. Scegli casse o cuffie come uscita predefinita nelle impostazioni audio di Windows.": "A saída de áudio padrão do Windows é “{nome}”, um cabo virtual: os sons do PC não chegam às caixas de som nem aos fones. Escolha caixas de som ou fones como saída padrão nas configurações de som do Windows.",
 }

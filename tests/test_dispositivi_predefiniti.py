@@ -60,3 +60,17 @@ class TestAvviso(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestTrovaCavoConAltroNome(unittest.TestCase):
+    def test_nome_predefinito_su_windows_che_lo_chiama_altoparlanti(self):
+        from types import SimpleNamespace as D
+
+        from vb.cattura_audio_windows import _trova
+        uscite = [D(name="Altoparlanti (Realtek(R) Audio)"), D(name="Altoparlanti (VB-Audio Virtual Cable)"),
+                  D(name="Altoparlanti (VB-Audio Hi-Fi Cable)")]
+        self.assertEqual(_trova(uscite, "CABLE Input (VB-Audio Virtual Cable)").name,
+                         "Altoparlanti (VB-Audio Virtual Cable)")
+        self.assertEqual(_trova(uscite, "Hi-Fi Cable Input (VB-Audio Hi-Fi Cable)").name,
+                         "Altoparlanti (VB-Audio Hi-Fi Cable)")
+        self.assertIsNone(_trova(uscite, "Cuffie (Jabra)"))

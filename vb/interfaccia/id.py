@@ -20,7 +20,6 @@ TESTI = {
     "Riavvia il PC": "Mulai ulang PC",
     "Riavvio il PC tra 10 secondi? Salva prima il lavoro aperto. Dopo il riavvio la configurazione riparte da sola.": "Mulai ulang PC dalam 10 detik? Simpan dulu pekerjaan yang terbuka. Setelah dimulai ulang, konfigurasi berlanjut sendiri.",
     "Windows chiede il permesso di amministratore, poi scarico VB-Cable, verifico la firma e lo installo (se Windows chiede di installare il driver, rispondi Installa)…": "Windows meminta izin administrator, lalu saya mengunduh VB-Cable, memeriksa tanda tangannya, dan memasangnya (jika Windows bertanya apakah driver akan dipasang, jawab Instal)…",
-    "{nome}: installatore finito. Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {join}.": "{nome}: penginstal selesai. Windows menjadikan kabel itu perangkat default: saya kembalikan ke {join}.",
     "Permesso di amministratore non concesso: senza, il driver non si può installare.": "Izin administrator tidak diberikan: tanpa izin itu, driver tidak bisa dipasang.",
     "L'installazione di {nome} non è finita in 15 minuti.": "Pemasangan {nome} tidak selesai dalam 15 menit.",
     "{nome} non installato": "{nome} tidak terpasang",
@@ -714,4 +713,6 @@ TESTI = {
     "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma. Si apre una finestra di VB-Audio intitolata «ASIO Bridge Installation»: è l'installatore di {nome}. Premi «Install Driver» e, quando ha finito, chiudi la finestra.": "Windows meminta izin administrator, lalu saya mengunduh {nome} dan memeriksa tanda tangannya. Jendela VB-Audio berjudul “ASIO Bridge Installation” akan terbuka: itu penginstal {nome}. Klik “Install Driver” dan tutup jendelanya setelah selesai.",
     "✓ Ollama è acceso e ha {modello}.": "✓ Ollama menyala dan sudah punya {modello}.",
     "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} terpasang. Jika jendela VB-Audio masih terbuka, tutup saja.",
+    "Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {nomi}.": "Windows sempat menjadikan kabel sebagai perangkat default: saya sudah mengembalikan {nomi}.",
+    "L'uscita audio predefinita di Windows è «{nome}», un cavo virtuale: i suoni del PC non arrivano alle casse né alle cuffie. Scegli casse o cuffie come uscita predefinita nelle impostazioni audio di Windows.": "Output audio default Windows adalah “{nome}”, sebuah kabel virtual: suara PC tidak sampai ke speaker atau headphone. Pilih speaker atau headphone sebagai output default di pengaturan suara Windows.",
 }

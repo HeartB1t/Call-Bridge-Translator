@@ -20,7 +20,6 @@ TESTI = {
     "Riavvia il PC": "PC neu starten",
     "Riavvio il PC tra 10 secondi? Salva prima il lavoro aperto. Dopo il riavvio la configurazione riparte da sola.": "PC in 10 Sekunden neu starten? Speichere vorher deine offene Arbeit. Nach dem Neustart geht die Einrichtung von selbst weiter.",
     "Windows chiede il permesso di amministratore, poi scarico VB-Cable, verifico la firma e lo installo (se Windows chiede di installare il driver, rispondi Installa)…": "Windows fragt nach Administratorrechten, dann lade ich VB-Cable herunter, prüfe die Signatur und installiere es (wenn Windows fragt, ob der Treiber installiert werden soll, antworte mit Installieren)…",
-    "{nome}: installatore finito. Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {join}.": "{nome}: Installation abgeschlossen. Windows hatte das Kabel als Standardgerät festgelegt: Ich habe {join} wiederhergestellt.",
     "Permesso di amministratore non concesso: senza, il driver non si può installare.": "Administratorrechte nicht erteilt: Ohne sie lässt sich der Treiber nicht installieren.",
     "L'installazione di {nome} non è finita in 15 minuti.": "Die Installation von {nome} wurde nicht innerhalb von 15 Minuten abgeschlossen.",
     "{nome} non installato": "{nome} nicht installiert",
@@ -714,4 +713,6 @@ TESTI = {
     "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma. Si apre una finestra di VB-Audio intitolata «ASIO Bridge Installation»: è l'installatore di {nome}. Premi «Install Driver» e, quando ha finito, chiudi la finestra.": "Windows fragt nach Administratorrechten, dann lade ich {nome} herunter und prüfe die Signatur. Es öffnet sich ein VB-Audio-Fenster namens „ASIO Bridge Installation“: Das ist das Installationsprogramm von {nome}. Klicke auf „Install Driver“ und schließe das Fenster, wenn es fertig ist.",
     "✓ Ollama è acceso e ha {modello}.": "✓ Ollama läuft und hat {modello}.",
     "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} installiert. Wenn das VB-Audio-Fenster noch offen ist, schließe es.",
+    "Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {nomi}.": "Windows hatte das Kabel zum Standardgerät gemacht: Ich habe {nomi} wiederhergestellt.",
+    "L'uscita audio predefinita di Windows è «{nome}», un cavo virtuale: i suoni del PC non arrivano alle casse né alle cuffie. Scegli casse o cuffie come uscita predefinita nelle impostazioni audio di Windows.": "Die Standard-Audioausgabe von Windows ist „{nome}“, ein virtuelles Kabel: Die Töne des PCs kommen weder bei Lautsprechern noch bei Kopfhörern an. Wähle in den Soundeinstellungen von Windows Lautsprecher oder Kopfhörer als Standardausgabe.",
 }

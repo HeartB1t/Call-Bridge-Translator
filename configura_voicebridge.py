@@ -19,6 +19,7 @@ import os
 import subprocess
 import sys
 import threading
+import time
 from dataclasses import replace
 from pathlib import Path
 
@@ -246,6 +247,8 @@ class PaginaCavi(Pagina):
         # driver installati che Windows non mostra ancora: dal file, così riaprendo la configurazione non si perde
         self._da_riavviare: set[str] = cavi_in_attesa.in_attesa()
         self._in_verifica = ""                 # componente appena installato, in attesa di comparire
+        self._predefiniti_prima = None         # uscita e ingresso predefiniti prima dell'ultimo driver
+        self._sorveglia_fino = 0.0
         self._tentativi = 0
         riga = QHBoxLayout()
         riga.addWidget(self.ricontrolla)
@@ -255,6 +258,10 @@ class PaginaCavi(Pagina):
         self.corpo.addLayout(riga)
         self.corpo.addWidget(self.barra)
         self.corpo.addWidget(self.esito)
+        self.avviso_predefiniti = _nota()
+        self.avviso_predefiniti.setStyleSheet(f"color: {VERDE};")
+        self.avviso_predefiniti.hide()
+        self.corpo.addWidget(self.avviso_predefiniti)
         self.corpo.addStretch(1)
 
     def initializePage(self):
@@ -298,6 +305,7 @@ class PaginaCavi(Pagina):
         if not self.guida.dispositivi_cambiati():
             return
         self.aggiorna()
+        self._rimetti_predefiniti_se_cambiati()
         # Mentre l'installatore di VB-Audio è ancora aperto (Hi-Fi Cable: si chiude a mano) il cavo può già esserci.
         # Prova sul portatile della 1.12.0: la pagina restava sulla barra di avanzamento finché non si premeva
         # «Ricontrolla», perché durante il lavoro non si guardavano i dispositivi.
@@ -323,13 +331,44 @@ class PaginaCavi(Pagina):
         # Lo scaricamento e l'installazione girano in un thread: la finestra resta viva (prima della 1.7.2 si
         # bloccava su «Non risponde» fino alla fine).
         self._in_verifica = componente
+        # Fotografia dei predefiniti di Windows PRIMA del driver: si usa a fine installazione e poi, per qualche
+        # minuto, ogni volta che i dispositivi cambiano (vedi aggiorna_da_solo).
+        from vb import dispositivi_predefiniti
+        self._predefiniti_prima = dispositivi_predefiniti.leggi()
+        _nel_registro(f"predefiniti prima di {componente}: " + dispositivi_predefiniti.descrivi(self._predefiniti_prima))
+        self._sorveglia_fino = time.monotonic() + SORVEGLIA_PREDEFINITI_S
         self.lavoro.avvia(lambda avanza: installa_driver_vb(componente, avanza))
+
+    def _controlla_predefiniti_dopo_il_driver(self, ultimo: bool = False) -> None:
+        self._rimetti_predefiniti_se_cambiati()
+        if ultimo and self._predefiniti_prima is not None:
+            from vb import dispositivi_predefiniti
+            _nel_registro("predefiniti dopo il driver: " + dispositivi_predefiniti.descrivi(dispositivi_predefiniti.leggi()))
+
+    def _rimetti_predefiniti_se_cambiati(self) -> None:
+        """Prova sul portatile della 1.12.0: dopo i cavi l'uscita di Windows non era più le casse e si sentiva
+        bassissimo. Il controllo a fine installazione guarda solo 1 e 3 secondi dopo: Windows può spostare il
+        predefinito più tardi (Hi-Fi Cable si installa dalla sua finestra e il cavo compare quando vuole Windows).
+        Per qualche minuto dopo ogni driver, a ogni cambio di dispositivi si ricontrolla."""
+        prima = self._predefiniti_prima
+        if prima is None or time.monotonic() > self._sorveglia_fino:
+            return
+        from vb import dispositivi_predefiniti
+        rimessi = dispositivi_predefiniti.ripristina(prima)
+        if rimessi:
+            _nel_registro("dispositivi predefiniti rimessi dopo il driver: " + ", ".join(rimessi))
+            self.avviso_predefiniti.setText(_t("Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {nomi}.",
+                                               nomi=" e ".join("«" + n + "»" for n in rimessi)))
+            self.avviso_predefiniti.show()
 
     def _manca(self, componente: str) -> bool:
         p = self.guida.proposta
         return p.manca_primo_cavo if componente == "vbcable" else p.manca_secondo_cavo
 
     def _driver_finito(self, ok: bool, messaggio: str) -> None:
+        # Predefiniti di Windows: subito, poi dopo 3 e 8 secondi (l'elenco dei dispositivi si aggiorna in ritardo).
+        for attesa, ultimo in ((0, False), (3000, False), (8000, True)):
+            QTimer.singleShot(attesa, lambda u=ultimo: self._controlla_predefiniti_dopo_il_driver(u))
         if not ok:
             self.pulsante_primo.setEnabled(True)
             self.pulsante_secondo.setEnabled(True)
@@ -400,19 +439,7 @@ def _ultimo_errore_del_registro() -> str:
     return errori[-1] if errori else ""
 
 
-def _rimetti_predefiniti(prima, attese=(1.0, 3.0)) -> list[str]:
-    """Dopo il driver: se Windows ha reso predefinito il cavo, si rimette l'uscita/ingresso di prima. L'elenco dei
-    dispositivi si aggiorna con un attimo di ritardo: due tentativi."""
-    import time
-
-    from vb import dispositivi_predefiniti
-    rimessi: list[str] = []
-    for attesa in attese:
-        time.sleep(attesa)
-        rimessi += dispositivi_predefiniti.ripristina(prima)
-    if rimessi:
-        _nel_registro("dispositivi predefiniti rimessi dopo il driver: " + ", ".join(rimessi))
-    return rimessi
+SORVEGLIA_PREDEFINITI_S = 300   # dopo un driver, per 5 minuti si ricontrollano i predefiniti a ogni cambio
 
 
 def installa_driver_vb(componente: str, avanza) -> str:
@@ -432,13 +459,10 @@ def installa_driver_vb(componente: str, avanza) -> str:
                f"try {{ $p = Start-Process powershell -Verb RunAs -WindowStyle Hidden -PassThru -ArgumentList "
                f"'-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File','\"{INSTALLA_DRIVER}\"','-Componente','{componente}' }} "
                f"catch {{ exit 2 }}; if (-not $p.WaitForExit(900000)) {{ exit 3 }}; exit $p.ExitCode"]
-    from vb import dispositivi_predefiniti
-    prima = dispositivi_predefiniti.leggi()   # Windows spesso rende predefinito il cavo appena installato
+    # I predefiniti di Windows (Windows spesso rende predefinito il cavo appena installato) si fotografano e si
+    # rimettono nel thread della finestra, non qui: vedi PaginaCavi._rimetti_predefiniti_se_cambiati.
     esito = subprocess.run(comando, timeout=960, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-    rimessi = _rimetti_predefiniti(prima)
     if esito.returncode == 0:
-        if rimessi:
-            return (_t('{nome}: installatore finito. Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {join}.', nome=nome, join=' e '.join('«' + n + '»' for n in rimessi)))
         return _t('{nome}: installatore finito.', nome=nome)
     if esito.returncode == 2:
         raise RuntimeError(_t("Permesso di amministratore non concesso: senza, il driver non si può installare."))

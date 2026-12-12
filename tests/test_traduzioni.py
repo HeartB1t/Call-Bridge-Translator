@@ -283,8 +283,14 @@ class TestProfiliDiProva(unittest.TestCase):
         collaudo = importlib.import_module("collaudo_voicebridge")
         salvate = Impostazioni(microfono="Jabra", microfono_virtuale="CABLE Input", motore_voce="clone_cloud",
                                solo_locale=False, voce_elevenlabs="id-voce", mia_lingua="it",
-                               lingua_interlocutore="de")
-        standard = collaudo.impostazioni_profilo("standard", salvate)
+                               lingua_interlocutore="de", voce_piper_it="C:/voci/it.onnx",
+                               modello_whisper="large-v3-turbo", modello_ollama="qwen3:8b")
+        from vb.configurazione_iniziale import ProfiloPC
+        standard = collaudo.impostazioni_profilo("standard", salvate, pc=ProfiloPC("GTX 1650 Ti", 4.0, 16))
+        # i modelli che la configurazione sceglie per questa scheda, le voci installate su questo PC
+        self.assertEqual((standard.modello_whisper, standard.whisper_su_gpu, standard.modello_ollama),
+                         ("small", False, "qwen3:4b"))
+        self.assertEqual(standard.voce_piper_it, "C:/voci/it.onnx")
         self.assertEqual((standard.microfono, standard.microfono_virtuale, standard.lingua_interlocutore),
                          ("Jabra", "CABLE Input", "de"))
         self.assertEqual((standard.motore_voce, standard.solo_locale, standard.voce_elevenlabs),

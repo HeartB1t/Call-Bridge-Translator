@@ -20,7 +20,6 @@ TESTI = {
     "Riavvia il PC": "PC 다시 시작",
     "Riavvio il PC tra 10 secondi? Salva prima il lavoro aperto. Dopo il riavvio la configurazione riparte da sola.": "10초 후에 PC를 다시 시작할까요? 열려 있는 작업을 먼저 저장하세요. 다시 시작하면 설정이 자동으로 이어집니다.",
     "Windows chiede il permesso di amministratore, poi scarico VB-Cable, verifico la firma e lo installo (se Windows chiede di installare il driver, rispondi Installa)…": "Windows에서 관리자 권한을 요청한 뒤 VB-Cable을 다운로드하고 서명을 확인해 설치합니다(Windows에서 드라이버 설치 여부를 물으면 ‘설치’를 선택하세요)…",
-    "{nome}: installatore finito. Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {join}.": "{nome}: 설치 프로그램이 끝났습니다. Windows가 케이블을 기본 장치로 지정해서 {join}(으)로 되돌렸습니다.",
     "Permesso di amministratore non concesso: senza, il driver non si può installare.": "관리자 권한이 허용되지 않았습니다. 권한이 없으면 드라이버를 설치할 수 없습니다.",
     "L'installazione di {nome} non è finita in 15 minuti.": "{nome} 설치가 15분 안에 끝나지 않았습니다.",
     "{nome} non installato": "{nome} 설치되지 않음",
@@ -714,4 +713,6 @@ TESTI = {
     "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma. Si apre una finestra di VB-Audio intitolata «ASIO Bridge Installation»: è l'installatore di {nome}. Premi «Install Driver» e, quando ha finito, chiudi la finestra.": "Windows에서 관리자 권한을 요청한 뒤 {nome}을 다운로드하고 서명을 확인합니다. ‘ASIO Bridge Installation’이라는 VB-Audio 창이 열립니다. 이것이 {nome} 설치 프로그램입니다. ‘Install Driver’를 누르고, 끝나면 창을 닫으세요.",
     "✓ Ollama è acceso e ha {modello}.": "✓ Ollama가 실행 중이며 {modello}이(가) 있습니다.",
     "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome}이(가) 설치되었습니다. VB-Audio 창이 아직 열려 있으면 닫으세요.",
+    "Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {nomi}.": "Windows가 케이블을 기본 장치로 바꿔 두었습니다. {nomi}(으)로 되돌렸습니다.",
+    "L'uscita audio predefinita di Windows è «{nome}», un cavo virtuale: i suoni del PC non arrivano alle casse né alle cuffie. Scegli casse o cuffie come uscita predefinita nelle impostazioni audio di Windows.": "Windows 기본 오디오 출력이 가상 케이블인 ‘{nome}’입니다. PC 소리가 스피커나 헤드폰으로 나오지 않습니다. Windows 소리 설정에서 스피커나 헤드폰을 기본 출력으로 선택하세요.",
 }

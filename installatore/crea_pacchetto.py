@@ -26,6 +26,8 @@ ELENCO = [
     "installatore/regola_firewall.ps1",
     "collaudo/collaudo_voicebridge.py", "collaudo/casi_cifre.csv", "collaudo/frasi_prova_it_en.csv",
     "collaudo/frasi_traduzioni.csv",
+    # Misura della memoria nel tempo, per le prove sul PC di chi collauda (prima andava copiato a mano).
+    "sviluppo/prova_memoria.py",
 ]
 
 ICONA_AMMESSA = "dati/voicebridge.ico"

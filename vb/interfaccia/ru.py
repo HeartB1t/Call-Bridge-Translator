@@ -20,7 +20,6 @@ TESTI = {
     "Riavvia il PC": "Перезагрузить ПК",
     "Riavvio il PC tra 10 secondi? Salva prima il lavoro aperto. Dopo il riavvio la configurazione riparte da sola.": "Перезагрузить ПК через 10 секунд? Сначала сохраните открытую работу. После перезагрузки настройка продолжится сама.",
     "Windows chiede il permesso di amministratore, poi scarico VB-Cable, verifico la firma e lo installo (se Windows chiede di installare il driver, rispondi Installa)…": "Windows запросит права администратора, затем я скачаю VB-Cable, проверю подпись и установлю его (если Windows предложит установить драйвер, нажмите «Установить»)…",
-    "{nome}: installatore finito. Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {join}.": "{nome}: установщик завершил работу. Windows сделал кабель устройством по умолчанию: я вернул {join}.",
     "Permesso di amministratore non concesso: senza, il driver non si può installare.": "Права администратора не предоставлены: без них драйвер установить нельзя.",
     "L'installazione di {nome} non è finita in 15 minuti.": "Установка {nome} не завершилась за 15 минут.",
     "{nome} non installato": "{nome} не установлен",
@@ -714,4 +713,6 @@ TESTI = {
     "Windows chiede il permesso di amministratore, poi scarico {nome} e verifico la firma. Si apre una finestra di VB-Audio intitolata «ASIO Bridge Installation»: è l'installatore di {nome}. Premi «Install Driver» e, quando ha finito, chiudi la finestra.": "Windows запросит права администратора, затем я скачаю {nome} и проверю подпись. Откроется окно VB-Audio под названием «ASIO Bridge Installation»: это установщик {nome}. Нажмите «Install Driver», а когда он закончит, закройте окно.",
     "✓ Ollama è acceso e ha {modello}.": "✓ Ollama запущена, модель {modello} есть.",
     "✓ {nome} installato. Se la finestra di VB-Audio è ancora aperta, chiudila.": "✓ {nome} установлен. Если окно VB-Audio ещё открыто, закройте его.",
+    "Windows aveva messo il cavo come dispositivo predefinito: ho rimesso {nomi}.": "Windows сделала кабель устройством по умолчанию: я вернул {nomi}.",
+    "L'uscita audio predefinita di Windows è «{nome}», un cavo virtuale: i suoni del PC non arrivano alle casse né alle cuffie. Scegli casse o cuffie come uscita predefinita nelle impostazioni audio di Windows.": "Аудиовыход Windows по умолчанию сейчас «{nome}». Это виртуальный кабель: звуки ПК не доходят до колонок и наушников. Выберите колонки или наушники выходом по умолчанию в настройках звука Windows.",
 }
