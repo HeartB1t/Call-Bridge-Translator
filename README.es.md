@@ -29,8 +29,10 @@ explicados por el botón (i).
 
 - **Local por defecto.** El reconocimiento, la traducción y la voz funcionan en tu PC. No sale nada salvo que tú
   actives un servicio en la nube (Claude para la traducción, ElevenLabs para la voz) con tu propia clave.
-- Con un servicio en la nube activo, direcciones IP, nombres de host, usuarios, correos, hashes y rutas se
+- Con la traducción de Claude activa, direcciones IP, nombres de host, usuarios, correos, hashes y rutas se
   enmascaran antes del envío y se restauran después de la traducción.
+- **La voz de ElevenLabs recibe el texto sin enmascarar**, porque tiene que decir los valores reales. No la uses en
+  llamadas con datos confidenciales.
 - Las claves se guardan en el Administrador de credenciales de Windows. Las transcripciones están desactivadas por
   defecto. El registro contiene estados y errores, nunca lo que se ha dicho.
 - Los modelos, voces e instaladores descargados se verifican con huellas SHA-256 fijadas o firmas digitales.

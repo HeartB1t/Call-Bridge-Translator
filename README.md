@@ -29,8 +29,10 @@ switches on the bar, explained by the (i) button.
 
 - **Local by default.** Speech recognition, translation and voice run on your PC. Nothing leaves it unless you
   turn on a cloud service yourself (Claude for translation, ElevenLabs for voice) with your own key.
-- With a cloud service on, IP addresses, host names, user names, e-mail addresses, hashes and paths are masked
+- With Claude translation on, IP addresses, host names, user names, e-mail addresses, hashes and paths are masked
   before sending and put back after the translation.
+- **The ElevenLabs voice receives the text in clear**, because it has to say the real values. Do not use it on
+  calls with confidential data.
 - Keys are stored in the Windows Credential Manager. Transcripts are off by default. The log contains states and
   errors, never what was said.
 - Downloaded models, voices and installers are checked against pinned SHA-256 fingerprints or digital signatures.
