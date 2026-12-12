@@ -1,5 +1,11 @@
 # Modifiche
 
+## 1.12.8, in preparazione
+
+- Impostazioni, Aspetto: opacità, dimensione del testo, frase originale, tempi e comandi della barra si vedono
+  subito sulla barra mentre li cambi. Salva li tiene, Annulla torna com'era. Il Muto e gli interruttori della
+  barra usati intanto restano salvati.
+
 ## 1.12.7, 13 dicembre 2026: controllo dei modelli senza falsi allarmi
 
 - Il modello ufficiale qwen3:4b-instruct non risulta più manomesso con Ollama 0.40.22. Call Bridge controlla i

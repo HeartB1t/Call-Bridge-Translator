@@ -1745,7 +1745,9 @@ class FinestraImpostazioni(QDialog):
 
     def reject(self) -> None:
         # Annullando, l'eventuale anteprima torna alle impostazioni in vigore, lingua dell'interfaccia compresa.
-        self.anteprima_aspetto.emit(self._imp)
+        # Una finestra sostituita da quella nella lingua nuova non tocca niente: l'anteprima continua di là.
+        if not self.sostituita:
+            self.anteprima_aspetto.emit(self._imp)
         if not self.sostituita and interfaccia.lingua() != self.lingua_all_apertura:
             self.lingua_in_prova.emit(self.lingua_all_apertura)
         super().reject()

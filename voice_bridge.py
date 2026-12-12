@@ -601,11 +601,15 @@ class AppBarra:
             return
         barra = self.barra
         f = FinestraImpostazioni(barra.impostazioni, barra, valori=valori, lingua_all_apertura=lingua_all_apertura)
-        f.salvate.connect(lambda nuove: self.barra.applica(nuove))
+        f.salvate.connect(lambda nuove: (self.barra.fine_anteprima(), self.barra.applica(nuove)))
+        # Opacità, dimensione del testo e comandi della barra si vedono subito; Annulla torna com'era.
+        f.anteprima_aspetto.connect(lambda imp: self.barra.anteprima(imp))
         f.salvate.connect(self.controllore.salvate)
         f.lingua_in_prova.connect(lambda codice: QTimer.singleShot(0, lambda: self.cambia_lingua(codice)))
         f.finished.connect(lambda _, f=f: self._chiusa(f))
         f.tab.setCurrentIndex(scheda)
+        if valori is not None:   # finestra rifatta nella lingua nuova: la barra nuova riprende l'anteprima
+            f._anteprima_aspetto()
         self.finestra = f
         f.setModal(False)
         f.setWindowModality(Qt.WindowModality.NonModal)

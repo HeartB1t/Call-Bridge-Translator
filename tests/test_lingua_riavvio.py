@@ -249,3 +249,74 @@ def test_testi_fissi_dei_moduli_ritradotti_sul_posto():
     finally:
         interfaccia.imposta("it")
     assert voce["sistema"] == "Voce di Windows (riserva)" and ETICHETTE_FASE["pronto"] == "Pronto"
+
+
+# ---- anteprima dell'aspetto: quello che scegli si vede subito sulla barra (Fabio, 12 dic sera)
+
+def _salvato(imp_mod):
+    p = imp_mod.percorso_file()
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+
+
+def test_opacita_e_testo_si_vedono_subito_e_annulla_torna_com_era(app, programma):
+    from vb import impostazioni as imp_mod
+    a, _ = programma
+    prima_opacita, prima_testo = a.barra._opacita, a.barra.riga_mia.font().pixelSize()
+    f = a.apri_impostazioni()
+    f.opacita.setValue(45)
+    f.dimensione_testo.setValue(26)
+    app.processEvents()
+    assert a.barra._opacita == 0.45, "l'opacità si vede mentre sposti il cursore"
+    assert a.barra.riga_mia.font().pixelSize() == 26
+    assert "opacita" not in _salvato(imp_mod), "anteprima: niente scritto sul disco"
+    assert a.barra.impostazioni.opacita == round(prima_opacita * 100), "le impostazioni salvate non cambiano"
+    f.reject()
+    app.processEvents()
+    assert a.barra._opacita == prima_opacita
+    assert a.barra.riga_mia.font().pixelSize() == prima_testo
+    assert a.barra.impostazioni.opacita == round(prima_opacita * 100)
+
+
+def test_salva_tiene_quello_che_vedi(app, programma):
+    from vb import impostazioni as imp_mod
+    a, _ = programma
+    f = a.apri_impostazioni()
+    f.opacita.setValue(52)
+    f.caselle_barra[next(iter(f.caselle_barra))].setChecked(False)
+    f._salva()
+    app.processEvents()
+    assert a.barra._opacita == 0.52
+    assert a.barra.impostazioni.opacita == 52
+    assert _salvato(imp_mod)["opacita"] == 52
+
+
+def test_muto_durante_l_anteprima_non_salva_l_anteprima(app, programma):
+    """Col cursore spostato e le Impostazioni aperte, un clic su Muto salva il Muto ma non l'opacità di prova."""
+    from vb import impostazioni as imp_mod
+    a, _ = programma
+    salvata = a.barra.impostazioni.opacita
+    f = a.apri_impostazioni()
+    f.opacita.setValue(47)
+    a.barra.alterna_muto()
+    app.processEvents()
+    disco = _salvato(imp_mod)
+    assert disco["muto"] is True
+    assert disco["opacita"] == salvata
+    assert a.barra._opacita == 0.47, "l'anteprima resta mentre la finestra è aperta"
+    f.reject()
+    app.processEvents()
+    assert a.barra._opacita == salvata / 100
+    assert a.barra.impostazioni.muto is True, "il Muto scelto sulla barra resta"
+
+
+def test_cambio_di_lingua_tiene_l_anteprima(app, programma):
+    a, _ = programma
+    salvata = a.barra.impostazioni.opacita
+    f = a.apri_impostazioni()
+    f.opacita.setValue(58)
+    _scegli(app, f, "en")
+    assert a.barra._opacita == 0.58, "la barra rifatta nella lingua nuova mostra ancora l'anteprima"
+    a.finestra.reject()
+    for _ in range(5):
+        app.processEvents()
+    assert a.barra._opacita == salvata / 100

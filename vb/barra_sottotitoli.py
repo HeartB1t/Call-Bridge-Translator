@@ -884,6 +884,7 @@ class BarraSottotitoli(QWidget):
 
         self._ponte = ponte
         self._imp = imp
+        self._aspetto_salvato: dict | None = None   # durante l'anteprima: l'aspetto salvato, da rimettere con Annulla
         self._opacita = 0.88
         self._fase = "spento"
         self._ultimo_errore = ""
@@ -1022,6 +1023,10 @@ class BarraSottotitoli(QWidget):
 
     @property
     def impostazioni(self) -> Impostazioni:
+        """Le impostazioni salvate. Durante l'anteprima dell'aspetto la barra ne mostra altre, non ancora salvate:
+        chi salva su disco (Muto, lingue, interruttori della barra) deve scrivere quelle vere."""
+        if self._aspetto_salvato is not None:
+            return replace(self._imp, **self._aspetto_salvato)
         return self._imp
 
     @property
@@ -1098,10 +1103,29 @@ class BarraSottotitoli(QWidget):
         menu.exec(e.globalPos())
 
     def mostra_tutti_i_comandi(self) -> None:
+        if self._aspetto_salvato is not None:
+            self._aspetto_salvato["barra_nascosti"] = []
         self.applica(replace(self._imp, barra_nascosti=[]))
         self.comandi_cambiati.emit()
 
     # ---- impostazioni
+
+    CAMPI_ASPETTO = ("opacita", "dimensione_testo", "mostra_originale", "mostra_tempi", "barra_nascosti")
+
+    @Slot(object)
+    def anteprima(self, imp: Impostazioni) -> None:
+        """Mostra subito l'aspetto scelto nelle Impostazioni (cursori e caselle), senza salvare. Prende da `imp`
+        solo i campi dell'aspetto: muto, lingue e interruttori cambiati sulla barra intanto restano come sono.
+        Annulla manda le impostazioni di prima e la barra torna com'era."""
+        scelto = {campo: getattr(imp, campo) for campo in self.CAMPI_ASPETTO}
+        attuale = {campo: getattr(self._imp, campo) for campo in self.CAMPI_ASPETTO}
+        salvato = self._aspetto_salvato if self._aspetto_salvato is not None else attuale
+        self._aspetto_salvato = None if scelto == salvato else salvato
+        self.applica(replace(self._imp, **scelto))
+
+    def fine_anteprima(self) -> None:
+        """Salva nelle Impostazioni: quello che si vede diventa quello salvato."""
+        self._aspetto_salvato = None
 
     @Slot(object)
     def applica(self, imp: Impostazioni) -> None:
