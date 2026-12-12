@@ -93,7 +93,10 @@ class FintoOllama:
                 finto.chiamate.append(self.path)
                 m = finto.modello
                 if self.path == "/api/show":
-                    self._rispondi({"template": m["stampo"], "system": m["sistema"], "parameters": m["parametri"]})
+                    scheda = {"template": m["stampo"], "system": m["sistema"], "parameters": m["parametri"]}
+                    if m["sistema"] is None:   # Ollama 0.40.22 non manda la chiave quando il SYSTEM è vuoto
+                        del scheda["system"]
+                    self._rispondi(scheda)
                 elif self.path == "/api/chat":
                     self._rispondi({"message": {"content": "Hello."}, "done": True})
                 elif self.path == "/api/generate":
@@ -254,6 +257,87 @@ class TestControllo(Base):
             vo.controlla(self.ollama().indirizzo, "qwen3:1.7b")
         with self.assertRaises(OSError):
             vo.controlla("http://127.0.0.1:1", "qwen3:8b", timeout=1)
+
+
+# Il manifest ufficiale di qwen3:4b-instruct-2507-q4_K_M, byte per byte come lo dà registry.ollama.ai (letto il
+# 12 dic col browser del PC: dal cloud il registro è bloccato). È il file che «ollama pull» scrive sul disco.
+MANIFEST_INSTRUCT = (
+    b'{"schemaVersion":2,"mediaType":"application/vnd.docker.distribution.manifest.v2+json","config":{"mediaType":'
+    b'"application/vnd.docker.container.image.v1+json","digest":"sha256:b72accf9724e93698c57cbd3b1af2d3341b3d05ec2'
+    b'089d86d273d97964853cd2","size":487},"layers":[{"mediaType":"application/vnd.ollama.image.model","digest":"sh'
+    b'a256:85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9","size":2497280480},{"mediaType":"appl'
+    b'ication/vnd.ollama.image.template","digest":"sha256:eade0a07cac7712787bbce23d12f9306adb4781d873d1df6e16f784'
+    b'0fa37afec","size":1379},{"mediaType":"application/vnd.ollama.image.license","digest":"sha256:d18a5cc71b84bc4'
+    b'af394a31116bd3932b42241de70c77d2b76d69a314ec8aa12","size":11338},{"mediaType":"application/vnd.ollama.image.'
+    b'params","digest":"sha256:0914c7781e001948488d937994217538375b4fd8c1466c5e7a625221abd3ea7a","size":119}]}')
+INSTRUCT = "qwen3:4b-instruct-2507-q4_K_M"
+# Come risponde Ollama 0.40.22 (banco 1.12.6): template = chat_template Jinja del GGUF, 4040 byte; nessuna chiave
+# «system»; parametri del blob ufficiale. Il testo Jinja vero non si scarica dal cloud: qui uno della stessa misura.
+JINJA_4040 = (STAMPO_JINJA * 30)[:4040]
+PARAMETRI_INSTRUCT = ('repeat_penalty                 1\nstop                           "<|im_start|>"\n'
+                      'stop                           "<|im_end|>"\ntemperature                    0.7\n'
+                      'top_k                          20\ntop_p                          0.8')
+
+
+class TestRispostaVeraDiOllama0_40_22(unittest.TestCase):
+    """Il caso del banco 1.12.6 con le impronte vere di qwen3:4b-instruct, senza sostituire il riferimento."""
+
+    def setUp(self):
+        cartella = tempfile.TemporaryDirectory()
+        self.addCleanup(cartella.cleanup)
+        self.disco = Path(cartella.name)
+        manifest = self.disco / "manifests" / "registry.ollama.ai" / "library" / "qwen3" / "4b-instruct-2507-q4_K_M"
+        manifest.parent.mkdir(parents=True)
+        manifest.write_bytes(MANIFEST_INSTRUCT)
+        (self.disco / "blobs").mkdir()
+        self.ufficiali = {}
+        for pezzo in [json.loads(MANIFEST_INSTRUCT)["config"], *json.loads(MANIFEST_INSTRUCT)["layers"]]:
+            blob = self.disco / "blobs" / pezzo["digest"].replace(":", "-")
+            with open(blob, "wb") as f:    # i pesi: file sparso della misura vera (2,5 GB), non occupa spazio
+                f.truncate(pezzo["size"])
+            self.ufficiali[str(blob)] = pezzo["digest"][7:]
+        vero = vo._sha256_file
+        # I file piccoli ufficiali (stampo, licenza, parametri, configurazione) non si scaricano dal cloud: per
+        # quei soli percorsi l'impronta è quella del nome. Un file cambiato apposta passa dal calcolo vero.
+        patch = mock.patch.object(vo, "_sha256_file",
+                                  lambda p: vero(p) if self.cambiato == str(p) else self.ufficiali.get(str(p), vero(p)))
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.cambiato = ""
+        patch = mock.patch.object(vo, "cartella_modelli", lambda: self.disco)
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.finto = FintoOllama(nome=INSTRUCT, digest=hashlib.sha256(MANIFEST_INSTRUCT).hexdigest(),
+                                 stampo=JINJA_4040, sistema=None, parametri=PARAMETRI_INSTRUCT)
+        self.addCleanup(self.finto.chiudi)
+
+    def test_il_manifest_vero_ha_l_impronta_fissata(self):
+        rif = vo.riferimento(INSTRUCT)
+        self.assertEqual(hashlib.sha256(MANIFEST_INSTRUCT).hexdigest(), rif.manifest)
+        stampo = next(p for p in json.loads(MANIFEST_INSTRUCT)["layers"] if p["mediaType"].endswith(".template"))
+        self.assertEqual(stampo["digest"][7:], rif.stampo)
+        self.assertEqual(len(JINJA_4040.encode()), 4040)
+
+    def test_modello_ufficiale_verificato_dai_file(self):
+        self.assertEqual(vo.controlla(self.finto.indirizzo, INSTRUCT), vo.Esito("verificato"))
+
+    def test_senza_file_avviso_e_non_blocco(self):
+        self.disco = Path(tempfile.mkdtemp(dir=self.disco))
+        esito = vo.controlla(self.finto.indirizzo, INSTRUCT)
+        self.assertEqual(esito.stato, "non_verificabile")
+        self.assertTrue(esito.utilizzabile)
+
+    def test_il_traduttore_traduce(self):
+        t = TraduttoreOllama(modello=INSTRUCT, indirizzo=self.finto.indirizzo)
+        t.controlla_modello = True
+        t.verifica()
+        self.assertIn("/api/show", self.finto.chiamate)
+
+    def test_stampo_cambiato_sul_disco_blocca(self):
+        stampo = next(p for p in self.ufficiali if "eade0a07" in p)
+        Path(stampo).write_bytes(b"x" * 1379)
+        self.cambiato = stampo
+        self.assertEqual(vo.controlla(self.finto.indirizzo, INSTRUCT).stato, "manomesso")
 
 
 class TestParametri(unittest.TestCase):

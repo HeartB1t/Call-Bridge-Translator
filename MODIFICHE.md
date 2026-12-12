@@ -1,5 +1,16 @@
 # Modifiche
 
+## 1.12.7, 13 dicembre 2026: controllo dei modelli senza falsi allarmi
+
+- Il modello ufficiale qwen3:4b-instruct non risulta più manomesso con Ollama 0.40.22. Call Bridge controlla i
+  file del modello sul disco (impronte e misure del manifest ufficiale) e non solo la descrizione di Ollama.
+- Il blocco scatta solo con una prova certa: impronta diversa, file cambiato sul disco o un indirizzo web nello
+  stampo. Se un controllo non torna ma i file non si possono leggere, il modello si usa con un avviso.
+- Modello bloccato: la barra diventa rossa e resta rossa, il motivo resta scritto, e una finestra offre
+  «Riscarica», che riscarica il modello, lo ricontrolla e fa ripartire la traduzione. Per i modelli cloud il
+  pulsante è «Apri Impostazioni».
+- Schede da 4 GB: le due alternative nel riquadro sono su righe separate. Testi più semplici, senza parentesi.
+
 ## 1.12.6, 12 dicembre 2026: modelli verificati e schede da 4 GB
 
 - Modelli di traduzione verificati: prima di tradurre Call Bridge confronta il modello di Ollama con quello
