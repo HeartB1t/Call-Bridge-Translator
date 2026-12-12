@@ -14,7 +14,8 @@ class TestNienteTrattiLunghi(unittest.TestCase):
                     if n.endswith((".py", ".md", ".txt", ".nsi", ".ps1"))]
         trovati = []
         for nome in file:
-            if not nome.endswith((".py", ".md", ".txt", ".nsi", ".ps1", ".csv", ".sh")):
+            # I test possono contenere tratti lunghi apposta (per verificare che vengano tolti): non li vede nessuno.
+            if not nome.endswith((".py", ".md", ".txt", ".nsi", ".ps1", ".csv", ".sh")) or nome.startswith("tests/"):
                 continue
             try:
                 with open(os.path.join(RADICE, nome), encoding="utf-8") as f:

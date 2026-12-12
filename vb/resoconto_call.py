@@ -37,7 +37,10 @@ GIORNI_DI_SERIE = 30
 # Un pezzo di trascrizione per richiesta: ~1500 token. Con le istruzioni e la risposta resta dentro i 4096 token
 # di contesto che Ollama usa di serie, così il modello non viene ricaricato con un contesto più grande
 # (ricaricarlo costerebbe 15-20 s alla prima frase della call dopo, e altra memoria video).
-LIMITE_PEZZO = 6000
+# Caratteri per pezzo di trascrizione: con il contesto fisso di Ollama (4096 token, lo stesso della traduzione, così
+# Ollama non ricarica il modello) devono starci istruzioni, pezzo e risposta anche con scritture da un token a
+# carattere (cinese, giapponese).
+LIMITE_PEZZO = 2500
 # Prima di ogni richiesta al modello: se è ripartita una call (frasi negli ultimi secondi), il riassunto aspetta.
 PAUSA_SE_CALL_S = 60
 # All'avvio i riassunti rimasti da fare aspettano un po': la prima frase della call non deve fare la coda dietro di
@@ -321,8 +324,11 @@ class RiassuntoreOllama:
     """Il modello di Ollama già usato per tradurre: niente esce dal PC."""
     cloud = False
 
-    def __init__(self, modello: str, indirizzo: str, timeout: float = 240.0):
+    def __init__(self, modello: str, indirizzo: str, timeout: float = 240.0, contesto: int | None = None):
+        from .traduzione_motori import CONTESTO_OLLAMA
         self.modello, self.indirizzo, self.timeout = modello, indirizzo.rstrip("/"), timeout
+        # Lo stesso contesto della traduzione: con un valore diverso Ollama ricaricherebbe il modello due volte.
+        self.contesto = contesto or CONTESTO_OLLAMA
 
     @property
     def descrizione(self) -> str:
@@ -334,7 +340,7 @@ class RiassuntoreOllama:
                  "messages": [{"role": "system", "content": _senza_ragionamento(self.modello, istruzioni)},
                               {"role": "user", "content": testo}],
                  "stream": False, "think": False, "format": "json", "keep_alive": KEEP_ALIVE_OLLAMA,
-                 "options": {"temperature": 0.2, "seed": 42, "num_predict": 900}}
+                 "options": {"temperature": 0.2, "seed": 42, "num_predict": 900, "num_ctx": self.contesto}}
         req = urllib.request.Request(f"{self.indirizzo}/api/chat", data=json.dumps(corpo).encode(),
                                      headers={"Content-Type": "application/json"})
         apri = urllib.request.build_opener(urllib.request.ProxyHandler({}), _SenzaRinvii).open
@@ -369,7 +375,7 @@ def riassuntore_per(imp, traduttore, mascheratore=None):
         if imp.solo_locale or mascheratore is None or not hasattr(traduttore, "client"):
             return None
         return RiassuntoreClaude(traduttore.client, traduttore.modello, mascheratore)
-    return RiassuntoreOllama(imp.modello_ollama, imp.indirizzo_ollama)
+    return RiassuntoreOllama(imp.modello_ollama, imp.indirizzo_ollama, contesto=getattr(traduttore, "contesto", None))
 
 
 # ---------------------------------------------------------------------------------------------------------------

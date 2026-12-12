@@ -322,7 +322,7 @@ class TestMotore(unittest.TestCase):
         self.assertEqual(ricevuto["percorso"], "/api/chat")
         self.assertEqual((corpo["stream"], corpo["think"], corpo["format"]), (False, False, "json"))
         self.assertTrue(corpo["messages"][0]["content"].endswith("/no_think"))
-        self.assertNotIn("num_ctx", corpo["options"])   # stesso contesto della traduzione: il modello non si ricarica
+        self.assertEqual(corpo["options"]["num_ctx"], 4096)   # stesso contesto della traduzione: il modello non si ricarica
 
 
 class TestAggancio(unittest.TestCase):
