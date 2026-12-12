@@ -147,6 +147,10 @@ def frase_incompleta(testo: str, lingua: str) -> bool:
     if _NUMERO_COI_PUNTI_IN_FONDO.search(testo):
         # «version 3.4.» e poi «3.2.1.»: Whisper ha chiuso dentro un numero con i punti (prova con l'interlocutrice simulata, 1.10.0)
         return True
+    if testo.rstrip("\"'») ").endswith(("?", "!")):
+        # Una domanda o un'esclamazione è chiusa anche se finisce con una preposizione («… with the echo canceler
+        # on?»). Prova 1.11.96: presa per frase a metà, +1,5 s di attesa del resto.
+        return False
     ultima = testo.rstrip(".?!\"'») ").rsplit(maxsplit=1)[-1].lower().strip("\"'«(")
     return ultima in _PAROLE_SOSPESE.get(lingua, set())
 
@@ -239,6 +243,7 @@ class PipelineVoiceBridge:
         # voce, usava le frasi dell'interlocutore come contesto, e lui poteva dettare istruzioni al traduttore
         # (revisione di sicurezza M1; stesso meccanismo della frase inventata della 1.10.1).
         self._contesti: dict[tuple[str, str], deque[str]] = {}
+        self._riconoscimento_loro_ms: float | None = None   # ultimo tempo di Whisper sulla corsia «loro»
         self._detto_loro: deque[str] = deque(maxlen=2)  # ultime frasi dell'interlocutore: contesto per Whisper
         self._sospeso: tuple | None = None  # (audio, trascrizione, t0) di una frase rimasta a metà
         # Voce della corsia "loro": solo con la modalità accesa E con voce e uscita a disposizione.
@@ -457,6 +462,7 @@ class PipelineVoiceBridge:
                 lingua = None if self.imp.rileva_lingua_auto else self.imp.lingua_interlocutore
                 contesto = " ".join(self._detto_loro)
                 tr = self.stt.trascrivi(audio, lingua, filtra_silenzio=True, contesto=contesto)
+                self._riconoscimento_loro_ms = _ms(t0)
                 if tr.testo and contesto:
                     pulito = togli_eco_del_contesto(tr.testo, contesto, durata_s=len(audio) / FREQ)
                     if pulito != tr.testo:
@@ -515,6 +521,7 @@ class PipelineVoiceBridge:
                 self._errore("ascolto", e2)
 
     def _elabora_loro(self, tr, definitivo: bool, t0: float) -> None:
+        inizio_traduzione = time.monotonic()
         if tr.lingua == self.imp.mia_lingua:
             self.eventi.sottotitolo_loro(tr.testo, "", definitivo)
             return
@@ -535,7 +542,10 @@ class PipelineVoiceBridge:
         self.eventi.sottotitolo_loro(ultimo, tr.testo, definitivo)
         if definitivo:
             # Da quando la frase è finita (per un pezzo rimasto solo: compresa l'attesa del resto) al sottotitolo tradotto.
-            self.eventi.latenza({"sottotitolo": _ms(t0)})
+            tempi = {"traduzione": _ms(inizio_traduzione), "sottotitolo": _ms(t0)}
+            if self._riconoscimento_loro_ms is not None:
+                tempi = {"riconoscimento": self._riconoscimento_loro_ms, **tempi}
+            self.eventi.latenza(tempi)
             self._ricorda(tr.testo, tr.lingua, "loro")
             self._detto_loro.append(tr.testo.strip())
         if definitivo and self.trascrizioni:
@@ -657,7 +667,10 @@ class PipelineVoiceBridge:
                         self.eventi.avviso("Dato non riportato nella traduzione: " + ", ".join(persi))
                     if not frase:
                         continue
-                    metrica.setdefault("prima_frase", _ms(t0))
+                    if "prima_frase" not in metrica:
+                        metrica["prima_frase"] = _ms(t0)
+                        # Il tempo del solo modello di traduzione (dalla trascrizione alla prima frase tradotta).
+                        metrica["traduzione"] = metrica["prima_frase"] - metrica["riconoscimento"]
                     if conferma:
                         tradotte.append(frase)
                         continue

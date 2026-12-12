@@ -723,6 +723,16 @@ class TestBarraAvvisiELatenza(ProvaBarra):
         self.assertEqual(distintivo.toolTip(), "Chi parla nella call:\n  Sottotitolo tradotto: 1,9 s\n"
                                                "Tu:\n  Riconoscimento: 0,4 s\n  Tua voce tradotta nella call: 1,5 s")
 
+    def test_senza_traduzione_l_originale_e_grigio(self):
+        """Prova 1.11.96: con Ollama spento l'inglese nella riga principale sembrava la traduzione."""
+        riga = self.barra.riga_loro
+        tinta = lambda: riga.palette().color(riga.foregroundRole()).name().upper()  # noqa: E731
+        self.ponte.sottotitolo_loro("", "The backup job failed again", False)
+        self.assertEqual(riga.text(), "The backup job failed again")
+        self.assertEqual(tinta(), GRIGIO)
+        self.ponte.sottotitolo_loro("Il backup è fallito di nuovo", "The backup job failed again", True)
+        self.assertNotEqual(tinta(), GRIGIO)
+
     def test_distintivo_della_latenza(self):
         distintivo = self.barra.distintivo_latenza
         self.barra.applica(replace(self.IMPOSTAZIONI, mostra_tempi=True))

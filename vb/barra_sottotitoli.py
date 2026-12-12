@@ -35,11 +35,17 @@ _TINTE_FASE = {"pronto": VERDE, "riproduzione": VERDE, "errore": ROSSO, "spento"
 
 ETICHETTE_LATENZA = {
     "riconoscimento": "Riconoscimento",
+    "traduzione": "Traduzione (modello)",
     "prima_frase": "Prima frase tradotta",
     "primo_audio": "Tua voce tradotta nella call",
     "sottotitolo": "Sottotitolo tradotto",
 }
 SOGLIA_LATENZA_LENTA_MS = 3000
+
+
+def _ORDINE_TEMPI(chiave: str) -> int:  # noqa: N802 - nel suggerimento nell'ordine in cui succedono
+    ordine = list(ETICHETTE_LATENZA)
+    return ordine.index(chiave) if chiave in ordine else len(ordine)
 
 PAVIMENTO_DB = -54.0
 TETTO_DB = -6.0
@@ -761,7 +767,7 @@ class BarraSottotitoli(QWidget):
         self._opacita = 0.88
         self._fase = "spento"
         self._ultimo_errore = ""
-        self._sottotitolo: tuple[str, str, bool] | None = None
+        self._sottotitolo: tuple[str, str, bool, bool] | None = None   # testo, originale, definitivo, tradotto
         self._frasi_mie: list[tuple[str, str]] = []
         self._frasi_mie_superate = False
         self._trascina: QPoint | None = None
@@ -1011,7 +1017,8 @@ class BarraSottotitoli(QWidget):
     def mostra_sottotitolo_loro(self, traduzione: str, originale: str, definitivo: bool) -> None:
         traduzione, originale = traduzione.strip(), originale.strip()
         principale = traduzione or originale
-        self._sottotitolo = (principale, originale if traduzione else "", definitivo) if principale else None
+        self._sottotitolo = ((principale, originale if traduzione else "", definitivo, bool(traduzione))
+                             if principale else None)
         self._dipingi_sottotitolo()
         self._pianifica_altezza()
 
@@ -1068,7 +1075,7 @@ class BarraSottotitoli(QWidget):
             if corsia in self._ultimi_tempi:
                 righe.append(titolo + ":")
                 righe += [f"  {ETICHETTE_LATENZA.get(k, k.replace('_', ' ').capitalize())}: {formatta_latenza(v)}"
-                          for k, v in self._ultimi_tempi[corsia].items()]
+                          for k, v in sorted(self._ultimi_tempi[corsia].items(), key=lambda kv: _ORDINE_TEMPI(kv[0]))]
         self.distintivo_latenza.setToolTip("\n".join(righe))
         self.distintivo_latenza.setVisible(self._imp.mostra_tempi)
 
@@ -1084,9 +1091,15 @@ class BarraSottotitoli(QWidget):
             self.riga_originale.setText(secondaria)
             self.riga_originale.show()
             return
-        testo, originale, definitivo = self._sottotitolo
-        self.riga_loro.setFont(carattere(dimensione, QFont.Weight.DemiBold, corsivo=not definitivo))
-        _tingi(self.riga_loro, colore(TESTO, 1.0 if definitivo else 0.62))
+        testo, originale, definitivo, tradotto = self._sottotitolo
+        if not tradotto:
+            # Ancora senza traduzione (si sta ascoltando, o il traduttore non risponde): la lingua originale in
+            # grigio, così non si scambia per la traduzione. Prova 1.11.96: con Ollama spento sembrava italiano.
+            self.riga_loro.setFont(carattere(dimensione, corsivo=True))
+            _tingi(self.riga_loro, QColor(GRIGIO))
+        else:
+            self.riga_loro.setFont(carattere(dimensione, QFont.Weight.DemiBold, corsivo=not definitivo))
+            _tingi(self.riga_loro, colore(TESTO, 1.0 if definitivo else 0.62))
         self.riga_loro.setText(testo)
         self.riga_originale.setText(originale)
         self.riga_originale.setVisible(bool(originale) and self._imp.mostra_originale)

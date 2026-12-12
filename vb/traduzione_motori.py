@@ -132,6 +132,21 @@ _HASH_FEMMINILE = [(re.compile(r"\b(l|L)a stessa hash\b"), r"\1o stesso hash"),
                    (re.compile(r"\b(q|Q)uesta hash\b"), r"\1uesto hash")]
 _NOMI_DA_VERBO = [(re.compile(r"\b([Ll])['’]uninstall\b"), lambda m: ("La" if m.group(1) == "L" else "la") + " disinstallazione"),
                   (re.compile(r"\b([Ll])['’]install\b"), lambda m: m.group(1) + "'installazione")]
+# Prestiti inglesi maschili che iniziano con s + consonante: «lo storage», «uno script», «dello snapshot».
+# Prova 1.11.96: «controlla la storage», «il storage». Solo parole tecniche note: «la strada» resta com'è.
+_S_IMPURA = r"(storage|script|switch|scanner|snapshot|stack|spyware|spoofing|sniffer|smartphone|screenshot)"
+_ARTICOLI_LO = {"la": "lo", "il": "lo", "una": "uno", "un": "uno", "della": "dello", "del": "dello",
+                "nella": "nello", "nel": "nello", "alla": "allo", "al": "allo", "dalla": "dallo", "dal": "dallo",
+                "sulla": "sullo", "sul": "sullo"}
+_ARTICOLO_S_IMPURA = re.compile(r"\b(" + "|".join(sorted(_ARTICOLI_LO, key=len, reverse=True)) + r") " + _S_IMPURA
+                                + r"\b", re.I)
+
+
+def _articolo_lo(m: re.Match) -> str:
+    nuovo = _ARTICOLI_LO[m.group(1).lower()]
+    return (nuovo.capitalize() if m.group(1)[0].isupper() else nuovo) + " " + m.group(2)
+
+
 _FATEMI = re.compile(r"\b([Ff])atemi (sapere|dire)\b")
 _SUONA_BENE = re.compile(r"^\s*suona (bene|benissimo|ottimo|alla grande)\s*([.!]?)\s*$", re.I)
 
@@ -154,6 +169,7 @@ def _calchi(testo: str) -> str:
         testo = regola.sub(sostituto, testo)
     for regola, sostituto in _HASH_FEMMINILE:
         testo = regola.sub(sostituto, testo)
+    testo = _ARTICOLO_S_IMPURA.sub(_articolo_lo, testo)
     testo = _FATEMI.sub(lambda m: m.group(1) + "ammi " + m.group(2), testo)
     testo = _SUONA_BENE.sub(lambda m: "Va bene" + m.group(2), testo)
     return testo

@@ -21,6 +21,13 @@ from vb.traduzione_motori import (  # noqa: E402
 
 
 class TestRifinitura(unittest.TestCase):
+    def test_lo_davanti_ai_prestiti_con_s_impura(self):
+        """Prova 1.11.96: «controlla la storage», «il storage»."""
+        self.assertEqual(rifinisci_italiano("Controlla la storage."), "Controlla lo storage.")
+        self.assertEqual(rifinisci_italiano("Il storage è pieno, nel switch no."), "Lo storage è pieno, nello switch no.")
+        self.assertEqual(rifinisci_italiano("Lancia un script"), "Lancia uno script")
+        self.assertEqual(rifinisci_italiano("La strada del server"), "La strada del server", "parole italiane intatte")
+
     def test_errori_visti_il_3_dicembre(self):
         self.assertEqual(rifinisci_italiano("Abbiamo isolato 10 hosti."), "Abbiamo isolato 10 host.")
         self.assertEqual(rifinisci_italiano("l' problema è risolto"), "il problema è risolto")

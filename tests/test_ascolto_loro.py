@@ -30,7 +30,8 @@ class TestFraseIncompleta(unittest.TestCase):
 
     def test_complete(self):
         for t in ("Tell me about the problem you're having.", "Sounds good.", "Is it a false positive?",
-                  "Specific issues with the software.", "Okay!"):
+                  "Specific issues with the software.", "Okay!",
+                  "Can you hear me well with the echo canceler on?", "Who should I send it to?"):
             self.assertFalse(frase_incompleta(t, "en"), t)
         self.assertFalse(frase_incompleta("", "en"))
 
@@ -71,7 +72,7 @@ class TestUnione(unittest.TestCase):
         self.assertAlmostEqual(stt.chiamate[-1][0], 2.15, places=2)  # i due pezzi + 0,15 s di stacco
         tempi = self.reg.di("latenza")
         self.assertEqual(len(tempi), 1, "un tempo per frase definitiva, non per la provvisoria")
-        self.assertIn("sottotitolo", tempi[0][0])
+        self.assertEqual(list(tempi[0][0]), ["riconoscimento", "traduzione", "sottotitolo"])
 
     def test_pezzo_solo_se_non_riprende(self):
         stt = STTAPezzi("Tell me about", "")
