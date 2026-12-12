@@ -146,10 +146,22 @@ class Distintivo(QWidget):
     def sizeHint(self) -> QSize:
         metrica = QFontMetrics(self._carattere)
         larghezza = max(metrica.horizontalAdvance(self._testo), metrica.horizontalAdvance(self._campione))
-        return QSize(larghezza + 2 * self.MARGINE, self.ALTEZZA)
+        larghezza += 2 * self.MARGINE
+        if self._tetto:
+            larghezza = min(larghezza, self._tetto)
+        return QSize(larghezza, self.ALTEZZA)
 
     def minimumSizeHint(self) -> QSize:
         return self.sizeHint()
+
+    _tetto = 0
+
+    def limita(self, tetto: int) -> None:
+        """Larghezza massima (0 = nessuna): oltre, il testo si accorcia con «…» (cento lingue, 1.13)."""
+        if tetto != self._tetto:
+            self._tetto = tetto
+            self.updateGeometry()
+            self.update()
 
     def paintEvent(self, _):
         p = QPainter(self)
@@ -161,7 +173,9 @@ class Distintivo(QWidget):
         p.drawRoundedRect(QRectF(self.rect()), self.ALTEZZA / 2, self.ALTEZZA / 2)
         p.setFont(self._carattere)
         p.setPen(self._tinta)
-        p.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, self._testo)
+        testo = QFontMetrics(self._carattere).elidedText(self._testo, Qt.TextElideMode.ElideRight,
+                                                          max(0, self.width() - 2 * self.MARGINE + 2))
+        p.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, testo)
 
 
 class MisuratoreLivello(QWidget):
@@ -1075,7 +1089,46 @@ class BarraSottotitoli(QWidget):
             # Dopo addWidget: il layout può nascondere un elemento rimesso dentro mentre la barra è aperta.
             if elemento is not self.distintivo_latenza:   # quella la governano i tempi
                 elemento.setVisible(visibile)
+        self._adatta_fase()
         self._posiziona_info()
+
+    DISTINTIVO_MINIMO = 40
+    FASE_MINIMA = 44   # px: anche accorciata, la fase resta leggibile («Trad…»)
+
+    def _adatta_fase(self) -> None:
+        """1.13, cento lingue dell'interfaccia: in alcune (maori, malgascio, georgiano, gujarati…) le parole sono
+        lunghe e la testata non stava nei 760 px. La scritta della fase è l'unica che può accorciarsi senza perdere
+        niente (il puntino colorato dice già la fase, il testo intero resta nel suggerimento): cede lei lo spazio."""
+        piena = getattr(self, "_larghezza_fase_piena", 0)
+        if not piena:
+            return
+        self.etichetta_fase.setFixedWidth(piena)
+        self.testata.invalidate()
+        margini = 36   # margini sinistro e destro della colonna (18 + 18)
+        eccesso = self.testata.minimumSize().width() + margini - self.LARGHEZZA
+        self.distintivo_modo.limita(0)
+        if eccesso > 0:
+            ridotta = max(self.FASE_MINIMA, piena - eccesso)
+            self.etichetta_fase.setFixedWidth(ridotta)
+            eccesso -= piena - ridotta
+            if eccesso > 0:
+                # Ancora troppo: si accorcia anche il distintivo del modo (il colore dice già verde = solo locale,
+                # ambra = cloud; il testo intero resta nel suggerimento).
+                larga = self.distintivo_modo.sizeHint().width()
+                self.distintivo_modo.limita(max(self.DISTINTIVO_MINIMO, larga - eccesso))
+            self.testata.invalidate()
+        self._scrivi_fase(getattr(self, "_testo_fase", ""))
+
+    def _scrivi_fase(self, testo: str, suggerimento: str | None = None) -> None:
+        """Scrive la fase, accorciata con «…» se non ci sta; il testo intero va nel suggerimento."""
+        self._testo_fase = testo
+        metrica = QFontMetrics(self.etichetta_fase.font())
+        corto = metrica.elidedText(testo, Qt.TextElideMode.ElideRight, max(0, self.etichetta_fase.width() - 2))
+        self.etichetta_fase.setText(corto)
+        if suggerimento is not None:
+            self.etichetta_fase.setToolTip(suggerimento)
+        elif corto != testo and not self.etichetta_fase.toolTip():
+            self.etichetta_fase.setToolTip(testo)
 
     def _posiziona_info(self) -> None:
         if self.POSIZIONE_INFO != "margine":
@@ -1136,8 +1189,10 @@ class BarraSottotitoli(QWidget):
         carattere_fase = carattere(12, QFont.Weight.Medium)
         self.etichetta_fase.setFont(carattere_fase)
         metrica = QFontMetrics(carattere_fase)
-        # Larghezza fissa: quando la fase cambia, il resto della testata non si sposta.
-        self.etichetta_fase.setFixedWidth(max(metrica.horizontalAdvance(t) for t in ETICHETTE_FASE.values()) + 2)
+        # Larghezza fissa: quando la fase cambia, il resto della testata non si sposta. Se in una lingua la testata
+        # non ci sta, la fase cede spazio e si accorcia con «…» (_adatta_fase, dentro _componi_testata).
+        self._larghezza_fase_piena = max(metrica.horizontalAdvance(t) for t in ETICHETTE_FASE.values()) + 2
+        self.etichetta_fase.setFixedWidth(self._larghezza_fase_piena)
         _tingi(self.etichetta_fase, QColor(TESTO))
 
         mia = LINGUE.get(imp.mia_lingua, imp.mia_lingua)
@@ -1162,6 +1217,7 @@ class BarraSottotitoli(QWidget):
         else:
             self.distintivo_modo.imposta(_t("locale"), GRIGIO)
             self.distintivo_modo.setToolTip(_t("I motori scelti sono locali, ma il blocco «solo locale» è spento"))
+        self._adatta_fase()   # il distintivo ha appena cambiato larghezza
 
         self.riga_originale.setFont(carattere(max(10, dimensione - 1)))
         _tingi(self.riga_originale, QColor(GRIGIO))
@@ -1194,12 +1250,11 @@ class BarraSottotitoli(QWidget):
         if fase in ("sintesi", "riproduzione") and self.pulsante_muto.acceso:
             # Prova 1.11.97: col Muto la barra diceva «Nella call» ma nella call non usciva niente.
             self.punto_fase.imposta_tinta(ROSSO)
-            self.etichetta_fase.setText(_t("Muto"))
-            self.etichetta_fase.setToolTip(_t("La frase tradotta è pronta, ma col Muto nella call non esce niente."))
+            self._scrivi_fase(_t("Muto"), _t("La frase tradotta è pronta, ma col Muto nella call non esce niente."))
             return
         self._aggiorna_suggerimento_fase()
         self.punto_fase.imposta_tinta(_TINTE_FASE.get(fase, ACCENTO if fase in ETICHETTE_FASE else GRIGIO))
-        self.etichetta_fase.setText(ETICHETTE_FASE.get(fase, fase.replace("_", " ").capitalize()))
+        self._scrivi_fase(ETICHETTE_FASE.get(fase, fase.replace("_", " ").capitalize()))
 
     def _aggiorna_in_call(self) -> None:
         """Cosa esce adesso verso la call (1.12). Il «niente» lo dice già il Muto (rosso); gli altri due stati in
@@ -1265,7 +1320,9 @@ class BarraSottotitoli(QWidget):
 
     def _aggiorna_suggerimento_fase(self) -> None:
         motivo = self._ultimo_errore if self._fase == "errore" else ""
-        self.etichetta_fase.setToolTip(motivo)
+        intero = getattr(self, "_testo_fase", "")
+        accorciata = bool(intero) and self.etichetta_fase.text() != intero
+        self.etichetta_fase.setToolTip(motivo or (intero if accorciata else ""))
         self.punto_fase.setToolTip(motivo)
 
     @Slot(str, str, bool)
@@ -1376,6 +1433,7 @@ class BarraSottotitoli(QWidget):
                           for k, v in sorted(self._ultimi_tempi[corsia].items(), key=lambda kv: _ORDINE_TEMPI(kv[0]))]
         self.distintivo_latenza.setToolTip("\n".join(righe))
         self.distintivo_latenza.setVisible(self._imp.mostra_tempi)
+        self._adatta_fase()
 
     def riprendi_da(self, vecchia: "BarraSottotitoli") -> None:
         """Questa barra prende il posto di `vecchia`, rifatta nella nuova lingua dell'interfaccia: stessa fase, stesse

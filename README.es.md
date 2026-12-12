@@ -50,6 +50,8 @@ está medida para italiano, inglés, francés, alemán y español (al menos 9 fr
 fechas). Los demás idiomas, portugués y chino incluidos, aparecen como **experimentales** en las listas: revisa
 las frases, sobre todo días, cifras y fechas.
 
+**Interfaz en 100 idiomas.** Menús, botones y mensajes existen en los 100 idiomas que Call Bridge reconoce en las llamadas (Ajustes > Idiomas). El italiano es el original; todos los demás idiomas se tradujeron con IA y ninguno lo ha revisado aún un hablante nativo. 38 se consideran fiables; los otros 62 llevan bajo el menú la nota *por revisar*. Lista completa: [docs/LINGUE-INTERFACCIA.md](docs/LINGUE-INTERFACCIA.md).
+
 ## Requisitos
 
 - Windows 10 u 11 de 64 bits.

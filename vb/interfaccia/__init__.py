@@ -4,14 +4,14 @@
 giapponese. L'italiano è la lingua di partenza: ogni testo si scrive in italiano nel codice, dentro t(...), e il
 testo italiano è anche la chiave per trovarne la traduzione. Ogni altra lingua è un file `<codice>.py` in questa
 cartella con un dizionario TESTI {testo italiano: traduzione}: per aggiungere una lingua basta aggiungere un file
-(e il suo nome in LINGUE_INTERFACCIA).
+(e il suo nome in _NOMI_NATIVI, più DA_DESTRA se si legge da destra e il carattere in vb/tema.py).
 
     from vb.interfaccia import t
     etichetta.setText(t("Carico Whisper {modello}…", modello=nome))
 
 La lingua si decide una volta per processo, al primo testo: quella scelta nelle Impostazioni
 («lingua_interfaccia»), oppure, se è vuota, quella di Windows; se Call Bridge non la conosce, l'inglese. Cambiarla
-vale dal prossimo avvio. Un testo che manca nel file della lingua resta in italiano (e un test lo segnala)."""
+vale dal prossimo avvio. Un testo che manca nel file della lingua esce in inglese (e un test lo segnala: sviluppo/testi_mancanti.py li elenca)."""
 
 from __future__ import annotations
 
@@ -24,15 +24,57 @@ import threading
 
 log = logging.getLogger("voicebridge.interfaccia")
 
-# Codice: nome della lingua scritto nella lingua stessa (come compare nella tendina).
-LINGUE_INTERFACCIA = {
+# Codice (quello di Whisper, vb/lingue.py): nome della lingua scritto nella lingua stessa (come compare nella tendina).
+# Sono le stesse 100 lingue che Call Bridge sa riconoscere nelle call: tradurre i menu in una lingua che l'app non
+# capisce in call servirebbe a poco.
+_NOMI_NATIVI = {
     "it": "Italiano", "en": "English", "es": "Español", "fr": "Français", "de": "Deutsch", "pt": "Português",
-    "zh": "中文", "hi": "हिन्दी", "ar": "العربية", "bn": "বাংলা", "ru": "Русский", "ur": "اردو",
+    "zh": "中文 (简体)", "hi": "हिन्दी", "ar": "العربية", "bn": "বাংলা", "ru": "Русский", "ur": "اردو",
     "id": "Bahasa Indonesia", "ja": "日本語", "sw": "Kiswahili", "mr": "मराठी", "te": "తెలుగు", "tr": "Türkçe",
     "ta": "தமிழ்", "vi": "Tiếng Việt", "ko": "한국어",
+    # dalla 1.13: tutte le altre lingue di Whisper
+    "af": "Afrikaans", "am": "አማርኛ", "as": "অসমীয়া", "az": "Azərbaycanca", "ba": "Башҡортса",
+    "be": "Беларуская", "bg": "Български", "bo": "བོད་སྐད་", "br": "Brezhoneg", "bs": "Bosanski",
+    "ca": "Català", "cs": "Čeština", "cy": "Cymraeg", "da": "Dansk", "el": "Ελληνικά", "et": "Eesti",
+    "eu": "Euskara", "fa": "فارسی", "fi": "Suomi", "fo": "Føroyskt", "gl": "Galego", "gu": "ગુજરાતી",
+    "ha": "Hausa", "haw": "ʻŌlelo Hawaiʻi", "he": "עברית", "hr": "Hrvatski", "ht": "Kreyòl ayisyen",
+    "hu": "Magyar", "hy": "Հայերեն", "is": "Íslenska", "jw": "Basa Jawa", "ka": "ქართული", "kk": "Қазақ тілі",
+    "km": "ខ្មែរ", "kn": "ಕನ್ನಡ", "la": "Latina", "lb": "Lëtzebuergesch", "ln": "Lingála", "lo": "ລາວ",
+    "lt": "Lietuvių", "lv": "Latviešu", "mg": "Malagasy", "mi": "Te reo Māori", "mk": "Македонски",
+    "ml": "മലയാളം", "mn": "Монгол", "ms": "Bahasa Melayu", "mt": "Malti", "my": "မြန်မာ", "ne": "नेपाली",
+    "nl": "Nederlands", "nn": "Norsk nynorsk", "no": "Norsk bokmål", "oc": "Occitan", "pa": "ਪੰਜਾਬੀ",
+    "pl": "Polski", "ps": "پښتو", "ro": "Română", "sa": "संस्कृतम्", "sd": "سنڌي", "si": "සිංහල",
+    "sk": "Slovenčina", "sl": "Slovenščina", "sn": "chiShona", "so": "Soomaali", "sq": "Shqip",
+    "sr": "Српски", "su": "Basa Sunda", "sv": "Svenska", "tg": "Тоҷикӣ", "th": "ไทย", "tk": "Türkmençe",
+    "tl": "Tagalog", "tt": "Татарча", "uk": "Українська", "uz": "Oʻzbekcha", "yi": "ייִדיש",
+    "yo": "Yorùbá", "yue": "粵語 (繁體)",
 }
+
+
+def _ordine(voce: tuple[str, str]) -> tuple[int, str]:
+    """Ordine della tendina: per nome nativo, senza accenti e segni iniziali (ʻŌlelo sta con le O); prima le
+    scritture latine, poi le altre nell'ordine dei loro alfabeti (greco, cirillico, ebraico, arabo, indiane, …)."""
+    import unicodedata
+    nome = "".join(c for c in unicodedata.normalize("NFKD", voce[1]) if not unicodedata.combining(c))
+    nome = nome.lstrip("ʻʼ'‘’ ").casefold()
+    return (0 if nome[:1].isascii() else 1, nome)
+
+
+# Nell'ordine della tendina (cento voci: si apre con la barra di scorrimento, vedi tema.tendina_scorrevole).
+LINGUE_INTERFACCIA = dict(sorted(_NOMI_NATIVI.items(), key=_ordine))
 # Scritte da destra a sinistra: l'interfaccia si specchia.
-DA_DESTRA = frozenset({"ar", "ur"})
+DA_DESTRA = frozenset({"ar", "ur", "fa", "he", "ps", "sd", "yi"})
+# Traduzioni dei menu fatte con l'intelligenza artificiale (tranne l'italiano, che è l'originale) e nessuna ancora
+# rivista da un madrelingua. Qui quelle che il traduttore stesso ha giudicato solide (lingue con molto materiale e un
+# Windows tradotto da cui prendere i termini); le altre, nell'app, hanno una nota «da rivedere» sotto la tendina, e
+# il README lo dice. Quando un madrelingua ne rivede una, si sposta qui.
+AFFIDABILI = frozenset({
+    "it", "en", "es", "fr", "de", "pt", "zh", "ja", "ko", "ru", "ar", "hi", "tr", "vi",
+    "bg", "bs", "ca", "cs", "da", "el", "fa", "gl", "he", "hr", "lt", "lv", "mk", "ms", "nl", "no", "pl", "ro",
+    "sk", "sl", "sr", "sv", "th", "uk",
+})
+# Codici di Windows diversi da quelli di Whisper.
+_DA_WINDOWS = {"nb": "no", "jv": "jw", "fil": "tl", "iw": "he", "zh_hk": "yue", "zh_mo": "yue"}
 RIPIEGO = "en"
 VARIABILE = "CALLBRIDGE_LINGUA_INTERFACCIA"   # forza una lingua senza toccare le impostazioni (prove, configurazione)
 COME_WINDOWS = "windows"
@@ -49,10 +91,19 @@ def lingua_di_windows() -> str:
         import ctypes
         import locale
         lcid = ctypes.windll.kernel32.GetUserDefaultUILanguage()
-        nome = locale.windows_locale.get(lcid, "")
-        return nome.split("_")[0].lower()
+        nome = locale.windows_locale.get(lcid, "").lower()
+        return codice_da_windows(nome)
     except Exception:  # noqa: BLE001
         return ""
+
+
+def codice_da_windows(nome: str) -> str:
+    """«it_IT» -> «it», «nb_NO» -> «no», «zh_HK» -> «yue»: il codice che usa Call Bridge."""
+    nome = nome.lower()
+    for chiave in (nome, nome.split("_")[0]):
+        if chiave in _DA_WINDOWS:
+            return _DA_WINDOWS[chiave]
+    return nome.split("_")[0]
 
 
 def scegli(preferita: str, sistema: str) -> str:
@@ -103,15 +154,32 @@ def _decidi() -> str:
     return scegli(_preferita_salvata(), lingua_di_windows())
 
 
-def carica_testi(codice: str) -> dict[str, str]:
-    if codice == "it":
-        return {}
+def _file_testi(codice: str) -> dict[str, str]:
     try:
         modulo = importlib.import_module(f"{__name__}.{codice}")
         return dict(getattr(modulo, "TESTI", {}))
     except ImportError:
-        log.warning("lingua dell'interfaccia %s non trovata: uso l'italiano", codice)
+        log.warning("lingua dell'interfaccia %s non trovata", codice)
         return {}
+
+
+def carica_testi(codice: str) -> dict[str, str]:
+    """I testi di una lingua. Un testo nuovo non ancora tradotto in quella lingua esce in inglese (non in italiano):
+    l'inglese lo capiscono più persone, e il file inglese è sempre completo (un test lo controlla)."""
+    if codice == "it":
+        return {}
+    testi = _file_testi(codice)
+    if codice != RIPIEGO:
+        testi = {**_file_testi(RIPIEGO), **testi}
+    return testi
+
+
+def testi_mancanti(codice: str, chiavi) -> list[str]:
+    """I testi (chiavi italiane) che il file di una lingua non traduce ancora: oggi escono in inglese."""
+    if codice == "it":
+        return []
+    propri = _file_testi(codice)
+    return sorted(k for k in chiavi if k not in propri)
 
 
 def imposta(codice: str) -> str:
@@ -179,6 +247,11 @@ def t_in(codice: str, testo: str, /, **valori) -> str:
 
 def da_destra() -> bool:
     return lingua() in DA_DESTRA
+
+
+def da_rivedere(codice: str) -> bool:
+    """La traduzione dei menu in questa lingua va ancora fatta rivedere a un madrelingua."""
+    return codice in LINGUE_INTERFACCIA and codice not in AFFIDABILI
 
 
 def t(testo: str, /, **valori) -> str:

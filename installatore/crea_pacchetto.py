@@ -68,7 +68,7 @@ PAROLE_BLOCCATE = {
     "d694d81e0716ed3837f317c1defe1747e30ef895531a772f621a908ca1a5d6b1": "riferimento a un fornitore specifico",
     "6f7fc0f835dcba56c52b527e4c1bd0a474fe9bbaad9c83a01bb29c1b4b80eb27": "numero di ticket della prova",
 }
-_PAROLA = re.compile(r"[A-Za-z0-9]+")
+_PAROLA = re.compile(r"[^\W_]+")   # parole intere anche con lettere accentate: «Oekraïens» non contiene «ens»
 
 
 def parole_bloccate(testo: str, bloccate: dict[str, str] | None = None) -> list[tuple[int, str, str]]:

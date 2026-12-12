@@ -55,6 +55,8 @@ l'anglais, le français, l'allemand et l'espagnol (au moins 9 phrases justes sur
 Toutes les autres langues, portugais et chinois compris, sont marquées **expérimentales** dans les listes :
 vérifiez les phrases, surtout les jours, chiffres et dates.
 
+**Interface en 100 langues.** Menus, boutons et messages existent dans les 100 langues que Call Bridge reconnaît pendant les appels (Paramètres > Langues). L'italien est l'original ; toutes les autres langues ont été traduites par IA et aucune n'a encore été relue par un locuteur natif. 38 sont jugées fiables ; les 62 autres portent sous le menu la mention *à relire*. Liste complète : [docs/LINGUE-INTERFACCIA.md](docs/LINGUE-INTERFACCIA.md).
+
 ## Configuration requise
 
 - Windows 10 ou 11, 64 bits.

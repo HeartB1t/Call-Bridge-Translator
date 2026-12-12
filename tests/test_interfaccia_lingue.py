@@ -77,18 +77,69 @@ class TestScelta(unittest.TestCase):
         finally:
             interfaccia.imposta(vecchia)
 
+    def test_le_lingue_sono_quelle_di_whisper(self):
+        """Tutte le lingue che Call Bridge riconosce nelle call hanno anche l'interfaccia (1.13)."""
+        from vb.lingue import _NOMI
+        self.assertEqual(set(_NOMI) - set(interfaccia.LINGUE_INTERFACCIA), set())
+
+    def test_tendina_ordinata_per_nome_nativo(self):
+        from vb.finestra_impostazioni import scelte_lingua_interfaccia
+        voci = list(scelte_lingua_interfaccia())
+        self.assertEqual(voci[0], "", "prima «Come Windows»")
+        nomi = list(interfaccia.LINGUE_INTERFACCIA.values())
+        latine = [n for n in nomi if interfaccia._ordine(("", n))[0] == 0]
+        self.assertEqual(nomi[:len(latine)], latine, "prima le scritture latine")
+        self.assertEqual(latine, sorted(latine, key=lambda n: interfaccia._ordine(("", n))))
+        self.assertLess(nomi.index("Deutsch"), nomi.index("English"))
+        self.assertLess(nomi.index("English"), nomi.index("Italiano"))
+        self.assertEqual(len(nomi), len(set(nomi)), "due lingue con lo stesso nome")
+
+    def test_ripiego_inglese_per_i_testi_nuovi(self):
+        from unittest import mock
+        vero = interfaccia._file_testi
+
+        def tedesco_senza(codice):   # come un testo nuovo che il tedesco non ha ancora
+            testi = vero(codice)
+            if codice == "de":
+                testi.pop("Impostazioni", None)
+            return testi
+        vecchia = interfaccia.lingua()
+        try:
+            with mock.patch.object(interfaccia, "_file_testi", tedesco_senza):
+                interfaccia.imposta("de")
+                self.assertEqual(t("Impostazioni"), "Settings", "esce in inglese, non in italiano")
+                self.assertEqual(t("Salva"), vero("de")["Salva"])
+            interfaccia.imposta("it")
+            self.assertEqual(t("Impostazioni"), "Impostazioni")
+        finally:
+            interfaccia.imposta(vecchia)
+        self.assertEqual(interfaccia.testi_mancanti("it", {"qualsiasi"}), [])
+        self.assertEqual(interfaccia.testi_mancanti("de", {"testo che non esiste"}), ["testo che non esiste"])
+
+    def test_codici_di_windows(self):
+        for nome, atteso in (("it_it", "it"), ("nb_no", "no"), ("nn_no", "nn"), ("zh_hk", "yue"), ("zh_cn", "zh"),
+                             ("he_il", "he"), ("jv_id", "jw"), ("fil_ph", "tl"), ("pt_br", "pt")):
+            self.assertEqual(interfaccia.codice_da_windows(nome), atteso, nome)
+
+    def test_affidabilita_dichiarata(self):
+        self.assertFalse(interfaccia.da_rivedere("it"))
+        self.assertFalse(interfaccia.da_rivedere("de"))
+        self.assertTrue(interfaccia.da_rivedere("haw"))
+        self.assertTrue(interfaccia.AFFIDABILI <= set(interfaccia.LINGUE_INTERFACCIA))
+
     def test_ogni_lingua_ha_il_suo_nome_e_un_file(self):
         mancanti = set(interfaccia.LINGUE_INTERFACCIA) - {"it"} - set(file_lingue())
         self.assertEqual(mancanti, set(), "lingue dell'interfaccia senza file di traduzione")
 
 
 class TestScrittureEDirezione(unittest.TestCase):
-    def test_da_destra_solo_arabo_e_urdu(self):
+    def test_da_destra_le_scritture_arabe_ed_ebraiche(self):
         vecchia = interfaccia.lingua()
+        da_destra = {"ar", "ur", "fa", "ps", "sd", "he", "yi"}
         try:
             for codice in interfaccia.LINGUE_INTERFACCIA:
                 interfaccia.imposta(codice)
-                self.assertEqual(interfaccia.da_destra(), codice in ("ar", "ur"), codice)
+                self.assertEqual(interfaccia.da_destra(), codice in da_destra, codice)
         finally:
             interfaccia.imposta(vecchia)
 
@@ -96,8 +147,13 @@ class TestScrittureEDirezione(unittest.TestCase):
         from vb import tema
         vecchia = interfaccia.lingua()
         try:
+            # Caratteri di serie in Windows 10/11; copertura di ogni scrittura controllata su Windows 11 (12 dic 2026).
             for codice, atteso in (("ja", "Yu Gothic UI"), ("hi", "Nirmala UI"), ("zh", "Microsoft YaHei UI"),
-                                   ("de", "Segoe UI")):
+                                   ("de", "Segoe UI"), ("yue", "Microsoft JhengHei UI"), ("gu", "Nirmala UI"),
+                                   ("si", "Nirmala UI"), ("th", "Leelawadee UI"), ("lo", "Leelawadee UI"),
+                                   ("km", "Leelawadee UI"), ("my", "Myanmar Text"), ("am", "Ebrima"),
+                                   ("bo", "Microsoft Himalaya"), ("he", "Segoe UI"), ("ka", "Segoe UI"),
+                                   ("hy", "Segoe UI"), ("fa", "Segoe UI")):
                 interfaccia.imposta(codice)
                 self.assertEqual(tema._famiglie()[0], atteso)
         finally:
@@ -114,12 +170,27 @@ class TestFileDiTraduzione(unittest.TestCase):
     def _testi(self, codice):
         return interfaccia.carica_testi(codice)
 
-    def test_file_completi_e_coerenti(self):
+    def test_inglese_completo(self):
+        """L'inglese è il ripiego di tutte le altre lingue: deve tradurre ogni testo."""
+        mancano = interfaccia.testi_mancanti("en", self.chiavi)
+        self.assertEqual(mancano[:5], [], f"en: {len(mancano)} testi senza traduzione")
+
+    def test_testi_mancanti_per_lingua(self):
+        """Un testo nuovo non ancora tradotto esce in inglese: si tollera (si traduce dopo, vedi
+        sviluppo/testi_mancanti.py) finché è poco. Oltre il 5% il file è da rifare o non è stato aggiornato."""
+        troppi = {}
+        for codice in file_lingue():
+            mancano = interfaccia.testi_mancanti(codice, self.chiavi)
+            if len(mancano) > 0.05 * len(self.chiavi):
+                troppi[codice] = len(mancano)
+            elif mancano:
+                print(f"\n[{codice}] {len(mancano)} testi ancora in inglese: {mancano[:3]}")
+        self.assertEqual(troppi, {}, "lingue con troppi testi non tradotti (python sviluppo/testi_mancanti.py)")
+
+    def test_file_coerenti(self):
         for codice in file_lingue():
             with self.subTest(lingua=codice):
-                testi = self._testi(codice)
-                mancano = sorted(self.chiavi - set(testi))
-                self.assertEqual(mancano[:5], [], f"{codice}: {len(mancano)} testi senza traduzione")
+                testi = interfaccia._file_testi(codice)
                 for italiano, tradotto in testi.items():
                     if italiano not in self.chiavi:
                         continue   # testo tolto dal codice: innocuo
@@ -140,7 +211,7 @@ class TestFileDiTraduzione(unittest.TestCase):
 
     def test_ogni_testo_si_formatta(self):
         for codice in file_lingue():
-            testi = self._testi(codice)
+            testi = interfaccia._file_testi(codice)
             for italiano in self.chiavi:
                 nomi = set(SEGNAPOSTO.findall(italiano))
                 if not nomi or italiano not in testi:
@@ -158,8 +229,29 @@ class TestFileDiTraduzione(unittest.TestCase):
                 self.assertNotRegex(corpo.replace('$\\"', ""), '"', riga)
 
 
+def misurabili() -> list[str]:
+    """Le lingue la cui scrittura qui si può misurare con un carattere vero. Su Linux (il cloud) chiede a fontconfig:
+    una scrittura che ha solo Unifont, FreeSerif o FreeMono darebbe larghezze che su Windows non esistono (gujarati,
+    telugu, khmer, birmano, tibetano…): quelle vanno guardate su Windows. Su Windows si misurano tutte."""
+    import shutil
+    import subprocess
+    if not shutil.which("fc-list"):
+        return list(interfaccia.LINGUE_INTERFACCIA)
+    codici_fc = {"jw": "jv", "yue": "zh-hk"}
+    buone = []
+    for codice in interfaccia.LINGUE_INTERFACCIA:
+        uscita = subprocess.run(["fc-list", f":lang={codici_fc.get(codice, codice)}", "family"],
+                                capture_output=True, text=True).stdout
+        famiglie = {riga.split(",")[0] for riga in uscita.splitlines() if riga.strip()}
+        if famiglie - {"Unifont", "Unifont CSUR", "Unifont Upper", "Unifont Sample", "Unifont\\-JP", "FreeSerif",
+                       "FreeMono"}:
+            buone.append(codice)
+    return buone
+
+
 class TestBarraNelleLingue(unittest.TestCase):
-    """Con tutti i comandi visibili la testata della barra (760 px) deve starci anche in tedesco."""
+    """Con tutti i comandi visibili la testata della barra (760 px) deve starci in ogni lingua che qui si può
+    misurare. Dalla 1.13 la scritta della fase (e se serve il distintivo del modo) si accorcia con «…»."""
 
     def test_testata_ci_sta(self):
         from vb import qt_senza_schermo
@@ -170,9 +262,8 @@ class TestBarraNelleLingue(unittest.TestCase):
         from vb.ponte_segnali_qt import PonteEventi
         app = QApplication.instance() or QApplication([])
         vecchia = interfaccia.lingua()
-        latine = [c for c in ("it", "en", "de", "fr", "es", "pt", "id", "sw", "tr", "vi") if c == "it" or c in file_lingue()]
         try:
-            for codice in latine:
+            for codice in misurabili():
                 with self.subTest(lingua=codice):
                     interfaccia.imposta(codice)
                     b = BarraSottotitoli(Impostazioni(barra_nascosti=[], resoconto_call=True), PonteEventi())
@@ -189,3 +280,72 @@ class TestBarraNelleLingue(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestCentoLingue(unittest.TestCase):
+    """1.13: interfaccia in tutte le lingue di Whisper. Percorso dell'utente: sceglie la lingua nella tendina."""
+
+    @classmethod
+    def setUpClass(cls):
+        from vb import qt_senza_schermo
+        qt_senza_schermo.prepara(forza=True)
+        from PySide6.QtWidgets import QApplication
+        cls.app = QApplication.instance() or QApplication([])
+
+    def test_nota_da_rivedere_sotto_la_tendina(self):
+        from vb.finestra_impostazioni import FinestraImpostazioni
+        from vb.impostazioni import Impostazioni
+        vecchia = interfaccia.lingua()
+        try:
+            interfaccia.imposta("de")
+            f = FinestraImpostazioni(Impostazioni(lingua_interfaccia="de"))
+            self.assertTrue(f.nota_lingua_da_rivedere.isHidden(), "tedesco: niente nota")
+            f.lingua_interfaccia.scegli("haw")   # cambio a caldo: la finestra si ricostruisce altrove, qui la nota
+            f._aggiorna_nota_lingua_interfaccia()
+            self.assertFalse(f.nota_lingua_da_rivedere.isHidden(), "hawaiano: nota «da rivedere»")
+            f.close()
+        finally:
+            interfaccia.imposta(vecchia)
+
+    def test_fase_accorciata_quando_non_ci_sta(self):
+        from vb.barra_sottotitoli import BarraSottotitoli
+        from vb.impostazioni import Impostazioni
+        from vb.ponte_segnali_qt import PonteEventi
+        vecchia = interfaccia.lingua()
+        try:
+            interfaccia.imposta("it")
+            b = BarraSottotitoli(Impostazioni(barra_nascosti=[], resoconto_call=True), PonteEventi())
+            b.show()
+            self.app.processEvents()
+            b.imposta_fase("traduzione")
+            self.assertEqual(b.etichetta_fase.text(), "Traduco…", "in italiano c'è posto: testo intero")
+            b.close()
+            interfaccia.imposta("mg")   # malgascio: parole lunghe, la testata non ci stava (prova nel cloud)
+            b = BarraSottotitoli(Impostazioni(barra_nascosti=[], resoconto_call=True), PonteEventi())
+            b.show()
+            self.app.processEvents()
+            b.imposta_fase("traduzione")
+            intero = t("Traduco…")
+            if b.etichetta_fase.text() != intero:
+                self.assertTrue(b.etichetta_fase.text().endswith("…"))
+                self.assertEqual(b.etichetta_fase.toolTip(), intero, "il testo intero resta nel suggerimento")
+            margini = b._colonna.contentsMargins()
+            larghezza = b.testata.minimumSize().width() + margini.left() + margini.right()
+            self.assertLessEqual(larghezza, BarraSottotitoli.LARGHEZZA)
+            b.close()
+        finally:
+            interfaccia.imposta(vecchia)
+
+
+class TestDocumentazioneLingue(unittest.TestCase):
+    def test_tabella_aggiornata(self):
+        from tabella_lingue_interfaccia import FILE, tabella
+        self.assertEqual(FILE.read_text(encoding="utf-8"), tabella(),
+                         "docs/LINGUE-INTERFACCIA.md non aggiornato: python sviluppo/tabella_lingue_interfaccia.py")
+
+    def test_readme_dice_i_numeri_giusti(self):
+        affidabili = len(interfaccia.AFFIDABILI)
+        da_rivedere = len(interfaccia.LINGUE_INTERFACCIA) - affidabili
+        testo = (RADICE / "README.md").read_text(encoding="utf-8")
+        self.assertIn(f"Interface in {len(interfaccia.LINGUE_INTERFACCIA)} languages", testo)
+        self.assertIn(f"{affidabili} of them are rated reliable; the other {da_rivedere}", testo)

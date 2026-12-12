@@ -8,7 +8,6 @@ che mancano il setup è in inglese (la prima lingua caricata è quella di ripieg
 resta uguale in ogni lingua: è il nome del collegamento nel menu Start."""
 from __future__ import annotations
 
-import importlib
 import sys
 from pathlib import Path
 
@@ -19,6 +18,15 @@ LINGUE_NSIS = {
     "en": "English", "it": "Italian", "es": "Spanish", "fr": "French", "de": "German", "pt": "PortugueseBR",
     "zh": "SimpChinese", "hi": "Hindi", "ar": "Arabic", "ru": "Russian", "id": "Indonesian", "ja": "Japanese",
     "tr": "Turkish", "vi": "Vietnamese", "ko": "Korean",
+    # dalla 1.13: le altre lingue dell'app che NSIS 3.09 ha (Contrib/Language files)
+    "af": "Afrikaans", "sq": "Albanian", "hy": "Armenian", "eu": "Basque", "be": "Belarusian", "bs": "Bosnian",
+    "br": "Breton", "bg": "Bulgarian", "ca": "Catalan", "hr": "Croatian", "cs": "Czech", "da": "Danish",
+    "nl": "Dutch", "et": "Estonian", "fa": "Farsi", "fi": "Finnish", "gl": "Galician", "ka": "Georgian",
+    "el": "Greek", "he": "Hebrew", "hu": "Hungarian", "is": "Icelandic", "lv": "Latvian", "lt": "Lithuanian",
+    "lb": "Luxembourgish", "mk": "Macedonian", "ms": "Malay", "mn": "Mongolian", "no": "Norwegian",
+    "nn": "NorwegianNynorsk", "ps": "Pashto", "pl": "Polish", "ro": "Romanian", "sr": "Serbian", "sk": "Slovak",
+    "sl": "Slovenian", "sv": "Swedish", "tt": "Tatar", "th": "Thai", "uk": "Ukrainian", "uz": "Uzbek",
+    "cy": "Welsh", "yue": "TradChinese",
 }
 
 TESTI_SETUP = {
@@ -64,10 +72,8 @@ def testi(codice: str) -> dict[str, str]:
     if codice == "it":
         return {}
     sys.path.insert(0, str(RADICE))
-    try:
-        return importlib.import_module(f"vb.interfaccia.{codice}").TESTI
-    except ImportError:
-        return {}
+    from vb.interfaccia import carica_testi
+    return carica_testi(codice)   # un testo non ancora tradotto esce in inglese, come nell'app
 
 
 def _nsis(testo: str) -> str:

@@ -1,5 +1,20 @@
 # Modifiche
 
+## In arrivo (dopo la 1.12.7): interfaccia in 100 lingue
+
+- L'interfaccia (barra, Impostazioni, configurazione guidata, messaggi) passa da 21 a 100 lingue: tutte quelle che
+  Call Bridge riconosce nelle call. Tradotte con l'intelligenza artificiale, nessuna ancora rivista da un
+  madrelingua: 38 giudicate affidabili, le altre 62 con la nota «da rivedere» sotto la tendina. Elenco completo in
+  docs/LINGUE-INTERFACCIA.md.
+- Tendina delle lingue ordinata per nome nativo (prima le scritture latine), con la barra di scorrimento.
+- Da destra a sinistra anche persiano, ebraico, pashto, sindhi e yiddish (prima solo arabo e urdu).
+- Caratteri di Windows per ogni scrittura (Leelawadee UI, Myanmar Text, Ebrima, Microsoft Himalaya, Microsoft
+  JhengHei UI, Nirmala UI anche per gujarati, kannada, malayalam, punjabi, singalese): di serie in Windows 10/11.
+- Un testo nuovo non ancora tradotto esce in inglese, non in italiano; sviluppo/testi_mancanti.py li elenca.
+- Il setup è tradotto in 58 lingue (quelle che NSIS ha), le altre in inglese.
+- Barra: se in una lingua la riga dei comandi non ci sta, la scritta della fase (e se serve il distintivo «solo
+  locale») si accorcia con «…» e il testo intero va nel suggerimento.
+- Controllo del pacchetto: «Oekraïens» (ucraino in olandese) non è più scambiato per una parola vietata.
 ## 1.12.8, 13 dicembre 2026: modelli con Ollama 0.40 e anteprima dell'aspetto
 
 - Controllo dei modelli con Ollama 0.40: i modelli stanno in «manifests-v2». La 1.12.7 leggeva la cartella vecchia,

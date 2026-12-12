@@ -810,7 +810,14 @@ class FinestraImpostazioni(QDialog):
         pagina.campo(_t("Lingua dell'interfaccia"), self.lingua_interfaccia)
         pagina.nota(_t("Menu, pulsanti e messaggi di Call Bridge. Non cambia le lingue della call. "
                        "Si vede subito: Salva la tiene, Annulla torna a quella di prima."), "aiuto")
+        # Onestà sulle traduzioni dei menu (vb/interfaccia.AFFIDABILI): si dice quali non ha ancora visto un madrelingua.
+        self.nota_lingua_da_rivedere = pagina.nota(_t("Questa lingua è tradotta con l'intelligenza artificiale e non è ancora stata rivista da un madrelingua: qualche testo può suonare strano."), "avviso")
+        self._aggiorna_nota_lingua_interfaccia()
         return pagina.chiudi()
+
+    def _aggiorna_nota_lingua_interfaccia(self) -> None:
+        codice = interfaccia.lingua_per(self.lingua_interfaccia.currentData() or "")
+        self.nota_lingua_da_rivedere.setVisible(interfaccia.da_rivedere(codice))
 
     def _tab_motori(self) -> QWidget:
         self.modello_whisper = Tendina(imp_mod.MODELLI_WHISPER, self._imp.modello_whisper)
@@ -1730,6 +1737,7 @@ class FinestraImpostazioni(QDialog):
         )
 
     def _lingua_interfaccia_cambiata(self) -> None:
+        self._aggiorna_nota_lingua_interfaccia()
         self.lingua_in_prova.emit(interfaccia.lingua_per(self.lingua_interfaccia.currentData() or ""))
 
     def _salva(self) -> None:
