@@ -867,4 +867,6 @@ TESTI = {
     'Claude in cloud (con la tua chiave)': 'Claude nan cloud (ak kle pa w)',
     'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': 'Modèl tradiksyon «{scartato}» la pa soti nan bibliyotèk ofisyèl Ollama e yo p ap sèvi avè l: kounye a se {modello}. Ou ka chwazi yon lòt nan Paramèt, Motè.',
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ Yo pa ka sèvi ak «{modello}»: sèlman modèl ki soti nan bibliyotèk ofisyèl Ollama (non:varyant), pa gen adrès lòt sit ni modèl «cloud».',
+    'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Modèl {modello} a pa p tradui: {n} fraz youn dèyè lòt te jete paske li ekri lòt bagay olye tradiksyon an. Lè apèl la fini, chwazi yon lòt nan Paramèt, Motè.',
+    'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Modèl {modello} pa tradui ankò: okenn nan {n} dènye fraz yo pa soti. Lè apèl la fini, chwazi yon lòt nan Paramèt, Motè, pa egzanp {consigliato}.',
 }

@@ -867,4 +867,6 @@ TESTI = {
     'Claude in cloud (con la tua chiave)': 'Claude ຄລາວ (ດ້ວຍກະແຈຂອງເຈົ້າ)',
     'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': 'ໂມເດວການແປ «{scartato}» ບໍ່ໄດ້ມາຈາກຄັງທາງການຂອງ Ollama ແລະ ຈະບໍ່ຖືກໃຊ້: ຕອນນີ້ແມ່ນ {modello}. ເຈົ້າສາມາດເລືອກໂມເດວອື່ນໃນ ການຕັ້ງຄ່າ, ເອນຈິນ.',
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» ໃຊ້ບໍ່ໄດ້: ສະເພາະໂມເດວໃນຄັງທາງການຂອງ Ollama (ຊື່:ລຸ້ນ), ບໍ່ຮັບທີ່ຢູ່ຂອງເວັບໄຊອື່ນ ຫຼື ໂມເດວ «cloud».',
+    'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'ໂມເດວ {modello} ບໍ່ໄດ້ແປ: ປະໂຫຍກ {n} ປະໂຫຍກຕິດຕໍ່ກັນຖືກຖິ້ມ ເພາະມັນຂຽນສິ່ງອື່ນແທນການແປ. ຫຼັງຈົບການໂທ ໃຫ້ເລືອກໂມເດວອື່ນໃນ ການຕັ້ງຄ່າ, ເອນຈິນ.',
+    'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'ໂມເດວ {modello} ບໍ່ແປອີກແລ້ວ: ບໍ່ມີປະໂຫຍກໃດໃນ {n} ປະໂຫຍກສຸດທ້າຍອອກມາເລີຍ. ຫຼັງຈົບການໂທ ໃຫ້ເລືອກໂມເດວອື່ນໃນ ການຕັ້ງຄ່າ, ເອນຈິນ, ເຊັ່ນ {consigliato}.',
 }

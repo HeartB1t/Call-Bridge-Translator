@@ -865,4 +865,6 @@ TESTI = {
     'Claude in cloud (con la tua chiave)': 'ꯀ꯭ꯂꯥꯎꯗꯇ Claude (ꯅꯍꯥꯛꯀꯤ ꯀꯤ ꯁꯤꯖꯤꯟꯅꯗꯨꯅ)',
     'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': 'ꯍꯟꯗꯣꯛꯄꯒꯤ ꯃꯣꯗꯦꯜ “{scartato}” ꯑꯁꯤ Ollama ꯒꯤ ꯑꯣꯐꯤꯁꯤꯑꯦꯜ ꯂꯥꯏꯕ꯭ꯔꯦꯔꯤꯗꯒꯤ ꯅꯠꯇꯦ ꯑꯃꯁꯨꯡ ꯁꯤꯖꯤꯟꯅꯔꯣꯏ: ꯍꯧꯖꯤꯛ {modello} ꯅꯤ꯫ ꯁꯦꯇꯤꯡꯁ, ꯏꯟꯖꯤꯟ ꯗ ꯑꯇꯣꯞꯄ ꯑꯃ ꯈꯟꯕ ꯌꯥꯏ꯫',
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ “{modello}” ꯁꯤꯖꯤꯟꯅꯕ ꯉꯃꯗꯦ: Ollama ꯒꯤ ꯑꯣꯐꯤꯁꯤꯑꯦꯜ ꯂꯥꯏꯕ꯭ꯔꯦꯔꯤꯒꯤ ꯃꯣꯗꯦꯂꯁꯤꯡ ꯈꯛꯇ (ꯃꯃꯤꯡ:ꯚꯦꯔꯤꯑꯦꯟꯇ), ꯑꯇꯣꯞꯄ ꯁꯥꯏꯠꯁꯤꯡꯒꯤ ꯑꯦꯗ꯭ꯔꯦꯁ ꯅꯠꯔꯒꯥ “cloud” ꯃꯣꯗꯦꯂꯁꯤꯡ ꯌꯥꯔꯣꯏ꯫',
+    'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'ꯃꯣꯗꯦꯜ {modello} ꯅ ꯍꯟꯗꯣꯛꯂꯤꯗꯦ: ꯍꯟꯗꯣꯛꯄꯒꯤ ꯃꯍꯨꯠꯇ ꯑꯇꯣꯞꯄ ꯀꯔꯤꯒꯨꯝꯕ ꯏꯔꯤꯕꯅ ꯃꯈꯥ ꯆꯠꯅ ꯋꯥꯍꯩ ꯄꯔꯦꯡ {n} ꯊꯥꯗꯣꯛꯈ꯫ ꯀꯣꯜ ꯂꯣꯏꯔꯕ ꯃꯇꯨꯡꯗ ꯁꯦꯇꯤꯡꯁ, ꯏꯟꯖꯤꯟ ꯗ ꯑꯇꯣꯞꯄ ꯑꯃ ꯈꯟꯕꯤꯌꯨ꯫',
+    'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'ꯃꯣꯗꯦꯜ {modello} ꯅ ꯍꯟꯗꯣꯛꯄ ꯂꯦꯞꯂꯦ: ꯑꯔꯣꯏꯕ ꯋꯥꯍꯩ ꯄꯔꯦꯡ {n} ꯒꯤ ꯃꯅꯨꯡꯗ ꯑꯃꯠꯇ ꯊꯣꯔꯛꯇꯦ꯫ ꯀꯣꯜ ꯂꯣꯏꯔꯕ ꯃꯇꯨꯡꯗ ꯁꯦꯇꯤꯡꯁ, ꯏꯟꯖꯤꯟ ꯗ ꯑꯇꯣꯞꯄ ꯑꯃ ꯈꯟꯕꯤꯌꯨ, ꯈꯨꯗꯝ ꯑꯣꯏꯅ {consigliato}꯫',
 }

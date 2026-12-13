@@ -866,4 +866,6 @@ TESTI = {
     'Claude in cloud (con la tua chiave)': 'Claude በደመና (በአንተ ቁልፍ)',
     'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': 'የትርጉም ሞዴሉ «{scartato}» ከOllama ይፋዊ ቤተ-መጽሐፍት ስላልሆነ ጥቅም ላይ አይውልም: አሁን {modello} ነው። ሌላ በቅንብሮች፣ ሞተሮች ውስጥ መምረጥ ትችላለህ።',
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» ጥቅም ላይ ሊውል አይችልም: ከOllama ይፋዊ ቤተ-መጽሐፍት የመጡ ሞዴሎች ብቻ (ስም:ዓይነት)፣ የሌሎች ድረ-ገጾች አድራሻዎች ወይም «cloud» ሞዴሎች አይፈቀዱም።',
+    'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'ሞዴሉ {modello} እየተረጎመ አይደለም: ከትርጉሙ ይልቅ ሌላ ነገር ስለሚጽፍ በተከታታይ {n} ዓረፍተ ነገሮች ተጥለዋል። ጥሪው ሲያልቅ በቅንብሮች፣ ሞተሮች ውስጥ ሌላ ምረጥ።',
+    'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'ሞዴሉ {modello} ከእንግዲህ አይተረጉምም: ከመጨረሻዎቹ {n} ዓረፍተ ነገሮች አንዱም አልወጣም። ጥሪው ሲያልቅ በቅንብሮች፣ ሞተሮች ውስጥ ሌላ ምረጥ፣ ለምሳሌ {consigliato}።',
 }

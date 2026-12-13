@@ -865,4 +865,6 @@ TESTI = {
     'Claude in cloud (con la tua chiave)': 'Claude, cloud (ni i ka kile ye)',
     'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': 'Bayɛlɛmani modɛli «{scartato}» ma bɔ Ollama ka gafebon sɛbɛ la, a tɛna baara la: sisan a ye {modello} ye. I bɛ se ka dɔ wɛrɛ sugandi Labɛnw kɔnɔ, Motɛrɛw.',
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» tɛ se ka baara la: Ollama ka gafebon sɛbɛ modɛliw dɔrɔn (tɔgɔ:sugu), siti wɛrɛw aderesi tɛ, «cloud» modɛliw fana tɛ.',
+    'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': "Modɛli {modello} tɛ bayɛlɛmani kɛ: kumasen {n} tugunin bilara k'a sababu kɛ a bɛ fɛn wɛrɛ sɛbɛn bayɛlɛmani nɔ na. Wele banni kɔ, wɛrɛ sugandi Labɛnw kɔnɔ, Motɛrɛw.",
+    'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Modɛli {modello} tɛ bayɛlɛmani kɛ tugun: laban kumasen {n} si ma bɔ. Wele banni kɔ, wɛrɛ sugandi Labɛnw kɔnɔ, Motɛrɛw, misali la {consigliato}.',
 }

@@ -867,4 +867,6 @@ TESTI = {
     'Claude in cloud (con la tua chiave)': 'Claude v cloudu (s vaším klíčem)',
     'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': 'Model překladu „{scartato}“ není z oficiální knihovny Ollama a nepoužije se: nyní je to {modello}. Jiný můžete zvolit v Nastavení, Moduly.',
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ „{modello}“ nelze použít: jen modely z oficiální knihovny Ollama (název:varianta), žádné adresy jiných webů ani modely „cloud“.',
+    'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Model {modello} nepřekládá: {n} vět po sobě bylo zahozeno, protože místo překladu píše něco jiného. Po skončení hovoru vyberte jiný v Nastavení, Moduly.',
+    'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Model {modello} už nepřekládá: z posledních {n} vět nevyšla žádná. Po skončení hovoru vyberte jiný v Nastavení, Moduly, například {consigliato}.',
 }

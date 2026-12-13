@@ -867,4 +867,6 @@ TESTI = {
     'Claude in cloud (con la tua chiave)': 'Claude pilves (sinu võtmega)',
     'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': 'Tõlkemudel „{scartato}“ ei ole Ollama ametlikust teegist ja seda ei kasutata: nüüd on see {modello}. Teise saad valida: Sätted, Mootorid.',
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ „{modello}“ ei saa kasutada: ainult Ollama ametliku teegi mudelid (nimi:variant), mitte teiste saitide aadressid ega „cloud“ mudelid.',
+    'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Mudel {modello} ei tõlgi: {n} lauset järjest jäeti kõrvale, sest see kirjutab tõlke asemel muud. Vali pärast kõnet jaotises Sätted, Mootorid mõni teine.',
+    'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Mudel {modello} ei tõlgi enam: ühtegi viimasest {n} lausest ei tulnud välja. Vali pärast kõnet jaotises Sätted, Mootorid mõni teine, näiteks {consigliato}.',
 }

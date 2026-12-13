@@ -865,4 +865,6 @@ TESTI = {
     'Claude in cloud (con la tua chiave)': 'Claude e cloud (e coktirgal maa)',
     'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': 'Modeel firo «{scartato}» ummaaki e defterdu Ollama laawɗundu, huutortaake: jooni ko {modello}. Aɗa waawi suɓaade goɗɗo e Teelte, Masiŋaaji.',
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» huutortaake: modeelji defterdu Ollama laawɗundu tan (innde:fannu), alaa ñiiɓirɗe lowe goɗɗe, alaa modeelji «cloud».',
+    'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Modeel {modello} firataa: kelme {n} njokkondirɗe ŋakkaama sabu ina winnda goɗɗum e nokku firo. Si noddaango ngoo gasii, suɓo goɗngel e Teelte, Masiŋaaji.',
+    'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Modeel {modello} firataa kadi: hay kelmol gooto e {n} sakkitiiɗe yaltaani. Si noddaango ngoo gasii, suɓo goɗngel e Teelte, Masiŋaaji, ko wayi no {consigliato}.',
 }

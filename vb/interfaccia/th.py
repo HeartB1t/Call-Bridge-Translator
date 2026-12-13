@@ -867,4 +867,6 @@ TESTI = {
     'Claude in cloud (con la tua chiave)': 'Claude บนคลาวด์ (ใช้คีย์ของคุณ)',
     'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': 'โมเดลการแปล “{scartato}” ไม่ได้มาจากไลบรารีทางการของ Ollama และจะไม่ถูกใช้: ตอนนี้ใช้ {modello} แทน คุณเลือกโมเดลอื่นได้ใน การตั้งค่า, เอนจิน',
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ ใช้ “{modello}” ไม่ได้: เฉพาะโมเดลจากไลบรารีทางการของ Ollama (ชื่อ:รุ่นย่อย) เท่านั้น ไม่รับที่อยู่ของเว็บไซต์อื่นหรือโมเดล “cloud”',
+    'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'โมเดล {modello} ไม่ได้แปล: ทิ้งไป {n} ประโยคติดกันเพราะโมเดลเขียนอย่างอื่นแทนคำแปล เมื่อการโทรจบแล้ว ให้เลือกโมเดลอื่นใน การตั้งค่า, เอนจิน',
+    'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'โมเดล {modello} ไม่แปลแล้ว: ไม่มีประโยคใดใน {n} ประโยคล่าสุดออกมาเลย เมื่อการโทรจบแล้ว ให้เลือกโมเดลอื่นใน การตั้งค่า, เอนจิน เช่น {consigliato}',
 }

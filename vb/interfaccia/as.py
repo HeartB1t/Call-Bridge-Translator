@@ -867,4 +867,6 @@ TESTI = {
     'Claude in cloud (con la tua chiave)': 'Claude, ক্লাউড (আপোনাৰ কীৰে)',
     'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': "অনুবাদ মডেল “{scartato}” Ollamaৰ অফিচিয়েল লাইব্ৰেৰীৰ নহয় আৰু ইয়াক ব্যৱহাৰ কৰা নহয়: এতিয়া ই {modello}। আপুনি ছেটিংছ, ইঞ্জিনত আন এটা বাছি ল'ব পাৰে।",
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ “{modello}” ব্যৱহাৰ কৰিব নোৱাৰি: কেৱল Ollamaৰ অফিচিয়েল লাইব্ৰেৰীৰ মডেল (নাম:ভেৰিয়েণ্ট), আন ছাইটৰ ঠিকনা বা “cloud” মডেল নহয়।',
+    'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': '{modello} মডেলটোৱে অনুবাদ কৰা নাই: অনুবাদৰ সলনি আন কিবা লিখাৰ বাবে লগাতাৰ {n}টা বাক্য বাদ দিয়া হৈছে। কল শেষ হোৱাৰ পিছত ছেটিংছ, ইঞ্জিনত আন এটা বাছক।',
+    'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': '{modello} মডেলটোৱে আৰু অনুবাদ কৰা নাই: শেষৰ {n}টা বাক্যৰ এটাও ওলোৱা নাই। কল শেষ হোৱাৰ পিছত ছেটিংছ, ইঞ্জিনত আন এটা বাছক, যেনে {consigliato}।',
 }
