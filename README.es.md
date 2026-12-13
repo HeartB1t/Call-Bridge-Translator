@@ -50,7 +50,7 @@ está medida para italiano, inglés, francés, alemán y español (al menos 9 fr
 fechas). Los demás idiomas, portugués y chino incluidos, aparecen como **experimentales** en las listas: revisa
 las frases, sobre todo días, cifras y fechas.
 
-**Interfaz en 100 idiomas.** Menús, botones y mensajes existen en los 100 idiomas que Call Bridge reconoce en las llamadas (Ajustes > Idiomas). El italiano es el original; todos los demás idiomas se tradujeron con IA y ninguno lo ha revisado aún un hablante nativo. 38 se consideran fiables; los otros 62 llevan bajo el menú la nota *por revisar*. Lista completa: [docs/LINGUE-INTERFACCIA.md](docs/LINGUE-INTERFACCIA.md).
+**Interfaz en 200 idiomas.** Menús, botones y mensajes existen en 200 idiomas (Ajustes > Idiomas). 103 son idiomas que Call Bridge también reconoce en las llamadas (los 100 de Whisper, más chino tradicional de Taiwán, portugués europeo y serbio en alfabeto latino). Los otros 97 son **solo menús**: puedes usarlos para la interfaz, pero una llamada en ese idioma no se reconoce; en la lista están en un grupo aparte, con una nota que lo indica. El italiano es el original; todos los demás idiomas se tradujeron con IA y ninguno ha sido revisado todavía por un hablante nativo. 41 se consideran fiables; los otros 159 llevan bajo el menú la nota *por revisar*, y un texto aún no traducido aparece en inglés. Lista completa (llamadas sí o solo menús, dirección de escritura, fuente de Windows y fiabilidad): [docs/LINGUE-INTERFACCIA.md](docs/LINGUE-INTERFACCIA.md).
 
 ## Requisitos
 

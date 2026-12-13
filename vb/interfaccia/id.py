@@ -769,6 +769,8 @@ TESTI = {
     "Informatica e sicurezza": "TI dan keamanan",
     "Tipo di call": "Jenis panggilan",
     "Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.": "Menyesuaikan penerjemah dengan panggilanmu. Umum cocok untuk semua; TI dan keamanan mengenal istilah pekerjaan itu.",
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Hanya menu: bahasa yang tidak dikenali Call Bridge di panggilan',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge tidak mengenali bahasa ini di panggilan: dalam bahasa ini hanya menu dan pesan yang diterjemahkan.',
     'Chiave DeepL…': 'Kunci DeepL…',
     'Chiave Google Cloud…': 'Kunci Google Cloud…',
     'Chiave OpenAI…': 'Kunci OpenAI…',

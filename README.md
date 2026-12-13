@@ -50,7 +50,7 @@ has been measured for Italian, English, French, German and Spanish (at least 9 c
 numbers and dates included). Every other language, Portuguese and Chinese included, is marked **experimental**
 in the language lists: check the sentences, especially days, numbers and dates.
 
-**Interface in 100 languages.** Menus, buttons and messages are available in all 100 languages Call Bridge can recognise in calls (Settings > Languages). Italian is the original; every other language was translated with AI and none has been reviewed by a native speaker yet. 38 of them are rated reliable; the other 62 are marked *to be reviewed* under the menu, and a text not yet translated shows in English. Full list, with writing direction, Windows font and reliability: [docs/LINGUE-INTERFACCIA.md](docs/LINGUE-INTERFACCIA.md).
+**Interface in 200 languages.** Menus, buttons and messages are available in 200 languages (Settings > Languages). 103 of them are languages Call Bridge can also recognise in calls (the 100 of Whisper, plus Traditional Chinese for Taiwan, European Portuguese and Serbian in Latin script). The other 97 are **menus only**: you can use them for the interface, but a call in that language is not recognised; in the list they are in a separate group, with a note that says so. Italian is the original; every other language was translated with AI and none has been reviewed by a native speaker yet. 41 of them are rated reliable; the other 159 are marked *to be reviewed* under the menu, and a text not yet translated shows in English. Full list, with calls yes or menus only, writing direction, Windows font and reliability: [docs/LINGUE-INTERFACCIA.md](docs/LINGUE-INTERFACCIA.md).
 
 ## Requirements
 

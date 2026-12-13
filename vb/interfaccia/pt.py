@@ -769,6 +769,8 @@ TESTI = {
     "Informatica e sicurezza": "Informática e segurança",
     "Tipo di call": "Tipo de chamada",
     "Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.": "Adapta o tradutor às suas chamadas. Geral serve para todos; Informática e segurança conhece os termos desse trabalho.",
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Só menus: idiomas que o Call Bridge não reconhece nas chamadas',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'O Call Bridge não reconhece este idioma nas chamadas: neste idioma, só os menus e as mensagens estão traduzidos.',
     'Chiave DeepL…': 'Chave da DeepL…',
     'Chiave Google Cloud…': 'Chave do Google Cloud…',
     'Chiave OpenAI…': 'Chave da OpenAI…',

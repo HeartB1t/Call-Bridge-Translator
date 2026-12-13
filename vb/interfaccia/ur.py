@@ -769,6 +769,8 @@ TESTI = {
     "Informatica e sicurezza": "آئی ٹی اور سیکیورٹی",
     "Tipo di call": "کال کی قسم",
     "Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.": "مترجم کو آپ کی کالز کے مطابق ڈھالتا ہے۔ عام سب کے لیے ٹھیک ہے؛ آئی ٹی اور سیکیورٹی اس کام کی اصطلاحات جانتا ہے۔",
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'صرف مینو: وہ زبانیں جنہیں Call Bridge کالز میں نہیں پہچانتا',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge کالز میں اس زبان کو نہیں پہچانتا: اس زبان میں صرف مینو اور پیغامات کا ترجمہ ہوا ہے۔',
     'Chiave DeepL…': 'DeepL کلید…',
     'Chiave Google Cloud…': 'Google Cloud کلید…',
     'Chiave OpenAI…': 'OpenAI کلید…',

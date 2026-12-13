@@ -86,10 +86,20 @@ class TestScelta(unittest.TestCase):
         from vb.finestra_impostazioni import scelte_lingua_interfaccia
         voci = list(scelte_lingua_interfaccia())
         self.assertEqual(voci[0], "", "prima «Come Windows»")
-        nomi = list(interfaccia.LINGUE_INTERFACCIA.values())
-        latine = [n for n in nomi if interfaccia._ordine(("", n))[0] == 0]
-        self.assertEqual(nomi[:len(latine)], latine, "prima le scritture latine")
-        self.assertEqual(latine, sorted(latine, key=lambda n: interfaccia._ordine(("", n))))
+        tutte = list(interfaccia.LINGUE_INTERFACCIA.values())
+        self.assertEqual(len(tutte), len(set(tutte)), "due lingue con lo stesso nome")
+        n_call = len(interfaccia.LINGUE_INTERFACCIA) - len(interfaccia.SOLO_MENU)
+        codici = list(interfaccia.LINGUE_INTERFACCIA)
+        self.assertFalse(any(interfaccia.solo_menu(c) for c in codici[:n_call]), "prima le lingue delle call")
+        self.assertTrue(all(interfaccia.solo_menu(c) for c in codici[n_call:]), "poi quelle solo menu")
+        for nomi in (tutte[:n_call], tutte[n_call:]):   # ogni gruppo ordinato per nome nativo, prima le latine
+            latine = [n for n in nomi if interfaccia._ordine(("", n))[0] == 0]
+            self.assertEqual(nomi[:len(latine)], latine, "prima le scritture latine")
+            self.assertEqual(latine, sorted(latine, key=lambda n: interfaccia._ordine(("", n))))
+        # Nella tendina il secondo gruppo ha un titolo, prima della prima lingua solo menu.
+        posizione = voci.index(interfaccia.SOLO_MENU_INTESTAZIONE)
+        self.assertEqual(voci[posizione + 1], codici[n_call])
+        nomi = tutte
         self.assertLess(nomi.index("Deutsch"), nomi.index("English"))
         self.assertLess(nomi.index("English"), nomi.index("Italiano"))
         self.assertEqual(len(nomi), len(set(nomi)), "due lingue con lo stesso nome")
@@ -116,9 +126,29 @@ class TestScelta(unittest.TestCase):
         self.assertEqual(interfaccia.testi_mancanti("it", {"qualsiasi"}), [])
         self.assertEqual(interfaccia.testi_mancanti("de", {"testo che non esiste"}), ["testo che non esiste"])
 
+    def test_solo_menu_dichiarate(self):
+        """Le lingue che Whisper non conosce sono «solo menu»; le varianti di lingue riconosciute no."""
+        from vb.lingue import _NOMI
+        for codice in interfaccia.LINGUE_INTERFACCIA:
+            if codice in _NOMI or codice in interfaccia.VARIANTI:
+                self.assertFalse(interfaccia.solo_menu(codice), codice)
+            else:
+                self.assertTrue(interfaccia.solo_menu(codice), codice)
+        self.assertFalse(interfaccia.solo_menu("zh_tw"))
+        self.assertTrue(interfaccia.solo_menu("ga"))
+        self.assertTrue(interfaccia.da_rivedere("ga"))
+
+    def test_codice_os_non_copre_il_modulo_os(self):
+        """Il file dell'osseto si chiama os.py: caricarlo non deve rompere vb.interfaccia.os (os.environ)."""
+        import os
+        interfaccia._file_testi("os")
+        self.assertIs(interfaccia.os, os)
+        self.assertTrue(interfaccia._file_testi("os"))
+
     def test_codici_di_windows(self):
         for nome, atteso in (("it_it", "it"), ("nb_no", "no"), ("nn_no", "nn"), ("zh_hk", "yue"), ("zh_cn", "zh"),
-                             ("he_il", "he"), ("jv_id", "jw"), ("fil_ph", "tl"), ("pt_br", "pt")):
+                             ("he_il", "he"), ("jv_id", "jw"), ("fil_ph", "tl"), ("pt_br", "pt"),
+                             ("zh_tw", "zh_tw"), ("pt_pt", "pt_pt")):
             self.assertEqual(interfaccia.codice_da_windows(nome), atteso, nome)
 
     def test_affidabilita_dichiarata(self):
@@ -135,7 +165,7 @@ class TestScelta(unittest.TestCase):
 class TestScrittureEDirezione(unittest.TestCase):
     def test_da_destra_le_scritture_arabe_ed_ebraiche(self):
         vecchia = interfaccia.lingua()
-        da_destra = {"ar", "ur", "fa", "ps", "sd", "he", "yi"}
+        da_destra = {"ar", "ur", "fa", "ps", "sd", "he", "yi", "ug", "ckb", "ks", "skr", "dv"}
         try:
             for codice in interfaccia.LINGUE_INTERFACCIA:
                 interfaccia.imposta(codice)
@@ -153,7 +183,12 @@ class TestScrittureEDirezione(unittest.TestCase):
                                    ("si", "Nirmala UI"), ("th", "Leelawadee UI"), ("lo", "Leelawadee UI"),
                                    ("km", "Leelawadee UI"), ("my", "Myanmar Text"), ("am", "Ebrima"),
                                    ("bo", "Microsoft Himalaya"), ("he", "Segoe UI"), ("ka", "Segoe UI"),
-                                   ("hy", "Segoe UI"), ("fa", "Segoe UI")):
+                                   ("hy", "Segoe UI"), ("fa", "Segoe UI"),
+                                   # Lingue solo menu: caratteri di serie, copertura NON ancora controllata su Windows.
+                                   ("or", "Nirmala UI"), ("sat", "Nirmala UI"), ("mni", "Nirmala UI"),
+                                   ("dz", "Microsoft Himalaya"), ("ti", "Ebrima"), ("zgh", "Ebrima"),
+                                   ("iu", "Gadugi"), ("chr", "Gadugi"), ("dv", "MV Boli"),
+                                   ("zh_tw", "Microsoft JhengHei UI")):
                 interfaccia.imposta(codice)
                 self.assertEqual(tema._famiglie()[0], atteso)
         finally:
@@ -307,6 +342,28 @@ class TestCentoLingue(unittest.TestCase):
         finally:
             interfaccia.imposta(vecchia)
 
+    def test_lingue_solo_menu_nella_tendina(self):
+        """Il titolo del gruppo «solo menu» non si sceglie; scegliendo una di quelle lingue compare la nota."""
+        from vb.finestra_impostazioni import FinestraImpostazioni
+        from vb.impostazioni import Impostazioni
+        vecchia = interfaccia.lingua()
+        try:
+            interfaccia.imposta("de")
+            f = FinestraImpostazioni(Impostazioni(lingua_interfaccia="de"))
+            tendina = f.lingua_interfaccia
+            self.assertFalse(tendina.abilitata(interfaccia.SOLO_MENU_INTESTAZIONE), "il titolo non si sceglie")
+            self.assertTrue(tendina.abilitata("ga"))
+            self.assertTrue(f.nota_lingua_solo_menu.isHidden(), "tedesco: riconosciuto nelle call")
+            tendina.scegli("ga")
+            f._aggiorna_nota_lingua_interfaccia()
+            self.assertFalse(f.nota_lingua_solo_menu.isHidden(), "irlandese: solo menu")
+            tendina.scegli("zh_tw")
+            f._aggiorna_nota_lingua_interfaccia()
+            self.assertTrue(f.nota_lingua_solo_menu.isHidden(), "cinese di Taiwan: il cinese si riconosce")
+            f.close()
+        finally:
+            interfaccia.imposta(vecchia)
+
     def test_fase_accorciata_quando_non_ci_sta(self):
         from vb.barra_sottotitoli import BarraSottotitoli
         from vb.impostazioni import Impostazioni
@@ -349,3 +406,7 @@ class TestDocumentazioneLingue(unittest.TestCase):
         testo = (RADICE / "README.md").read_text(encoding="utf-8")
         self.assertIn(f"Interface in {len(interfaccia.LINGUE_INTERFACCIA)} languages", testo)
         self.assertIn(f"{affidabili} of them are rated reliable; the other {da_rivedere}", testo)
+        solo_menu = len(interfaccia.SOLO_MENU)
+        self.assertIn(f"{len(interfaccia.LINGUE_INTERFACCIA) - solo_menu} of them are languages Call Bridge can also "
+                      f"recognise in calls", testo)
+        self.assertIn(f"The other {solo_menu} are **menus only**", testo)

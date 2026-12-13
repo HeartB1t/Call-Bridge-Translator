@@ -769,6 +769,8 @@ TESTI = {
     "Informatica e sicurezza": "信息技术与安全",
     "Tipo di call": "通话类型",
     "Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.": "让翻译器适应你的通话。通用适合所有人；信息技术与安全熟悉该领域的术语。",
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': '仅菜单：Call Bridge 无法在通话中识别的语言',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge 无法在通话中识别此语言：此语言仅翻译了菜单和消息。',
     'Chiave DeepL…': 'DeepL 密钥…',
     'Chiave Google Cloud…': 'Google Cloud 密钥…',
     'Chiave OpenAI…': 'OpenAI 密钥…',

@@ -764,6 +764,8 @@ TESTI = {
     "Informatica e sicurezza": "IT とセキュリティ",
     "Tipo di call": "通話の種類",
     "Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.": "翻訳を通話の内容に合わせます。一般はどなたにも合います。IT とセキュリティはその分野の用語を知っています。",
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'メニューのみ：Call Bridge が通話で認識しない言語',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge は通話でこの言語を認識しません。この言語で翻訳されるのはメニューとメッセージだけです。',
     'Chiave DeepL…': 'DeepL キー…',
     'Chiave Google Cloud…': 'Google Cloud キー…',
     'Chiave OpenAI…': 'OpenAI キー…',

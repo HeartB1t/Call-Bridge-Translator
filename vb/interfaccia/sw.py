@@ -769,6 +769,8 @@ TESTI = {
     "Informatica e sicurezza": "TEHAMA na usalama",
     "Tipo di call": "Aina ya simu",
     "Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.": "Hurekebisha mtafsiri kwa simu zako. Jumla inafaa kwa wote; TEHAMA na usalama inajua istilahi za kazi hiyo.",
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Menyu pekee: lugha ambazo Call Bridge haizitambui kwenye simu',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge haitambui lugha hii kwenye simu: kwa lugha hii ni menyu na ujumbe tu ndivyo vimetafsiriwa.',
     'Chiave DeepL…': 'Ufunguo wa DeepL…',
     'Chiave Google Cloud…': 'Ufunguo wa Google Cloud…',
     'Chiave OpenAI…': 'Ufunguo wa OpenAI…',
