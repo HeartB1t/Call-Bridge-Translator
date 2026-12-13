@@ -861,4 +861,7 @@ TESTI = {
     'Riassunto non fatto: {servizio} traduce ma non sa riassumere, e il riassunto lo fa Ollama su questo PC, che non ha risposto. Avvia Ollama (con un modello installato, vedi Impostazioni, Motori) e si riprova al prossimo avvio di Call Bridge.': 'Summary not made: {servizio} translates but cannot summarize, so the summary is made by Ollama on this PC, which did not answer. Start Ollama (with a model installed, see Settings, Engines) and it will be retried at the next start of Call Bridge.',
     '{gb} GB da scaricare': '{gb} GB to download',
     '☁ {modello} non è ancora su questo PC ({dettagli}).': '☁ {modello} is not on this PC yet ({dettagli}).',
+    'Claude in cloud (con la tua chiave)': 'Claude in the cloud (with your key)',
+    'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': 'The translation model «{scartato}» is not from the official Ollama library and will not be used: it is now {modello}. You can choose another one in Settings, Engines.',
+    '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» cannot be used: only models from the official Ollama library (name:variant), no addresses of other sites and no «cloud» models.',
 }

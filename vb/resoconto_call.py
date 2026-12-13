@@ -492,12 +492,12 @@ class RegistroResoconti:
             self.call.righe.append(riga)
             self._ultima = time.monotonic()
             try:
+                # Il file intero a ogni frase (scritto a parte e poi sostituito): banco 1.13.1, aggiungendo solo la
+                # riga in fondo l'intestazione restava a «Frasi: 1» per tutta la call e alla prima frase mancava la
+                # riga vuota. Se il PC si spegne, la trascrizione fino all'ultima frase c'è comunque.
+                _scrivi_intero(self.call.percorso, self.call.markdown())
                 if nuova:
-                    _scrivi_intero(self.call.percorso, self.call.markdown())
                     log.info("resoconto: nuova call in %s", self.call.percorso.name)
-                else:
-                    with open(self.call.percorso, "a", encoding="utf-8") as f:
-                        f.write(riga_markdown(riga))
             except OSError as e:
                 log.warning("resoconto: scrittura non riuscita (%s)", type(e).__name__)
 

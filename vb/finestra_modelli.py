@@ -30,6 +30,15 @@ class _Segnali(QObject):
     fine = Signal(str, bool, str, float)  # (modello, riuscito, testo, secondi)
 
 
+def testo_provato(nome: str, tradotto: str, secondi: float) -> str:
+    """L'esito della prova dopo lo scaricamento, con la frase tradotta e il tempo (anche dalla tendina di Motori)."""
+    if cat.verificato_da_call_bridge(nome):
+        return _t("✓ {modello} scaricato, verificato e provato: «{tradotto}» in {secondi} s. Premi Salva "
+                  "in Impostazioni per usarlo.", modello=nome, tradotto=tradotto, secondi=_secondi(secondi))
+    return _t("✓ {modello} scaricato (verificato solo da Ollama) e provato: «{tradotto}» in {secondi} "
+              "s. Premi Salva in Impostazioni per usarlo.", modello=nome, tradotto=tradotto, secondi=_secondi(secondi))
+
+
 def _secondi(valore: float) -> str:
     from .interfaccia import lingua
     testo = f"{valore:.1f}"
@@ -204,13 +213,7 @@ class FinestraModelli(QDialog):
         def corpo():
             try:
                 secondi, tradotto = lavoro(indirizzo, nome, lambda t, f: segnali.avanzamento.emit(t, f))
-                if cat.verificato_da_call_bridge(nome):
-                    testo = _t("✓ {modello} scaricato, verificato e provato: «{tradotto}» in {secondi} s. Premi Salva "
-                               "in Impostazioni per usarlo.", modello=nome, tradotto=tradotto, secondi=_secondi(secondi))
-                else:
-                    testo = _t("✓ {modello} scaricato (verificato solo da Ollama) e provato: «{tradotto}» in {secondi} "
-                               "s. Premi Salva in Impostazioni per usarlo.", modello=nome, tradotto=tradotto,
-                               secondi=_secondi(secondi))
+                testo = testo_provato(nome, tradotto, secondi)
                 segnali.fine.emit(nome, True, testo, float(secondi))
             except Exception as e:  # noqa: BLE001 - il motivo va all'utente in parole semplici
                 from .verifica_ollama import ModelloManomesso, testo_modello_bloccato

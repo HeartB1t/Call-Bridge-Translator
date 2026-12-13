@@ -19,7 +19,7 @@ from PySide6.QtCore import QEvent, QObject, QRectF, QSize, Qt, QTimer, QUrl, Sig
 from PySide6.QtGui import QColor, QDesktopServices, QKeySequence, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDialog, QFileDialog, QGridLayout, QHBoxLayout, QInputDialog, QKeySequenceEdit,
-    QCompleter, QFrame, QLabel, QLineEdit, QProgressBar, QPushButton, QScrollArea, QSlider, QStyledItemDelegate,
+    QCompleter, QFrame, QLabel, QLineEdit, QProgressBar, QPushButton, QScrollArea, QSlider, QStyledItemDelegate, QStyleOptionViewItem,
     QTabWidget, QVBoxLayout, QWidget,
 )
 
@@ -292,9 +292,11 @@ class _DelegatoModelli(QStyledItemDelegate):
         super().initStyleOption(opzione, indice)
         dimensione = indice.data(TendinaModelli.RUOLO_DIMENSIONE)
         if dimensione and opzione.rect.width() > 0:
-            # Un nome lungo (hf.co/…) non deve finire sotto la dimensione: si accorcia nel mezzo.
+            # Un nome lungo non deve finire sotto la dimensione. Si accorcia in fondo e solo se l'elenco, già largo
+            # quanto il nome più lungo (TendinaModelli.showPopup), non basta: banco 1.13.1, accorciati nel mezzo i
+            # due qwen3 instruct erano entrambi «qwen3:…q4_K_M» e non si distinguevano.
             libero = opzione.rect.width() - opzione.fontMetrics.horizontalAdvance(dimensione) - 2 * self.MARGINE - self.STACCO
-            opzione.text = opzione.fontMetrics.elidedText(opzione.text, Qt.TextElideMode.ElideMiddle, max(libero, 60))
+            opzione.text = opzione.fontMetrics.elidedText(opzione.text, Qt.TextElideMode.ElideRight, max(libero, 60))
 
     def paint(self, p, opzione, indice):
         super().paint(p, opzione, indice)
@@ -385,6 +387,23 @@ class TendinaModelli(Tendina):
             self.setEditText(scritto)
         finally:
             self.blockSignals(False)
+
+    def larghezza_elenco(self) -> int:
+        """Quanto deve essere largo l'elenco aperto perché ogni nome si legga intero accanto alla sua dimensione."""
+        vista, delegato = self.view(), self.itemDelegate()
+        opzione = QStyleOptionViewItem()
+        opzione.initFrom(vista)
+        voci = [delegato.sizeHint(opzione, self.model().index(i, 0)).width() for i in range(self.count())]
+        bordi = 2 * vista.frameWidth() + vista.verticalScrollBar().sizeHint().width() + 2 * _DelegatoModelli.MARGINE
+        return max(voci, default=0) + bordi
+
+    def showPopup(self) -> None:
+        voluta = self.larghezza_elenco()
+        schermo = self.screen()
+        if schermo is not None:
+            voluta = min(voluta, schermo.availableGeometry().width() - 40)
+        self.view().setMinimumWidth(max(voluta, self.width()))
+        super().showPopup()
 
     def keyPressEvent(self, e):
         # Invio conferma il nome scritto: non deve arrivare al pulsante Salva e chiudere la finestra a metà scelta.
@@ -652,6 +671,25 @@ def _affianca(*widget: QWidget) -> QWidget:
     return contenitore
 
 
+
+class _PulsanteLargo(QPushButton):
+    """Pulsante che non si stringe mai sotto il più lungo dei testi che mostra («Aggiorna» e «Cerco…»), così la
+    riga non si muove e nessuna lingua lo taglia con «…» (banco 1.13.1: curdo sorani). La misura si rifà ogni volta
+    col carattere del momento: quello delle lingue da destra o delle scritture indiane arriva dopo la costruzione."""
+
+    def __init__(self, testo: str, *altri: str):
+        super().__init__(testo)
+        self._testi = (testo, *altri)
+
+    def sizeHint(self) -> QSize:
+        base = super().sizeHint()
+        metriche = self.fontMetrics()
+        extra = max(metriche.horizontalAdvance(t) for t in self._testi) - metriche.horizontalAdvance(self.text())
+        return QSize(base.width() + max(extra, 0), base.height())
+
+    def minimumSizeHint(self) -> QSize:
+        return self.sizeHint()
+
 class FinestraImpostazioni(QDialog):
     salvate = Signal(object)
     # Lingua dell'interfaccia scelta nella tendina (codice già risolto): chi apre la finestra la applica subito a
@@ -878,14 +916,11 @@ class FinestraImpostazioni(QDialog):
         self.whisper_precisione = Tendina(imp_mod.PRECISIONI_WHISPER, self._imp.whisper_precisione)
         self.motore_traduzione = Tendina(imp_mod.MOTORI_TRADUZIONE, self._imp.motore_traduzione)
         self.modello_ollama = TendinaModelli(self._imp.modello_ollama)
-        self.pulsante_aggiorna_modelli = QPushButton(self.TESTO_CERCA)
-        # Larga quanto il testo più lungo dei due: durante la ricerca la riga non deve muoversi.
-        self.pulsante_aggiorna_modelli.setMinimumWidth(self.pulsante_aggiorna_modelli.sizeHint().width())
-        self.pulsante_aggiorna_modelli.setText(self.TESTO_AGGIORNA)
+        self.pulsante_aggiorna_modelli = _PulsanteLargo(self.TESTO_AGGIORNA, self.TESTO_CERCA)
         self.pulsante_aggiorna_modelli.setToolTip(_t("Rilegge da Ollama l'elenco dei modelli installati"))
         self.pulsante_aggiorna_modelli.clicked.connect(self.cerca_modelli)
         # Modelli più capaci per chi ha una scheda grande, scaricati e verificati dall'app (vb/finestra_modelli).
-        self.pulsante_altri_modelli = QPushButton(_t("Altri modelli…"))
+        self.pulsante_altri_modelli = _PulsanteLargo(_t("Altri modelli…"))
         self.pulsante_altri_modelli.setToolTip(_t("Scarica un modello di traduzione verificato, anche più capace"))
         self.pulsante_altri_modelli.clicked.connect(self.apri_modelli_verificati)
         self._esito_modelli = _EsitoModelli(self)
@@ -912,9 +947,7 @@ class FinestraImpostazioni(QDialog):
         self.modello_cloud.setEditable(True)
         self.modello_cloud.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
         self.modello_cloud.setItemDelegate(QStyledItemDelegate(self.modello_cloud))
-        self.pulsante_aggiorna_cloud = QPushButton(self.TESTO_CERCA)
-        self.pulsante_aggiorna_cloud.setMinimumWidth(self.pulsante_aggiorna_cloud.sizeHint().width())
-        self.pulsante_aggiorna_cloud.setText(self.TESTO_AGGIORNA)
+        self.pulsante_aggiorna_cloud = _PulsanteLargo(self.TESTO_AGGIORNA, self.TESTO_CERCA)
         self.pulsante_aggiorna_cloud.setToolTip(_t("Legge con la tua chiave i modelli che puoi usare"))
         self.pulsante_aggiorna_cloud.clicked.connect(self.cerca_modelli_cloud)
         self._esito_cloud = _EsitoModelli(self)
@@ -1015,9 +1048,7 @@ class FinestraImpostazioni(QDialog):
         self.voce_elevenlabs = TendinaVoci(self._imp.voce_elevenlabs)
         self.voce_elevenlabs.activated.connect(self._voce_elevenlabs_scelta)
         self._voce_scelta_ora = False
-        self.pulsante_aggiorna_voci = QPushButton(self.TESTO_CERCA)
-        self.pulsante_aggiorna_voci.setMinimumWidth(self.pulsante_aggiorna_voci.sizeHint().width())
-        self.pulsante_aggiorna_voci.setText(self.TESTO_AGGIORNA)
+        self.pulsante_aggiorna_voci = _PulsanteLargo(self.TESTO_AGGIORNA, self.TESTO_CERCA)
         self.pulsante_aggiorna_voci.setToolTip(_t("Legge da ElevenLabs le voci del tuo account"))
         self.pulsante_aggiorna_voci.clicked.connect(self.cerca_voci)
         self._esito_voci = _EsitoModelli(self)
@@ -1672,7 +1703,16 @@ class FinestraImpostazioni(QDialog):
             self.resize(self.width(), voluta)
 
     # ---- modelli Ollama ----
-    TESTO_AGGIORNA, TESTO_CERCA = _t("Aggiorna"), _t("Cerco…")
+    # Letti a ogni uso, non una volta all'avvio: banco 1.13.1, scritti in cima alla classe restavano nella lingua
+    # dell'avvio («Aggiorna» in italiano con l'interfaccia in inglese o in curdo).
+    @property
+    def TESTO_AGGIORNA(self) -> str:
+        return _t("Aggiorna")
+
+    @property
+    def TESTO_CERCA(self) -> str:
+        return _t("Cerco…")
+
 
     def _indirizzo_ollama_scritto(self) -> str:
         return self.indirizzo_ollama.text().strip() or Impostazioni().indirizzo_ollama
@@ -1712,6 +1752,8 @@ class FinestraImpostazioni(QDialog):
     def _riempi_modelli(self, installati) -> None:
         """La tendina: prima i modelli in Ollama, poi quelli che Call Bridge sa scaricare e non ci sono ancora."""
         from .catalogo_modelli import CATALOGO, SOLO_OLLAMA
+        # I modelli installati con un nome fuori dalla libreria di Ollama non si propongono: non si potrebbero salvare.
+        installati = [m for m in installati if imp_mod.modello_ollama_ammesso(m if isinstance(m, str) else m.nome)]
         nomi = [m if isinstance(m, str) else m.nome for m in installati]
         mancanti = [m.nome for m in (*CATALOGO, *SOLO_OLLAMA)
                     if not any(stesso_modello(m.nome, n) for n in nomi)]
@@ -1766,7 +1808,8 @@ class FinestraImpostazioni(QDialog):
         def corpo():
             try:
                 secondi, tradotto = lavoro(indirizzo, nome, lambda t, f: segnali.avanzamento.emit(t, f))
-                esito = (nome, True, "", float(secondi))
+                from .finestra_modelli import testo_provato
+                esito = (nome, True, testo_provato(nome, tradotto, float(secondi)), float(secondi))
             except Exception as e:  # noqa: BLE001 - il motivo va all'utente in parole semplici
                 from .certificati import spiega_errore
                 from .traduzione_motori import ModelloCheRagiona
@@ -1799,8 +1842,11 @@ class FinestraImpostazioni(QDialog):
         self._scaricamento_in_corso = ""
         self.barra_scaricamento.hide()
         if ok:
-            self._pagina_motori.mostra_riga(self.riga_scaricamento, False)
-            self._modello_verificato_pronto(nome, secondi)
+            # Banco 1.13.1: la riga spariva e la prova (frase tradotta e tempo) non si vedeva. Ora resta lì sotto.
+            self._modello_verificato_pronto(nome, secondi, avvisa=False)
+            self.testo_scaricamento.setText(testo)
+            self.pulsante_scarica.hide()
+            self._pagina_motori.mostra_riga(self.riga_scaricamento, True)
         else:
             self.testo_scaricamento.setText(testo)
             self.pulsante_scarica.show()
@@ -1812,8 +1858,9 @@ class FinestraImpostazioni(QDialog):
         if posizione_ollama(indirizzo) == "esterno":
             self._stato_modelli(_t("Indirizzo non ammesso: l'elenco si legge solo da questo PC o dalla rete locale."), True)
             return None
-        valori = replace(self._imp, modello_ollama=self.modello_ollama.text().strip() or self._imp.modello_ollama,
-                         modello_whisper=self.modello_whisper.currentData() or self._imp.modello_whisper,
+        # «In uso» nella finestra è il modello salvato, non quello appena scelto nella tendina (banco 1.13.1: il 30B
+        # risultava «In uso» senza Salva). Il nome scritto serve solo a mettere in evidenza quella riga.
+        valori = replace(self._imp, modello_whisper=self.modello_whisper.currentData() or self._imp.modello_whisper,
                          whisper_su_gpu=self.whisper_su_gpu.isChecked())
         finestra = FinestraModelli(valori, pc or questo_pc(), indirizzo, list(self._modelli_noti), self, lavoro=lavoro,
                                    nome_iniziale=nome_iniziale or "")
@@ -1822,12 +1869,13 @@ class FinestraImpostazioni(QDialog):
         finestra.open()
         return finestra
 
-    def _modello_verificato_pronto(self, nome: str, _secondi: float) -> None:
+    def _modello_verificato_pronto(self, nome: str, _secondi: float, avvisa: bool = True) -> None:
         if not self._modello_installato(nome):
             self._riempi_modelli([*self._modelli_noti, nome])
         self.modello_ollama.setText(nome)
-        self._stato_modelli(_t("{modello} scaricato e verificato: diventa il modello in uso quando premi Salva.",
-                               modello=nome), False)
+        if avvisa:
+            self._stato_modelli(_t("{modello} scaricato e verificato: diventa il modello in uso quando premi Salva.",
+                                   modello=nome), False)
 
     def _fine_ricerca(self) -> None:
         self.pulsante_aggiorna_modelli.setText(self.TESTO_AGGIORNA)
@@ -1867,11 +1915,18 @@ class FinestraImpostazioni(QDialog):
 
     def _verifica_modello(self) -> None:
         """Con l'elenco di Ollama in mano, dice se il nome scritto nel campo è tra i modelli installati."""
+        scritto = self.modello_ollama.text().strip()
+        if scritto and not imp_mod.modello_ollama_ammesso(scritto):
+            # Anche senza l'elenco di Ollama: banco 1.13.1, «hf.co/x/y» diceva solo «non è installato».
+            self._stato_modelli(self._testo_nome_non_ammesso(scritto), True)
+            return
         if not self._modelli_noti:
             return  # senza elenco non c'è niente da confrontare: resta il messaggio della ricerca
-        scritto = self.modello_ollama.text().strip()
         manca = bool(scritto) and not self._modello_installato(scritto)
-        if manca:
+        if manca and self.modello_ollama.findText(scritto) >= 0 and not self.riga_scaricamento.isHidden():
+            # Uno dei modelli «☁ da scaricare» con la riga del pulsante già aperta qui sotto: lo dice già lei.
+            self._stato_modelli("", False)
+        elif manca:
             self._stato_modelli(_t("«{scritto}» non è installato in Ollama: scegline uno dall'elenco, oppure premi «Altri modelli…» per scaricarlo e provarlo.", scritto=scritto), True)
         else:
             self._stato_modelli("", False)  # l'elenco nella tendina dice già tutto
@@ -2132,8 +2187,21 @@ class FinestraImpostazioni(QDialog):
         self._aggiorna_nota_lingua_interfaccia()
         self.lingua_in_prova.emit(interfaccia.lingua_per(self.lingua_interfaccia.currentData() or ""))
 
+    @staticmethod
+    def _testo_nome_non_ammesso(nome: str) -> str:
+        return _t("✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), "
+                  "niente indirizzi di altri siti né modelli «cloud».", modello=nome)
+
     def _salva(self) -> None:
         nuove = self.impostazioni_correnti()
+        if not imp_mod.modello_ollama_ammesso(nuove.modello_ollama):
+            # Banco 1.13.1: «hf.co/x/y» scritto nel campo veniva salvato. Non si salva, e si dice dove e perché.
+            testo = self._testo_nome_non_ammesso(nuove.modello_ollama)
+            self.errore_salvataggio.setText(_t("Impostazioni non salvate: {valore}", valore=testo))
+            self._stato_modelli(testo, True)
+            self.tab.setCurrentIndex(next((i for i in range(self.tab.count())
+                                           if self.tab.tabText(i) == _t("Motori")), self.tab.currentIndex()))
+            return
         try:
             imp_mod.salva(nuove)
         except OSError as errore:

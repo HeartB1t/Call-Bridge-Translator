@@ -1027,6 +1027,7 @@ class BarraSottotitoli(QWidget):
         ponte.segnale_errore.connect(self.mostra_errore)
         ponte.segnale_allarme.connect(self.mostra_allarme)
         ponte.segnale_blocco.connect(self.mostra_blocco)
+        ponte.segnale_chiudi_allarme.connect(self.chiudi_allarme)
         self._allarme = None
         self._blocco: tuple[str, str] | None = None   # (testo, tipo) finché la traduzione non può partire
 
@@ -1375,6 +1376,14 @@ class BarraSottotitoli(QWidget):
         self._blocco = (testo, tipo)
         self.mostra_allarme(testo, tipo)
         self.imposta_fase("pronto" if self._fase in ("pronto", "errore") else self._fase)
+
+    @Slot()
+    def chiudi_allarme(self) -> None:
+        """Banco 1.13.1: cambiato il modello, restava aperta la finestra che parlava di quello di prima. La catena
+        nuova rifà il controllo e, se serve, apre la sua."""
+        if self._allarme is not None:
+            self._allarme.done(0)
+            self._allarme = None
 
     @Slot(str)
     def mostra_allarme(self, testo: str, tipo: str = "") -> None:

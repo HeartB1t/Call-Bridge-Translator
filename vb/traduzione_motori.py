@@ -526,7 +526,7 @@ class TraduttoreOllama:
             esito = Esito("manomesso", "Ollama ha risposto in modo inatteso al controllo")
         self.esito, self._controllato = esito, modello
         if esito.stato == "verificato":
-            log.info("modello %s verificato: impronta, stampo e parametri originali", modello)
+            log.info("modello %s verificato: impronta ufficiale e file originali", modello)
         elif esito.stato == "non_verificato":
             log.warning("modello %s non verificato: non è tra quelli che Call Bridge conosce %s", modello, esito.motivo)
         elif esito.utilizzabile:

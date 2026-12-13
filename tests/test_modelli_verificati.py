@@ -238,7 +238,10 @@ class TestFinestra(unittest.TestCase):
         self.assertEqual(visti, ["qwen3:14b"])
         self.assertEqual(f.modello_ollama.text(), "qwen3:14b")
         self.assertIn("qwen3:14b", f._modelli_noti)
-        self.assertTrue(f.riga_scaricamento.isHidden())
+        # Banco 1.13.1: la riga resta, con la prova (frase tradotta e tempo) al posto del pulsante.
+        self.assertFalse(f.riga_scaricamento.isHidden())
+        self.assertIn("«Ciao.»", f.testo_scaricamento.text())
+        self.assertTrue(f.pulsante_scarica.isHidden())
         self.assertEqual(f._imp.modello_ollama, MODELLO_4B, "cambia solo al Salva")
 
     def test_scaricamento_dalla_tendina_fallito(self):

@@ -351,7 +351,11 @@ def controlla(indirizzo: str, modello: str, timeout: float = 5.0, cartella: Path
         dubbi.append(_t("i parametri non sono quelli originali"))
     if disco == "ok":
         if dubbi:
-            log.info("modello %s: file originali sul disco; Ollama descrive il modello in modo diverso (%s)",
+            # Banco 1.13.1 (30B su Ollama 0.40): questa riga, scritta come un dubbio subito prima di «verificato»,
+            # sembrava una contraddizione. La prova sono l'impronta e i file sul disco; /api/show è solo una conferma
+            # e il suo testo cambia con la versione di Ollama (stampo riscritto, parametri in altro ordine).
+            log.info("modello %s: impronta e file sul disco originali. Il riassunto che Ollama ne dà (/api/show) è "
+                     "scritto in un'altra forma (%s): normale con questa versione di Ollama, non cambia l'esito",
                      modello, "; ".join(dubbi))
         return Esito("verificato")
     if not dubbi:

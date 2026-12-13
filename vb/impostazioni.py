@@ -27,7 +27,7 @@ def _testi_motori_traduzione():
     # Testi fissi ritradotti a ogni cambio della lingua dell'interfaccia (vb/interfaccia.testi_fissi).
     MOTORI_TRADUZIONE = {
         "ollama": _t("Ollama in locale (la traduzione resta sul PC)"),
-        "claude": _t("Claude API in cloud (Haiku 5.5)"),
+        "claude": _t("Claude in cloud (con la tua chiave)"),
         "openai": _t("OpenAI in cloud (con la tua chiave)"),
         "deepl": _t("DeepL in cloud (con la tua chiave)"),
         "google": _t("Google Traduttore in cloud (con la tua chiave)"),
@@ -80,6 +80,20 @@ MODELLO_OPENAI = "gpt-5-mini"
 # Solo Claude e OpenAI hanno modelli da scegliere; DeepL e Google no.
 MODELLI_CLOUD_PREDEFINITI = {"claude": MODELLO_CLAUDE, "openai": MODELLO_OPENAI}
 _NOME_MODELLO_CLOUD = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$")
+
+
+# Il modello di Ollama si sceglie solo dalla libreria ufficiale di Ollama (o tra quelli verificati da Call Bridge):
+# niente indirizzi di altri siti (hf.co/…), niente spazi utente (nome/modello), niente modelli «-cloud» che girano
+# sui server di Ollama e manderebbero fuori il testo della call. Vale nel campo, al Salva e alla lettura del file.
+_NOME_MODELLO_OLLAMA = re.compile(r"^[a-z0-9][a-z0-9._-]{0,79}(?::[a-z0-9][a-z0-9._-]{0,79})?$")
+
+
+def modello_ollama_ammesso(nome: str) -> bool:
+    nome = (nome or "").strip().lower()
+    if not _NOME_MODELLO_OLLAMA.match(nome):
+        return False
+    etichetta = nome.rsplit(":", 1)[1] if ":" in nome else ""
+    return not (etichetta == "cloud" or etichetta.endswith("-cloud"))
 
 
 def modello_cloud(imp, motore: str) -> str:
@@ -303,6 +317,13 @@ def carica() -> Impostazioni:
         return Impostazioni()
     noti = {f.name for f in fields(Impostazioni)}
     imp = Impostazioni(**{k: v for k, v in dati.items() if k in noti})
+    if not isinstance(imp.modello_ollama, str) or not modello_ollama_ammesso(imp.modello_ollama):
+        # Banco 1.13.1: «hf.co/x/y» era stato salvato. Un nome fuori dalla libreria di Ollama non si usa.
+        scartato = imp.modello_ollama
+        imp.modello_ollama = Impostazioni().modello_ollama
+        _AVVISI.append(_t("Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si "
+                          "usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.",
+                          scartato=str(scartato)[:80], modello=imp.modello_ollama))
     if isinstance(dati, dict) and "muto" not in dati and imp.voce_diretta:
         # Impostazioni di una versione fino alla 1.11.0, che il Muto non lo salvava: non sappiamo se era acceso.
         # Con la Diretta accesa, ripartire smutati manderebbe subito la voce nella call: si parte col Muto e lo si

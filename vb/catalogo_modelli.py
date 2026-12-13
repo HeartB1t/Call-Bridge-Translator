@@ -10,7 +10,6 @@ Richiesta del 12/12: «chi può, può scaricare un modello più performante e in
 """
 from __future__ import annotations
 
-import re
 import shutil
 from pathlib import Path
 from typing import NamedTuple
@@ -54,15 +53,10 @@ SOLO_OLLAMA: tuple[ModelloVerificato, ...] = (
                       "PC con scheda NVIDIA da 24 GB."),
 )
 
-# Solo la libreria ufficiale di Ollama: niente indirizzi di altri siti (hf.co/…), niente spazi utente (nome/modello),
-# niente modelli «-cloud» che girano sui server di Ollama e manderebbero fuori il testo della call.
-_NOME_OLLAMA = re.compile(r"^[a-z0-9][a-z0-9._-]{0,79}(?::[a-z0-9][a-z0-9._-]{0,79})?$")
-
-
 def nome_scaricabile(nome: str) -> bool:
-    from .verifica_ollama import e_cloud
-    nome = nome.strip().lower()
-    return bool(_NOME_OLLAMA.match(nome)) and not e_cloud(nome)
+    """Solo la libreria ufficiale di Ollama (regola unica: vb/impostazioni.modello_ollama_ammesso)."""
+    from .impostazioni import modello_ollama_ammesso
+    return modello_ollama_ammesso(nome)
 
 
 def verificato_da_call_bridge(nome: str) -> bool:

@@ -77,6 +77,10 @@ class Controllore(QObject):
             except Exception:  # noqa: BLE001 - solo una cortesia: il riavvio va fatto comunque
                 log.debug("frasi in attesa non recuperabili", exc_info=True)
         self.ferma()
+        prima = self._in_uso
+        if prima is not None and (prima.modello_ollama, prima.motore_traduzione) != (imp.modello_ollama,
+                                                                                     imp.motore_traduzione):
+            self.ponte.chiudi_allarme()
         self._in_uso = copy.deepcopy(imp)
         with self._lucchetto_avviso_modello:
             self._pronta, self._avviso_modello = False, None

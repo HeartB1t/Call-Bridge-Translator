@@ -35,7 +35,7 @@ nessun confronto lo può vedere. Per questo nel passo 6 guarda la colonna `trasc
 |---|---|---|
 | 1 Cattura audio | `vb/cattura_audio_windows.py` (soundcard/WASAPI, 48 kHz → 16 kHz), `vb/segmentatore_vad.py` | Loopback delle cuffie per "loro", microfono sempre aperto per il pre-roll di 0,3 s |
 | 2 STT | `vb/riconoscimento_whisper.py` | faster-whisper `large-v3-turbo` float16 su GPU, `small` int8 su CPU; glossario come prompt/hotwords; filtro frasi fantasma |
-| 3 Traduzione | `vb/traduzione_motori.py` | Ollama `qwen3:8b` (locale, default) o Claude Haiku (cloud); streaming diviso in frasi, così la voce parte alla prima frase |
+| 3 Traduzione | `vb/traduzione_motori.py` | Ollama `qwen3:8b` (locale, default) o un servizio in cloud con la chiave dell'utente (Claude, OpenAI, DeepL, Google); streaming diviso in frasi, così la voce parte alla prima frase |
 | 4 Microfono virtuale | `AudioWindows.riproduci` in `vb/cattura_audio_windows.py`, voce in `vb/sintesi_vocale_motori.py` | Piper → ricampionato a 48 kHz → `CABLE Input`; in Zoom il microfono è `CABLE Output` |
 | Orchestrazione | `vb/pipeline_traduzione_live.py` | Due corsie, 4 thread (loro, mio, sintesi, riproduzione); la latenza "primo_audio" nasce qui |
 
