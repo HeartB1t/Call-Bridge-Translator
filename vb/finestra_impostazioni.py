@@ -19,8 +19,8 @@ from PySide6.QtCore import QEvent, QObject, QRectF, QSize, Qt, QTimer, QUrl, Sig
 from PySide6.QtGui import QColor, QDesktopServices, QKeySequence, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDialog, QFileDialog, QGridLayout, QHBoxLayout, QInputDialog, QKeySequenceEdit,
-    QCompleter, QFrame, QLabel, QLineEdit, QPushButton, QScrollArea, QSlider, QStyledItemDelegate, QTabWidget,
-    QVBoxLayout, QWidget,
+    QCompleter, QFrame, QLabel, QLineEdit, QProgressBar, QPushButton, QScrollArea, QSlider, QStyledItemDelegate,
+    QTabWidget, QVBoxLayout, QWidget,
 )
 
 from . import impostazioni as imp_mod
@@ -376,7 +376,7 @@ class TendinaModelli(Tendina):
                 self.addItem(nome, nome)
                 riga = self.count() - 1
                 self.setItemData(riga, True, self.RUOLO_DA_SCARICARE)
-                self.setItemData(riga, _t("da scaricare"), self.RUOLO_DIMENSIONE)
+                self.setItemData(riga, "☁ " + _t("da scaricare"), self.RUOLO_DIMENSIONE)
                 self.setItemData(riga, " · ".join([nome, _t("da scaricare"), _t("verificato da Call Bridge")
                                                    if verificato_da_call_bridge(nome) else
                                                    _t("verificato solo da Ollama")]), Qt.ItemDataRole.ToolTipRole)
@@ -474,6 +474,11 @@ def _tipo_errore_voci(errore: Exception) -> str:
 class _EsitoModelli(QObject):
     # Emesso dal thread che interroga Ollama: Qt lo consegna nel thread dell'interfaccia.
     pronto = Signal(int, object, str)
+
+
+class _SegnaliScaricamento(QObject):
+    avanzamento = Signal(str, object)     # (testo, frazione 0-1 o None)
+    fine = Signal(str, bool, str, float)  # (modello, riuscito, testo, secondi)
 
 
 class _EsitoAggiornamento(QObject):
@@ -943,6 +948,29 @@ class FinestraImpostazioni(QDialog):
         pagina.campo(_t("Modello Ollama"), riga_modello)
         self.stato_modelli = pagina.nota("")  # compare solo quando c'è qualcosa da dire
         self.stato_modelli.hide()
+        # Scaricamento dalla tendina: cosa manca, il pulsante e poi la barra di avanzamento, proprio qui sotto.
+        self.riga_scaricamento = QWidget()
+        colonna = QVBoxLayout(self.riga_scaricamento)
+        colonna.setContentsMargins(0, 0, 0, 0)
+        colonna.setSpacing(4)
+        sopra = QHBoxLayout()
+        self.testo_scaricamento = QLabel("")
+        self.testo_scaricamento.setWordWrap(True)
+        self.pulsante_scarica = QPushButton(_t("Scarica e prova"))
+        self.pulsante_scarica.clicked.connect(lambda: self.scarica_dalla_tendina())
+        sopra.addWidget(self.testo_scaricamento, 1)
+        sopra.addWidget(self.pulsante_scarica)
+        colonna.addLayout(sopra)
+        self.barra_scaricamento = QProgressBar()
+        self.barra_scaricamento.hide()
+        colonna.addWidget(self.barra_scaricamento)
+        self._segnali_scaricamento = _SegnaliScaricamento(self)
+        self._segnali_scaricamento.avanzamento.connect(self._avanza_scaricamento)
+        self._segnali_scaricamento.fine.connect(self._fine_scaricamento)
+        self._scaricamento_in_corso = ""
+        self._da_scaricare = ""
+        pagina.campo("", self.riga_scaricamento)
+        pagina.mostra_riga(self.riga_scaricamento, False)
         pagina.campo(_t("Indirizzo Ollama"), self.indirizzo_ollama)
         self.avviso_ollama = pagina.nota("", "avviso")
         # Con un traduttore cloud i campi di Ollama spariscono e compaiono chiave e modello del servizio scelto.
@@ -1692,7 +1720,90 @@ class FinestraImpostazioni(QDialog):
 
     def _scelto_dalla_tendina(self, indice: int) -> None:
         if indice >= 0 and self.modello_ollama.da_scaricare(indice):
-            self.apri_modelli_verificati(nome_iniziale=self.modello_ollama.itemText(indice))
+            self._proponi_scaricamento(self.modello_ollama.itemText(indice))
+        elif not self._scaricamento_in_corso:
+            self._pagina_motori.mostra_riga(self.riga_scaricamento, False)
+
+    def _proponi_scaricamento(self, nome: str) -> None:
+        """Un modello «da scaricare» scelto dalla tendina: subito sotto, quanto pesa e il pulsante; premuto, la barra
+        di avanzamento resta lì accanto alla tendina. Il modello in uso cambia solo quando è scaricato, verificato,
+        provato e premi Salva."""
+        from . import catalogo_modelli as cat
+        if self._scaricamento_in_corso:
+            return
+        modello = cat.cerca(nome)
+        verifica = (_t("verificato da Call Bridge") if cat.verificato_da_call_bridge(nome)
+                    else _t("verificato solo da Ollama"))
+        peso = _t("{gb} GB da scaricare", gb=cat._gb(modello.scaricamento_gb)) if modello else ""
+        libero = cat.spazio_libero_gb()
+        self._da_scaricare = nome
+        self.testo_scaricamento.setText(_t("☁ {modello} non è ancora su questo PC ({dettagli}).", modello=nome,
+                                           dettagli=", ".join(d for d in (peso, verifica) if d)))
+        self.pulsante_scarica.setEnabled(modello is None or cat.spazio_sufficiente(modello, libero))
+        self.pulsante_scarica.setToolTip("" if self.pulsante_scarica.isEnabled() else
+                                         _t("Spazio su disco insufficiente"))
+        self.pulsante_scarica.show()
+        self.barra_scaricamento.hide()
+        self._pagina_motori.mostra_riga(self.riga_scaricamento, True)
+        self.barra_scaricamento.hide()
+
+    def scarica_dalla_tendina(self, lavoro=None) -> None:
+        from . import catalogo_modelli as cat
+        nome = self._da_scaricare
+        if not nome or self._scaricamento_in_corso:
+            return
+        indirizzo = self._indirizzo_ollama_scritto()
+        if posizione_ollama(indirizzo) == "esterno":
+            self.testo_scaricamento.setText(_t("Indirizzo non ammesso: l'elenco si legge solo da questo PC o dalla rete locale."))
+            return
+        self._scaricamento_in_corso = nome
+        self.pulsante_scarica.hide()
+        self.barra_scaricamento.setRange(0, 0)
+        self.barra_scaricamento.show()
+        self.testo_scaricamento.setText(_t("Preparo {modello}…", modello=nome))
+        segnali, lavoro = self._segnali_scaricamento, lavoro or cat.scarica_e_prova
+
+        def corpo():
+            try:
+                secondi, tradotto = lavoro(indirizzo, nome, lambda t, f: segnali.avanzamento.emit(t, f))
+                esito = (nome, True, "", float(secondi))
+            except Exception as e:  # noqa: BLE001 - il motivo va all'utente in parole semplici
+                from .certificati import spiega_errore
+                from .traduzione_motori import ModelloCheRagiona
+                from .verifica_ollama import ModelloManomesso, testo_modello_bloccato
+                if isinstance(e, ModelloManomesso):
+                    testo = testo_modello_bloccato(nome, e.esito)
+                elif isinstance(e, ModelloCheRagiona):
+                    testo = _t("✗ {modello} scrive il suo ragionamento invece della traduzione: non va bene per le call.",
+                               modello=nome)
+                else:
+                    testo = _t("✗ {modello} non è pronto: {messaggio} Il modello in uso non cambia.", modello=nome,
+                               messaggio=spiega_errore(e))
+                esito = (nome, False, testo, 0.0)
+            try:
+                segnali.fine.emit(*esito)
+            except RuntimeError:   # finestra già chiusa: Ollama finisce comunque di scaricare
+                pass
+
+        threading.Thread(target=corpo, daemon=True, name="scarica-dalla-tendina").start()
+
+    def _avanza_scaricamento(self, testo: str, frazione) -> None:
+        self.testo_scaricamento.setText(testo)
+        if isinstance(frazione, (int, float)):
+            self.barra_scaricamento.setRange(0, 1000)
+            self.barra_scaricamento.setValue(int(max(0.0, min(1.0, frazione)) * 1000))
+        else:
+            self.barra_scaricamento.setRange(0, 0)
+
+    def _fine_scaricamento(self, nome: str, ok: bool, testo: str, secondi: float) -> None:
+        self._scaricamento_in_corso = ""
+        self.barra_scaricamento.hide()
+        if ok:
+            self._pagina_motori.mostra_riga(self.riga_scaricamento, False)
+            self._modello_verificato_pronto(nome, secondi)
+        else:
+            self.testo_scaricamento.setText(testo)
+            self.pulsante_scarica.show()
 
     def apri_modelli_verificati(self, pc=None, lavoro=None, nome_iniziale: str = ""):
         from .configurazione_iniziale import questo_pc

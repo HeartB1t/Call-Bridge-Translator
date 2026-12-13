@@ -855,4 +855,10 @@ TESTI = {
     "«{scritto}» non è installato in Ollama: scegline uno dall'elenco, oppure premi «Altri modelli…» per scaricarlo e provarlo.": '“{scritto}” is not installed in Ollama: pick one from the list, or press “More models…” to download and test it.',
     '✓ {modello} scaricato (verificato solo da Ollama) e provato: «{tradotto}» in {secondi} s. Premi Salva in Impostazioni per usarlo.': '✓ {modello} downloaded (verified by Ollama only) and tested: “{tradotto}” in {secondi} s. Press Save in Settings to use it.',
     '✗ «{modello}» non si scarica da qui: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': "✗ “{modello}” can't be downloaded from here: only models from the official Ollama library (name:variant), no addresses of other sites and no “cloud” models.",
+    'Di Google, la generazione più recente.': 'By Google, the latest generation.',
+    'OpenAI ({modello}), con i dati sensibili mascherati': 'OpenAI ({modello}), with sensitive data masked',
+    'Riassunto non disponibile con il motore di traduzione di adesso: si fa al prossimo avvio con un motore che lo sa fare.': 'Summary not available with the current translation engine: it will be made at the next start with an engine that can do it.',
+    'Riassunto non fatto: {servizio} traduce ma non sa riassumere, e il riassunto lo fa Ollama su questo PC, che non ha risposto. Avvia Ollama (con un modello installato, vedi Impostazioni, Motori) e si riprova al prossimo avvio di Call Bridge.': 'Summary not made: {servizio} translates but cannot summarize, so the summary is made by Ollama on this PC, which did not answer. Start Ollama (with a model installed, see Settings, Engines) and it will be retried at the next start of Call Bridge.',
+    '{gb} GB da scaricare': '{gb} GB to download',
+    '☁ {modello} non è ancora su questo PC ({dettagli}).': '☁ {modello} is not on this PC yet ({dettagli}).',
 }

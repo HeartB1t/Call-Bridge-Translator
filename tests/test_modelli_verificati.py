@@ -212,11 +212,51 @@ class TestFinestra(unittest.TestCase):
         self.assertEqual(f._modelli_noti, [MODELLO_4B])
         indice = f.modello_ollama.findText("qwen3:14b")
         self.assertTrue(f.modello_ollama.da_scaricare(indice))
-        aperte = []
-        with mock.patch.object(f, "apri_modelli_verificati", side_effect=lambda **k: aperte.append(k)):
-            f._scelto_dalla_tendina(0)                # un modello installato: niente finestra
+        self.assertIn("☁", f.modello_ollama.itemData(indice, f.modello_ollama.RUOLO_DIMENSIONE))
+        f._scelto_dalla_tendina(0)                # un modello installato: niente da scaricare
+        self.assertTrue(f.riga_scaricamento.isHidden())
+        with mock.patch.object(cat, "spazio_libero_gb", return_value=500.0):
             f._scelto_dalla_tendina(indice)
-        self.assertEqual(aperte, [{"nome_iniziale": "qwen3:14b"}])
+        self.assertFalse(f.riga_scaricamento.isHidden(), "sotto la tendina: cosa manca e il pulsante")
+        self.assertIn("qwen3:14b", f.testo_scaricamento.text())
+        self.assertIn("9,3 GB", f.testo_scaricamento.text())
+        self.assertTrue(f.barra_scaricamento.isHidden(), "non parte da solo: 9 GB si scaricano solo col pulsante")
+        via = threading.Event()
+        visti = []
+
+        def lavoro(indirizzo, nome, avanzamento):
+            avanzamento("Scarico qwen3:14b: 50 %", 0.5)
+            via.wait(5)
+            visti.append(nome)
+            return 2.0, "Ciao."
+        f.scarica_dalla_tendina(lavoro=lavoro)
+        self.assertTrue(self.gira(lambda: f.barra_scaricamento.value() == 500))
+        self.assertFalse(f.barra_scaricamento.isHidden(), "la barra di avanzamento sta accanto alla tendina")
+        self.assertIn("50 %", f.testo_scaricamento.text())
+        via.set()
+        self.assertTrue(self.gira(lambda: not f._scaricamento_in_corso))
+        self.assertEqual(visti, ["qwen3:14b"])
+        self.assertEqual(f.modello_ollama.text(), "qwen3:14b")
+        self.assertIn("qwen3:14b", f._modelli_noti)
+        self.assertTrue(f.riga_scaricamento.isHidden())
+        self.assertEqual(f._imp.modello_ollama, MODELLO_4B, "cambia solo al Salva")
+
+    def test_scaricamento_dalla_tendina_fallito(self):
+        from vb.finestra_impostazioni import FinestraImpostazioni
+        from vb.traduzione_motori import ModelloOllama
+        f = FinestraImpostazioni(Impostazioni(modello_ollama=MODELLO_4B))
+        self.addCleanup(f.deleteLater)
+        f._riempi_modelli([ModelloOllama(MODELLO_4B)])
+        f._proponi_scaricamento("gemma4:12b")
+        self.assertIn("solo da Ollama", f.testo_scaricamento.text())
+
+        def lavoro(indirizzo, nome, avanzamento):
+            raise RuntimeError("Ollama non risponde")
+        f.scarica_dalla_tendina(lavoro=lavoro)
+        self.assertTrue(self.gira(lambda: not f._scaricamento_in_corso))
+        self.assertIn("✗", f.testo_scaricamento.text())
+        self.assertFalse(f.pulsante_scarica.isHidden(), "si può riprovare")
+        self.assertEqual(f.modello_ollama.text(), MODELLO_4B)
 
     def test_nome_iniziale(self):
         from vb.finestra_modelli import FinestraModelli

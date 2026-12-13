@@ -44,6 +44,8 @@ CATALOGO: tuple[ModelloVerificato, ...] = (
 # che ogni pezzo scaricato sia integro (sha256), ma un modello cambiato dopo sul disco non si riconoscerebbe.
 # A schermo stanno in una sezione a parte, «verificati solo da Ollama». Misure dal registro, arrotondate.
 SOLO_OLLAMA: tuple[ModelloVerificato, ...] = (
+    ModelloVerificato("gemma4:12b", 8.0, "Di Google, la generazione più recente.",
+                      "PC con scheda NVIDIA da 12 GB in su."),
     ModelloVerificato("gemma3:12b", 8.1, "Di Google, buono in molte lingue.", "PC con scheda NVIDIA da 12 GB in su."),
     ModelloVerificato("gemma3:27b", 17.0, "Di Google, più capace del 12B.", "PC con scheda NVIDIA da 24 GB."),
     ModelloVerificato("mistral-small3.2:24b", 15.0, "Di Mistral, forte nelle lingue europee.",
@@ -67,6 +69,11 @@ def verificato_da_call_bridge(nome: str) -> bool:
     return riferimento(nome) is not None
 
 
+def cerca(nome: str) -> ModelloVerificato | None:
+    """Il modello di uno dei due elenchi (verificati da Call Bridge o solo da Ollama), se c'è."""
+    return next((m for m in (*CATALOGO, *SOLO_OLLAMA) if nome_intero(m.nome) == nome_intero(nome)), None)
+
+
 def descrivi(modello: ModelloVerificato) -> tuple[str, str]:
     """(descrizione, sistema consigliato) nella lingua dell'interfaccia. Le chiamate a _t con il testo scritto qui
     servono a sviluppo/testi_interfaccia.py, che trova i testi da tradurre solo così."""
@@ -78,6 +85,7 @@ def descrivi(modello: ModelloVerificato) -> tuple[str, str]:
         "qwen3:30b-a3b-instruct-2507-q4_k_m": (
             _t("Il più capace. Veloce per la sua misura: a ogni parola lavora solo una parte del modello."),
             _t("PC con scheda NVIDIA da 24 GB (per esempio RTX 3090 o 4090).")),
+        "gemma4:12b": (_t("Di Google, la generazione più recente."), _t("PC con scheda NVIDIA da 12 GB in su.")),
         "gemma3:12b": (_t("Di Google, buono in molte lingue."), _t("PC con scheda NVIDIA da 12 GB in su.")),
         "gemma3:27b": (_t("Di Google, più capace del 12B."), _t("PC con scheda NVIDIA da 24 GB.")),
         "mistral-small3.2:24b": (_t("Di Mistral, forte nelle lingue europee."), _t("PC con scheda NVIDIA da 24 GB.")),

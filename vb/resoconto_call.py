@@ -8,7 +8,8 @@ che si è detto. Come funziona:
   segnale che vale per tutti i programmi.
 - Durante la call ogni frase viene aggiunta subito in fondo al file: se il PC si spegne, la trascrizione c'è.
 - A call finita il riassunto (in breve, punti salienti, decisioni, cose da fare) lo fa lo stesso motore della
-  traduzione: Ollama in locale di serie. Con Claude il testo passa prima dal mascheramento (IP, host, utenti…).
+  traduzione: Ollama in locale di serie. Con Claude e OpenAI il testo passa prima dal mascheramento (IP, host,
+  utenti…) e nel file tornano i dati veri; con DeepL e Google, che non sanno riassumere, lo fa Ollama in locale.
   Si fa a call finita e non durante, così non toglie tempo alla traduzione dal vivo.
 - I file stanno in %LOCALAPPDATA%\\CallBridge\\resoconti (non in Roaming: nei PC aziendali Roaming viene copiato
   sul server) e si cancellano da soli dopo `giorni` giorni (0 = mai).
@@ -370,12 +371,79 @@ class RiassuntoreClaude:
         return MascheratoreDati.ripristina(grezzo, esito.mappa)[0]
 
 
+class RiassuntoreOpenAI:
+    """Se traduci con OpenAI: stesso servizio, stessa chiave, stesso modello. Come con Claude il testo esce
+    mascherato (IP, host, utenti, mail, hash…) e nel resoconto le parti coperte tornano quelle vere."""
+    cloud = True
+
+    def __init__(self, traduttore, mascheratore, timeout: float = 120.0):
+        self._traduttore, self.mascheratore, self.timeout = traduttore, mascheratore, timeout
+        self.modello = traduttore.modello
+
+    def __repr__(self) -> str:   # la chiave del traduttore non deve finire in un registro
+        return f"RiassuntoreOpenAI(modello={self.modello!r})"
+
+    @property
+    def descrizione(self) -> str:
+        return _t('OpenAI ({modello}), con i dati sensibili mascherati', modello=self.modello)
+
+    def _corpo(self, istruzioni: str, testo: str, sforzo: bool) -> dict:
+        corpo = {"model": self.modello, "max_completion_tokens": 4000,
+                 "response_format": {"type": "json_object"},
+                 "messages": [{"role": "system", "content": istruzioni}, {"role": "user", "content": testo}]}
+        if sforzo:
+            corpo["reasoning_effort"] = "low"
+        return corpo
+
+    def __call__(self, istruzioni: str, testo: str) -> str:
+        from .mascheramento_dati_sensibili import MascheratoreDati
+        from .traduttori_cloud import ErroreTraduttoreCloud, _chiedi, _leggi_json
+        esito = self.mascheratore.maschera(testo)
+        t = self._traduttore
+        intestazioni = {"Authorization": f"Bearer {t._chiave}"}
+        try:
+            dati = _leggi_json(_chiedi(t.nome, t.url, intestazioni, self._corpo(istruzioni, esito.testo, True),
+                                       self.timeout))
+        except ErroreTraduttoreCloud as e:
+            if e.codice != 400:
+                raise
+            # Modelli senza ragionamento: si riprova una volta senza «reasoning_effort».
+            dati = _leggi_json(_chiedi(t.nome, t.url, intestazioni, self._corpo(istruzioni, esito.testo, False),
+                                       self.timeout))
+        try:
+            grezzo = dati["choices"][0]["message"]["content"] or ""
+        except (KeyError, IndexError, TypeError):
+            raise ValueError("risposta di OpenAI senza testo") from None
+        return MascheratoreDati.ripristina(grezzo, esito.mappa)[0]
+
+
+class RiassuntoreOllamaPerCloud(RiassuntoreOllama):
+    """DeepL e Google traducono ma non sanno riassumere: il riassunto lo fa Ollama su questo PC, se c'è.
+    Niente esce dal PC per il riassunto."""
+    nota_se_fallisce = ""
+
+    def __init__(self, servizio: str, *a, **k):
+        super().__init__(*a, **k)
+        self.nota_se_fallisce = _t(
+            "Riassunto non fatto: {servizio} traduce ma non sa riassumere, e il riassunto lo fa Ollama su questo PC, "
+            "che non ha risposto. Avvia Ollama (con un modello installato, vedi Impostazioni, Motori) e si riprova "
+            "al prossimo avvio di Call Bridge.", servizio=servizio)
+
+
 def riassuntore_per(imp, traduttore, mascheratore=None):
-    """Lo stesso motore della traduzione: chi ha scelto «solo locale» resta in locale anche qui."""
+    """Chi ha scelto «solo locale» resta in locale anche qui. Con un traduttore cloud: Claude e OpenAI fanno anche
+    il riassunto (testo mascherato, dati veri rimessi dopo); con DeepL e Google lo fa Ollama in locale."""
     if getattr(traduttore, "cloud", False):
-        if imp.solo_locale or mascheratore is None or not hasattr(traduttore, "client"):
+        if imp.solo_locale or mascheratore is None:
             return None
-        return RiassuntoreClaude(traduttore.client, traduttore.modello, mascheratore)
+        if hasattr(traduttore, "client"):
+            return RiassuntoreClaude(traduttore.client, traduttore.modello, mascheratore)
+        if getattr(traduttore, "provider", "") == "openai":
+            return RiassuntoreOpenAI(traduttore, mascheratore)
+        if getattr(traduttore, "provider", "") in ("deepl", "google"):
+            return RiassuntoreOllamaPerCloud(getattr(traduttore, "nome", "DeepL"), imp.modello_ollama,
+                                             imp.indirizzo_ollama)
+        return None
     return RiassuntoreOllama(imp.modello_ollama, imp.indirizzo_ollama, contesto=getattr(traduttore, "contesto", None))
 
 
@@ -483,7 +551,7 @@ class RegistroResoconti:
         call.fine = call.righe[-1].ora if call.righe else self.orologio()
         if self.riassuntore is None:
             nota = (_t("Riassunto non disponibile con il motore di traduzione di adesso: "
-                    "si fa al prossimo avvio con Ollama o con Claude."))
+                    "si fa al prossimo avvio con un motore che lo sa fare."))
         elif riassumi_ora:
             nota = _t("Riassunto in preparazione…")
         else:
@@ -513,8 +581,9 @@ class RegistroResoconti:
             log.warning("resoconto: riassunto non riuscito (%s)", type(e).__name__)
             try:
                 _scrivi_intero(call.percorso, call.markdown(
-                    nota=_t("Riassunto non riuscito (motore non raggiungibile o risposta non valida): "
-                         "si riprova al prossimo avvio di Call Bridge.")))
+                    nota=getattr(riassuntore, "nota_se_fallisce", "") or
+                    _t("Riassunto non riuscito (motore non raggiungibile o risposta non valida): "
+                       "si riprova al prossimo avvio di Call Bridge.")))
             except OSError:
                 pass
             return False
