@@ -50,6 +50,21 @@ class TestCatalogo(unittest.TestCase):
         self.assertEqual(cat.giudica(grande, ProfiloPC("RTX 4070", 12.0, 32), imp).stato, "stretto")
         self.assertEqual(cat.giudica(_modello("qwen3:14b"), ProfiloPC("RTX 4070", 12.0, 32), imp).stato, "ci_sta")
 
+    def test_ogni_modello_dice_per_quale_sistema(self):
+        for m in cat.CATALOGO:
+            self.assertIn("PC", m.sistema, m.nome)
+            self.assertEqual(cat.descrivi(m), (m.descrizione, m.sistema), f"{m.nome}: testi da tradurre allineati")
+
+    def test_proposta_automatica(self):
+        imp = Impostazioni()
+        self.assertEqual(cat.proposto(PC_3090, imp).nome, "qwen3:30b-a3b-instruct-2507-q4_K_M")
+        self.assertEqual(cat.proposto(ProfiloPC("RTX 4070", 12.0, 32), imp).nome, "qwen3:14b")
+        self.assertEqual(cat.proposto(ProfiloPC("RTX 3080", 10.0, 32), imp).nome, "qwen3:8b")
+        self.assertEqual(cat.proposto(PC_4GB, Impostazioni(modello_whisper="small")).nome, MODELLO_4B)
+        self.assertEqual(cat.proposto(PC_SENZA, imp).nome, MODELLO_4B)
+        self.assertIsNone(cat.proposto(ProfiloPC("", 0, 8), imp))
+        self.assertIsNone(cat.proposto(ProfiloPC("GT 1030", 2.0, 8), imp))
+
     def test_spazio_su_disco(self):
         m = _modello("qwen3:8b")
         self.assertTrue(cat.spazio_sufficiente(m, 100))
@@ -122,6 +137,16 @@ class TestFinestra(unittest.TestCase):
         self.assertTrue(d.pulsanti["qwen3:8b"].isEnabled())
         self.assertIn("Scarica", d.pulsanti["qwen3:8b"].text())
         self.assertEqual(d.giudizi["qwen3:8b"].stato, "consigliato")
+        grande = "qwen3:30b-a3b-instruct-2507-q4_K_M"
+        self.assertEqual(d.proposto, grande)
+        self.assertIn(grande, d.proposta.text())
+        self.assertTrue(d.pulsanti[grande].isDefault())
+        self.assertFalse(d.pulsanti["qwen3:8b"].isDefault())
+
+    def test_gia_il_piu_capace(self):
+        grande = "qwen3:30b-a3b-instruct-2507-q4_K_M"
+        f, d = self.impostazioni(lambda *a: (1.0, "x"), Impostazioni(modello_ollama=grande))
+        self.assertIn("già", d.proposta.text())
 
     def test_riuscito_passa_nel_campo_ma_non_salva(self):
         avanzamenti = []

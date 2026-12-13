@@ -581,7 +581,9 @@ class PipelineVoiceBridge:
             if not definitivo and not self._q_loro.empty():
                 return   # è già arrivato altro audio (di solito il finale): la provvisoria lo farebbe solo aspettare
             mostrato = ""
-            for ultimo in self._traduzione_progressiva(tr.testo, tr.lingua, self.imp.mia_lingua):
+            progressiva = (self._traduzione_progressiva(tr.testo, tr.lingua, self.imp.mia_lingua) if definitivo
+                           else self._provvisoria_abbandonabile(tr.testo, tr.lingua, self.imp.mia_lingua))
+            for ultimo in progressiva:
                 if not definitivo and not self._q_loro.empty():
                     break   # smette di tradurre la provvisoria appena arriva il finale
                 if self._provvisoria_sicura(tr.testo, tr.lingua, ultimo):
@@ -603,6 +605,43 @@ class PipelineVoiceBridge:
             self._detto_loro.append(tr.testo.strip())
         if definitivo:
             self._registra("loro", tr.testo, ultimo)
+
+    def _provvisoria_abbandonabile(self, testo: str, da: str, a: str) -> Iterator[str]:
+        """La traduzione provvisoria, letta da un thread a parte: appena arriva audio nuovo si lascia lì anche se il
+        modello non ha ancora mandato niente. Banco 1.12.9 sul fisso: il controllo «è arrivato il finale?» girava solo
+        a ogni pezzo tradotto; con il modello fermo 7 s sul pezzo, la frase definitiva aspettava in coda 7 s.
+        Il thread chiude la richiesta al pezzo dopo (Ollama smette di generare) e non mostra più niente."""
+        uscita: queue.Queue = queue.Queue()
+        basta = threading.Event()
+
+        def leggi() -> None:
+            try:
+                for parziale in self._traduzione_progressiva(testo, da, a):
+                    if basta.is_set():
+                        break
+                    uscita.put(("pezzo", parziale))
+            except Exception as e:  # noqa: BLE001 - passa al lavoratore, che lo tratta come prima
+                uscita.put(("errore", e))
+            finally:
+                uscita.put(("fine", None))
+
+        threading.Thread(target=leggi, daemon=True, name="provvisoria-loro").start()
+        try:
+            while True:
+                try:
+                    tipo, valore = uscita.get(timeout=0.05)
+                except queue.Empty:
+                    if not self._q_loro.empty():
+                        log.info("loro: è arrivato audio nuovo, lascio la traduzione provvisoria")
+                        return
+                    continue
+                if tipo == "fine":
+                    return
+                if tipo == "errore":
+                    raise valore
+                yield valore
+        finally:
+            basta.set()
 
     def _provvisoria_sicura(self, originale: str, da: str, traduzione: str) -> bool:
         """Una traduzione provvisoria (sottotitolo che cambierà) con una cifra, un orario o un giorno che

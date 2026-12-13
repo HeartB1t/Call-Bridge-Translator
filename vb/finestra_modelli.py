@@ -56,6 +56,19 @@ class FinestraModelli(QDialog):
                           "scaricato, verificato e provato, e cambia solo quando premi Salva."))
         intro.setWordWrap(True)
         corpo.addWidget(intro)
+        # Proposta automatica: il più capace che ci sta su questo PC (vb/catalogo_modelli.proposto).
+        scelta = cat.proposto(pc, imp)
+        self.proposto = scelta.nome if scelta else ""
+        if scelta is None:
+            testo = _t("Su questo PC conviene il modello che usi già, o una traduzione cloud.")
+        elif stesso_modello(scelta.nome, imp.modello_ollama):
+            testo = _t("Usi già il modello più capace che ci sta su questo PC: {modello}.", modello=scelta.nome)
+        else:
+            testo = _t("Per questo PC ti propongo {modello}: il più capace che ci sta nella scheda video.",
+                       modello=scelta.nome)
+        self.proposta = QLabel(f"<b>{testo}</b>")
+        self.proposta.setWordWrap(True)
+        corpo.addWidget(self.proposta)
 
         libero = cat.spazio_libero_gb()
         griglia = QGridLayout()
@@ -67,9 +80,12 @@ class FinestraModelli(QDialog):
             installato = any(stesso_modello(modello.nome, n) for n in installati)
             giudizio = cat.giudica(modello, pc, imp)
             self.giudizi[modello.nome] = giudizio
-            nome = QLabel(f"<b>{modello.nome}</b><br>{_t(modello.descrizione)}")
+            descrizione, sistema = cat.descrivi(modello)
+            nome = QLabel(f"<b>{modello.nome}</b><br>{descrizione}<br>"
+                          f"<span style='color:{GRIGIO}'>{_t('Consigliato per: {sistema}', sistema=sistema)}</span>")
             nome.setWordWrap(True)
-            stato = QLabel(giudizio.testo + "<br>" + (
+            segno = ("★ " + _t("Proposto per questo PC.") + "<br>") if modello.nome == self.proposto else ""
+            stato = QLabel(segno + giudizio.testo + "<br>" + (
                 _t("Già in Ollama.") if installato else
                 _t("Da scaricare: {gb} GB.", gb=cat._gb(modello.scaricamento_gb))))
             stato.setWordWrap(True)
@@ -81,6 +97,8 @@ class FinestraModelli(QDialog):
             if stesso_modello(modello.nome, imp.modello_ollama):
                 pulsante.setText(_t("In uso"))
                 pulsante.setEnabled(False)
+            if modello.nome == self.proposto and pulsante.isEnabled():
+                pulsante.setDefault(True)   # Invio scarica e prova il modello proposto
             pulsante.clicked.connect(lambda _=False, n=modello.nome: self.avvia(n))
             self.pulsanti[modello.nome] = pulsante
             griglia.addWidget(nome, riga * 2, 0)

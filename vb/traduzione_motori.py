@@ -608,9 +608,27 @@ class TraduttoreOllama:
             corpo.pop("think")
             risposta = urllib.request.urlopen(self._richiesta(corpo), timeout=self.timeout)
         with risposta as r:
-            pezzi = _senza_pensieri(
-                json.loads(riga).get("message", {}).get("content", "") for riga in r if riga.strip())
+            pezzi = _senza_pensieri(self._contenuti(r))
             yield from self._controlla_inizio(testo, pezzi)
+
+    def _contenuti(self, righe: Iterable[bytes]) -> Iterator[str]:
+        """Il testo di ogni riga della risposta. L'ultima porta i tempi di Ollama: se la richiesta è durata più di
+        LENTA_S si scrivono nel registro (caricamento del modello, lettura delle istruzioni, scrittura). Banco 1.12.9
+        sul fisso: una frase ferma 7 s senza una riga che dicesse dove."""
+        for riga in righe:
+            if not riga.strip():
+                continue
+            dati = json.loads(riga)
+            if dati.get("done"):
+                totale = dati.get("total_duration", 0) / 1e9
+                if totale >= self.LENTA_S:
+                    log.warning("Ollama lento: %.1f s in tutto (caricamento %.1f s, istruzioni %.1f s, "
+                                "scrittura %.1f s, %s token)", totale, dati.get("load_duration", 0) / 1e9,
+                                dati.get("prompt_eval_duration", 0) / 1e9, dati.get("eval_duration", 0) / 1e9,
+                                dati.get("eval_count", "?"))
+            yield dati.get("message", {}).get("content", "")
+
+    LENTA_S = 2.0
 
     def _controlla_inizio(self, testo: str, pezzi: Iterable[str]) -> Iterator[str]:
         """Tiene da parte l'inizio della risposta: se è un ragionamento non esce niente (né voce né sottotitolo).
