@@ -56,6 +56,9 @@ class TestTendinaLarga(Base):
         dimensione = vista.fontMetrics().horizontalAdvance("17,7 GB")
         self.assertGreater(vista.width(), nome + dimensione, "nomi interi accanto alla dimensione")
         self.assertGreaterEqual(vista.window().width(), t.larghezza_elenco() - 4)
+        # Banco 1.13.4: dopo un riavvio Qt lo restringeva di nuovo. Una larghezza minima sul riquadro lo impedisce.
+        vista.window().resize(t.width(), vista.window().height())
+        self.assertGreaterEqual(vista.window().width(), t.larghezza_elenco() - 4)
         t.hidePopup()
 
     def test_suggerimenti_mentre_scrivi(self):
@@ -112,6 +115,69 @@ class TestTempoDellaProva(unittest.TestCase):
             secondi, tradotto = tm.prova_traduzione("http://127.0.0.1:11434", "gemma3:1b")
         self.assertAlmostEqual(secondi, 0.8)
         self.assertEqual(tradotto, "Ci sentiamo domani alle dieci.")
+
+
+class TestLimiteCantonese(unittest.TestCase):
+    def test_il_cantonese_conta_come_il_cinese(self):
+        from vb.traduzione_motori import _limite_uscita
+        self.assertEqual(_limite_uscita("x" * 40, "yue"), 88)
+
+
+class TestFalsiAllarmiInTutteLeLingue(unittest.TestCase):
+    """Le traduzioni vere non si fermano come «ragionamento», in nessuna scrittura (latina, cirillica, cinese,
+    giapponese, coreana, araba, devanagari). I ragionamenti veri si fermano ancora, verso qualunque lingua."""
+
+    VERE = [
+        ("it", "uk", "Puoi controllare i log?", "Можете перевірити журнали?"),
+        ("en", "ru", "I'll make the transfer today.", "Я сделаю перевод сегодня."),
+        ("it", "en", "Dobbiamo seguire la procedura.", "We must follow the procedure."),
+        ("de", "en", "Wir bekommen zwei Wochen.", "We are given two weeks."),
+        ("zh", "en", "背景是一个新项目。", "The context is a new project."),
+        ("en", "yue", "Talk to you tomorrow at ten.", "聽日十點再傾。"),
+        ("en", "zh", "Please restart the server.", "请重启服务器。"),
+        ("en", "ja", "Please restart the server.", "サーバーを再起動してください。"),
+        ("en", "ko", "Please restart the server.", "서버를 다시 시작해 주세요."),
+        ("en", "ar", "Please restart the server.", "يرجى إعادة تشغيل الخادم."),
+        ("en", "hi", "Please restart the server.", "कृपया सर्वर को पुनः आरंभ करें।"),
+    ]
+    RAGIONAMENTI = [
+        ("it", "en", "Ci sentiamo domani.", "We need to translate the sentence into English. The user wants me to"),
+        ("en", "yue", "Talk to you tomorrow.", "We must follow the instructions. Let me start by reading the context."),
+        ("en", "zh", "Talk to you tomorrow.", "用户要求我把这句话翻译成中文。我们需要先理解上下文"),
+        ("en", "ru", "Talk to you tomorrow.", "</think>Okay, let me think about how to translate this"),
+    ]
+
+    def traduci(self, pezzi, testo, da, a):
+        from tests.test_modello_che_ragiona import _finto_ollama
+        from vb.traduzione_motori import TraduttoreOllama
+        t = TraduttoreOllama("gemma4:12b")
+        t.controlla_modello = False
+        with _finto_ollama(pezzi):
+            return "".join(t.traduci_stream(testo, da, a))
+
+    def test_traduzioni_vere_passano(self):
+        for da, a, testo, tradotto in self.VERE:
+            with self.subTest(a=a, tradotto=tradotto):
+                self.assertEqual(self.traduci([tradotto], testo, da, a), tradotto)
+
+    def test_ragionamenti_si_fermano(self):
+        from vb.traduzione_motori import ModelloCheRagiona
+        for da, a, testo, risposta in self.RAGIONAMENTI:
+            with self.subTest(a=a, risposta=risposta), self.assertRaises(ModelloCheRagiona):
+                self.traduci([risposta], testo, da, a)
+
+    def test_riscaldamento_non_controlla_la_risposta(self):
+        """A «OK.» il modello può rispondere con un commento: al riscaldamento non importa, in nessuna lingua."""
+        from tests.test_modello_che_ragiona import _finto_ollama
+        from vb.traduzione_motori import TraduttoreOllama
+        corpi = []
+        t = TraduttoreOllama("gemma4:12b")
+        t.controlla_modello = False
+        with _finto_ollama(["OK. (No translation needed, it is used as is.)"], corpi), \
+                self.assertLogs("voicebridge", "INFO") as registro:
+            t.scalda([("en", "yue"), ("yue", "en"), ("it", "ru"), ("ja", "en")])
+        self.assertFalse([r for r in registro.output if "non fatto" in r], registro.output)
+        self.assertEqual({c["options"]["num_predict"] for c in corpi}, {1}, "al riscaldamento basta leggere")
 
 
 if __name__ == "__main__":

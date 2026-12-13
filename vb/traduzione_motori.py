@@ -408,19 +408,25 @@ class ModelloCheRagiona(RuntimeError):
     di Ollama oggi è la versione «thinking-2507», che ragiona SEMPRE e ignora sia "think": false sia /no_think.
     Ogni «traduzione» era un ragionamento in inglese di decine di righe, 2-4 minuti a frase, 0 frasi giuste su 19."""
 
-    def __init__(self, modello: str):
+    def __init__(self, modello: str, inizio: str = ""):
         super().__init__(f"il modello {modello} ragiona invece di tradurre")
         self.modello = modello
+        self.inizio = inizio   # l'inizio della risposta: va nel registro solo per le frasi di prova, mai in call
 
 
 # Come comincia un ragionamento scritto al posto della traduzione (qwen3 «thinking», deepseek-r1 e simili).
 # Si guarda solo l'inizio della risposta e solo se la frase da tradurre non contiene già quelle parole. Frasi
 # che possono essere traduzioni vere («Okay, let's see», «the user wants», «First, I need to») apposta non ci sono.
 _INIZIO_RAGIONAMENTO = re.compile(
-    r"</think>|let'?s tackle|we are given|\b(?:i|we) (?:need|have|should|must) to translate|translation request|"
-    r"the user (?:wants|is asking|asked|would like|has asked) me|let me (?:start|begin) by|"
-    r"okay, let me (?:think|start|begin|analy)|the (?:sentence|text|phrase) to translate|we are translating|"
-    r"the context is a|we must follow|\bwe note:|in the context (?:provided|given)", re.I)
+    r"</think>|let'?s tackle|\b(?:i|we) (?:need|have|should|must) to translate|translation request|"
+    r"the user (?:wants|is asking|asked|would like|has asked) me|the (?:sentence|text|phrase) to translate|"
+    r"we are translating", re.I)
+# Frasi che in un ragionamento ci sono, ma che si possono dire davvero in una call («we must follow the procedure»,
+# «we are given two weeks»). Contano solo se la traduzione NON è in inglese: se lo è, una frase così può essere la
+# traduzione giusta di una frase italiana, tedesca, cinese… che non la contiene in inglese.
+_INIZIO_RAGIONAMENTO_DEBOLE = re.compile(
+    r"we are given|let me (?:start|begin) by|okay, let me (?:think|start|begin|analy)|the context is a|"
+    r"we must follow|\bwe note:|in the context (?:provided|given)", re.I)
 class RispostaDiServizio(RuntimeError):
     """Il modello risponde con una frase sua invece di tradurre: «I don't understand.», «I'm sorry…»,
     «(No translation provided as the input appears to be a garbled…)». Prova finale 1.12.1 sul portatile: con un
@@ -448,7 +454,8 @@ TRATTIENI_INIZIO = 60
 # Un ragionamento parla del tradurre; una traduzione no, a meno che la frase stessa ne parli. Prova 1.12.2 sul
 # portatile: «We are translating from English to Italian. The context is a work call…» non aveva nessuna delle
 # frasi qui sopra ed è finito nei sottotitoli. Questo controllo non dipende da come comincia il ragionamento.
-_PARLA_DI_TRADURRE = re.compile(r"translat|tradu|übersetz|перев|翻译|翻譯|翻訳|번역", re.I)
+# Niente «перев»: in russo e ucraino è l'inizio di parole comunissime («перевірити» controllare, «перевод» bonifico).
+_PARLA_DI_TRADURRE = re.compile(r"translat|tradu|übersetz|翻译|翻譯|翻訳|번역", re.I)
 
 
 # Un ragionamento descrive la situazione invece di tradurla: la call, l'utente, il contesto, le istruzioni. Prova
@@ -470,10 +477,12 @@ def _descrive_la_situazione(testo: str, inizio: str) -> bool:
     return len(trovate) >= SOGLIA_DESCRIZIONE
 
 
-def _ragionamento_al_posto_della_traduzione(testo: str, inizio: str) -> bool:
-    m = _INIZIO_RAGIONAMENTO.search(inizio)
-    if m and m.group(0).lower() not in testo.lower():
-        return True
+def _ragionamento_al_posto_della_traduzione(testo: str, inizio: str, a: str = "") -> bool:
+    """`a`: la lingua della traduzione («en», «yue», …); "" se non si sa (si controlla tutto)."""
+    for schema in (_INIZIO_RAGIONAMENTO,) if a == "en" else (_INIZIO_RAGIONAMENTO, _INIZIO_RAGIONAMENTO_DEBOLE):
+        m = schema.search(inizio)
+        if m and m.group(0).lower() not in testo.lower():
+            return True
     if _descrive_la_situazione(testo, inizio):
         return True
     return bool(_PARLA_DI_TRADURRE.search(inizio)) and not _PARLA_DI_TRADURRE.search(testo)
@@ -488,7 +497,7 @@ def _limite_uscita(testo: str, a: str = "") -> int:
     """Token massimi della risposta: una traduzione è lunga più o meno come l'originale, circa un token ogni 3-4
     caratteri (cinese, giapponese e coreano circa uno a carattere). Un modello che si mette a ragionare si ferma
     presto. Prova 1.12.0: 2-4 minuti a frase; prova 1.12.2 col limite di prima (96 + caratteri): 16 s su 4 GB."""
-    return 48 + (len(testo) if a in ("zh", "ja", "ko") else len(testo) // 2)
+    return 48 + (len(testo) if a in ("zh", "ja", "ko", "yue") else len(testo) // 2)
 
 
 class TraduttoreOllama:
@@ -573,16 +582,26 @@ class TraduttoreOllama:
         for da, a in direzioni:
             inizio = time.monotonic()
             try:
-                for _ in self.traduci_stream("OK.", da, a):
+                # Banco 1.13.4 (gemma4:12b, en/yue, nei due versi): a «OK.» il modello rispondeva con un commento
+                # («OK. (no translation needed)») e il controllo dei ragionamenti lo fermava. Vale per ogni lingua:
+                # al riscaldamento serve solo che Ollama legga istruzioni ed esempi, la risposta non serve.
+                for _ in self.traduci_stream("OK.", da, a, solo_lettura=True):
                     pass
                 log.info("Ollama pronto per %s -> %s in %.1f s", da, a, time.monotonic() - inizio)
             except Exception as e:  # noqa: BLE001 - è solo un anticipo: la frase vera fa comunque il suo lavoro
-                log.info("riscaldamento %s -> %s non fatto (%s)", da, a, type(e).__name__)
+                # Banco 1.13.4 (gemma4:12b, en/yue): per capire se è un falso allarme serve vedere cosa ha risposto
+                # il modello a «OK.». È la frase di prova, non una frase della call: si può scrivere.
+                risposta = getattr(e, "inizio", "")
+                log.info("riscaldamento %s -> %s non fatto (%s)%s", da, a, type(e).__name__,
+                         f": risposta {risposta[:120]!r}" if risposta else "")
 
     usa_contesto = True
     esempi = True  # False solo per il confronto nel collaudo (comando traduzioni --senza-esempi)
 
-    def traduci_stream(self, testo: str, da: str, a: str, contesto: list[str] | None = None) -> Iterator[str]:
+    def traduci_stream(self, testo: str, da: str, a: str, contesto: list[str] | None = None, *,
+                       solo_lettura: bool = False) -> Iterator[str]:
+        """`solo_lettura` (riscaldamento): Ollama legge istruzioni ed esempi e scrive un solo pezzo, che non si
+        controlla e non si usa."""
         self.verifica()
         istruzioni = _senza_ragionamento(self.modello, istruzioni_interprete(da, a, self.termini, self.ambito))
         messaggi = messaggi_interprete(testo, da, a, contesto, self.esempi, self.ambito)
@@ -598,7 +617,7 @@ class TraduttoreOllama:
             "keep_alive": KEEP_ALIVE_OLLAMA,
             # Temperatura 0 e seme fisso: la stessa frase dà sempre la stessa traduzione (ripetibile, niente fantasia).
             "options": {"temperature": 0, "seed": 42, "num_ctx": self.contesto,
-                        "num_predict": _limite_uscita(testo, a)},
+                        "num_predict": 1 if solo_lettura else _limite_uscita(testo, a)},
         }
         if self.senza_think:
             corpo.pop("think")
@@ -612,8 +631,12 @@ class TraduttoreOllama:
             corpo.pop("think")
             risposta = urllib.request.urlopen(self._richiesta(corpo), timeout=self.timeout)
         with risposta as r:
+            if solo_lettura:
+                for _ in self._contenuti(r):
+                    pass
+                return
             pezzi = _senza_pensieri(self._contenuti(r))
-            yield from self._controlla_inizio(testo, pezzi)
+            yield from self._controlla_inizio(testo, pezzi, a)
 
     def _contenuti(self, righe: Iterable[bytes]) -> Iterator[str]:
         """Il testo di ogni riga della risposta. L'ultima porta i tempi di Ollama: se la richiesta è durata più di
@@ -634,7 +657,7 @@ class TraduttoreOllama:
 
     LENTA_S = 2.0
 
-    def _controlla_inizio(self, testo: str, pezzi: Iterable[str]) -> Iterator[str]:
+    def _controlla_inizio(self, testo: str, pezzi: Iterable[str], a: str = "") -> Iterator[str]:
         """Tiene da parte l'inizio della risposta: se è un ragionamento non esce niente (né voce né sottotitolo).
         Dopo, se la risposta diventa troppo lunga per essere una traduzione, si ferma lì."""
         inizio, controllato, lunghezza = "", False, 0
@@ -642,26 +665,26 @@ class TraduttoreOllama:
             if controllato:
                 lunghezza += len(p)
                 if lunghezza > max(4 * len(testo), len(testo) + 120):
-                    raise ModelloCheRagiona(self.modello)
+                    raise ModelloCheRagiona(self.modello, inizio)
                 yield p
                 continue
             inizio += p
             if len(inizio) < TRATTIENI_INIZIO:
                 continue
             controllato = True
-            self._verifica_inizio(testo, inizio)
+            self._verifica_inizio(testo, inizio, a)
             lunghezza = len(inizio)
             yield inizio
         if not controllato and inizio:
-            self._verifica_inizio(testo, inizio)
+            self._verifica_inizio(testo, inizio, a)
             yield inizio
 
-    def _verifica_inizio(self, testo: str, inizio: str) -> None:
+    def _verifica_inizio(self, testo: str, inizio: str, a: str = "") -> None:
         # Prima le frasi di servizio («(No translation provided…)» parla di tradurre ma non è un ragionamento).
         if _risposta_di_servizio(testo, inizio):
             raise RispostaDiServizio(f"risposta del modello invece della traduzione: {inizio[:60]!r}")
-        if _ragionamento_al_posto_della_traduzione(testo, inizio):
-            raise ModelloCheRagiona(self.modello)
+        if _ragionamento_al_posto_della_traduzione(testo, inizio, a):
+            raise ModelloCheRagiona(self.modello, inizio)
 
     senza_think = False
 
@@ -687,7 +710,7 @@ def prova_traduzione(indirizzo: str, modello: str, timeout: float = 120.0) -> tu
         inizio = time.monotonic()
         tradotto = "".join(traduttore.traduci_stream(testo, da, a)).strip()
         secondi = time.monotonic() - inizio
-        if troppo_lunga(testo, tradotto) or _ragionamento_al_posto_della_traduzione(testo, tradotto[:200]):
+        if troppo_lunga(testo, tradotto) or _ragionamento_al_posto_della_traduzione(testo, tradotto[:200], a):
             # Prova 1.12.2: il ragionamento troncato dal limite di lunghezza finiva qui come ValueError e il
             # modello non veniva cambiato.
             raise ModelloCheRagiona(modello)

@@ -89,7 +89,8 @@ class TestScalda(unittest.TestCase):
         t = TraduttoreOllama("modello", "http://127.0.0.1:1")
         chiamate = []
 
-        def traduci_stream(testo, da, a, contesto=None):
+        def traduci_stream(testo, da, a, contesto=None, solo_lettura=False):
+            self.assertTrue(solo_lettura, "al riscaldamento basta leggere istruzioni ed esempi")
             chiamate.append((da, a))
             if da == "en":
                 raise OSError("Ollama spento")

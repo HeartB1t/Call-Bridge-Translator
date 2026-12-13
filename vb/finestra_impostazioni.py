@@ -466,7 +466,16 @@ class TendinaModelli(Tendina):
             voluta = min(voluta, area.width() - 40)
         voluta = max(voluta, self.width())
         self.view().setMinimumWidth(voluta - 2 * riquadro.contentsMargins().left())
+        # Banco 1.13.4: dopo un riavvio con una finestra d'avviso aperta Qt rifaceva il riquadro largo quanto il
+        # campo dopo l'apertura. Una larghezza minima sul riquadro stesso non si può più stringere, e si ricontrolla
+        # appena Qt ha finito di sistemarlo.
+        riquadro.setMinimumWidth(voluta)
         super().showPopup()
+        self._allarga_riquadro(voluta, area)
+        QTimer.singleShot(0, lambda: self.view().isVisible() and self._allarga_riquadro(voluta, area))
+
+    def _allarga_riquadro(self, voluta: int, area) -> None:
+        riquadro = self.view().window()
         if riquadro.width() < voluta:
             riquadro.resize(voluta, riquadro.height())
         if area is not None and riquadro.geometry().right() > area.right():
