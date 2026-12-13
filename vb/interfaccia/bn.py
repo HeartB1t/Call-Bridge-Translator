@@ -782,4 +782,5 @@ TESTI = {
     '{provider} non traduce questa coppia di lingue. Scegli un altro traduttore in Impostazioni, Motori.': '{provider} এই ভাষা জোড়া অনুবাদ করে না। সেটিংস, ইঞ্জিনে অন্য অনুবাদক বেছে নিন।',
     '{provider}: la chiave non è valida o non ha il permesso. Controllala in Impostazioni, Motori.': '{provider}: কী বৈধ নয় বা অনুমতি নেই। সেটিংস, ইঞ্জিনে দেখে নিন।',
     '{provider}: troppe richieste o credito finito. Riprova tra poco o controlla il tuo account.': '{provider}: অনেক বেশি অনুরোধ বা ক্রেডিট শেষ। একটু পরে আবার চেষ্টা করুন বা আপনার অ্যাকাউন্ট দেখুন।',
+    '✗ Il modello {modello} non è quello ufficiale: riscaricalo pulito prima di andare avanti.': '✗ মডেল {modello} অফিসিয়াল নয়: এগোনোর আগে এটি পরিষ্কারভাবে আবার ডাউনলোড করুন।',
 }

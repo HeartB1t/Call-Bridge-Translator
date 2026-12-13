@@ -782,4 +782,5 @@ TESTI = {
     '{provider} non traduce questa coppia di lingue. Scegli un altro traduttore in Impostazioni, Motori.': '{provider} bu dil çiftini çevirmiyor. Ayarlar, Motorlar bölümünden başka bir çevirmen seç.',
     '{provider}: la chiave non è valida o non ha il permesso. Controllala in Impostazioni, Motori.': '{provider}: anahtar geçersiz ya da izni yok. Ayarlar, Motorlar bölümünden kontrol et.',
     '{provider}: troppe richieste o credito finito. Riprova tra poco o controlla il tuo account.': '{provider}: çok fazla istek ya da kredi bitti. Biraz sonra yeniden dene ya da hesabını kontrol et.',
+    '✗ Il modello {modello} non è quello ufficiale: riscaricalo pulito prima di andare avanti.': '✗ {modello} modeli resmi olan değil: devam etmeden önce temiz olarak yeniden indir.',
 }

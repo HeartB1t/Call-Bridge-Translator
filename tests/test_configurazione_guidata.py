@@ -382,6 +382,40 @@ class TestProceduraGuidata(unittest.TestCase):
         self.assertIn("✓", ollama.stato.text())
         self.assertTrue(ollama.azione.isEnabled())
 
+    def test_modello_manomesso_riscarica_resta_col_timer(self):
+        """Banco 1.12.8: il timer rileggeva «pronto» da Ollama, rimetteva la spunta verde e nascondeva Riscarica."""
+        import configura_voicebridge as cv
+
+        g = cv.ConfigurazioneGuidata(pc=ProfiloPC("", 0, 16), dispositivi=lambda: ([], []))
+        self.addCleanup(g.deleteLater)
+        ollama = next(p for p in g.pagine if isinstance(p, cv.PaginaOllama))
+        esiti = iter([False, True])   # prima manomesso, dopo il riscaricamento verificato
+
+        def prova(modello):
+            ollama._provato = modello
+            ollama._manomesso = not next(esiti)
+            ollama._fine_prova(not ollama._manomesso, "✗ manomesso" if ollama._manomesso else "✓ riuscita")
+
+        with mock.patch.object(cv, "stato_ollama", return_value=("pronto", [])), \
+                mock.patch.object(ollama, "_prova_traduzione", side_effect=prova), \
+                mock.patch("vb.verifica_ollama.elimina"):
+            ollama.initializePage()
+            for _ in range(3):
+                ollama.aggiorna_da_solo()   # il timer della pagina
+                self.assertEqual(ollama._stato, "manomesso")
+                self.assertFalse(ollama.azione.isHidden())
+                self.assertIn("Riscarica", ollama.azione.text())
+                self.assertNotIn("✓", ollama.stato.text())
+                self.assertFalse(ollama.isComplete(), "Avanti fermo col modello manomesso")
+            ollama.aggiorna()   # anche un aggiornamento completo non lo sblocca
+            self.assertFalse(ollama.isComplete())
+            with mock.patch.object(ollama.lavoro, "avvia", side_effect=lambda f: ollama._fine(True, "")):
+                ollama._azione()
+            self.assertEqual(ollama._stato, "pronto")
+            self.assertIn("✓", ollama.stato.text())
+            self.assertTrue(ollama.azione.isHidden())
+            self.assertTrue(ollama.isComplete())
+
     def test_avvia_ollama_se_non_si_accende_lo_dice(self):
         import configura_voicebridge as cv
 

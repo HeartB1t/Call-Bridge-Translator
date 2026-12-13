@@ -782,4 +782,5 @@ TESTI = {
     '{provider} non traduce questa coppia di lingue. Scegli un altro traduttore in Impostazioni, Motori.': '{provider} はこの言語の組み合わせを翻訳できません。設定 › エンジンで別の翻訳を選んでください。',
     '{provider}: la chiave non è valida o non ha il permesso. Controllala in Impostazioni, Motori.': '{provider}：キーが無効か、権限がありません。設定 › エンジンで確認してください。',
     '{provider}: troppe richieste o credito finito. Riprova tra poco o controlla il tuo account.': '{provider}：リクエストが多すぎるか、クレジットがありません。少し待って再試行するか、アカウントを確認してください。',
+    '✗ Il modello {modello} non è quello ufficiale: riscaricalo pulito prima di andare avanti.': '✗ モデル {modello} は公式のものではありません。先に進む前に、きれいな状態で再ダウンロードしてください。',
 }

@@ -782,4 +782,5 @@ TESTI = {
     '{provider} non traduce questa coppia di lingue. Scegli un altro traduttore in Impostazioni, Motori.': '{provider} ne traduit pas cette paire de langues. Choisis un autre traducteur dans Paramètres, Moteurs.',
     '{provider}: la chiave non è valida o non ha il permesso. Controllala in Impostazioni, Motori.': "{provider} : la clé n'est pas valide ou n'a pas l'autorisation. Vérifie-la dans Paramètres, Moteurs.",
     '{provider}: troppe richieste o credito finito. Riprova tra poco o controlla il tuo account.': '{provider} : trop de requêtes ou crédit épuisé. Réessaie dans un instant ou vérifie ton compte.',
+    '✗ Il modello {modello} non è quello ufficiale: riscaricalo pulito prima di andare avanti.': "✗ Le modèle {modello} n'est pas l'officiel : retélécharge-le propre avant de continuer.",
 }

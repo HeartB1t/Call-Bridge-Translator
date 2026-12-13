@@ -782,4 +782,5 @@ TESTI = {
     '{provider} non traduce questa coppia di lingue. Scegli un altro traduttore in Impostazioni, Motori.': '{provider} ही भाषांची जोडी अनुवादित करत नाही. सेटिंग्ज, इंजिनमध्ये दुसरा अनुवादक निवडा.',
     '{provider}: la chiave non è valida o non ha il permesso. Controllala in Impostazioni, Motori.': '{provider}: की वैध नाही किंवा तिला परवानगी नाही. सेटिंग्ज, इंजिनमध्ये तपासा.',
     '{provider}: troppe richieste o credito finito. Riprova tra poco o controlla il tuo account.': '{provider}: खूप जास्त विनंत्या किंवा क्रेडिट संपले. थोड्या वेळाने पुन्हा प्रयत्न करा किंवा तुमचे खाते तपासा.',
+    '✗ Il modello {modello} non è quello ufficiale: riscaricalo pulito prima di andare avanti.': '✗ मॉडेल {modello} अधिकृत नाही: पुढे जाण्यापूर्वी ते स्वच्छ पुन्हा डाउनलोड करा.',
 }

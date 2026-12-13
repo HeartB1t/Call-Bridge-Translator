@@ -782,4 +782,5 @@ TESTI = {
     '{provider} non traduce questa coppia di lingue. Scegli un altro traduttore in Impostazioni, Motori.': 'لا يترجم {provider} هذا الزوج من اللغات. اختر مترجمًا آخر في الإعدادات، المحركات.',
     '{provider}: la chiave non è valida o non ha il permesso. Controllala in Impostazioni, Motori.': '{provider}: المفتاح غير صالح أو ليس لديه إذن. تحقّق منه في الإعدادات، المحركات.',
     '{provider}: troppe richieste o credito finito. Riprova tra poco o controlla il tuo account.': '{provider}: طلبات كثيرة جدًا أو نفد الرصيد. أعد المحاولة بعد قليل أو تحقّق من حسابك.',
+    '✗ Il modello {modello} non è quello ufficiale: riscaricalo pulito prima di andare avanti.': '✗ النموذج {modello} ليس النموذج الرسمي: أعد تنزيله نظيفًا قبل المتابعة.',
 }

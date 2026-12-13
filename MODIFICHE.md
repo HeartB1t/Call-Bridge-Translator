@@ -1,6 +1,6 @@
 # Modifiche
 
-## In arrivo (dopo la 1.12.8): interfaccia in 100 lingue
+## 1.12.9, 13 dicembre 2026: tipo di call, traduzione cloud a scelta, interfaccia in 100 lingue
 
 - L'interfaccia (barra, Impostazioni, configurazione guidata, messaggi) passa da 21 a 100 lingue: tutte quelle che
   Call Bridge riconosce nelle call. Tradotte con l'intelligenza artificiale, nessuna ancora rivista da un
@@ -15,8 +15,6 @@
 - Barra: se in una lingua la riga dei comandi non ci sta, la scritta della fase (e se serve il distintivo «solo
   locale») si accorcia con «…» e il testo intero va nel suggerimento.
 - Controllo del pacchetto: «Oekraïens» (ucraino in olandese) non è più scambiato per una parola vietata.
-## 1.12.9, in preparazione
-
 - Nuova impostazione «Tipo di call» (scheda Lingue): Generale oppure Informatica e sicurezza. Chi installa da zero
   parte da Generale: istruzioni ed esempi del traduttore senza termini di un settore. Chi aggiorna resta su
   Informatica e sicurezza, con le istruzioni di prima identiche.
@@ -25,6 +23,10 @@
   la guardia di rete apre solo l'host del servizio scelto; dati sensibili mascherati e termini riservati mai inviati;
   con «solo locale» acceso si resta su Ollama. Gli errori (chiave, credito, lingua non coperta) sono spiegati
   sulla barra.
+- Le finestre d'avviso del modello (bloccato, non verificato, cloud) si aprono sopra o sotto la barra, mai
+  davanti: prima coprivano la barra e Riscarica non si poteva cliccare.
+- Configurazione, passo 4: con un modello manomesso restano il testo rosso e «Riscarica», senza spunta verde, e
+  Avanti resta fermo finché il modello non è riscaricato e verificato.
 
 ## 1.12.8, 13 dicembre 2026: modelli con Ollama 0.40 e anteprima dell'aspetto
 

@@ -782,4 +782,5 @@ TESTI = {
     '{provider} non traduce questa coppia di lingue. Scegli un altro traduttore in Impostazioni, Motori.': '{provider} không dịch cặp ngôn ngữ này. Hãy chọn trình dịch khác trong Cài đặt, Công cụ.',
     '{provider}: la chiave non è valida o non ha il permesso. Controllala in Impostazioni, Motori.': '{provider}: khóa không hợp lệ hoặc không có quyền. Hãy kiểm tra trong Cài đặt, Công cụ.',
     '{provider}: troppe richieste o credito finito. Riprova tra poco o controlla il tuo account.': '{provider}: quá nhiều yêu cầu hoặc hết tín dụng. Thử lại sau ít phút hoặc kiểm tra tài khoản của bạn.',
+    '✗ Il modello {modello} non è quello ufficiale: riscaricalo pulito prima di andare avanti.': '✗ Mô hình {modello} không phải bản chính thức: hãy tải lại bản sạch trước khi tiếp tục.',
 }

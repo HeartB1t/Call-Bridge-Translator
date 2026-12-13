@@ -782,4 +782,5 @@ TESTI = {
     '{provider} non traduce questa coppia di lingue. Scegli un altro traduttore in Impostazioni, Motori.': '{provider} 不支持这对语言。请在 设置 › 引擎 中选择其他翻译器。',
     '{provider}: la chiave non è valida o non ha il permesso. Controllala in Impostazioni, Motori.': '{provider}：密钥无效或没有权限。请在 设置 › 引擎 中检查。',
     '{provider}: troppe richieste o credito finito. Riprova tra poco o controlla il tuo account.': '{provider}：请求过多或额度已用完。请稍后再试或检查你的账户。',
+    '✗ Il modello {modello} non è quello ufficiale: riscaricalo pulito prima di andare avanti.': '✗ 模型 {modello} 不是官方版本：请先重新下载干净的版本再继续。',
 }

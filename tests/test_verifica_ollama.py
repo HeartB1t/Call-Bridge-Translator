@@ -613,6 +613,29 @@ class TestBarraColModelloBloccato(Base):
         self.assertEqual(self.barra.fase, "errore")
         self.assertTrue(self.barra.riga_avviso.errore_in_vista())
 
+    def test_finestra_mai_sopra_la_barra_e_dentro_lo_schermo(self):
+        """Banco 1.12.8: la finestra si apriva al centro della barra (sempre in primo piano) e Riscarica non si
+        poteva cliccare. Barra in basso: finestra sopra. Barra in alto: finestra sotto."""
+        import time
+        libero = self.barra.screen().availableGeometry()
+        for y_barra in (libero.bottom() - 220, libero.top() + 5):
+            with self.subTest(y_barra=y_barra):
+                self.barra.show()
+                self.barra.move(libero.left() + 50, y_barra)
+                self.gira()
+                self.barra.mostra_blocco("qwen3:8b manomesso", "manomesso")
+                fine = time.monotonic() + 0.6
+                while time.monotonic() < fine:
+                    self.app.processEvents()
+                    time.sleep(0.02)
+                f = self.barra._allarme
+                self.assertTrue(f.isVisible())
+                self.assertFalse(f.frameGeometry().intersects(self.barra.frameGeometry()),
+                                 (f.frameGeometry(), self.barra.frameGeometry()))
+                self.assertTrue(libero.contains(f.frameGeometry()), (f.frameGeometry(), libero))
+                f.done(0)
+                self.gira()
+
     def test_riscarica_dalla_finestra(self):
         self.avvia_con(self.ollama(digest="d" * 64))
         chiamate = []

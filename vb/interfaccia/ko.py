@@ -782,4 +782,5 @@ TESTI = {
     '{provider} non traduce questa coppia di lingue. Scegli un altro traduttore in Impostazioni, Motori.': '{provider}은(는) 이 언어 쌍을 번역하지 않습니다. 설정, 엔진에서 다른 번역기를 선택하세요.',
     '{provider}: la chiave non è valida o non ha il permesso. Controllala in Impostazioni, Motori.': '{provider}: 키가 유효하지 않거나 권한이 없습니다. 설정, 엔진에서 확인하세요.',
     '{provider}: troppe richieste o credito finito. Riprova tra poco o controlla il tuo account.': '{provider}: 요청이 너무 많거나 크레딧이 소진되었습니다. 잠시 후 다시 시도하거나 계정을 확인하세요.',
+    '✗ Il modello {modello} non è quello ufficiale: riscaricalo pulito prima di andare avanti.': '✗ 모델 {modello}은(는) 공식 모델이 아닙니다. 계속하기 전에 깨끗하게 다시 내려받으세요.',
 }

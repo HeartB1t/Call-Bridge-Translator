@@ -782,4 +782,5 @@ TESTI = {
     '{provider} non traduce questa coppia di lingue. Scegli un altro traduttore in Impostazioni, Motori.': '{provider} tidak menerjemahkan pasangan bahasa ini. Pilih penerjemah lain di Pengaturan, Mesin.',
     '{provider}: la chiave non è valida o non ha il permesso. Controllala in Impostazioni, Motori.': '{provider}: kunci tidak valid atau tidak punya izin. Periksa di Pengaturan, Mesin.',
     '{provider}: troppe richieste o credito finito. Riprova tra poco o controlla il tuo account.': '{provider}: terlalu banyak permintaan atau kredit habis. Coba lagi sebentar lagi atau periksa akunmu.',
+    '✗ Il modello {modello} non è quello ufficiale: riscaricalo pulito prima di andare avanti.': '✗ Model {modello} bukan yang resmi: unduh ulang yang bersih sebelum lanjut.',
 }

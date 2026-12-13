@@ -782,4 +782,5 @@ TESTI = {
     '{provider} non traduce questa coppia di lingue. Scegli un altro traduttore in Impostazioni, Motori.': '{provider} ఈ భాషా జంటను అనువదించదు. సెట్టింగ్\u200cలు, ఇంజిన్\u200cలలో వేరే అనువాదకుడిని ఎంచుకోండి.',
     '{provider}: la chiave non è valida o non ha il permesso. Controllala in Impostazioni, Motori.': '{provider}: కీ చెల్లదు లేదా దానికి అనుమతి లేదు. సెట్టింగ్\u200cలు, ఇంజిన్\u200cలలో చూడండి.',
     '{provider}: troppe richieste o credito finito. Riprova tra poco o controlla il tuo account.': '{provider}: చాలా ఎక్కువ అభ్యర్థనలు లేదా క్రెడిట్ అయిపోయింది. కొద్దిసేపట్లో మళ్లీ ప్రయత్నించండి లేదా మీ ఖాతాను చూడండి.',
+    '✗ Il modello {modello} non è quello ufficiale: riscaricalo pulito prima di andare avanti.': '✗ మోడల్ {modello} అధికారికమైనది కాదు: ముందుకు వెళ్లే ముందు దాన్ని శుభ్రంగా మళ్లీ డౌన్\u200cలోడ్ చేయండి.',
 }

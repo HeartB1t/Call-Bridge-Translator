@@ -782,4 +782,5 @@ TESTI = {
     '{provider} non traduce questa coppia di lingue. Scegli un altro traduttore in Impostazioni, Motori.': '{provider} haitafsiri jozi hii ya lugha. Chagua mtafsiri mwingine katika Mipangilio, Injini.',
     '{provider}: la chiave non è valida o non ha il permesso. Controllala in Impostazioni, Motori.': '{provider}: ufunguo si halali au hauna ruhusa. Uangalie katika Mipangilio, Injini.',
     '{provider}: troppe richieste o credito finito. Riprova tra poco o controlla il tuo account.': '{provider}: maombi mengi mno au salio limekwisha. Jaribu tena baada ya muda mfupi au angalia akaunti yako.',
+    '✗ Il modello {modello} non è quello ufficiale: riscaricalo pulito prima di andare avanti.': '✗ Modeli {modello} si rasmi: ipakue upya safi kabla ya kuendelea.',
 }
