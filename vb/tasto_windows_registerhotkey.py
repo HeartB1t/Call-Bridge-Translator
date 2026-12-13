@@ -141,9 +141,9 @@ class TastoRegisterHotKey:
 
 
 def crea_tasto(combinazione: str, on_cambio: Callable[[bool], None], modalita: str = "tieni"):
-    """Su Windows RegisterHotKey; altrove (sviluppo su Linux/Mac) il vecchio ascoltatore pynput."""
+    """Su Windows RegisterHotKey; su Linux (e Mac) l'ascoltatore pynput."""
     if sys.platform == "win32":
         return TastoRegisterHotKey(combinazione, on_cambio, modalita)
     from .tasto_push_to_talk import TastoPushToTalk
-    log.warning("RegisterHotKey non disponibile su %s: uso pynput (solo per sviluppo)", sys.platform)
+    log.info("RegisterHotKey non disponibile su %s: uso pynput (su Linux funziona sotto Xorg)", sys.platform)
     return TastoPushToTalk(combinazione, on_cambio)

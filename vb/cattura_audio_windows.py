@@ -429,3 +429,12 @@ class AudioWindows:
             self._cuffie_thread.ferma()
         if self._cavo_thread is not None:
             self._cavo_thread.ferma()
+        if sys.platform != "win32":
+            # Linux (PulseAudio/PipeWire): i flussi vanno chiusi prima che il programma esca. Se un thread sta
+            # ancora leggendo quando soundcard spegne la sua connessione al server audio, la libreria di
+            # PulseAudio si ferma con «pthread_mutex_destroy … Aborting» (provato nel cloud con PulseAudio vero:
+            # 2 uscite su 3). Su Windows non serve e resta com'era. I thread leggono a pezzi da 50 ms: si aspetta poco.
+            fine = time.monotonic() + 2.0
+            for t in [*self._thread, self._cuffie_thread, self._cavo_thread]:
+                if t is not None and t.is_alive() and t is not threading.current_thread():
+                    t.join(max(0.0, fine - time.monotonic()))

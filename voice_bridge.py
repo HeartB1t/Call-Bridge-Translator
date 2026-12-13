@@ -252,6 +252,17 @@ class Controllore(QObject):
             orologio.start()
             log.info("apro microfono e cuffie")
             interprete = {}
+            microfono_virtuale, cattura_loro, avvisi_piattaforma = imp.microfono_virtuale, imp.cattura_loro, []
+            from vb import cavi_linux
+            if cavi_linux.serve():
+                # Su Linux i «cavi» li crea Call Bridge stesso con PipeWire/PulseAudio (vb/cavi_linux.py).
+                microfono_virtuale, cattura_loro, avvisi_piattaforma = cavi_linux.prepara_per_avvio(
+                    imp.microfono_virtuale, imp.cattura_loro, imp.modalita_interprete)
+                if cavi_linux.wayland() and imp.modalita_tasto == "tieni":
+                    avvisi_piattaforma.append(_t(
+                        "Su questo desktop (Wayland) il tasto per parlare non arriva a Call Bridge mentre sei in "
+                        "Zoom o Teams. Per ora entra con la sessione «Xorg» dalla schermata di accesso, oppure "
+                        "usa la voce diretta."))
             # La tua voce dal vivo sul microfono virtuale: diretta (chi ti capisce ti sente subito) e/o in
             # sottofondo sotto la traduzione mentre tieni premuto il tasto.
             voce_live = {"voce_diretta": imp.voce_diretta,
@@ -261,8 +272,8 @@ class Controllore(QObject):
             if imp.modalita_interprete:
                 # La call arriva dal secondo cavo virtuale e in cuffia suona il mixer (voce italiana + originale).
                 audio = aperti["audio"] = AudioWindows(
-                    imp.microfono, imp.uscita_chiamata, imp.microfono_virtuale,
-                    imp.cattura_loro, imp.uscita_cuffie, imp.volume_originale, **voce_live)
+                    imp.microfono, imp.uscita_chiamata, microfono_virtuale,
+                    cattura_loro, imp.uscita_cuffie, imp.volume_originale, **voce_live)
                 audio.on_errore = self.ponte.errore
                 interprete = {"sintesi_loro": getattr(motori, "sintesi_loro", None),
                               "sintesi_loro_riserva": getattr(motori, "sintesi_loro_riserva", None),
@@ -270,10 +281,11 @@ class Controllore(QObject):
                 self._scalda_voce(interprete["sintesi_loro"], imp.mia_lingua)
             else:
                 audio = aperti["audio"] = AudioWindows(imp.microfono, imp.uscita_chiamata,
-                                                       imp.microfono_virtuale, **voce_live)
+                                                       microfono_virtuale, **voce_live)
             log.info("audio aperto; preparo la pipeline")
             virtuale = getattr(getattr(audio, "virtuale", None), "name", "")
             avvisi_importanti = list(imp_mod.avvisi_caricamento())
+            avvisi_importanti += avvisi_piattaforma
             avvisi_audio = getattr(audio, "avvisi", [])
             avvisi_importanti += avvisi_audio if isinstance(avvisi_audio, list) else []
             avviso_video = _avviso_memoria_video(imp)
