@@ -730,6 +730,8 @@ class FinestraImpostazioni(QDialog):
 
         self.errore_salvataggio = QLabel("")
         self.errore_salvataggio.setStyleSheet(f"color: {ROSSO}; font-size: 12px;")
+        # Banco 1.13.2: un errore lungo finiva tagliato contro «Annulla». Va a capo.
+        self.errore_salvataggio.setWordWrap(True)
         self.pulsante_annulla = QPushButton(_t("Annulla"))
         self.pulsante_annulla.clicked.connect(self.reject)
         self.pulsante_salva = QPushButton(_t("Salva"))
@@ -1918,7 +1920,7 @@ class FinestraImpostazioni(QDialog):
         scritto = self.modello_ollama.text().strip()
         if scritto and not imp_mod.modello_ollama_ammesso(scritto):
             # Anche senza l'elenco di Ollama: banco 1.13.1, «hf.co/x/y» diceva solo «non è installato».
-            self._stato_modelli(self._testo_nome_non_ammesso(scritto), True)
+            self._stato_modelli(self._testo_nome_non_ammesso(scritto), True, errore=True)
             return
         if not self._modelli_noti:
             return  # senza elenco non c'è niente da confrontare: resta il messaggio della ricerca
@@ -1941,14 +1943,16 @@ class FinestraImpostazioni(QDialog):
                 self._modello_mancante and self._modello_installato(self.modello_ollama.text())):
             self._verifica_modello()
 
-    def _stato_modelli(self, testo: str, avviso: bool) -> None:
+    def _stato_modelli(self, testo: str, avviso: bool, errore: bool = False) -> None:
+        """`errore`: in rosso, per ciò che non si può salvare (banco 1.13.2: il nome non ammesso era in ambra)."""
         self._modello_mancante = False
+        nome = "errore" if errore else "avviso" if avviso else "aiuto"
         if (testo == self.stato_modelli.text() and bool(testo) != self.stato_modelli.isHidden()
-                and self.stato_modelli.objectName() == ("avviso" if avviso else "aiuto")):
+                and self.stato_modelli.objectName() == nome):
             return  # già così: niente ricalcolo della scheda a ogni tasto
         self.stato_modelli.setText(testo)
         self.stato_modelli.setVisible(bool(testo))
-        self.stato_modelli.setObjectName("avviso" if avviso else "aiuto")
+        self.stato_modelli.setObjectName(nome)
         self.stato_modelli.style().unpolish(self.stato_modelli)
         self.stato_modelli.style().polish(self.stato_modelli)
         self.pagina(2).updateGeometry()
@@ -2201,7 +2205,7 @@ class FinestraImpostazioni(QDialog):
             # Banco 1.13.1: «hf.co/x/y» scritto nel campo veniva salvato. Non si salva, e si dice dove e perché.
             testo = self._testo_nome_non_ammesso(nuove.modello_ollama)
             self.errore_salvataggio.setText(_t("Impostazioni non salvate: {valore}", valore=testo))
-            self._stato_modelli(testo, True)
+            self._stato_modelli(testo, True, errore=True)
             self.tab.setCurrentIndex(next((i for i in range(self.tab.count())
                                            if self.tab.tabText(i) == _t("Motori")), self.tab.currentIndex()))
             return

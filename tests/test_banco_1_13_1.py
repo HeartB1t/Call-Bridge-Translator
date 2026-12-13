@@ -43,6 +43,7 @@ class Base(unittest.TestCase):
         ambiente.start()
         self.addCleanup(ambiente.stop)
         imp_mod.avvisi_caricamento()   # niente avvisi lasciati da altri test
+        imp_mod.allarmi_caricamento()
 
     def finestra(self, imp=None):
         from vb.finestra_impostazioni import FinestraImpostazioni
@@ -87,10 +88,17 @@ class TestNomeNonAmmesso(Base):
     def test_dal_file_all_avvio_torna_il_predefinito_con_un_avviso(self):
         imp_mod.percorso_file().parent.mkdir(parents=True, exist_ok=True)
         imp_mod.percorso_file().write_text(json.dumps({"modello_ollama": "hf.co/x/y"}), encoding="utf-8")
-        imp = imp_mod.carica()
+        with self.assertLogs("voicebridge", "WARNING") as registro:
+            imp = imp_mod.carica()
         self.assertEqual(imp.modello_ollama, Impostazioni().modello_ollama)
-        avvisi = imp_mod.avvisi_caricamento()
-        self.assertTrue(any("hf.co/x/y" in a and "libreria ufficiale" in a for a in avvisi), avvisi)
+        self.assertIn("hf.co/x/y", "\n".join(registro.output), "banco 1.13.2: una riga nel registro")
+        allarmi = imp_mod.allarmi_caricamento()
+        self.assertTrue(any("hf.co/x/y" in a and "libreria ufficiale" in a for a in allarmi), allarmi)
+        self.assertEqual(imp_mod.allarmi_caricamento(), [], "una volta sola")
+        # Il file è già corretto (prima restava col nome scartato finché non si salvava); il resto è intatto.
+        dati = json.loads(imp_mod.percorso_file().read_text(encoding="utf-8"))
+        self.assertEqual(dati["modello_ollama"], Impostazioni().modello_ollama)
+        self.assertEqual(dati.get("dimensione_testo", "assente"), "assente")
 
     def test_la_tendina_non_li_mostra(self):
         f = self.finestra()
@@ -133,6 +141,25 @@ class TestScaricatoDallaTendina(Base):
         self.addCleanup(dialogo.deleteLater)
         in_uso = [n for n, p in dialogo.pulsanti.items() if p.text() == interfaccia.t("In uso")]
         self.assertNotIn("qwen3:30b-a3b-instruct-2507-q4_K_M", in_uso)
+
+
+class TestFinestraModelliNelloSchermo(Base):
+    def test_esito_sempre_in_vista(self):
+        """Banco 1.13.2 (4K al 200%): la finestra era più alta dello schermo e l'esito finiva sotto la barra delle
+        applicazioni. Ora l'elenco scorre e l'esito sta in fondo, dentro l'area di lavoro."""
+        from vb.configurazione_iniziale import ProfiloPC
+        from vb.finestra_modelli import FinestraModelli
+        d = FinestraModelli(Impostazioni(), ProfiloPC("NVIDIA GeForce RTX 3090", 24.0, 32), "http://127.0.0.1:11434", [])
+        self.addCleanup(d.deleteLater)
+        d.show()
+        self.app.processEvents()
+        area = d.screen().availableGeometry()
+        self.assertLessEqual(d.frameGeometry().bottom(), area.bottom())
+        self.assertGreaterEqual(d.frameGeometry().top(), area.top())
+        d.esito.setText("✓ prova")
+        self.assertTrue(d.esito.isVisible())
+        self.assertFalse(d.scorrevole.isAncestorOf(d.esito), "l'esito non scorre via con l'elenco")
+        d.close()
 
 
 class TestNomiLunghi(Base):

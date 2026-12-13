@@ -169,6 +169,7 @@ QLabel#etichetta {{ color: #C4C8D2; }}
 QLabel#sezione {{ color: {TESTO}; font-weight: 600; }}
 QLabel#aiuto {{ color: {GRIGIO}; font-size: 12px; }}
 QLabel#avviso {{ color: {AMBRA}; font-size: 12px; }}
+QLabel#errore {{ color: {ROSSO}; font-size: 12px; }}
 QLabel#valore {{ color: {GRIGIO}; }}
 
 QComboBox, QLineEdit {{

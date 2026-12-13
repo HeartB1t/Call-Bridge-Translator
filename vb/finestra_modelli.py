@@ -16,7 +16,7 @@ import threading
 
 from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtWidgets import (QDialog, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QProgressBar, QPushButton,
-                               QVBoxLayout)
+                               QFrame, QScrollArea, QVBoxLayout, QWidget)
 
 from . import catalogo_modelli as cat
 from .interfaccia import t as _t
@@ -65,7 +65,13 @@ class FinestraModelli(QDialog):
         self._segnali.avanzamento.connect(self._avanza)
         self._segnali.fine.connect(self._finito)
 
-        corpo = QVBoxLayout(self)
+        # Banco 1.13.2 (4K al 200%): la finestra era più alta dello schermo e l'esito finiva sotto la barra delle
+        # applicazioni. Ora l'elenco scorre e in fondo, sempre in vista, restano avanzamento, esito e Chiudi.
+        esterno = QVBoxLayout(self)
+        esterno.setSpacing(10)
+        contenuto = QWidget(self)   # col genitore subito: «Invio = pulsante proposto» vale solo dentro un QDialog
+        corpo = QVBoxLayout(contenuto)
+        corpo.setContentsMargins(0, 0, 0, 0)
         corpo.setSpacing(10)
         intro = QLabel(_t("Modelli di traduzione da scaricare con Ollama. Uno più grande traduce meglio ma chiede "
                           "più memoria video. Il modello che usi adesso resta finché il nuovo non è scaricato, "
@@ -124,19 +130,46 @@ class FinestraModelli(QDialog):
                             if libero is not None else "")
         self.disco.setStyleSheet(f"color: {GRIGIO};")
         corpo.addWidget(self.disco)
+        corpo.addStretch(1)
+        self.scorrevole = QScrollArea()
+        self.scorrevole.setWidgetResizable(True)
+        self.scorrevole.setFrameShape(QFrame.Shape.NoFrame)
+        self.scorrevole.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.scorrevole.setWidget(contenuto)
+        esterno.addWidget(self.scorrevole, 1)
         self.barra = QProgressBar()
         self.barra.hide()
-        corpo.addWidget(self.barra)
+        esterno.addWidget(self.barra)
         self.esito = QLabel("")
         self.esito.setWordWrap(True)
-        corpo.addWidget(self.esito)
+        esterno.addWidget(self.esito)
         sotto = QHBoxLayout()
         sotto.addStretch(1)
         self.chiudi = QPushButton(_t("Chiudi"))
         self.chiudi.clicked.connect(self.reject)
         sotto.addWidget(self.chiudi)
-        corpo.addLayout(sotto)
+        esterno.addLayout(sotto)
         self.setMinimumWidth(640)
+        self._contenuto = contenuto
+
+    def altezza_voluta(self) -> int:
+        """Alta quanto serve per vedere tutto, ma mai più dell'area di lavoro dello schermo (meno i bordi)."""
+        voluta = self.sizeHint().height() - self.scorrevole.sizeHint().height() + \
+            self._contenuto.sizeHint().height() + 2 * self.scorrevole.frameWidth()
+        schermo = self.screen()
+        if schermo is not None:
+            bordi = max(self.frameGeometry().height() - self.height(), 40)
+            voluta = min(voluta, schermo.availableGeometry().height() - bordi)
+        return voluta
+
+    def showEvent(self, evento):
+        super().showEvent(evento)
+        self.resize(max(self.width(), self._contenuto.sizeHint().width() + 40), self.altezza_voluta())
+        schermo = self.screen()
+        if schermo is not None:   # spostata in su se il fondo uscirebbe dall'area di lavoro
+            area, cornice = schermo.availableGeometry(), self.frameGeometry()
+            if cornice.bottom() > area.bottom() or cornice.top() < area.top():
+                self.move(self.x(), max(area.top(), area.bottom() - cornice.height()))
 
     def _titolo(self, titolo: str, spiegazione: str) -> QLabel:
         etichetta = QLabel(f"<b>{titolo}</b><br><span style='color:{GRIGIO}'>{spiegazione}</span>")

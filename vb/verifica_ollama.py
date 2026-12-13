@@ -85,6 +85,9 @@ _INDIRIZZO_WEB = re.compile(r"https?://|www\.|\]\(", re.IGNORECASE)
 _MAX_RISPOSTA = 4 * 1024 * 1024
 
 
+_FORMA_DIVERSA_DETTA: set = set()   # (modello, dubbi) già scritti nel registro da questo processo
+
+
 class Esito(NamedTuple):
     # "verificato"; "solo_ollama" (dell'elenco di Call Bridge «verificati solo da Ollama», senza istruzioni nascoste:
     # nessun avviso, deciso dopo il banco 1.13.1); "non_verificato" (modello dell'utente, senza riferimento);
@@ -357,7 +360,8 @@ def controlla(indirizzo: str, modello: str, timeout: float = 5.0, cartella: Path
     if not _stessi_parametri(parametri, rif.parametri):
         dubbi.append(_t("i parametri non sono quelli originali"))
     if disco == "ok":
-        if dubbi:
+        if dubbi and (modello, tuple(dubbi)) not in _FORMA_DIVERSA_DETTA:
+            _FORMA_DIVERSA_DETTA.add((modello, tuple(dubbi)))   # banco 1.13.2: la stessa riga due volte di fila
             # Banco 1.13.1 (30B su Ollama 0.40): questa riga, scritta come un dubbio subito prima di «verificato»,
             # sembrava una contraddizione. La prova sono l'impronta e i file sul disco; /api/show è solo una conferma
             # e il suo testo cambia con la versione di Ollama (stampo riscritto, parametri in altro ordine).

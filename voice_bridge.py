@@ -289,6 +289,7 @@ class Controllore(QObject):
             log.info("audio aperto; preparo la pipeline")
             virtuale = getattr(getattr(audio, "virtuale", None), "name", "")
             avvisi_importanti = list(imp_mod.avvisi_caricamento())
+            allarmi = list(imp_mod.allarmi_caricamento())
             avvisi_importanti += avvisi_piattaforma
             avvisi_audio = getattr(audio, "avvisi", [])
             avvisi_importanti += avvisi_audio if isinstance(avvisi_audio, list) else []
@@ -338,6 +339,8 @@ class Controllore(QObject):
             # Dopo «pronto»: detti prima, la barra li mostrava mentre stava ancora avviando e sparivano subito.
             for avviso in avvisi_importanti:
                 self.ponte.avviso_importante(avviso)
+            for allarme in allarmi:   # restano finché non le chiudi, anche se apri le Impostazioni
+                self.ponte.allarme(allarme)
             self._dopo_pronto()
             if getattr(audio, "senza_cavo", False):
                 from vb.cavi_in_attesa import messaggio_senza_cavo

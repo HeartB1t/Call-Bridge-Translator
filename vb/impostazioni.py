@@ -301,6 +301,7 @@ def percorso_glossario() -> Path:
 
 
 _AVVISI: list[str] = []
+_ALLARMI: list[str] = []   # come gli avvisi, ma in una finestra che resta finché non la chiudi
 
 
 def avvisi_caricamento() -> list[str]:
@@ -308,6 +309,13 @@ def avvisi_caricamento() -> list[str]:
     avvisi = list(_AVVISI)
     _AVVISI.clear()
     return avvisi
+
+
+def allarmi_caricamento() -> list[str]:
+    """Avvisi da non perdere nati leggendo le impostazioni: vanno nella finestra sopra la barra (una volta sola)."""
+    allarmi = list(_ALLARMI)
+    _ALLARMI.clear()
+    return allarmi
 
 
 def carica() -> Impostazioni:
@@ -321,9 +329,21 @@ def carica() -> Impostazioni:
         # Banco 1.13.1: «hf.co/x/y» era stato salvato. Un nome fuori dalla libreria di Ollama non si usa.
         scartato = imp.modello_ollama
         imp.modello_ollama = Impostazioni().modello_ollama
-        _AVVISI.append(_t("Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si "
-                          "usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.",
-                          scartato=str(scartato)[:80], modello=imp.modello_ollama))
+        # Banco 1.13.2: niente nel registro, il file restava col nome scartato e l'avviso sulla barra spariva
+        # aprendo le Impostazioni. Ora: riga nel registro, file corretto subito, finestra che resta.
+        import logging
+        logging.getLogger("voicebridge").warning("impostazioni: modello di traduzione %r scartato (non della "
+                                                 "libreria ufficiale di Ollama), ora %s", str(scartato)[:80],
+                                                 imp.modello_ollama)
+        _ALLARMI.append(_t("Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si "
+                           "usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.",
+                           scartato=str(scartato)[:80], modello=imp.modello_ollama))
+        if isinstance(dati, dict):
+            try:
+                dati["modello_ollama"] = imp.modello_ollama
+                _scrivi_dati(dati)
+            except OSError:
+                logging.getLogger("voicebridge").warning("impostazioni: file non corretto, riprovo al prossimo avvio")
     if isinstance(dati, dict) and "muto" not in dati and imp.voce_diretta:
         # Impostazioni di una versione fino alla 1.11.0, che il Muto non lo salvava: non sappiamo se era acceso.
         # Con la Diretta accesa, ripartire smutati manderebbe subito la voce nella call: si parte col Muto e lo si
@@ -395,6 +415,10 @@ def serve_riavvio(prima: Impostazioni, dopo: Impostazioni) -> bool:
 
 
 def salva(imp: Impostazioni) -> None:
+    _scrivi_dati(asdict(imp))
+
+
+def _scrivi_dati(dati: dict) -> None:
     tmp = percorso_file().with_suffix(".tmp")
-    tmp.write_text(json.dumps(asdict(imp), indent=2, ensure_ascii=False), encoding="utf-8")
+    tmp.write_text(json.dumps(dati, indent=2, ensure_ascii=False), encoding="utf-8")
     tmp.replace(percorso_file())
