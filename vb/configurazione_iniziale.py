@@ -152,8 +152,9 @@ VIDEO_WHISPER = {"tiny": 0.2, "base": 0.3, "small": 0.5, "medium": 1.8, "large-v
 # qwen3:4b: 2,5 GB di pesi + 0,6 GB di contesto (36 strati x 8 teste x 128 x 2 x 2 byte x 4096) + lavoro.
 # La 4B è la versione «instruct-2507» (stessa misura): «qwen3:4b» da solo ragiona sempre (prova 1.12.0 sul portatile).
 MODELLO_4B = MODELLO_SENZA_RAGIONAMENTO
+# qwen3:30b-a3b: 18,6 GB di pesi + 0,4 GB di contesto (48 strati x 4 teste) + lavoro. Stima, da misurare sul fisso.
 VIDEO_OLLAMA = {"qwen3:0.6b": 0.8, "qwen3:1.7b": 1.6, "qwen3:4b": 3.4, MODELLO_4B.lower(): 3.4, "qwen3:8b": 5.6,
-                "qwen3:14b": 9.5}
+                "qwen3:14b": 9.5, "qwen3:30b-a3b-instruct-2507-q4_k_m": 19.6}
 MARGINE_VIDEO_GB = 0.5   # schermo, browser e la call stessa usano un po' di memoria video
 
 

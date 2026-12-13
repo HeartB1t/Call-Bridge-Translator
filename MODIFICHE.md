@@ -16,6 +16,13 @@
   portoghese europeo; il cinese tradizionale del setup ora segue il cinese di Taiwan.
 - Correzione: caricare la lingua osseta (codice «os») copriva il modulo os di Python dentro l'interfaccia.
 
+## In arrivo dopo la 1.12.9: modelli di traduzione più capaci
+
+- Impostazioni, Motori, «Altri modelli…»: elenco dei modelli di traduzione che Call Bridge sa verificare (4B, 8B,
+  14B, 30B-A3B), con quanto pesano, se su questo PC sono consigliati, ci stanno o serve una scheda più grande, e lo
+  spazio libero sul disco. «Scarica e prova» scarica, controlla l'impronta ufficiale e fa una traduzione di prova
+  col tempo. Il modello in uso cambia solo dopo, quando premi Salva; quello di prima resta in Ollama.
+
 ## 1.12.9, 13 dicembre 2026: tipo di call, traduzione cloud a scelta, interfaccia in 100 lingue
 
 - L'interfaccia (barra, Impostazioni, configurazione guidata, messaggi) passa da 21 a 100 lingue: tutte quelle che

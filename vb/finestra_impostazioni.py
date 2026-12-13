@@ -845,6 +845,10 @@ class FinestraImpostazioni(QDialog):
         self.pulsante_aggiorna_modelli.setText(self.TESTO_AGGIORNA)
         self.pulsante_aggiorna_modelli.setToolTip(_t("Rilegge da Ollama l'elenco dei modelli installati"))
         self.pulsante_aggiorna_modelli.clicked.connect(self.cerca_modelli)
+        # Modelli più capaci per chi ha una scheda grande, scaricati e verificati dall'app (vb/finestra_modelli).
+        self.pulsante_altri_modelli = QPushButton(_t("Altri modelli…"))
+        self.pulsante_altri_modelli.setToolTip(_t("Scarica un modello di traduzione verificato, anche più capace"))
+        self.pulsante_altri_modelli.clicked.connect(self.apri_modelli_verificati)
         self._esito_modelli = _EsitoModelli(self)
         self._esito_modelli.pronto.connect(self._modelli_trovati)
         self._ricerca_modelli = 0
@@ -885,6 +889,7 @@ class FinestraImpostazioni(QDialog):
         disposizione_modello.setSpacing(10)
         disposizione_modello.addWidget(self.modello_ollama, 1)
         disposizione_modello.addWidget(self.pulsante_aggiorna_modelli)
+        disposizione_modello.addWidget(self.pulsante_altri_modelli)
         pagina.campo(_t("Modello Ollama"), riga_modello)
         self.stato_modelli = pagina.nota("")  # compare solo quando c'è qualcosa da dire
         self.stato_modelli.hide()
@@ -1481,6 +1486,30 @@ class FinestraImpostazioni(QDialog):
                 pass
 
         threading.Thread(target=lavoro, daemon=True, name="modelli-ollama").start()
+
+    def apri_modelli_verificati(self, pc=None, lavoro=None):
+        from .configurazione_iniziale import questo_pc
+        from .finestra_modelli import FinestraModelli
+        indirizzo = self._indirizzo_ollama_scritto()
+        if posizione_ollama(indirizzo) == "esterno":
+            self._stato_modelli(_t("Indirizzo non ammesso: l'elenco si legge solo da questo PC o dalla rete locale."), True)
+            return None
+        valori = replace(self._imp, modello_ollama=self.modello_ollama.text().strip() or self._imp.modello_ollama,
+                         modello_whisper=self.modello_whisper.currentData() or self._imp.modello_whisper,
+                         whisper_su_gpu=self.whisper_su_gpu.isChecked())
+        finestra = FinestraModelli(valori, pc or questo_pc(), indirizzo, list(self._modelli_noti), self, lavoro=lavoro)
+        finestra.pronto.connect(self._modello_verificato_pronto)
+        finestra.finished.connect(finestra.deleteLater)
+        finestra.open()
+        return finestra
+
+    def _modello_verificato_pronto(self, nome: str, _secondi: float) -> None:
+        if not self._modello_installato(nome):
+            self.modello_ollama.imposta_elenco([*self._modelli_noti, nome])
+            self._modelli_noti = self.modello_ollama.nomi()
+        self.modello_ollama.setText(nome)
+        self._stato_modelli(_t("{modello} scaricato e verificato: diventa il modello in uso quando premi Salva.",
+                               modello=nome), False)
 
     def _fine_ricerca(self) -> None:
         self.pulsante_aggiorna_modelli.setText(self.TESTO_AGGIORNA)

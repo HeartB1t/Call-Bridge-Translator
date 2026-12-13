@@ -70,6 +70,15 @@ MODELLI_FISSATI: dict[str, Riferimento] = {
         # Ollama 0.40.22 (banco 1.12.6): /api/show dà il chat_template Jinja scritto nei pesi ufficiali 85e4a5b7…,
         # 4040 byte, identico byte per byte a tokenizer.chat_template del GGUF.
         ("40c21f34cf67d8c760ef72f8ad3ae5afad514299d4b06e91dd9a8d705af7b541",)),
+    # Modelli più capaci da scaricare dall'app (vb/catalogo_modelli). Impronte lette il 13/12/2026 dal registro
+    # con collaudo/leggi_impronte.py sul portatile; 8b e 4b-instruct, già noti, tornavano uguali. Stampi e parametri
+    # sono gli stessi blob delle famiglie già fissate.
+    "qwen3:14b": Riferimento("bdbd181c33f2ed1b31c972991882db3cf4d192569092138a7d29e973cd9debe8", _STAMPO_QWEN3,
+                             _PARAMETRI_QWEN3),
+    "qwen3:30b-a3b-instruct-2507-q4_k_m": Riferimento(
+        "19e422b0231392335cfc49cfd172de7034bb1aeabb08aa307cce745c60b272fe",
+        "eade0a07cac7712787bbce23d12f9306adb4781d873d1df6e16f7840fa37afec",
+        {"repeat_penalty": 1, "stop": ["<|im_start|>", "<|im_end|>"], "temperature": 0.7, "top_k": 20, "top_p": 0.8}),
 }
 
 _INDIRIZZO_WEB = re.compile(r"https?://|www\.|\]\(", re.IGNORECASE)
