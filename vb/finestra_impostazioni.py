@@ -317,6 +317,7 @@ class _DelegatoModelli(QStyledItemDelegate):
 class TendinaModelli(Tendina):
     """Modello Ollama: si sceglie tra quelli installati, oppure si scrive il nome a mano."""
     RUOLO_DIMENSIONE = Qt.ItemDataRole.UserRole + 1
+    RUOLO_DA_SCARICARE = Qt.ItemDataRole.UserRole + 2
 
     def __init__(self, attuale: str, parent: QWidget | None = None):
         super().__init__([attuale] if attuale else [], attuale, parent=parent)
@@ -344,10 +345,17 @@ class TendinaModelli(Tendina):
         self.setCurrentText(testo)
 
     def nomi(self) -> list[str]:
-        return [self.itemText(i) for i in range(self.count())]
+        """I modelli installati in Ollama (non quelli in fondo all'elenco «da scaricare»)."""
+        return [self.itemText(i) for i in range(self.count()) if not self.da_scaricare(i)]
 
-    def imposta_elenco(self, modelli: list[ModelloOllama | str]) -> None:
-        """Riempie l'elenco senza toccare quello che c'è scritto nel campo (e senza far credere che sia cambiato)."""
+    def da_scaricare(self, indice: int) -> bool:
+        return bool(self.itemData(indice, self.RUOLO_DA_SCARICARE))
+
+    def imposta_elenco(self, modelli: list[ModelloOllama | str], da_scaricare: list[str] = ()) -> None:
+        """Riempie l'elenco senza toccare quello che c'è scritto nel campo (e senza far credere che sia cambiato).
+        `da_scaricare`: modelli che non sono in Ollama ma Call Bridge sa scaricare; stanno in fondo, segnati, e
+        sceglierne uno apre la finestra per scaricarlo e provarlo."""
+        from .catalogo_modelli import verificato_da_call_bridge
         scritto = self.currentText()
         self.blockSignals(True)
         try:
@@ -360,8 +368,18 @@ class TendinaModelli(Tendina):
                 dimensione = dimensione_leggibile(modello.dimensione)
                 self.setItemData(riga, dimensione, self.RUOLO_DIMENSIONE)
                 dettagli = [d for d in (f"{modello.parametri} parametri" if modello.parametri else "",
-                                        _t('{dimensione} su disco', dimensione=dimensione) if dimensione else "") if d]
+                                        _t('{dimensione} su disco', dimensione=dimensione) if dimensione else "",
+                                        _t("verificato da Call Bridge") if verificato_da_call_bridge(modello.nome)
+                                        else _t("verificato solo da Ollama")) if d]
                 self.setItemData(riga, " · ".join([modello.nome, *dettagli]), Qt.ItemDataRole.ToolTipRole)
+            for nome in da_scaricare:
+                self.addItem(nome, nome)
+                riga = self.count() - 1
+                self.setItemData(riga, True, self.RUOLO_DA_SCARICARE)
+                self.setItemData(riga, _t("da scaricare"), self.RUOLO_DIMENSIONE)
+                self.setItemData(riga, " · ".join([nome, _t("da scaricare"), _t("verificato da Call Bridge")
+                                                   if verificato_da_call_bridge(nome) else
+                                                   _t("verificato solo da Ollama")]), Qt.ItemDataRole.ToolTipRole)
             # Aprendo l'elenco deve essere evidenziato il modello scritto nel campo, non il primo in ordine alfabetico.
             self.setCurrentIndex(self.findText(scritto, Qt.MatchFlag.MatchFixedString))
             self.setEditText(scritto)
@@ -504,6 +522,7 @@ class _Pagina(QWidget):
         self._griglia.setColumnMinimumWidth(0, 150)
         self._griglia.setColumnStretch(1, 1)
         self._riga = 0
+        self._campi: dict[int, bool] = {}   # righe con un campo (altezza minima), per rimetterla quando riappaiono
 
     def _altezza_necessaria(self) -> int:
         # Le note vanno a capo: l'altezza vera dipende dalla larghezza, e Qt da solo la sottostima
@@ -526,8 +545,22 @@ class _Pagina(QWidget):
         self._griglia.addWidget(nome, self._riga, 0)
         self._griglia.addWidget(widget, self._riga, 1)
         self._griglia.setRowMinimumHeight(self._riga, self.ALTEZZA_CAMPO)
+        self._campi[self._riga] = True
         self._riga += 1
         return nome
+
+    def mostra_riga(self, widget: QWidget, visibile: bool) -> None:
+        """Mostra o nasconde una riga (etichetta e campo, o una nota) senza lasciare il buco della sua altezza."""
+        indice = self._griglia.indexOf(widget)
+        if indice < 0:
+            return
+        riga = self._griglia.getItemPosition(indice)[0]
+        for colonna in range(self._griglia.columnCount()):
+            elemento = self._griglia.itemAtPosition(riga, colonna)
+            if elemento is not None and elemento.widget() is not None:
+                elemento.widget().setVisible(visibile)
+        if self._griglia.rowMinimumHeight(riga) or visibile:
+            self._griglia.setRowMinimumHeight(riga, self.ALTEZZA_CAMPO if visibile and self._campi.get(riga) else 0)
 
     def intera(self, widget: QWidget) -> None:
         self._griglia.addWidget(widget, self._riga, 0, 1, 2)
@@ -682,6 +715,7 @@ class FinestraImpostazioni(QDialog):
         self.indirizzo_ollama.editingFinished.connect(self._indirizzo_modificato)
         self.modello_ollama.currentTextChanged.connect(self._modello_cambiato)
         self.modello_ollama.lineEdit().editingFinished.connect(self._verifica_modello)
+        self.modello_ollama.activated.connect(self._scelto_dalla_tendina)
         if not os.environ.get("VB_SENZA_DISPOSITIVI"):  # nei test niente rete: la ricerca si prova a parte
             QTimer.singleShot(0, self.cerca_modelli)
             if not self.solo_locale.isChecked() and leggi_chiave("elevenlabs"):
@@ -865,6 +899,22 @@ class FinestraImpostazioni(QDialog):
         for servizio in imp_mod.TRADUTTORI_CLOUD.values():
             self._stato_chiavi[servizio] = self.stato_chiave_cloud
         self.pulsante_chiave_cloud.clicked.connect(lambda: self._chiedi_chiave(self._servizio_cloud()))
+        # Modello del traduttore cloud (Claude e OpenAI): letto con la tua chiave da Aggiorna, o scritto a mano.
+        self._modelli_cloud_scelti = dict(self._imp.modelli_cloud or {})
+        self._elenchi_cloud: dict[str, list[str]] = {}
+        self._motore_cloud_mostrato = ""
+        self.modello_cloud = QComboBox()
+        self.modello_cloud.setEditable(True)
+        self.modello_cloud.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
+        self.modello_cloud.setItemDelegate(QStyledItemDelegate(self.modello_cloud))
+        self.pulsante_aggiorna_cloud = QPushButton(self.TESTO_CERCA)
+        self.pulsante_aggiorna_cloud.setMinimumWidth(self.pulsante_aggiorna_cloud.sizeHint().width())
+        self.pulsante_aggiorna_cloud.setText(self.TESTO_AGGIORNA)
+        self.pulsante_aggiorna_cloud.setToolTip(_t("Legge con la tua chiave i modelli che puoi usare"))
+        self.pulsante_aggiorna_cloud.clicked.connect(self.cerca_modelli_cloud)
+        self._esito_cloud = _EsitoModelli(self)
+        self._esito_cloud.pronto.connect(self._modelli_cloud_trovati)
+        self._ricerca_cloud = 0
         self.motore_traduzione.currentIndexChanged.connect(self._mostra_chiave_cloud)
         self._mostra_chiave_cloud()
         self.usa_glossario = Casella(_t("Usa il glossario dei termini tecnici"), self._imp.usa_glossario)
@@ -895,11 +945,28 @@ class FinestraImpostazioni(QDialog):
         self.stato_modelli.hide()
         pagina.campo(_t("Indirizzo Ollama"), self.indirizzo_ollama)
         self.avviso_ollama = pagina.nota("", "avviso")
-        pagina.campo(_t("Chiave del traduttore cloud"), _affianca(self.stato_chiave_cloud, self.pulsante_chiave_cloud))
-        pagina.nota(_t("Le chiavi stanno nel Gestore credenziali di Windows, mai nel file delle impostazioni."))
+        # Con un traduttore cloud i campi di Ollama spariscono e compaiono chiave e modello del servizio scelto.
+        self._riga_chiave_cloud = _affianca(self.stato_chiave_cloud, self.pulsante_chiave_cloud)
+        pagina.campo(_t("Chiave del servizio"), self._riga_chiave_cloud)
+        self.nota_chiavi = pagina.nota(_t("Le chiavi stanno nel Gestore credenziali di Windows, mai nel file delle "
+                                          "impostazioni."))
+        self._riga_modello_cloud = QWidget()
+        disposizione_cloud = QHBoxLayout(self._riga_modello_cloud)
+        disposizione_cloud.setContentsMargins(0, 0, 0, 0)
+        disposizione_cloud.setSpacing(10)
+        disposizione_cloud.addWidget(self.modello_cloud, 1)
+        disposizione_cloud.addWidget(self.pulsante_aggiorna_cloud)
+        pagina.campo(_t("Modello del servizio"), self._riga_modello_cloud)
+        self.stato_modello_cloud = pagina.nota("")
+        self.nota_cosa_esce = pagina.nota(_t("Restano su questo PC il riconoscimento della voce (Whisper) e la voce "
+                                             "in uscita, se è locale (scheda Voce). Esce dal PC solo il testo delle "
+                                             "frasi da tradurre, verso il servizio scelto."))
+        self._pagina_motori = pagina
         pagina.stacco()
         pagina.campo(_t("Glossario"), _affianca(self.usa_glossario, QLabel(""), self.pulsante_glossario))
         pagina.nota(_t("Il glossario aiuta: nomi e sigle del tuo lavoro scritti lì vengono riconosciuti meglio e restano scritti giusti. Quelli che inizi con ! sono riservati: non vanno mai al cloud."))
+        self._mostra_modello_cloud()
+        self._mostra_righe_traduzione()
         return pagina.chiudi()
 
     def _tab_voce(self) -> QWidget:
@@ -1263,6 +1330,133 @@ class FinestraImpostazioni(QDialog):
                  "google": _t("Chiave Google Cloud…")}
         self.pulsante_chiave_cloud.setText(testi[servizio])
         self._aggiorna_stato_chiave(servizio)
+        if hasattr(self, "_pagina_motori"):
+            self._mostra_modello_cloud()
+            self._mostra_righe_traduzione()
+
+    def _mostra_righe_traduzione(self) -> None:
+        """La scheda cambia col traduttore scelto: Ollama (modello e indirizzo) oppure il servizio cloud (chiave,
+        modello se ne ha più d'uno, cosa esce dal PC). Si vede subito; Salva lo rende definitivo."""
+        pagina, motore = self._pagina_motori, self.motore_traduzione.currentData()
+        locale = motore not in imp_mod.TRADUTTORI_CLOUD
+        for widget in (self.modello_ollama.parentWidget(), self.indirizzo_ollama):
+            pagina.mostra_riga(widget, locale)
+        if locale:
+            self.stato_modelli.setVisible(bool(self.stato_modelli.text()))
+            self.avviso_ollama.setVisible(bool(self.avviso_ollama.text()))
+        else:
+            self.stato_modelli.hide()
+            self.avviso_ollama.hide()
+        for widget in (self._riga_chiave_cloud, self.nota_chiavi, self.nota_cosa_esce):
+            pagina.mostra_riga(widget, not locale)
+        con_modelli = motore in imp_mod.MODELLI_CLOUD_PREDEFINITI
+        pagina.mostra_riga(self._riga_modello_cloud, con_modelli)
+        self.stato_modello_cloud.setVisible(con_modelli and bool(self.stato_modello_cloud.text()))
+
+    def _ricorda_modello_cloud(self) -> None:
+        motore = self._motore_cloud_mostrato
+        if motore in imp_mod.MODELLI_CLOUD_PREDEFINITI:
+            scritto = self.modello_cloud_scritto()
+            if scritto and scritto != imp_mod.MODELLI_CLOUD_PREDEFINITI[motore]:
+                self._modelli_cloud_scelti[motore] = scritto
+            else:
+                self._modelli_cloud_scelti.pop(motore, None)
+
+    def _mostra_modello_cloud(self) -> None:
+        """Nella tendina del modello: l'elenco letto per QUEL servizio e il modello scelto (o il predefinito)."""
+        self._ricorda_modello_cloud()
+        motore = self.motore_traduzione.currentData()
+        self._motore_cloud_mostrato = motore
+        if motore not in imp_mod.MODELLI_CLOUD_PREDEFINITI:
+            return
+        predefinito = imp_mod.MODELLI_CLOUD_PREDEFINITI[motore]
+        scelto = self._modelli_cloud_scelti.get(motore) or predefinito
+        nomi = self._elenchi_cloud.get(motore) or [predefinito]
+        if predefinito not in nomi:
+            nomi = [predefinito, *nomi]
+        self.modello_cloud.blockSignals(True)
+        self.modello_cloud.clear()
+        for nome in nomi:
+            self.modello_cloud.addItem(_t("{modello} (consigliato: il più veloce)", modello=nome)
+                                       if nome == predefinito else nome, nome)
+        indice = self.modello_cloud.findData(scelto)
+        if indice >= 0:
+            self.modello_cloud.setCurrentIndex(indice)
+            self.modello_cloud.setEditText(scelto)
+        else:
+            self.modello_cloud.setEditText(scelto)
+        self.modello_cloud.blockSignals(False)
+        if motore not in self._elenchi_cloud:
+            self._stato_cloud(_t("Premi Aggiorna per leggere con la tua chiave i modelli che puoi usare."), False)
+        else:
+            self._stato_cloud("", False)
+
+    def modello_cloud_scritto(self) -> str:
+        indice = self.modello_cloud.currentIndex()
+        testo = self.modello_cloud.currentText().strip()
+        if indice >= 0 and testo == self.modello_cloud.itemText(indice):
+            return self.modello_cloud.itemData(indice) or testo
+        return testo
+
+    def _stato_cloud(self, testo: str, avviso: bool) -> None:
+        self.stato_modello_cloud.setText(testo)
+        self.stato_modello_cloud.setObjectName("avviso" if avviso else "aiuto")
+        self.stato_modello_cloud.style().unpolish(self.stato_modello_cloud)
+        self.stato_modello_cloud.style().polish(self.stato_modello_cloud)
+        self.stato_modello_cloud.setVisible(bool(testo) and not self._riga_modello_cloud.isHidden())
+
+    def cerca_modelli_cloud(self) -> None:
+        """Chiede al servizio scelto i modelli che la tua chiave può usare. Mai in «solo locale» e mai senza chiave;
+        la guardia di rete apre solo l'host di quel servizio, per questa sola lettura."""
+        from .traduttori_cloud import elenco_modelli_cloud
+        self._ricerca_cloud += 1
+        motore = self.motore_traduzione.currentData()
+        if motore not in imp_mod.MODELLI_CLOUD_PREDEFINITI:
+            return
+        if self.solo_locale.isChecked():
+            self._stato_cloud(_t("«Solo locale» è attivo: Call Bridge non contatta il servizio."), True)
+            return
+        servizio = imp_mod.TRADUTTORI_CLOUD[motore]
+        chiave = leggi_chiave(servizio)
+        if not chiave:
+            self._stato_cloud(_t("Inserisci prima la chiave del servizio."), True)
+            return
+        self.pulsante_aggiorna_cloud.setEnabled(False)
+        self.pulsante_aggiorna_cloud.setText(self.TESTO_CERCA)
+        numero, esito = self._ricerca_cloud, self._esito_cloud
+
+        def lavoro():
+            try:
+                with GUARDIA.consenti_provider(motore):
+                    nomi, errore = elenco_modelli_cloud(motore, chiave), ""
+            except Exception as e:  # noqa: BLE001 - chiave rifiutata, rete assente, risposta strana
+                nomi, errore = None, str(e) if getattr(e, "tipo", "") else type(e).__name__
+                log.warning("elenco modelli %s non letto (%s)", motore, type(e).__name__)
+            try:
+                esito.pronto.emit(numero, (motore, nomi), errore)
+            except RuntimeError:  # finestra già chiusa
+                pass
+
+        threading.Thread(target=lavoro, daemon=True, name="modelli-cloud").start()
+
+    def _modelli_cloud_trovati(self, numero: int, risultato, errore: str) -> None:
+        if numero != self._ricerca_cloud:
+            return
+        self.pulsante_aggiorna_cloud.setEnabled(True)
+        self.pulsante_aggiorna_cloud.setText(self.TESTO_AGGIORNA)
+        motore, nomi = risultato
+        if nomi is None:
+            self._stato_cloud(errore if " " in errore else _t("Il servizio non ha risposto: controlla la connessione "
+                                                              "e premi di nuovo Aggiorna."), True)
+            return
+        if not nomi:
+            self._stato_cloud(_t("Con questa chiave non risulta nessun modello adatto: resta il consigliato."), True)
+            return
+        self._elenchi_cloud[motore] = nomi
+        if self.motore_traduzione.currentData() == motore:
+            self._mostra_modello_cloud()
+        self._stato_cloud(_t("{n} modelli disponibili con la tua chiave. Il consigliato è il più veloce per le call.",
+                             n=len(nomi)), False)
 
     def _riga_chiave(self, servizio: str, pulsante: QPushButton) -> QLabel:
         stato = QLabel()
@@ -1487,7 +1681,20 @@ class FinestraImpostazioni(QDialog):
 
         threading.Thread(target=lavoro, daemon=True, name="modelli-ollama").start()
 
-    def apri_modelli_verificati(self, pc=None, lavoro=None):
+    def _riempi_modelli(self, installati) -> None:
+        """La tendina: prima i modelli in Ollama, poi quelli che Call Bridge sa scaricare e non ci sono ancora."""
+        from .catalogo_modelli import CATALOGO, SOLO_OLLAMA
+        nomi = [m if isinstance(m, str) else m.nome for m in installati]
+        mancanti = [m.nome for m in (*CATALOGO, *SOLO_OLLAMA)
+                    if not any(stesso_modello(m.nome, n) for n in nomi)]
+        self.modello_ollama.imposta_elenco(installati, mancanti)
+        self._modelli_noti = self.modello_ollama.nomi()
+
+    def _scelto_dalla_tendina(self, indice: int) -> None:
+        if indice >= 0 and self.modello_ollama.da_scaricare(indice):
+            self.apri_modelli_verificati(nome_iniziale=self.modello_ollama.itemText(indice))
+
+    def apri_modelli_verificati(self, pc=None, lavoro=None, nome_iniziale: str = ""):
         from .configurazione_iniziale import questo_pc
         from .finestra_modelli import FinestraModelli
         indirizzo = self._indirizzo_ollama_scritto()
@@ -1497,7 +1704,8 @@ class FinestraImpostazioni(QDialog):
         valori = replace(self._imp, modello_ollama=self.modello_ollama.text().strip() or self._imp.modello_ollama,
                          modello_whisper=self.modello_whisper.currentData() or self._imp.modello_whisper,
                          whisper_su_gpu=self.whisper_su_gpu.isChecked())
-        finestra = FinestraModelli(valori, pc or questo_pc(), indirizzo, list(self._modelli_noti), self, lavoro=lavoro)
+        finestra = FinestraModelli(valori, pc or questo_pc(), indirizzo, list(self._modelli_noti), self, lavoro=lavoro,
+                                   nome_iniziale=nome_iniziale or "")
         finestra.pronto.connect(self._modello_verificato_pronto)
         finestra.finished.connect(finestra.deleteLater)
         finestra.open()
@@ -1505,8 +1713,7 @@ class FinestraImpostazioni(QDialog):
 
     def _modello_verificato_pronto(self, nome: str, _secondi: float) -> None:
         if not self._modello_installato(nome):
-            self.modello_ollama.imposta_elenco([*self._modelli_noti, nome])
-            self._modelli_noti = self.modello_ollama.nomi()
+            self._riempi_modelli([*self._modelli_noti, nome])
         self.modello_ollama.setText(nome)
         self._stato_modelli(_t("{modello} scaricato e verificato: diventa il modello in uso quando premi Salva.",
                                modello=nome), False)
@@ -1539,8 +1746,7 @@ class FinestraImpostazioni(QDialog):
             self._stato_modelli(_t("Ollama risponde ma non ha modelli installati: da PowerShell "
                                 "«ollama pull qwen3:1.7b», poi Aggiorna."), True)
         else:
-            self.modello_ollama.imposta_elenco(modelli)
-            self._modelli_noti = self.modello_ollama.nomi()
+            self._riempi_modelli(modelli)
             quanti = _t("1 modello installato") if len(modelli) == 1 else _t('{n} modelli installati', n=len(modelli))
             self.modello_ollama.setToolTip(_t('{quanti} in Ollama ({indirizzo})', quanti=quanti, indirizzo=indirizzo))
             self._verifica_modello()
@@ -1555,7 +1761,7 @@ class FinestraImpostazioni(QDialog):
         scritto = self.modello_ollama.text().strip()
         manca = bool(scritto) and not self._modello_installato(scritto)
         if manca:
-            self._stato_modelli(_t("«{scritto}» non è installato in Ollama: scegline uno dall'elenco o installalo con «ollama pull {scritto2}», poi Aggiorna.", scritto=scritto, scritto2=scritto), True)
+            self._stato_modelli(_t("«{scritto}» non è installato in Ollama: scegline uno dall'elenco, oppure premi «Altri modelli…» per scaricarlo e provarlo.", scritto=scritto), True)
         else:
             self._stato_modelli("", False)  # l'elenco nella tendina dice già tutto
         self._modello_mancante = manca
@@ -1739,6 +1945,17 @@ class FinestraImpostazioni(QDialog):
 
     # ---- salvataggio
 
+    def _modelli_cloud_correnti(self) -> dict:
+        motore = self.motore_traduzione.currentData()
+        scelti = dict(self._modelli_cloud_scelti)
+        if motore in imp_mod.MODELLI_CLOUD_PREDEFINITI and motore == self._motore_cloud_mostrato:
+            scritto = self.modello_cloud_scritto()
+            if scritto and scritto != imp_mod.MODELLI_CLOUD_PREDEFINITI[motore]:
+                scelti[motore] = scritto
+            else:
+                scelti.pop(motore, None)
+        return scelti
+
     def impostazioni_correnti(self) -> Impostazioni:
         predefinite = Impostazioni()
         base = self._imp
@@ -1772,6 +1989,7 @@ class FinestraImpostazioni(QDialog):
             whisper_precisione=self.whisper_precisione.currentData(),
             sottotitoli_provvisori=self.sottotitoli_provvisori.currentData(),
             motore_traduzione=self.motore_traduzione.currentData(),
+            modelli_cloud=self._modelli_cloud_correnti(),
             modello_ollama=self.modello_ollama.text().strip() or predefinite.modello_ollama,
             indirizzo_ollama=self.indirizzo_ollama.text().strip() or predefinite.indirizzo_ollama,
             usa_glossario=self.usa_glossario.isChecked(),

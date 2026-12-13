@@ -75,11 +75,28 @@ class TestCatalogo(unittest.TestCase):
             self.assertIsNotNone(libero)
             self.assertGreater(libero, 0)
 
-    def test_scarica_e_prova_solo_modelli_verificabili(self):
+    def test_scarica_e_prova_solo_dalla_libreria_di_ollama(self):
+        # Niente altri siti, spazi utente o modelli che girano sui server di Ollama (il testo della call uscirebbe).
         with mock.patch.object(cat, "scarica_modello_ollama") as scarica:
-            with self.assertRaises(ValueError):
-                cat.scarica_e_prova("http://127.0.0.1:11434", "mio-modello:7b")
+            for nome in ("hf.co/qualcuno/modello:Q4", "qualcuno/modello:7b", "gpt-oss:120b-cloud", "a b", "",
+                         "modello:7b;rm", "../modello"):
+                with self.assertRaises(ValueError, msg=nome):
+                    cat.scarica_e_prova("http://127.0.0.1:11434", nome)
             scarica.assert_not_called()
+
+    def test_modello_solo_ollama_scaricato_e_provato(self):
+        ordine = []
+        with mock.patch.object(cat, "scarica_modello_ollama", side_effect=lambda *a, **k: ordine.append("scarica")), \
+                mock.patch("vb.traduzione_motori.prova_traduzione",
+                           side_effect=lambda *a, **k: ordine.append("prova") or (0.9, "Ciao")):
+            self.assertEqual(cat.scarica_e_prova("http://127.0.0.1:11434", "gemma3:12b"), (0.9, "Ciao"))
+        self.assertEqual(ordine, ["scarica", "prova"])
+
+    def test_sezioni_distinte(self):
+        self.assertTrue(all(cat.verificato_da_call_bridge(m.nome) for m in cat.CATALOGO))
+        self.assertFalse(any(cat.verificato_da_call_bridge(m.nome) for m in cat.SOLO_OLLAMA))
+        self.assertTrue(all(cat.nome_scaricabile(m.nome) for m in cat.SOLO_OLLAMA))
+        self.assertGreater(cat.memoria_video("gemma3:27b"), 17)
 
     def test_scarica_poi_prova(self):
         ordine = []
@@ -164,6 +181,56 @@ class TestFinestra(unittest.TestCase):
         self.assertIn("✓", d.esito.text())
         self.assertIn("0,9", d.esito.text())
         self.assertEqual(f._imp.modello_ollama, MODELLO_4B, "cambia solo al Salva")
+
+    def test_sezione_solo_ollama_e_nome_a_mano(self):
+        scaricati = []
+
+        def lavoro(indirizzo, nome, avanzamento):
+            scaricati.append(nome)
+            return 1.1, "Ciao a tutti."
+        f, d = self.impostazioni(lavoro)
+        self.assertIn("gemma3:27b", d.pulsanti)
+        self.assertNotEqual(d.proposto, "gemma3:27b", "si propone solo un modello verificato da Call Bridge")
+        d.nome_altro.setText("hf.co/qualcuno/modello")
+        d.pulsante_altro.click()
+        self.assertIn("✗", d.esito.text())
+        self.assertEqual(scaricati, [], "fuori dalla libreria di Ollama non si scarica")
+        d.nome_altro.setText("gemma3:4b")
+        d.pulsante_altro.click()
+        self.assertTrue(self.gira(lambda: not d.in_corso and scaricati))
+        self.assertEqual(scaricati, ["gemma3:4b"])
+        self.assertIn("solo da Ollama", d.esito.text())
+        self.assertEqual(f.modello_ollama.text(), "gemma3:4b")
+        self.assertTrue(d.pulsante_altro.isEnabled())
+
+    def test_dalla_tendina_si_apre_pronta(self):
+        from vb.finestra_impostazioni import FinestraImpostazioni
+        from vb.traduzione_motori import ModelloOllama
+        f = FinestraImpostazioni(Impostazioni(modello_ollama=MODELLO_4B))
+        self.addCleanup(f.deleteLater)
+        f._riempi_modelli([ModelloOllama(MODELLO_4B)])
+        self.assertEqual(f._modelli_noti, [MODELLO_4B])
+        indice = f.modello_ollama.findText("qwen3:14b")
+        self.assertTrue(f.modello_ollama.da_scaricare(indice))
+        aperte = []
+        with mock.patch.object(f, "apri_modelli_verificati", side_effect=lambda **k: aperte.append(k)):
+            f._scelto_dalla_tendina(0)                # un modello installato: niente finestra
+            f._scelto_dalla_tendina(indice)
+        self.assertEqual(aperte, [{"nome_iniziale": "qwen3:14b"}])
+
+    def test_nome_iniziale(self):
+        from vb.finestra_modelli import FinestraModelli
+        with mock.patch.object(cat, "spazio_libero_gb", return_value=500.0):
+            d = FinestraModelli(Impostazioni(modello_ollama=MODELLO_4B), PC_3090, "http://127.0.0.1:11434",
+                                [MODELLO_4B], nome_iniziale="qwen3:14b")
+            d2 = FinestraModelli(Impostazioni(modello_ollama=MODELLO_4B), PC_3090, "http://127.0.0.1:11434",
+                                 [MODELLO_4B], nome_iniziale="phi4:14b")
+        self.addCleanup(d.deleteLater)
+        self.addCleanup(d2.deleteLater)
+        self.assertTrue(d.pulsanti["qwen3:14b"].isDefault())
+        self.assertFalse(d.pulsanti["qwen3:30b-a3b-instruct-2507-q4_K_M"].isDefault())
+        self.assertEqual(d2.nome_altro.text(), "phi4:14b")
+        self.assertTrue(d2.pulsante_altro.isDefault())
 
     def test_fallito_lascia_il_modello_di_prima(self):
         def lavoro(indirizzo, nome, avanzamento):

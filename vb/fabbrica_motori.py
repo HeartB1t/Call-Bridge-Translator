@@ -9,7 +9,7 @@ from .chiavi_api_sicure import SERVIZI, leggi_chiave
 from .glossario_termini_soc import Glossario
 from .guardia_rete import GUARDIA
 from .integrita_modelli import assicura_whisper, verifica_file_singoli
-from .impostazioni import Impostazioni
+from .impostazioni import MODELLO_CLAUDE, MODELLO_OPENAI, Impostazioni, modello_cloud
 from .mascheramento_dati_sensibili import MascheratoreDati
 from .riconoscimento_whisper import RiconoscitoreWhisper
 from .sintesi_vocale_motori import SintesiCloneLocale, SintesiElevenLabs, SintesiPiper, SintesiSistema
@@ -80,7 +80,8 @@ def costruisci(imp: Impostazioni, avanzamento=None, scarica_voci: bool = False) 
             avvisi.append(_t("Chiave {nome} mancante (Impostazioni › Motori): uso Ollama", nome=nome))
         else:
             # Al cloud vanno i termini del glossario ma mai quelli riservati (revisione di sicurezza A2).
-            traduttore = _traduttore_cloud(imp.motore_traduzione, chiave, glossario.per_traduttore(cloud=True))
+            traduttore = _traduttore_cloud(imp.motore_traduzione, chiave, glossario.per_traduttore(cloud=True),
+                                           modello_cloud(imp, imp.motore_traduzione))
     traduttore.ambito = imp.ambito   # tipo di call: istruzioni ed esempi del traduttore (Impostazioni, Lingue)
 
     voci = imp.percorsi_voci()
@@ -145,15 +146,15 @@ def costruisci(imp: Impostazioni, avanzamento=None, scarica_voci: bool = False) 
     return Motori(riconoscitore, traduttore, sintesi, riserva, mascheratore, avvisi, sintesi_loro, riserva_loro)
 
 
-def _traduttore_cloud(motore: str, chiave: str, termini: str):
+def _traduttore_cloud(motore: str, chiave: str, termini: str, modello: str = ""):
     from .traduttori_cloud import TraduttoreDeepL, TraduttoreGoogle, TraduttoreOpenAI
     if motore == "openai":
-        return TraduttoreOpenAI(chiave, termini=termini)
+        return TraduttoreOpenAI(chiave, modello=modello or MODELLO_OPENAI, termini=termini)
     if motore == "deepl":
         return TraduttoreDeepL(chiave, termini=termini)
     if motore == "google":
         return TraduttoreGoogle(chiave, termini=termini)
-    return TraduttoreClaude(chiave, termini=termini)
+    return TraduttoreClaude(chiave, modello=modello or MODELLO_CLAUDE, termini=termini)
 
 
 def provider_cloud(motori: Motori) -> tuple[str, ...]:

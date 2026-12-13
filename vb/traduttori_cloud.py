@@ -18,6 +18,7 @@ import urllib.error
 import urllib.request
 from typing import Iterator
 
+from .impostazioni import MODELLO_OPENAI
 from .interfaccia import t as _t
 from .traduzione_motori import _SenzaRinvii, istruzioni_interprete, messaggi_interprete
 
@@ -26,7 +27,6 @@ log = logging.getLogger("voicebridge.traduzione")
 _MAX_RISPOSTA = 1024 * 1024
 
 URL_OPENAI = "https://api.openai.com/v1/chat/completions"
-MODELLO_OPENAI = "gpt-5-mini"
 URL_DEEPL = "https://api.deepl.com/v2/translate"
 URL_DEEPL_FREE = "https://api-free.deepl.com/v2/translate"   # le chiavi del piano gratuito finiscono con «:fx»
 URL_GOOGLE = "https://translation.googleapis.com/language/translate/v2"
@@ -211,3 +211,45 @@ class TraduttoreGoogle:
             raise ValueError("risposta di Google senza traduzione") from None
         if isinstance(tradotto, str) and tradotto.strip():
             yield html.unescape(tradotto)
+
+
+URL_MODELLI = {"claude": "https://api.anthropic.com/v1/models?limit=100", "openai": "https://api.openai.com/v1/models"}
+# Di OpenAI si tengono solo i modelli che scrivono testo in una chat: niente voce, immagini, ricerca, codice.
+_SCARTI_OPENAI = ("audio", "realtime", "image", "tts", "transcribe", "search", "instruct", "codex", "embedding",
+                  "moderation", "dall-e", "whisper")
+
+
+def elenco_modelli_cloud(motore: str, chiave: str, timeout: float = 8.0) -> list[str]:
+    """I modelli che la tua chiave può usare, per Claude e OpenAI (GET /v1/models). Solleva
+    ErroreTraduttoreCloud (chiave rifiutata, limite), OSError se il servizio non risponde, ValueError se la risposta
+    non è l'elenco atteso. La chiave viaggia solo in un'intestazione; niente proxy e niente rinvii."""
+    if motore not in URL_MODELLI:
+        raise ValueError(motore)
+    if not chiave:
+        raise ErroreTraduttoreCloud(_NOMI.get(motore, motore), "chiave", 401)
+    if motore == "claude":
+        intestazioni = {"x-api-key": chiave, "anthropic-version": "2023-06-01"}
+    else:
+        intestazioni = {"Authorization": f"Bearer {chiave}"}
+    apri = urllib.request.build_opener(urllib.request.ProxyHandler({}), _SenzaRinvii).open
+    richiesta = urllib.request.Request(URL_MODELLI[motore], headers={**intestazioni, "Accept": "application/json"})
+    try:
+        with apri(richiesta, timeout=timeout) as r:
+            grezzo = r.read(_MAX_RISPOSTA + 1)
+    except urllib.error.HTTPError as e:
+        raise ErroreTraduttoreCloud(_NOMI.get(motore, motore), _tipo_errore(e.code), e.code) from None
+    if len(grezzo) > _MAX_RISPOSTA:
+        raise ValueError("risposta troppo lunga")
+    dati = json.loads(grezzo)
+    voci = dati.get("data") if isinstance(dati, dict) else None
+    if not isinstance(voci, list):
+        raise ValueError("risposta senza elenco di modelli")
+    nomi = {str(v.get("id")) for v in voci if isinstance(v, dict) and isinstance(v.get("id"), str)}
+    if motore == "claude":
+        nomi = {n for n in nomi if n.startswith("claude-")}
+    else:
+        nomi = {n for n in nomi if n.startswith("gpt-") and not any(x in n for x in _SCARTI_OPENAI)}
+    return sorted(n for n in nomi if len(n) <= 100)
+
+
+_NOMI = {"claude": "Claude", "openai": "OpenAI"}

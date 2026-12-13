@@ -1310,8 +1310,13 @@ class TestModelliOllama(ProvaFinestra):
             f.cerca_modelli()
             self.attendi_esito(f)
         chiedi.assert_called_once_with("http://127.0.0.1:11434")
-        self.assertEqual([f.modello_ollama.itemText(i) for i in range(f.modello_ollama.count())],
-                         ["gemma3:4b", "qwen3:1.7b", "qwen3:8b"])
+        self.assertEqual(f.modello_ollama.nomi(), ["gemma3:4b", "qwen3:1.7b", "qwen3:8b"])
+        # In fondo, segnati «da scaricare», i modelli che Call Bridge sa scaricare e mancano (qwen3:8b c'è già).
+        tutti = [f.modello_ollama.itemText(i) for i in range(f.modello_ollama.count())]
+        self.assertEqual(tutti[:3], ["gemma3:4b", "qwen3:1.7b", "qwen3:8b"])
+        self.assertIn("qwen3:14b", tutti[3:])
+        self.assertNotIn("qwen3:8b", tutti[3:])
+        self.assertTrue(all(f.modello_ollama.da_scaricare(i) for i in range(3, len(tutti))))
         self.assertEqual(f.modello_ollama.text(), "qwen3:1.7b", "la scelta salvata resta")
         self.assertTrue(f.stato_modelli.isHidden())
         f.modello_ollama.setCurrentIndex(0)
@@ -1334,7 +1339,7 @@ class TestModelliOllama(ProvaFinestra):
         with mock.patch("vb.finestra_impostazioni.modelli_ollama", return_value=["qwen3:1.7b"]):
             f.cerca_modelli()
             self.attendi_esito(f)
-        self.assertIn("ollama pull qwen3:8b", f.stato_modelli.text())
+        self.assertIn("«qwen3:8b» non è installato", f.stato_modelli.text())
 
     def test_nessun_modello_installato(self):
         f = self.apri()
@@ -1384,7 +1389,8 @@ class TestModelliOllama(ProvaFinestra):
         f.modello_ollama.setCurrentIndex(1)
         self.assertTrue(f.stato_modelli.isHidden())
         f.modello_ollama.setText("mistral:7b")
-        self.assertIn("ollama pull mistral:7b", f.stato_modelli.text())
+        self.assertIn("«mistral:7b» non è installato", f.stato_modelli.text())
+        self.assertIn("Altri modelli", f.stato_modelli.text())
 
     def test_senza_etichetta_vale_latest(self):
         f = self.apri(Impostazioni(modello_ollama="Qwen3"))
@@ -1463,7 +1469,7 @@ class TestModelliOllama(ProvaFinestra):
         QTest.keyClick(f.modello_ollama, Qt.Key.Key_Return)
         self.assertEqual(salvataggi, [], "Invio nel campo conferma il nome, non preme Salva")
         self.assertTrue(f.isVisible())
-        self.assertIn("ollama pull qwen3", f.stato_modelli.text())
+        self.assertIn("«qwen3» non è installato", f.stato_modelli.text())
         QTest.keyClicks(f.modello_ollama.lineEdit(), ":8b")
         self.assertTrue(f.stato_modelli.isHidden(), "appena il nome è giusto l'avviso va via")
 
@@ -1754,7 +1760,9 @@ class TestSalvataggio(ProvaFinestra):
         f.whisper_su_gpu.setChecked(False)
         f.whisper_precisione.scegli("int8_float16")
         f.sottotitoli_provvisori.scegli("no")
-        f.motore_traduzione.scegli("claude")
+        f.motore_traduzione.scegli("openai")
+        f.modello_cloud.setEditText("gpt-5.5")       # scelto per OpenAI...
+        f.motore_traduzione.scegli("claude")         # ...resta ricordato passando a Claude
         f.modello_ollama.setText("  gemma3:12b ")
         f.indirizzo_ollama.setText("http://192.168.1.20:11434")
         f.usa_glossario.setChecked(False)
@@ -1784,7 +1792,7 @@ class TestSalvataggio(ProvaFinestra):
             mia_lingua="fr", lingua_interlocutore="de", rileva_lingua_auto=False,
             modello_whisper="small", whisper_su_gpu=False, whisper_precisione="int8_float16", sottotitoli_provvisori="no",
             motore_traduzione="claude", modello_ollama="gemma3:12b",
-            indirizzo_ollama="http://192.168.1.20:11434", usa_glossario=False,
+            indirizzo_ollama="http://192.168.1.20:11434", modelli_cloud={"openai": "gpt-5.5"}, usa_glossario=False,
             motore_voce="clone_cloud", voce_piper_en=r"C:\voci\en_US-ryan-high.onnx",
             voce_piper_it=r"C:\voci\it_IT-paola-medium.onnx", voce_elevenlabs="VoceMario123", campione_voce="",
             consenso_clonazione=True, solo_locale=False, maschera_dati_sensibili=False, verifica_cifre=False,

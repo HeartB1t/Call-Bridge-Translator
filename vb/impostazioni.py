@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 
@@ -75,6 +76,16 @@ def _testi_modalita_tasto():
 
 
 MODELLO_CLAUDE = "claude-haiku-5-5"
+MODELLO_OPENAI = "gpt-5-mini"
+# Solo Claude e OpenAI hanno modelli da scegliere; DeepL e Google no.
+MODELLI_CLOUD_PREDEFINITI = {"claude": MODELLO_CLAUDE, "openai": MODELLO_OPENAI}
+_NOME_MODELLO_CLOUD = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$")
+
+
+def modello_cloud(imp, motore: str) -> str:
+    """Il modello da usare per quel traduttore cloud: quello scelto, o il predefinito."""
+    scelto = (imp.modelli_cloud or {}).get(motore, "") if isinstance(imp.modelli_cloud, dict) else ""
+    return scelto if scelto and _NOME_MODELLO_CLOUD.match(scelto) else MODELLI_CLOUD_PREDEFINITI.get(motore, "")
 # VB-Audio Hi-Fi Cable è gratuito; VB-Cable A+B ("CABLE-A Output (VB-Audio Cable A)") e Voicemeeter vanno bene uguale.
 CATTURA_LORO_PREDEFINITA = "Hi-Fi Cable Output (VB-Audio Hi-Fi Cable)"
 
@@ -173,6 +184,9 @@ class Impostazioni:
     motore_traduzione: str = "ollama"
     modello_ollama: str = "qwen3:8b"
     indirizzo_ollama: str = "http://127.0.0.1:11434"
+    # Modello scelto per i traduttori cloud che ne hanno più d'uno: {"claude": "...", "openai": "..."}. Vuoto = il
+    # predefinito (MODELLI_CLOUD_PREDEFINITI), il più veloce per il tempo reale.
+    modelli_cloud: dict = field(default_factory=dict)
     usa_glossario: bool = True
     # Voce
     motore_voce: str = "piper"
@@ -319,6 +333,10 @@ def carica() -> Impostazioni:
         imp.motore_voce = "piper"
     if not isinstance(imp.voci_piper, dict):
         imp.voci_piper = {}
+    if not isinstance(imp.modelli_cloud, dict):
+        imp.modelli_cloud = {}
+    imp.modelli_cloud = {k: v for k, v in imp.modelli_cloud.items()
+                         if k in MODELLI_CLOUD_PREDEFINITI and isinstance(v, str) and _NOME_MODELLO_CLOUD.match(v)}
     for campo in ("mia_lingua", "lingua_interlocutore"):
         if getattr(imp, campo) not in LINGUE:
             setattr(imp, campo, getattr(Impostazioni(), campo))

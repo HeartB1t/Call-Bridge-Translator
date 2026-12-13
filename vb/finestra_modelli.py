@@ -1,4 +1,9 @@
-"""Finestra «Modelli verificati» (Impostazioni, Motori): scaricare un modello di traduzione più capace.
+"""Finestra «Modelli di traduzione» (Impostazioni, Motori): scaricare con Ollama un modello di traduzione.
+
+Due sezioni ben distinte: «Verificati da Call Bridge» (impronta ufficiale nostra, controllata dopo lo scaricamento e a
+ogni avvio) e «Verificati solo da Ollama» (libreria ufficiale di Ollama, che controlla i pezzi scaricati; un file
+cambiato dopo non si riconoscerebbe). In fondo un campo per qualunque altro modello della libreria di Ollama.
+Si apre anche scegliendo dalla tendina di Motori un modello segnato «da scaricare».
 
 Si apre dal pulsante accanto al Modello Ollama. Per ogni modello di vb/catalogo_modelli dice se su questo PC è
 consigliato, ci sta o serve una scheda più grande, quanto pesa e quanto spazio c'è sul disco. «Scarica e prova»
@@ -10,7 +15,8 @@ from __future__ import annotations
 import threading
 
 from PySide6.QtCore import QObject, Qt, Signal
-from PySide6.QtWidgets import QDialog, QGridLayout, QHBoxLayout, QLabel, QProgressBar, QPushButton, QVBoxLayout
+from PySide6.QtWidgets import (QDialog, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QProgressBar, QPushButton,
+                               QVBoxLayout)
 
 from . import catalogo_modelli as cat
 from .interfaccia import t as _t
@@ -34,11 +40,12 @@ class FinestraModelli(QDialog):
     """`installati`: nomi già in Ollama. `pronto(nome, secondi)` quando un modello è scaricato, verificato e provato."""
     pronto = Signal(str, float)
 
-    def __init__(self, imp, pc, indirizzo: str, installati: list[str], parent=None, lavoro=None):
+    def __init__(self, imp, pc, indirizzo: str, installati: list[str], parent=None, lavoro=None,
+                 nome_iniziale: str = ""):
         super().__init__(parent)
         from .tema import FOGLIO_STILE
         from .traduzione_motori import stesso_modello
-        self.setWindowTitle(_t("Modelli di traduzione verificati"))
+        self.setWindowTitle(_t("Modelli di traduzione"))
         self.setStyleSheet(FOGLIO_STILE)
         if parent is not None:
             self.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, True)
@@ -51,9 +58,9 @@ class FinestraModelli(QDialog):
 
         corpo = QVBoxLayout(self)
         corpo.setSpacing(10)
-        intro = QLabel(_t("Modelli che Call Bridge sa verificare con l'impronta ufficiale. Uno più grande traduce "
-                          "meglio ma chiede più memoria video. Il modello che usi adesso resta finché il nuovo non è "
-                          "scaricato, verificato e provato, e cambia solo quando premi Salva."))
+        intro = QLabel(_t("Modelli di traduzione da scaricare con Ollama. Uno più grande traduce meglio ma chiede "
+                          "più memoria video. Il modello che usi adesso resta finché il nuovo non è scaricato, "
+                          "verificato e provato, e cambia solo quando premi Salva."))
         intro.setWordWrap(True)
         corpo.addWidget(intro)
         # Proposta automatica: il più capace che ci sta su questo PC (vb/catalogo_modelli.proposto).
@@ -71,13 +78,70 @@ class FinestraModelli(QDialog):
         corpo.addWidget(self.proposta)
 
         libero = cat.spazio_libero_gb()
+        self._installati, self._imp, self._pc, self._libero = installati, imp, pc, libero
+        self.pulsanti: dict[str, QPushButton] = {}
+        self.giudizi: dict[str, cat.Giudizio] = {}
+        corpo.addWidget(self._titolo(_t("Verificati da Call Bridge"),
+                                     _t("Impronta ufficiale controllata da Call Bridge dopo lo scaricamento e a ogni "
+                                        "avvio: un modello cambiato sul disco viene bloccato.")))
+        corpo.addLayout(self._griglia(cat.CATALOGO))
+        corpo.addWidget(self._titolo(_t("Verificati solo da Ollama"),
+                                     _t("Dalla libreria ufficiale di Ollama, che controlla l'integrità di ogni pezzo "
+                                        "scaricato. Call Bridge non ha la loro impronta: se il file venisse cambiato "
+                                        "dopo, non se ne accorgerebbe.")))
+        corpo.addLayout(self._griglia(cat.SOLO_OLLAMA))
+        # Qualunque altro modello della libreria di Ollama, scritto a mano (o scelto dalla tendina in Motori).
+        altro = QHBoxLayout()
+        self.nome_altro = QLineEdit()
+        self.nome_altro.setPlaceholderText(_t("Altro modello di Ollama, es. gemma3:4b"))
+        self.pulsante_altro = QPushButton(_t("Scarica e prova"))
+        self.pulsante_altro.clicked.connect(self._avvia_altro)
+        self.nome_altro.returnPressed.connect(self._avvia_altro)
+        altro.addWidget(self.nome_altro, 1)
+        altro.addWidget(self.pulsante_altro)
+        corpo.addLayout(altro)
+        if nome_iniziale:
+            noto = next((n for n in self.pulsanti if stesso_modello(n, nome_iniziale)), "")
+            if noto and self.pulsanti[noto].isEnabled():
+                for pulsante in self.pulsanti.values():
+                    pulsante.setDefault(False)
+                self.pulsanti[noto].setDefault(True)
+                self.pulsanti[noto].setFocus()
+            elif not noto:
+                self.nome_altro.setText(nome_iniziale)
+                self.pulsante_altro.setDefault(True)
+
+        self.disco = QLabel(_t("Spazio libero sul disco dei modelli: {gb} GB.", gb=cat._gb(libero))
+                            if libero is not None else "")
+        self.disco.setStyleSheet(f"color: {GRIGIO};")
+        corpo.addWidget(self.disco)
+        self.barra = QProgressBar()
+        self.barra.hide()
+        corpo.addWidget(self.barra)
+        self.esito = QLabel("")
+        self.esito.setWordWrap(True)
+        corpo.addWidget(self.esito)
+        sotto = QHBoxLayout()
+        sotto.addStretch(1)
+        self.chiudi = QPushButton(_t("Chiudi"))
+        self.chiudi.clicked.connect(self.reject)
+        sotto.addWidget(self.chiudi)
+        corpo.addLayout(sotto)
+        self.setMinimumWidth(640)
+
+    def _titolo(self, titolo: str, spiegazione: str) -> QLabel:
+        etichetta = QLabel(f"<b>{titolo}</b><br><span style='color:{GRIGIO}'>{spiegazione}</span>")
+        etichetta.setWordWrap(True)
+        return etichetta
+
+    def _griglia(self, modelli) -> QGridLayout:
+        from .traduzione_motori import stesso_modello
+        imp, pc, libero = self._imp, self._pc, self._libero
         griglia = QGridLayout()
         griglia.setHorizontalSpacing(14)
         griglia.setVerticalSpacing(4)
-        self.pulsanti: dict[str, QPushButton] = {}
-        self.giudizi: dict[str, cat.Giudizio] = {}
-        for riga, modello in enumerate(cat.CATALOGO):
-            installato = any(stesso_modello(modello.nome, n) for n in installati)
+        for riga, modello in enumerate(modelli):
+            installato = any(stesso_modello(modello.nome, n) for n in self._installati)
             giudizio = cat.giudica(modello, pc, imp)
             self.giudizi[modello.nome] = giudizio
             descrizione, sistema = cat.descrivi(modello)
@@ -106,25 +170,19 @@ class FinestraModelli(QDialog):
             griglia.addWidget(pulsante, riga * 2, 2, Qt.AlignmentFlag.AlignTop)
         griglia.setColumnStretch(0, 3)
         griglia.setColumnStretch(1, 4)
-        corpo.addLayout(griglia)
+        return griglia
 
-        self.disco = QLabel(_t("Spazio libero sul disco dei modelli: {gb} GB.", gb=cat._gb(libero))
-                            if libero is not None else "")
-        self.disco.setStyleSheet(f"color: {GRIGIO};")
-        corpo.addWidget(self.disco)
-        self.barra = QProgressBar()
-        self.barra.hide()
-        corpo.addWidget(self.barra)
-        self.esito = QLabel("")
-        self.esito.setWordWrap(True)
-        corpo.addWidget(self.esito)
-        sotto = QHBoxLayout()
-        sotto.addStretch(1)
-        self.chiudi = QPushButton(_t("Chiudi"))
-        self.chiudi.clicked.connect(self.reject)
-        sotto.addWidget(self.chiudi)
-        corpo.addLayout(sotto)
-        self.setMinimumWidth(640)
+    def _avvia_altro(self) -> None:
+        nome = self.nome_altro.text().strip()
+        if not nome:
+            return
+        if not cat.verificato_da_call_bridge(nome) and not cat.nome_scaricabile(nome):
+            self.esito.setText(_t("✗ «{modello}» non si scarica da qui: solo modelli della libreria ufficiale di "
+                                  "Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».",
+                                  modello=nome))
+            self.esito.setStyleSheet(f"color: {ROSSO};")
+            return
+        self.avvia(nome)
 
     # ---- lavoro
 
@@ -135,6 +193,7 @@ class FinestraModelli(QDialog):
         self._abilitati = {n: p.isEnabled() for n, p in self.pulsanti.items()}
         for pulsante in self.pulsanti.values():
             pulsante.setEnabled(False)
+        self.pulsante_altro.setEnabled(False)
         self.chiudi.setEnabled(False)
         self.barra.setRange(0, 0)
         self.barra.show()
@@ -145,8 +204,13 @@ class FinestraModelli(QDialog):
         def corpo():
             try:
                 secondi, tradotto = lavoro(indirizzo, nome, lambda t, f: segnali.avanzamento.emit(t, f))
-                testo = _t("✓ {modello} scaricato, verificato e provato: «{tradotto}» in {secondi} s. Premi Salva "
-                           "in Impostazioni per usarlo.", modello=nome, tradotto=tradotto, secondi=_secondi(secondi))
+                if cat.verificato_da_call_bridge(nome):
+                    testo = _t("✓ {modello} scaricato, verificato e provato: «{tradotto}» in {secondi} s. Premi Salva "
+                               "in Impostazioni per usarlo.", modello=nome, tradotto=tradotto, secondi=_secondi(secondi))
+                else:
+                    testo = _t("✓ {modello} scaricato (verificato solo da Ollama) e provato: «{tradotto}» in {secondi} "
+                               "s. Premi Salva in Impostazioni per usarlo.", modello=nome, tradotto=tradotto,
+                               secondi=_secondi(secondi))
                 segnali.fine.emit(nome, True, testo, float(secondi))
             except Exception as e:  # noqa: BLE001 - il motivo va all'utente in parole semplici
                 from .verifica_ollama import ModelloManomesso, testo_modello_bloccato
@@ -183,8 +247,10 @@ class FinestraModelli(QDialog):
         self.esito.setStyleSheet(f"color: {VERDE if ok else ROSSO};")
         for n, pulsante in self.pulsanti.items():
             pulsante.setEnabled(self._abilitati.get(n, True) and not (ok and n == nome))
+        self.pulsante_altro.setEnabled(True)
         if ok:
-            self.pulsanti[nome].setText(_t("Scelto"))
+            if nome in self.pulsanti:
+                self.pulsanti[nome].setText(_t("Scelto"))
             self.pronto.emit(nome, secondi)
 
     def reject(self) -> None:

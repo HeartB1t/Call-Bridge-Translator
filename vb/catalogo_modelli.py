@@ -10,6 +10,7 @@ Richiesta del 12/12: «chi può, può scaricare un modello più performante e in
 """
 from __future__ import annotations
 
+import re
 import shutil
 from pathlib import Path
 from typing import NamedTuple
@@ -39,6 +40,33 @@ CATALOGO: tuple[ModelloVerificato, ...] = (
                       "PC con scheda NVIDIA da 24 GB (per esempio RTX 3090 o 4090)."),
 )
 
+# Modelli della libreria ufficiale di Ollama che Call Bridge NON sa verificare con un'impronta sua: Ollama controlla
+# che ogni pezzo scaricato sia integro (sha256), ma un modello cambiato dopo sul disco non si riconoscerebbe.
+# A schermo stanno in una sezione a parte, «verificati solo da Ollama». Misure dal registro, arrotondate.
+SOLO_OLLAMA: tuple[ModelloVerificato, ...] = (
+    ModelloVerificato("gemma3:12b", 8.1, "Di Google, buono in molte lingue.", "PC con scheda NVIDIA da 12 GB in su."),
+    ModelloVerificato("gemma3:27b", 17.0, "Di Google, più capace del 12B.", "PC con scheda NVIDIA da 24 GB."),
+    ModelloVerificato("mistral-small3.2:24b", 15.0, "Di Mistral, forte nelle lingue europee.",
+                      "PC con scheda NVIDIA da 24 GB."),
+    ModelloVerificato("aya-expanse:32b", 20.0, "Di Cohere, fatto per tradurre fra 23 lingue.",
+                      "PC con scheda NVIDIA da 24 GB."),
+)
+
+# Solo la libreria ufficiale di Ollama: niente indirizzi di altri siti (hf.co/…), niente spazi utente (nome/modello),
+# niente modelli «-cloud» che girano sui server di Ollama e manderebbero fuori il testo della call.
+_NOME_OLLAMA = re.compile(r"^[a-z0-9][a-z0-9._-]{0,79}(?::[a-z0-9][a-z0-9._-]{0,79})?$")
+
+
+def nome_scaricabile(nome: str) -> bool:
+    from .verifica_ollama import e_cloud
+    nome = nome.strip().lower()
+    return bool(_NOME_OLLAMA.match(nome)) and not e_cloud(nome)
+
+
+def verificato_da_call_bridge(nome: str) -> bool:
+    return riferimento(nome) is not None
+
+
 def descrivi(modello: ModelloVerificato) -> tuple[str, str]:
     """(descrizione, sistema consigliato) nella lingua dell'interfaccia. Le chiamate a _t con il testo scritto qui
     servono a sviluppo/testi_interfaccia.py, che trova i testi da tradurre solo così."""
@@ -50,6 +78,10 @@ def descrivi(modello: ModelloVerificato) -> tuple[str, str]:
         "qwen3:30b-a3b-instruct-2507-q4_k_m": (
             _t("Il più capace. Veloce per la sua misura: a ogni parola lavora solo una parte del modello."),
             _t("PC con scheda NVIDIA da 24 GB (per esempio RTX 3090 o 4090).")),
+        "gemma3:12b": (_t("Di Google, buono in molte lingue."), _t("PC con scheda NVIDIA da 12 GB in su.")),
+        "gemma3:27b": (_t("Di Google, più capace del 12B."), _t("PC con scheda NVIDIA da 24 GB.")),
+        "mistral-small3.2:24b": (_t("Di Mistral, forte nelle lingue europee."), _t("PC con scheda NVIDIA da 24 GB.")),
+        "aya-expanse:32b": (_t("Di Cohere, fatto per tradurre fra 23 lingue."), _t("PC con scheda NVIDIA da 24 GB.")),
     }
     return testi.get(nome_intero(modello.nome), (modello.descrizione, modello.sistema))
 
@@ -58,7 +90,11 @@ SPAZIO_IN_PIU_GB = 1.0   # Ollama scarica in file temporanei prima di spostarli:
 
 
 def memoria_video(nome: str) -> float:
-    return VIDEO_OLLAMA.get(nome.lower(), 0.0)
+    if nome.lower() in VIDEO_OLLAMA:
+        return VIDEO_OLLAMA[nome.lower()]
+    # Modelli senza misura nostra: il peso da scaricare più circa 1 GB per il contesto.
+    altro = next((m for m in SOLO_OLLAMA if nome_intero(m.nome) == nome_intero(nome)), None)
+    return altro.scaricamento_gb + 1.0 if altro else 0.0
 
 
 class Giudizio(NamedTuple):
@@ -115,10 +151,13 @@ def spazio_sufficiente(modello: ModelloVerificato, libero_gb: float | None) -> b
 
 
 def scarica_e_prova(indirizzo: str, nome: str, avanzamento=None) -> tuple[float, str]:
-    """Scarica (se manca), verifica l'impronta ufficiale e fa una traduzione di prova: (secondi, traduzione).
+    """Scarica (se manca), verifica e fa una traduzione di prova: (secondi, traduzione). Con un modello che Call
+    Bridge conosce si controlla anche l'impronta ufficiale; con gli altri vale solo il controllo di Ollama sui pezzi.
     Qualunque controllo non riuscito solleva un'eccezione e il modello in uso resta quello di prima."""
-    if riferimento(nome) is None:
-        raise ValueError(_t("{modello} non è tra i modelli che Call Bridge sa verificare.", modello=nome))
+    nome = nome.strip()
+    if riferimento(nome) is None and not nome_scaricabile(nome):
+        raise ValueError(_t("«{modello}» non è un modello della libreria di Ollama che Call Bridge può scaricare.",
+                            modello=nome))
     from .traduzione_motori import prova_traduzione
     scarica_modello_ollama(indirizzo, nome, avanzamento, timeout=60)   # controlla l'impronta appena scaricato
     if avanzamento:
