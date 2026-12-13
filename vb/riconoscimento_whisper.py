@@ -84,6 +84,9 @@ def _prepara_dll_cuda() -> None:
     trascrizione fallisce con "cublas64_12.dll is not found"."""
     import os
     import sys
+    if sys.platform.startswith("linux"):
+        _precarica_librerie_cuda_linux()
+        return
     if sys.platform != "win32":
         return
     import glob
@@ -102,6 +105,37 @@ def _prepara_dll_cuda() -> None:
                 nuove.append(c)
     if nuove:
         os.environ["PATH"] = os.pathsep.join(nuove + [attuale])
+
+
+_PRECARICATE: list = []
+
+
+def _precarica_librerie_cuda_linux() -> None:
+    """Linux: le stesse librerie installate con pip stanno in site-packages/nvidia/*/lib, dove il caricatore di
+    Linux non guarda (cerca solo nelle cartelle di sistema e in LD_LIBRARY_PATH, letto una volta all'avvio del
+    processo: cambiarlo da qui non serve). Le si carica a mano col percorso completo, come «globali»: quando poi
+    ctranslate2 chiede «libcublas.so.12» per nome, Linux vede che è già in memoria e usa quella. Chi ha CUDA
+    installato nel sistema non ne ha bisogno: in quel caso non si trova niente da caricare."""
+    import ctypes
+    import glob
+    import os
+    import site
+    import sys
+    if _PRECARICATE:
+        return
+    radici = [*site.getsitepackages(), os.path.join(sys.prefix, "lib", f"python{sys.version_info[0]}.{sys.version_info[1]}",
+                                                   "site-packages")]
+    if site.ENABLE_USER_SITE:
+        radici.append(site.getusersitepackages())
+    # Ordine: cuBLASLt prima di cuBLAS (che lo usa), poi cuDNN (prima la libreria principale, poi le sue parti).
+    for schema in ("cublas/lib/libcublasLt.so.*", "cublas/lib/libcublas.so.*", "cudnn/lib/libcudnn.so.*",
+                   "cudnn/lib/libcudnn_*.so.*"):
+        for radice in dict.fromkeys(radici):
+            for percorso in sorted(glob.glob(os.path.join(radice, "nvidia", schema))):
+                try:
+                    _PRECARICATE.append(ctypes.CDLL(percorso, mode=ctypes.RTLD_GLOBAL))
+                except OSError:   # scheda video o driver assenti: Whisper userà la CPU
+                    pass
 
 
 def cuda_disponibile() -> bool:

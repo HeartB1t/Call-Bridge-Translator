@@ -277,6 +277,19 @@ _DRIVER_VB = re.compile(r"\(([^()]*vb-audio[^()]*cable[^()]*)\)\s*$")
 _BUS = re.compile(r"[ab][1-5]")
 
 
+# Cavi che Call Bridge crea da sé su Linux (vb/cavi_linux.py): due capi per cavo, nomi fissi in inglese.
+# Anche il «Monitor of …» del sistema è un capo dello stesso cavo.
+_CAVI_LINUX = {"call bridge voice": "call bridge cable 1", "call bridge microphone": "call bridge cable 1",
+               "call bridge speaker": "call bridge cable 2", "call bridge listen": "call bridge cable 2"}
+
+
+def _cavo_linux(n: str) -> str:
+    for capo, cavo in _CAVI_LINUX.items():
+        if n == capo or n.endswith(" " + capo):
+            return cavo
+    return ""
+
+
 def cavo_virtuale(nome: str) -> str:
     """Il nome del cavo VB-Audio senza il capo ("CABLE-A Input (VB-Audio Cable A)" -> "cable-a vb-audio cable a"),
     oppure "" se il dispositivo non è un cavo virtuale.
@@ -287,6 +300,9 @@ def cavo_virtuale(nome: str) -> str:
     Approssimazione voluta: dentro Voicemeeter l'ingresso VAIO può andare a più bus, ma VAIO In -> B1 è il caso
     tipico, e trattarli come un cavo solo è ciò che serve all'antieco."""
     n = nome.lower()
+    linux = _cavo_linux(n)
+    if linux:
+        return linux
     if "voicemeeter" in n:
         driver = _DRIVER.search(n)
         if driver:

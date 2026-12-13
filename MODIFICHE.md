@@ -1,5 +1,19 @@
 # Modifiche
 
+## In arrivo: primo passo verso Linux
+
+- Call Bridge parte anche su Linux (Python 3.12+, PipeWire o PulseAudio). La versione Windows non cambia.
+- I due «cavi» audio su Linux li crea Call Bridge da solo con pactl, senza driver né password: in Zoom/Teams/Meet
+  il microfono è «Call Bridge Microphone» e, per l'interprete, l'altoparlante è «Call Bridge Speaker». Le
+  impostazioni copiate da Windows (nomi VB-Audio) vengono adattate da sole.
+- Installatore per il solo utente (installatore/linux/installa.sh), dipendenze con le impronte
+  (requirements-linux.lock, stesse versioni di Windows), librerie CUDA di Whisper caricate dal Python privato.
+- Su Linux la chiusura aspetta i thread audio: senza, PulseAudio poteva far chiudere il programma con un errore.
+- Limiti noti (docs/LINUX.md): sotto Wayland il tasto per parlare non arriva mentre sei in Zoom (la barra lo dice);
+  la barra non si nasconde dalla condivisione dello schermo; campione voce clonata non ancora disponibile.
+- Provato solo nel cloud (test automatici, PulseAudio e PipeWire veri senza casse, barra su schermo virtuale):
+  non ancora su un PC Linux con una call vera.
+
 ## In arrivo (dopo la 1.12.9): interfaccia in 200 lingue
 
 - Altre 100 lingue per menu e messaggi, 200 in tutto. Tre sono varianti di lingue che Call Bridge riconosce nelle

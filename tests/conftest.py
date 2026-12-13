@@ -11,5 +11,16 @@ def _senza_controllo_modello(request, monkeypatch):
     monkeypatch.setattr(traduzione_motori.TraduttoreOllama, "controlla_modello", False)
 
 
+@pytest.fixture(autouse=True)
+def _avvio_come_su_windows(request, monkeypatch):
+    """Le prove dell'app simulano Windows anche quando girano su Linux: niente cavi creati con pactl sulla
+    macchina che le esegue. Le prove del port su Linux (marcate «linux») la riaccendono."""
+    if request.node.get_closest_marker("linux"):
+        return
+    from vb import cavi_linux
+    monkeypatch.setattr(cavi_linux, "serve", lambda: False)
+
+
 def pytest_configure(config):
     config.addinivalue_line("markers", "controllo_modello: prova col controllo dei modelli di Ollama acceso")
+    config.addinivalue_line("markers", "linux: prova dell'avvio su Linux (cavi creati con pactl)")
