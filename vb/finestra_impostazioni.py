@@ -948,6 +948,20 @@ class FinestraImpostazioni(QDialog):
         self.avviso_interprete = pagina.nota("", "avviso", "tutto")
         return pagina.chiudi()
 
+    @staticmethod
+    def _testo_nota_coppia() -> str:
+        return _t("Tu parli nella tua lingua e loro ti sentono nella loro. "
+                  "Quello che dicono loro lo leggi nei sottotitoli. Sulla barra, «IT | EN» inverte la coppia.")
+
+    def _aggiorna_coppia(self) -> None:
+        """I testi che nominano il pulsante delle lingue seguono le tendine subito, prima del Salva."""
+        mia = self.mia_lingua.currentData() or "it"
+        loro = self.lingua_interlocutore.currentData() or "en"
+        self.nota_coppia.setText(interfaccia.con_coppia(self._testo_nota_coppia(), mia, loro))
+        casella = getattr(self, "caselle_barra", {}).get("lingue")
+        if casella is not None:
+            casella.setText(interfaccia.con_coppia(imp_mod.ELEMENTI_BARRA["lingue"], mia, loro))
+
     def _tab_lingue(self) -> QWidget:
         elenco = elenco_con_livello()   # «Portoghese (sperimentale)»: sotto 9 frasi giuste su 10, o non misurata
         self.mia_lingua = Tendina(elenco, self._imp.mia_lingua)
@@ -961,8 +975,7 @@ class FinestraImpostazioni(QDialog):
         pagina.campo(_t("La mia lingua"), self.mia_lingua)
         pagina.campo(_t("Lingua dell'interlocutore"), self.lingua_interlocutore)
         self.avviso_lingue = pagina.nota(_t("Le due lingue coincidono: non c'è niente da tradurre."), "avviso")
-        pagina.nota(_t("Tu parli nella tua lingua e loro ti sentono nella loro. "
-                    "Quello che dicono loro lo leggi nei sottotitoli. Sulla barra, «IT | EN» inverte la coppia."))
+        self.nota_coppia = pagina.nota(self._testo_nota_coppia())
         # Cosa funziona davvero con la coppia scelta (vb/lingue.py): una lingua non passa per equivalente.
         self.livello_lingue = pagina.nota("", "aiuto")
         pagina.campo(_t("Tipo di call"), self.ambito)
@@ -1755,6 +1768,7 @@ class FinestraImpostazioni(QDialog):
         self.avviso_interprete.setText(testo_interprete)
         self.avviso_interprete.setVisible(bool(testo_interprete))
         self.avviso_lingue.setVisible(self.mia_lingua.currentData() == self.lingua_interlocutore.currentData())
+        self._aggiorna_coppia()
         self.livello_lingue.setText(descrivi_coppia(self.mia_lingua.currentData() or "it",
                                                     self.lingua_interlocutore.currentData() or "en"))
         self.avviso_tasto.setVisible(not combinazione_registrabile(self._tasti_scelti()))

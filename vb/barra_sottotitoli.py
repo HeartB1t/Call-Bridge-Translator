@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
 from .impostazioni import LINGUE, Impostazioni
 from .ponte_segnali_qt import PonteEventi
 from .tema import ACCENTO, AMBRA, GRIGIO, ROSSO, SFONDO, STILE_SUGGERIMENTO, TESTO, VERDE, carattere, colore
+from . import interfaccia
 from .interfaccia import testi_fissi, t as _t
 
 ETICHETTE_FASE: dict[str, str] = {}
@@ -425,7 +426,7 @@ class PulsanteLingue(PulsanteTesto):
         self._carattere = carattere(11, QFont.Weight.DemiBold)
 
     def imposta(self, mia: str, loro: str) -> None:
-        self.setText(f"{mia.upper()} | {loro.upper()}")
+        self.setText(interfaccia.sigla_coppia(mia, loro))
         self.setToolTip(_t("Parli in {get}, l'interlocutore in {get2}.\nClic per invertire (vale dalla prossima frase).", get=LINGUE.get(mia, mia), get2=LINGUE.get(loro, loro)))
         self.updateGeometry()
         self.update()
@@ -550,12 +551,21 @@ class PulsanteInfo(QAbstractButton):
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.setAttribute(Qt.WidgetAttribute.WA_Hover)
-        self.setToolTip(TESTO_INFO)
+        self._coppia = ("it", "en")
+        self.setToolTip(self.testo())
         self.setAccessibleName(_t("Spiegazione degli interruttori"))
         self.clicked.connect(self.mostra)
 
+    def testo(self) -> str:
+        # La riga sul pulsante delle lingue nomina la coppia scelta («EN | YUE»), non sempre «IT | EN».
+        return interfaccia.con_coppia(TESTO_INFO, *self._coppia)
+
+    def imposta_coppia(self, mia: str, loro: str) -> None:
+        self._coppia = (mia, loro)
+        self.setToolTip(self.testo())
+
     def mostra(self) -> None:
-        QToolTip.showText(self.mapToGlobal(QPoint(0, self.height())), TESTO_INFO, self, self.rect(), 12000)
+        QToolTip.showText(self.mapToGlobal(QPoint(0, self.height())), self.testo(), self, self.rect(), 12000)
 
     def paintEvent(self, _):
         p = QPainter(self)
@@ -1150,7 +1160,7 @@ class BarraSottotitoli(QWidget):
         menu = QMenu(self)
         menu.addAction(_t("Impostazioni"), self.apri_impostazioni.emit)
         menu.addAction(_t("Come funzionano i comandi"), lambda: QToolTip.showText(
-            e.globalPos(), TESTO_INFO, self, QRect(), 12000))
+            e.globalPos(), self.pulsante_info.testo(), self, QRect(), 12000))
         if self._imp.barra_nascosti:
             menu.addAction(_t("Mostra tutti i comandi"), self.mostra_tutti_i_comandi)
         menu.addSeparator()
@@ -1203,6 +1213,7 @@ class BarraSottotitoli(QWidget):
         self.etichetta_lingue.setText(f"{loro} → {mia}")
         _tingi(self.etichetta_lingue, QColor(GRIGIO))
         self.pulsante_lingue.imposta(imp.mia_lingua, imp.lingua_interlocutore)
+        self.pulsante_info.imposta_coppia(imp.mia_lingua, imp.lingua_interlocutore)
         self.pulsante_voce.imposta(imp.voce_diretta)
         self.pulsante_sottofondo.imposta(imp.voce_sottofondo)
         self._mostra_muto(imp.muto)

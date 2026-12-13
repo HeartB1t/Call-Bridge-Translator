@@ -408,6 +408,20 @@ def da_rivedere(codice: str) -> bool:
     return codice in LINGUE_INTERFACCIA and codice not in AFFIDABILI
 
 
+COPPIA_NEI_TESTI = "IT | EN"
+
+
+def sigla_coppia(mia: str, loro: str) -> str:
+    """La coppia come la mostra il pulsante della barra: «EN | YUE»."""
+    return f"{(mia or 'it').upper()} | {(loro or 'en').upper()}"
+
+
+def con_coppia(testo: str, mia: str, loro: str) -> str:
+    """I testi che citano il pulsante della barra lo scrivono «IT | EN» in tutte le lingue: qui diventa la coppia
+    scelta. La sigla resta fuori dalle traduzioni, così vale per ogni lingua senza ritradurre niente."""
+    return testo.replace(COPPIA_NEI_TESTI, sigla_coppia(mia, loro))
+
+
 def t(testo: str, /, **valori) -> str:
     """Il testo nella lingua dell'interfaccia. I {nomi} tra graffe si riempiono con `valori`."""
     lingua()
