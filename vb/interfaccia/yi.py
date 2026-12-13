@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'אַלגעמיין',
     'Informatica e sicurezza': 'אינפֿאָרמאַטיק און זיכערהייט',
     'Tipo di call': 'סאָרט שמועס',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'בלויז מעניוען: שפּראַכן וואָס Call Bridge דערקענט נישט אין שמועסן',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge דערקענט נישט די דאָזיקע שפּראַך אין שמועסן: אין דער שפּראַך זײַנען איבערגעזעצט בלויז מעניוען און מעלדונגען.',
 }

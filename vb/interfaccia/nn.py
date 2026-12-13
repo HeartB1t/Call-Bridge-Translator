@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'Generelt',
     'Informatica e sicurezza': 'IT og tryggleik',
     'Tipo di call': 'Type samtale',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Berre menyar: språk Call Bridge ikkje kjenner att i samtalar',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge kjenner ikkje att dette språket i samtalar: berre menyar og meldingar er omsette til dette språket.',
 }

@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'Cyffredinol',
     'Informatica e sicurezza': 'TG a diogelwch',
     'Tipo di call': 'Math o alwad',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Dewislenni yn unig: ieithoedd nad yw Call Bridge yn eu hadnabod mewn galwadau',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': "Nid yw Call Bridge yn adnabod yr iaith hon mewn galwadau: dim ond dewislenni a negeseuon sydd wedi'u cyfieithu i'r iaith hon.",
 }

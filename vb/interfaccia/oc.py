@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'General',
     'Informatica e sicurezza': 'Informatica e seguretat',
     'Tipo di call': "Tipe d'apèl",
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Sonque menús: lengas que Call Bridge reconeis pas dins los apèls',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge reconeis pas aquesta lenga dins los apèls: dins aquesta lenga, sonque los menús e los messatges son traduches.',
 }

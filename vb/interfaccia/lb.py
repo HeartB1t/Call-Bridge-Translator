@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'Allgemeng',
     'Informatica e sicurezza': 'IT a Sécherheet',
     'Tipo di call': 'Typ vum Uruff',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Nëmme Menüen: Sproochen, déi Call Bridge an Uriff net erkennt',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': "Call Bridge erkennt dës Sprooch an Uriff net: an dëser Sprooch sinn nëmmen d'Menüen an d'Messagen iwwersat.",
 }

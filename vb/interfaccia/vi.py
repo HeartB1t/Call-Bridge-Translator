@@ -769,4 +769,6 @@ TESTI = {
     "Informatica e sicurezza": "CNTT và bảo mật",
     "Tipo di call": "Loại cuộc gọi",
     "Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.": "Điều chỉnh trình dịch theo cuộc gọi của bạn. Chung phù hợp với mọi người; CNTT và bảo mật biết thuật ngữ của công việc đó.",
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Chỉ menu: các ngôn ngữ Call Bridge không nhận dạng được trong cuộc gọi',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge không nhận dạng được ngôn ngữ này trong cuộc gọi: chỉ menu và thông báo được dịch sang ngôn ngữ này.',
 }

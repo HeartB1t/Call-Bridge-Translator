@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'Умумӣ',
     'Informatica e sicurezza': 'Информатика ва амният',
     'Tipo di call': 'Навъи занг',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Танҳо менюҳо: забонҳое, ки Call Bridge дар зангҳо намешиносад',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge ин забонро дар зангҳо намешиносад: ба ин забон танҳо менюҳо ва паёмҳо тарҷума шудаанд.',
 }

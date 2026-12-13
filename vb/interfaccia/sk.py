@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'Všeobecné',
     'Informatica e sicurezza': 'IT a bezpečnosť',
     'Tipo di call': 'Typ hovoru',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Len ponuky: jazyky, ktoré Call Bridge v hovoroch nerozpozná',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge v hovoroch nerozpozná tento jazyk: do tohto jazyka sú preložené len ponuky a správy.',
 }

@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'Guud',
     'Informatica e sicurezza': 'IT iyo amniga',
     'Tipo di call': 'Nooca wicitaanka',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Liisaska kaliya: luqadaha Call Bridge aanu garanayn wicitaannada',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge ma garanayo luqaddan wicitaannada: luqaddan waxaa loogu turjumay liisaska iyo fariimaha oo kaliya.',
 }

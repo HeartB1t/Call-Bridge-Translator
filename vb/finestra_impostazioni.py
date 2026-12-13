@@ -200,7 +200,13 @@ def scelte_lingua_interfaccia() -> dict[str, str]:
     come_windows = _t("Come Windows")
     if sistema in interfaccia.LINGUE_INTERFACCIA:
         come_windows += f" ({interfaccia.LINGUE_INTERFACCIA[sistema]})"
-    return {"": come_windows, **interfaccia.LINGUE_INTERFACCIA}
+    voci = {"": come_windows}
+    for codice, nome in interfaccia.LINGUE_INTERFACCIA.items():
+        if codice in interfaccia.SOLO_MENU and interfaccia.SOLO_MENU_INTESTAZIONE not in voci:
+            # Le lingue che Call Bridge non riconosce nelle call stanno sotto, dopo un'intestazione che lo dice.
+            voci[interfaccia.SOLO_MENU_INTESTAZIONE] = _t("Solo menu: lingue che Call Bridge non riconosce nelle call")
+        voci[codice] = nome
+    return voci
 
 class Tendina(QComboBox):
     """Elenco a discesa indicizzato per chiave, con voci disattivabili e ripiego sulla prima consentita."""
@@ -214,6 +220,8 @@ class Tendina(QComboBox):
         coppie = voci.items() if isinstance(voci, dict) else ((v, v) for v in voci)
         for chiave, etichetta in coppie:
             self.addItem(etichetta, chiave)
+            if isinstance(chiave, str) and chiave.startswith("#"):   # intestazione di un gruppo: non si sceglie
+                self.model().item(self.count() - 1).setEnabled(False)
         if self.findData(attuale) < 0 and attuale:
             # Un valore salvato che oggi non è in elenco (dispositivo scollegato) resta scelto e visibile.
             self.addItem(f"{attuale} {assente}".strip(), attuale)
@@ -814,6 +822,7 @@ class FinestraImpostazioni(QDialog):
         pagina.nota(_t("Menu, pulsanti e messaggi di Call Bridge. Non cambia le lingue della call. "
                        "Si vede subito: Salva la tiene, Annulla torna a quella di prima."), "aiuto")
         # Onestà sulle traduzioni dei menu (vb/interfaccia.AFFIDABILI): si dice quali non ha ancora visto un madrelingua.
+        self.nota_lingua_solo_menu = pagina.nota(_t("Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi."), "avviso")
         self.nota_lingua_da_rivedere = pagina.nota(_t("Questa lingua è tradotta con l'intelligenza artificiale e non è ancora stata rivista da un madrelingua: qualche testo può suonare strano."), "avviso")
         self._aggiorna_nota_lingua_interfaccia()
         return pagina.chiudi()
@@ -821,6 +830,7 @@ class FinestraImpostazioni(QDialog):
     def _aggiorna_nota_lingua_interfaccia(self) -> None:
         codice = interfaccia.lingua_per(self.lingua_interfaccia.currentData() or "")
         self.nota_lingua_da_rivedere.setVisible(interfaccia.da_rivedere(codice))
+        self.nota_lingua_solo_menu.setVisible(interfaccia.solo_menu(codice))
 
     def _tab_motori(self) -> QWidget:
         self.modello_whisper = Tendina(imp_mod.MODELLI_WHISPER, self._imp.modello_whisper)

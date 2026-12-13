@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'Zvese',
     'Informatica e sicurezza': 'IT nekuchengetedza',
     'Tipo di call': 'Rudzi rwekufona',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Menyu chete: mitauro isingazivikanwi neCall Bridge pakufona',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge haizivi mutauro uyu pakufona: mumutauro uyu menyu nemashoko chete ndizvo zvakashandurwa.',
 }

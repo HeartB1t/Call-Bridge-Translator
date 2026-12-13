@@ -769,4 +769,6 @@ TESTI = {
     "Informatica e sicurezza": "BT ve güvenlik",
     "Tipo di call": "Arama türü",
     "Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.": "Çevirmeni aramalarına uyarlar. Genel herkese uygundur; BT ve güvenlik o işin terimlerini bilir.",
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': "Yalnızca menüler: Call Bridge'in görüşmelerde tanımadığı diller",
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge bu dili görüşmelerde tanımıyor: bu dile yalnızca menüler ve iletiler çevrildi.',
 }

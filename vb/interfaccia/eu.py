@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'Orokorra',
     'Informatica e sicurezza': 'Informatika eta segurtasuna',
     'Tipo di call': 'Dei mota',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Menuak soilik: Call Bridge-k deietan ezagutzen ez dituen hizkuntzak',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge-k ez du hizkuntza hau deietan ezagutzen: hizkuntza honetara menuak eta mezuak soilik daude itzulita.',
 }

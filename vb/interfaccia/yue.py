@@ -771,4 +771,6 @@ TESTI = {
     'Generale': '一般',
     'Informatica e sicurezza': '資訊科技與保安',
     'Tipo di call': '通話類型',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': '僅功能表：Call Bridge 無法在通話中識別的語言',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge 無法在通話中識別此語言：此語言只翻譯了功能表和訊息。',
 }

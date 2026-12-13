@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'Almennt',
     'Informatica e sicurezza': 'Tölvur og öryggi',
     'Tipo di call': 'Tegund símtals',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Aðeins valmyndir: tungumál sem Call Bridge þekkir ekki í símtölum',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge þekkir ekki þetta tungumál í símtölum: á þessu tungumáli eru aðeins valmyndir og skilaboð þýdd.',
 }

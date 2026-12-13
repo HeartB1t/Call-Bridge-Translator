@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'སྤྱིར་བཏང་།',
     'Informatica e sicurezza': 'ཆ་འཕྲིན་ལག་རྩལ་དང་བདེ་འཇགས།',
     'Tipo di call': 'ཁ་པར་གྱི་རིགས།',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'ཐོ་གཞུང་ཁོ་ན: Call Bridge ཡིས་ཁ་པར་ནང་ངོས་འཛིན་མི་ཐུབ་པའི་སྐད་ཡིག',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge ཡིས་ཁ་པར་ནང་སྐད་ཡིག་འདི་ངོས་འཛིན་མི་ཐུབ: སྐད་ཡིག་འདིར་ཐོ་གཞུང་དང་བརྡ་འཕྲིན་ཁོ་ན་ཡིག་སྒྱུར་བྱས་ཡོད།',
 }

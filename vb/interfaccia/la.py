@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'Generale',
     'Informatica e sicurezza': 'Informatica et securitas',
     'Tipo di call': 'Genus colloquii',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Indices tantum: linguae quas Call Bridge in colloquiis non agnoscit',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge hanc linguam in colloquiis non agnoscit: hac lingua tantum indices et nuntii vertuntur.',
 }

@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'Ġenerali',
     'Informatica e sicurezza': 'IT u sigurtà',
     'Tipo di call': "Tip ta' sejħa",
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Menus biss: lingwi li Call Bridge ma jagħrafx fis-sejħiet',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': "Call Bridge ma jagħrafx din il-lingwa fis-sejħiet: f'din il-lingwa huma tradotti l-menus u l-messaġġi biss.",
 }

@@ -31,6 +31,10 @@ _PER_LINGUA = {
     **{codice: "Nirmala UI" for codice in _INDIANE},
     "th": "Leelawadee UI", "lo": "Leelawadee UI", "km": "Leelawadee UI",
     "my": "Myanmar Text", "am": "Ebrima", "bo": "Microsoft Himalaya",
+    # lingue «solo menu» (1.13): scelti tra i caratteri di serie di Windows 10/11, NON ancora controllati sul PC
+    **{codice: "Nirmala UI" for codice in ("or", "kok", "mai", "bho", "doi", "brx", "sat", "mni")},
+    "zh_tw": "Microsoft JhengHei UI", "dz": "Microsoft Himalaya", "ti": "Ebrima", "zgh": "Ebrima",
+    "iu": "Gadugi", "chr": "Gadugi", "dv": "MV Boli",
 }
 
 

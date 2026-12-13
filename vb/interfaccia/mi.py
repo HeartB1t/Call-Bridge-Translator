@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'Whānui',
     'Informatica e sicurezza': 'Hangarau me te haumarutanga',
     'Tipo di call': 'Momo waea',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Ngā tahua anake: ngā reo kāore a Call Bridge e mōhio i ngā waea',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Kāore a Call Bridge e mōhio ki tēnei reo i ngā waea: ko ngā tahua me ngā karere anake kua whakamāoritia ki tēnei reo.',
 }

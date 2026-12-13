@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'Általános',
     'Informatica e sicurezza': 'IT és biztonság',
     'Tipo di call': 'Hívás típusa',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Csak menük: nyelvek, amelyeket a Call Bridge nem ismer fel a hívásokban',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'A Call Bridge nem ismeri fel ezt a nyelvet a hívásokban: ezen a nyelven csak a menük és az üzenetek vannak lefordítva.',
 }

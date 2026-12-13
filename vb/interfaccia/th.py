@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'ทั่วไป',
     'Informatica e sicurezza': 'ไอทีและความปลอดภัย',
     'Tipo di call': 'ประเภทการโทร',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'เฉพาะเมนู: ภาษาที่ Call Bridge ไม่รู้จักในการโทร',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge ไม่รู้จักภาษานี้ในการโทร: ภาษานี้แปลไว้เฉพาะเมนูและข้อความ',
 }

@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'Umum',
     'Informatica e sicurezza': 'IT jeung kaamanan',
     'Tipo di call': 'Jenis telepon',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Ménu wungkul: basa nu teu dipikawanoh ku Call Bridge dina telepon',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge teu mikawanoh basa ieu dina telepon: dina basa ieu ngan ménu jeung pesen nu ditarjamahkeun.',
 }

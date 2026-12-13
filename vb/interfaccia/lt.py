@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'Bendras',
     'Informatica e sicurezza': 'IT ir saugumas',
     'Tipo di call': 'Skambučio tipas',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Tik meniu: kalbos, kurių Call Bridge neatpažįsta skambučiuose',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge neatpažįsta šios kalbos skambučiuose: šia kalba išversti tik meniu ir pranešimai.',
 }

@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'Ерөнхий',
     'Informatica e sicurezza': 'МТ ба аюулгүй байдал',
     'Tipo di call': 'Дуудлагын төрөл',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Зөвхөн цэс: Call Bridge дуудлагад танихгүй хэлнүүд',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge энэ хэлийг дуудлагад танихгүй: энэ хэл рүү зөвхөн цэс, мессежүүд орчуулагдсан.',
 }

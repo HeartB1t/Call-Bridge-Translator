@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'Xeral',
     'Informatica e sicurezza': 'Informática e seguridade',
     'Tipo di call': 'Tipo de chamada',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Só menús: idiomas que Call Bridge non recoñece nas chamadas',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge non recoñece este idioma nas chamadas: neste idioma só se traducen os menús e as mensaxes.',
 }

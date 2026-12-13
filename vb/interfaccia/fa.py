@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'عمومی',
     'Informatica e sicurezza': 'فناوری اطلاعات و امنیت',
     'Tipo di call': 'نوع تماس',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'فقط منوها: زبان\u200cهایی که Call Bridge در تماس\u200cها تشخیص نمی\u200cدهد',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge این زبان را در تماس\u200cها تشخیص نمی\u200cدهد: به این زبان فقط منوها و پیام\u200cها ترجمه شده\u200cاند.',
 }

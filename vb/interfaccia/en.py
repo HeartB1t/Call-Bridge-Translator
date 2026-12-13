@@ -769,4 +769,6 @@ TESTI = {
     "Informatica e sicurezza": "IT and security",
     "Tipo di call": "Type of call",
     "Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.": "Adapts the translator to your calls. General works for everyone; IT and security knows the terms of that work.",
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Menus only: languages Call Bridge does not recognise in calls',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge does not recognise this language in calls: only menus and messages are translated into it.',
 }

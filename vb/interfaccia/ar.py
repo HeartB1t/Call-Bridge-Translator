@@ -769,4 +769,6 @@ TESTI = {
     "Informatica e sicurezza": "تقنية المعلومات والأمن",
     "Tipo di call": "نوع المكالمة",
     "Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.": "يكيّف المترجم مع مكالماتك. «عام» يناسب الجميع؛ «تقنية المعلومات والأمن» يعرف مصطلحات ذلك العمل.",
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'القوائم فقط: لغات لا يتعرّف عليها Call Bridge في المكالمات',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'لا يتعرّف Call Bridge على هذه اللغة في المكالمات: لا يُترجم إلى هذه اللغة سوى القوائم والرسائل.',
 }

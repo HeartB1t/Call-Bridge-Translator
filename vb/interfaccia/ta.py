@@ -769,4 +769,6 @@ TESTI = {
     "Informatica e sicurezza": "தகவல் தொழில்நுட்பம் மற்றும் பாதுகாப்பு",
     "Tipo di call": "அழைப்பின் வகை",
     "Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.": "மொழிபெயர்ப்பாளரை உங்கள் அழைப்புகளுக்கு ஏற்ப மாற்றுகிறது. பொது அனைவருக்கும் ஏற்றது; தகவல் தொழில்நுட்பம் மற்றும் பாதுகாப்பு அந்த வேலையின் சொற்களை அறியும்.",
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'மெனுக்கள் மட்டும்: அழைப்புகளில் Call Bridge அறியாத மொழிகள்',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'அழைப்புகளில் Call Bridge இந்த மொழியை அறியாது: இந்த மொழியில் மெனுக்களும் செய்திகளும் மட்டுமே மொழிபெயர்க்கப்பட்டுள்ளன.',
 }

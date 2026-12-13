@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'Umumy',
     'Informatica e sicurezza': 'Informatika we howpsuzlyk',
     'Tipo di call': 'Jaňyň görnüşi',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Diňe menýular: Call Bridge-iň jaňlarda tanamaýan dilleri',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge bu dili jaňlarda tanamaýar: bu dile diňe menýular we habarlar terjime edildi.',
 }

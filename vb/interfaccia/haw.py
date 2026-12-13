@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'Laulā',
     'Informatica e sicurezza': 'ʻEnehana a me ka palekana',
     'Tipo di call': 'ʻAno kelepona',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Nā papa kuhikuhi wale nō: nā ʻōlelo ʻaʻole ʻike ʻo Call Bridge i loko o ke kelepona',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'ʻAʻole ʻike ʻo Call Bridge i kēia ʻōlelo i loko o ke kelepona: ua unuhi ʻia nā papa kuhikuhi a me nā memo wale nō i kēia ʻōlelo.',
 }

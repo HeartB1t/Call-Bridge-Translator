@@ -26,7 +26,10 @@ LINGUE_NSIS = {
     "lb": "Luxembourgish", "mk": "Macedonian", "ms": "Malay", "mn": "Mongolian", "no": "Norwegian",
     "nn": "NorwegianNynorsk", "ps": "Pashto", "pl": "Polish", "ro": "Romanian", "sr": "Serbian", "sk": "Slovak",
     "sl": "Slovenian", "sv": "Swedish", "tt": "Tatar", "th": "Thai", "uk": "Ukrainian", "uz": "Uzbek",
-    "cy": "Welsh", "yue": "TradChinese",
+    "cy": "Welsh", "zh_tw": "TradChinese",
+    # lingue «solo menu»: «TradChinese» va al cinese di Taiwan (più parlanti); il cantonese resta in inglese
+    "ga": "Irish", "gd": "ScotsGaelic", "co": "Corsican", "eo": "Esperanto", "ast": "Asturian", "ku": "Kurdish",
+    "sr_latn": "SerbianLatin", "pt_pt": "Portuguese",
 }
 
 TESTI_SETUP = {

@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'አጠቃላይ',
     'Informatica e sicurezza': 'አይቲ እና ደህንነት',
     'Tipo di call': 'የጥሪ አይነት',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'ምናሌዎች ብቻ: Call Bridge በጥሪዎች ውስጥ የማያውቃቸው ቋንቋዎች',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge ይህን ቋንቋ በጥሪዎች ውስጥ አያውቀውም: በዚህ ቋንቋ የተተረጎሙት ምናሌዎች እና መልዕክቶች ብቻ ናቸው።',
 }

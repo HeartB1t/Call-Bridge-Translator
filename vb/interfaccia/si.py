@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'සාමාන්\u200dය',
     'Informatica e sicurezza': 'IT සහ ආරක්ෂාව',
     'Tipo di call': 'ඇමතුම් වර්ගය',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'මෙනු පමණි: ඇමතුම්වලදී Call Bridge හඳුනා නොගන්නා භාෂා',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'ඇමතුම්වලදී Call Bridge මෙම භාෂාව හඳුනා නොගනී: මෙම භාෂාවට පරිවර්තනය කර ඇත්තේ මෙනු සහ පණිවිඩ පමණි.',
 }

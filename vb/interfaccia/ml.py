@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'പൊതുവായത്',
     'Informatica e sicurezza': 'ഐടിയും സുരക്ഷയും',
     'Tipo di call': 'കോൾ തരം',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'മെനുകൾ മാത്രം: കോളുകളിൽ Call Bridge തിരിച്ചറിയാത്ത ഭാഷകൾ',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'കോളുകളിൽ Call Bridge ഈ ഭാഷ തിരിച്ചറിയില്ല: ഈ ഭാഷയിലേക്ക് മെനുകളും സന്ദേശങ്ങളും മാത്രമേ വിവർത്തനം ചെയ്തിട്ടുള്ളൂ.',
 }

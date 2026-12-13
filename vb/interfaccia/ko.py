@@ -769,4 +769,6 @@ TESTI = {
     "Informatica e sicurezza": "IT 및 보안",
     "Tipo di call": "통화 유형",
     "Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.": "번역기를 통화에 맞춥니다. 일반은 누구에게나 맞고, IT 및 보안은 그 분야의 용어를 압니다.",
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': '메뉴만: Call Bridge가 통화에서 인식하지 못하는 언어',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge는 통화에서 이 언어를 인식하지 못합니다. 이 언어로는 메뉴와 메시지만 번역됩니다.',
 }

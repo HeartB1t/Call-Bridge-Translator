@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'Vanligt',
     'Informatica e sicurezza': 'KT og trygd',
     'Tipo di call': 'Slag av samtalu',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Bert valmyndir: mál, sum Call Bridge ikki kennir aftur í samtalum',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge kennir ikki hetta málið aftur í samtalum: á hesum máli eru bert valmyndir og boð umsett.',
 }

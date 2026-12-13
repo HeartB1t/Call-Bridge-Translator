@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'Ya bato nyonso',
     'Informatica e sicurezza': 'Informatiki mpe kobatela',
     'Tipo di call': 'Lolenge ya libiangi',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Ba menu kaka: nkota oyo Call Bridge eyebaka te na mabiangi',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge eyebaka nkota oyo te na mabiangi: na nkota oyo, kaka ba menu mpe bansango nde ebongolami.',
 }

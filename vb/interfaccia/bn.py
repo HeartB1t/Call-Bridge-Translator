@@ -769,4 +769,6 @@ TESTI = {
     "Informatica e sicurezza": "আইটি ও নিরাপত্তা",
     "Tipo di call": "কলের ধরন",
     "Adatta il traduttore alle tue call. Generale va bene per tutti; Informatica e sicurezza conosce i termini di quel lavoro.": "অনুবাদককে আপনার কলের সঙ্গে মানিয়ে নেয়। সাধারণ সবার জন্য ঠিক; আইটি ও নিরাপত্তা সেই কাজের শব্দ জানে।",
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'শুধু মেনু: যেসব ভাষা Call Bridge কলে শনাক্ত করতে পারে না',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge কলে এই ভাষা শনাক্ত করতে পারে না: এই ভাষায় শুধু মেনু আর বার্তা অনুবাদ করা হয়েছে।',
 }

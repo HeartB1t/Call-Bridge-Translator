@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'सामान्य',
     'Informatica e sicurezza': 'आईटी र सुरक्षा',
     'Tipo di call': 'कलको प्रकार',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'मेनु मात्र: कलमा Call Bridge ले नचिन्ने भाषाहरू',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge ले कलमा यो भाषा चिन्दैन: यस भाषामा मेनु र सन्देशहरू मात्र अनुवाद गरिएका छन्।',
 }

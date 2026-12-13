@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'Umum',
     'Informatica e sicurezza': 'IT lan keamanan',
     'Tipo di call': 'Jinis telpon',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Mung menu: basa sing ora dikenali Call Bridge ing telpon',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge ora ngenali basa iki ing telpon: ing basa iki mung menu lan pesen sing diterjemahake.',
 }

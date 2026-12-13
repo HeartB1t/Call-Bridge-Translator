@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'Ankapobeny',
     'Informatica e sicurezza': 'Informatika sy fiarovana',
     'Tipo di call': 'Karazana antso',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': "Menio ihany: fiteny tsy fantatr'i Call Bridge ao amin'ny antso",
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': "Tsy fantatr'i Call Bridge ity fiteny ity ao amin'ny antso: ny menio sy ny hafatra ihany no voadika amin'ity fiteny ity.",
 }

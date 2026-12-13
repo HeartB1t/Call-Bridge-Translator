@@ -49,6 +49,112 @@ _NOMI_NATIVI = {
     "tl": "Tagalog", "tt": "Татарча", "uk": "Українська", "uz": "Oʻzbekcha", "yi": "ייִדיש",
     "yo": "Yorùbá", "yue": "粵語 (繁體)",
 }
+# Dalla 1.13, su richiesta di Fabio («anche 200»): altre 100 lingue in cui sono tradotti SOLO menu e messaggi.
+# Call Bridge non le riconosce nelle call (Whisper non le conosce): nella tendina stanno in un gruppo a parte,
+# con una nota che lo dice. Scelte per numero di parlanti, più varianti utili (cinese tradizionale di Taiwan,
+# portoghese europeo, serbo in caratteri latini) e lingue regionali italiane.
+SOLO_MENU = {
+    "ga": "Gaeilge",
+    "gd": "Gàidhlig",
+    "fy": "Frysk",
+    "co": "Corsu",
+    "eo": "Esperanto",
+    "ast": "Asturianu",
+    "rm": "Rumantsch",
+    "sc": "Sardu",
+    "fur": "Furlan",
+    "scn": "Sicilianu",
+    "nap": "Napulitano",
+    "vec": "Vèneto",
+    "lmo": "Lombard",
+    "pms": "Piemontèis",
+    "lij": "Ligure",
+    "an": "Aragonés",
+    "wa": "Walon",
+    "gv": "Gaelg",
+    "kw": "Kernewek",
+    "hsb": "Hornjoserbšćina",
+    "szl": "Ślōnsko gŏdka",
+    "csb": "Kaszëbsczi",
+    "se": "Davvisámegiella",
+    "rom": "Romani čhib",
+    "sr_latn": "Srpski (latinica)",
+    "pt_pt": "Português (Portugal)",
+    "ky": "Кыргызча",
+    "ug": "ئۇيغۇرچە",
+    "ckb": "کوردیی ناوەندی",
+    "ku": "Kurmancî",
+    "cv": "Чӑвашла",
+    "os": "Ирон",
+    "ce": "Нохчийн",
+    "sah": "Саха тыла",
+    "udm": "Удмурт",
+    "kv": "Коми",
+    "mhr": "Марий",
+    "crh": "Qırımtatarca",
+    "kaa": "Qaraqalpaqsha",
+    "or": "ଓଡ଼ିଆ",
+    "kok": "कोंकणी",
+    "mai": "मैथिली",
+    "bho": "भोजपुरी",
+    "sat": "ᱥᱟᱱᱛᱟᱲᱤ",
+    "mni": "ꯃꯩꯇꯩꯂꯣꯟ",
+    "ks": "کٲشُر",
+    "doi": "डोगरी",
+    "brx": "बड़ो",
+    "skr": "سرائیکی",
+    "dv": "ދިވެހި",
+    "zh_tw": "中文 (繁體)",
+    "ceb": "Cebuano",
+    "ilo": "Ilokano",
+    "hil": "Hiligaynon",
+    "war": "Winaray",
+    "pam": "Kapampangan",
+    "min": "Baso Minang",
+    "ban": "Basa Bali",
+    "hmn": "Hmoob",
+    "tpi": "Tok Pisin",
+    "sm": "Gagana Samoa",
+    "to": "Lea faka-Tonga",
+    "fj": "Vosa Vakaviti",
+    "ty": "Reo Tahiti",
+    "dz": "རྫོང་ཁ",
+    "ig": "Igbo",
+    "zu": "isiZulu",
+    "xh": "isiXhosa",
+    "rw": "Ikinyarwanda",
+    "rn": "Ikirundi",
+    "om": "Afaan Oromoo",
+    "ti": "ትግርኛ",
+    "ff": "Pulaar",
+    "ak": "Akan",
+    "wo": "Wolof",
+    "ny": "Chichewa",
+    "st": "Sesotho",
+    "tn": "Setswana",
+    "nso": "Sesotho sa Leboa",
+    "ts": "Xitsonga",
+    "ss": "siSwati",
+    "ve": "Tshivenḓa",
+    "nd": "isiNdebele",
+    "lg": "Luganda",
+    "ki": "Gĩkũyũ",
+    "bm": "Bamanankan",
+    "ee": "Eʋegbe",
+    "kab": "Taqbaylit",
+    "zgh": "ⵜⴰⵎⴰⵣⵉⵖⵜ",
+    "qu": "Runasimi",
+    "gn": "Avañe'ẽ",
+    "ay": "Aymar aru",
+    "nah": "Nāhuatl",
+    "yua": "Maaya t'aan",
+    "quc": "K'iche'",
+    "kl": "Kalaallisut",
+    "iu": "ᐃᓄᒃᑎᑐᑦ",
+    "chr": "ᏣᎳᎩ",
+    "nv": "Diné bizaad",
+    "pap": "Papiamentu",
+}
 
 
 def _ordine(voce: tuple[str, str]) -> tuple[int, str]:
@@ -61,9 +167,10 @@ def _ordine(voce: tuple[str, str]) -> tuple[int, str]:
 
 
 # Nell'ordine della tendina (cento voci: si apre con la barra di scorrimento, vedi tema.tendina_scorrevole).
-LINGUE_INTERFACCIA = dict(sorted(_NOMI_NATIVI.items(), key=_ordine))
+LINGUE_INTERFACCIA = {**dict(sorted(_NOMI_NATIVI.items(), key=_ordine)), **dict(sorted(SOLO_MENU.items(), key=_ordine))}
+SOLO_MENU_INTESTAZIONE = "#solo_menu"   # voce non sceglibile che separa i due gruppi nella tendina
 # Scritte da destra a sinistra: l'interfaccia si specchia.
-DA_DESTRA = frozenset({"ar", "ur", "fa", "he", "ps", "sd", "yi"})
+DA_DESTRA = frozenset({"ar", "ur", "fa", "he", "ps", "sd", "yi", "ug", "ckb", "ks", "skr", "dv"})
 # Traduzioni dei menu fatte con l'intelligenza artificiale (tranne l'italiano, che è l'originale) e nessuna ancora
 # rivista da un madrelingua. Qui quelle che il traduttore stesso ha giudicato solide (lingue con molto materiale e un
 # Windows tradotto da cui prendere i termini); le altre, nell'app, hanno una nota «da rivedere» sotto la tendina, e
@@ -74,7 +181,8 @@ AFFIDABILI = frozenset({
     "sk", "sl", "sr", "sv", "th", "uk",
 })
 # Codici di Windows diversi da quelli di Whisper.
-_DA_WINDOWS = {"nb": "no", "jv": "jw", "fil": "tl", "iw": "he", "zh_hk": "yue", "zh_mo": "yue"}
+_DA_WINDOWS = {"nb": "no", "jv": "jw", "fil": "tl", "iw": "he", "zh_hk": "yue", "zh_mo": "yue", "zh_tw": "zh_tw",
+               "pt_pt": "pt_pt", "ku": "ku", "quz": "qu", "qut": "quc", "prs": "fa"}
 RIPIEGO = "en"
 VARIABILE = "CALLBRIDGE_LINGUA_INTERFACCIA"   # forza una lingua senza toccare le impostazioni (prove, configurazione)
 COME_WINDOWS = "windows"
@@ -247,6 +355,11 @@ def t_in(codice: str, testo: str, /, **valori) -> str:
 
 def da_destra() -> bool:
     return lingua() in DA_DESTRA
+
+
+def solo_menu(codice: str) -> bool:
+    """Lingua in cui sono tradotti solo i menu: Call Bridge non la riconosce nelle call."""
+    return codice in SOLO_MENU
 
 
 def da_rivedere(codice: str) -> bool:

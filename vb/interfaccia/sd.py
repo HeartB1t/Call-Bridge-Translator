@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'عام',
     'Informatica e sicurezza': 'آءِ ٽي ۽ سيڪيورٽي',
     'Tipo di call': 'ڪال جو قسم',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'صرف مينيو: ٻوليون جن کي Call Bridge ڪالن ۾ نٿو سڃاڻي',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge هن ٻولي کي ڪالن ۾ نٿو سڃاڻي: هن ٻولي ۾ صرف مينيو ۽ پيغام ترجمو ٿيل آهن.',
 }

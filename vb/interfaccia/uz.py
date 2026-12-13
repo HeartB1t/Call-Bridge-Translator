@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'Umumiy',
     'Informatica e sicurezza': 'IT va xavfsizlik',
     'Tipo di call': 'Qoʻngʻiroq turi',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Faqat menyular: Call Bridge qoʻngʻiroqlarda tanimaydigan tillar',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge bu tilni qoʻngʻiroqlarda tanimaydi: bu tilga faqat menyular va xabarlar tarjima qilingan.',
 }

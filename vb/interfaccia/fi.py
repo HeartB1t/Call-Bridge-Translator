@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'Yleinen',
     'Informatica e sicurezza': 'IT ja tietoturva',
     'Tipo di call': 'Puhelun tyyppi',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Vain valikot: kielet, joita Call Bridge ei tunnista puheluissa',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge ei tunnista tätä kieltä puheluissa: tälle kielelle on käännetty vain valikot ja viestit.',
 }

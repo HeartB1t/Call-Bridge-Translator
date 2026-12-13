@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'Γενικό',
     'Informatica e sicurezza': 'Πληροφορική και ασφάλεια',
     'Tipo di call': 'Τύπος κλήσης',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Μόνο μενού: γλώσσες που το Call Bridge δεν αναγνωρίζει στις κλήσεις',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Το Call Bridge δεν αναγνωρίζει αυτή τη γλώσσα στις κλήσεις: σε αυτή τη γλώσσα μεταφράζονται μόνο τα μενού και τα μηνύματα.',
 }

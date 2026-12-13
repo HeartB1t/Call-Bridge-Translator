@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'General',
     'Informatica e sicurezza': 'Informàtica i seguretat',
     'Tipo di call': 'Tipus de trucada',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Només menús: idiomes que Call Bridge no reconeix a les trucades',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge no reconeix aquest idioma a les trucades: en aquest idioma només es tradueixen els menús i els missatges.',
 }

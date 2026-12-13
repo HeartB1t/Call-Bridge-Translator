@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'ທົ່ວໄປ',
     'Informatica e sicurezza': 'ໄອທີ ແລະ ຄວາມປອດໄພ',
     'Tipo di call': 'ປະເພດການໂທ',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'ເມນູເທົ່ານັ້ນ: ພາສາທີ່ Call Bridge ບໍ່ຮູ້ຈັກໃນການໂທ',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge ບໍ່ຮູ້ຈັກພາສານີ້ໃນການໂທ: ໃນພາສານີ້ ມີແຕ່ເມນູ ແລະ ຂໍ້ຄວາມທີ່ຖືກແປ.',
 }

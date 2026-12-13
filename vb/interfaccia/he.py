@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'כללי',
     'Informatica e sicurezza': 'מחשוב ואבטחת מידע',
     'Tipo di call': 'סוג שיחה',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'תפריטים בלבד: שפות ש-Call Bridge לא מזהה בשיחות',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge לא מזהה את השפה הזו בשיחות: בשפה הזו מתורגמים רק תפריטים והודעות.',
 }

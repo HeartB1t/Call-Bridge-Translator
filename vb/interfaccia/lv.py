@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'Vispārīgs',
     'Informatica e sicurezza': 'IT un drošība',
     'Tipo di call': 'Zvana veids',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Tikai izvēlnes: valodas, kuras Call Bridge neatpazīst zvanos',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge neatpazīst šo valodu zvanos: šajā valodā ir tulkotas tikai izvēlnes un ziņojumi.',
 }

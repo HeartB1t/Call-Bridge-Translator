@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'ಸಾಮಾನ್ಯ',
     'Informatica e sicurezza': 'ಐಟಿ ಮತ್ತು ಭದ್ರತೆ',
     'Tipo di call': 'ಕರೆಯ ಪ್ರಕಾರ',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'ಮೆನುಗಳು ಮಾತ್ರ: Call Bridge ಕರೆಗಳಲ್ಲಿ ಗುರುತಿಸದ ಭಾಷೆಗಳು',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge ಕರೆಗಳಲ್ಲಿ ಈ ಭಾಷೆಯನ್ನು ಗುರುತಿಸುವುದಿಲ್ಲ: ಈ ಭಾಷೆಯಲ್ಲಿ ಮೆನುಗಳು ಮತ್ತು ಸಂದೇಶಗಳು ಮಾತ್ರ ಅನುವಾದಗೊಂಡಿವೆ.',
 }

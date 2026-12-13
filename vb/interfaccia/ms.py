@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'Umum',
     'Informatica e sicurezza': 'IT dan keselamatan',
     'Tipo di call': 'Jenis panggilan',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Menu sahaja: bahasa yang tidak dikenali Call Bridge dalam panggilan',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge tidak mengenali bahasa ini dalam panggilan: hanya menu dan mesej diterjemahkan ke bahasa ini.',
 }

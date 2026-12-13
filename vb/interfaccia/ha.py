@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'Gaba ɗaya',
     'Informatica e sicurezza': 'IT da tsaro',
     'Tipo di call': 'Irin kira',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Menu kawai: harsunan da Call Bridge ba ya gane su a kira',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge ba ya gane wannan harshe a kira: a wannan harshe menu da saƙonni ne kawai aka fassara.',
 }

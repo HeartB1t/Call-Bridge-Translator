@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'Gbogbogbò',
     'Informatica e sicurezza': 'Ìmọ̀ kọ̀mpútà àti ààbò',
     'Tipo di call': 'Irú ìpè',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Mẹ́nù nìkan: àwọn èdè tí Call Bridge kò dá mọ̀ nínú ìpè',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge kò dá èdè yìí mọ̀ nínú ìpè: mẹ́nù àti ìfiránṣẹ́ nìkan ni a túmọ̀ sí èdè yìí.',
 }

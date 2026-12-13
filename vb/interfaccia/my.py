@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'အထွေထွေ',
     'Informatica e sicurezza': 'IT နှင့် လုံခြုံရေး',
     'Tipo di call': 'ခေါ်ဆိုမှု အမျိုးအစား',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'မီနူးသာ: ခေါ်ဆိုမှုများတွင် Call Bridge မမှတ်မိနိုင်သော ဘာသာစကားများ',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'ခေါ်ဆိုမှုများတွင် Call Bridge က ဤဘာသာစကားကို မမှတ်မိနိုင်ပါ: ဤဘာသာစကားသို့ မီနူးနှင့် စာတိုများကိုသာ ဘာသာပြန်ထားပါတယ်။',
 }

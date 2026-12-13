@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'Hollek',
     'Informatica e sicurezza': 'Stlenneg ha surentez',
     'Tipo di call': 'Seurt galv',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Lañserioù hepken: yezhoù na anavez ket Call Bridge er galvoù',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': "Call Bridge na anavez ket ar yezh-mañ er galvoù: er yezh-mañ n'eus nemet al lañserioù hag ar c'hemennadennoù troet.",
 }

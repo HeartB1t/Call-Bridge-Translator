@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'Агульны',
     'Informatica e sicurezza': 'Інфарматыка і бяспека',
     'Tipo di call': 'Тып званка',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Толькі меню: мовы, якія Call Bridge не распазнае ў званках',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Call Bridge не распазнае гэтую мову ў званках: на гэтую мову перакладзены толькі меню і паведамленні.',
 }

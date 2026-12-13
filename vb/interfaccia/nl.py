@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'Algemeen',
     'Informatica e sicurezza': 'IT en beveiliging',
     'Tipo di call': 'Soort gesprek',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': "Alleen menu's: talen die Call Bridge niet herkent in gesprekken",
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': "Call Bridge herkent deze taal niet in gesprekken: alleen menu's en meldingen zijn in deze taal vertaald.",
 }

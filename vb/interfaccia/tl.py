@@ -771,4 +771,6 @@ TESTI = {
     'Generale': 'Pangkalahatan',
     'Informatica e sicurezza': 'IT at seguridad',
     'Tipo di call': 'Uri ng call',
+    'Solo menu: lingue che Call Bridge non riconosce nelle call': 'Menu lang: mga wikang hindi nakikilala ng Call Bridge sa mga call',
+    'Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi.': 'Hindi nakikilala ng Call Bridge ang wikang ito sa mga call: mga menu at mensahe lang ang naisalin sa wikang ito.',
 }
