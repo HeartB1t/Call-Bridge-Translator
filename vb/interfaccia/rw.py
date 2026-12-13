@@ -862,4 +862,7 @@ TESTI = {
     'Su questo desktop (Wayland) il tasto per parlare non arriva a Call Bridge mentre sei in Zoom o Teams. Per ora entra con la sessione «Xorg» dalla schermata di accesso, oppure usa la voce diretta.': 'Kuri iyi desktop (Wayland) urufunguzo rwo kuvuga ntirugera kuri Call Bridge mu gihe uri muri Zoom cyangwa Teams. Kuri ubu, injira ukoresheje isomo “Xorg” uhereye ku rupapuro rwo kwinjira, cyangwa ukoreshe ijwi nyaryo.',
     '{gb} GB da scaricare': '{gb} GB zo kumanura',
     '☁ {modello} non è ancora su questo PC ({dettagli}).': '☁ {modello} ntiraraboneka kuri iyi mudasobwa ({dettagli}).',
+    'Claude in cloud (con la tua chiave)': "Claude kuri cloud (n'urufunguzo rwawe)",
+    'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': "Moderi y'ubusemuzi “{scartato}” ntiri mu isomero ryemewe rya Ollama kandi ntizakoreshwa: ubu ni {modello}. Ushobora guhitamo indi muri Igenamiterere, Moteri.",
+    '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': "✗ “{modello}” ntishobora gukoreshwa: moderi zo mu isomero ryemewe rya Ollama gusa (izina:ubwoko), nta aderesi z'izindi mbuga cyangwa moderi za “cloud”.",
 }

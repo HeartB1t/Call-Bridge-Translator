@@ -864,4 +864,7 @@ TESTI = {
     'Su questo desktop (Wayland) il tasto per parlare non arriva a Call Bridge mentre sei in Zoom o Teams. Per ora entra con la sessione «Xorg» dalla schermata di accesso, oppure usa la voce diretta.': 'Šiame darbalaukyje (Wayland) kalbėjimo klavišas nepasiekia Call Bridge, kol esate Zoom ar Teams. Kol kas prisijungimo ekrane pasirinkite seansą „Xorg“ arba naudokite gyvą balsą.',
     '{gb} GB da scaricare': '{gb} GB reikia atsisiųsti',
     '☁ {modello} non è ancora su questo PC ({dettagli}).': '☁ {modello} dar nėra šiame kompiuteryje ({dettagli}).',
+    'Claude in cloud (con la tua chiave)': 'Claude debesyje (su jūsų raktu)',
+    'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': 'Vertimo modelis „{scartato}“ nėra iš oficialios Ollama bibliotekos ir nebus naudojamas: dabar naudojamas {modello}. Kitą galite pasirinkti skiltyje Nustatymai, Varikliai.',
+    '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ „{modello}“ negalima naudoti: tik oficialios Ollama bibliotekos modeliai (pavadinimas:variantas), jokių kitų svetainių adresų ir jokių „cloud“ modelių.',
 }

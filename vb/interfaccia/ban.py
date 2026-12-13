@@ -862,4 +862,7 @@ TESTI = {
     'Su questo desktop (Wayland) il tasto per parlare non arriva a Call Bridge mentre sei in Zoom o Teams. Per ora entra con la sessione «Xorg» dalla schermata di accesso, oppure usa la voce diretta.': 'Ring desktop puniki (Wayland) tombol mabaos nénten rauh ka Call Bridge ritatkala ragané ring Zoom utawi Teams. Mangkin, ranjing antuk sesi «Xorg» saking layar login, utawi anggén suara langsung.',
     '{gb} GB da scaricare': '{gb} GB patut kaunduh',
     '☁ {modello} non è ancora su questo PC ({dettagli}).': '☁ {modello} durung wénten ring PC puniki ({dettagli}).',
+    'Claude in cloud (con la tua chiave)': 'Claude ring cloud (antuk kunci ragané)',
+    'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': 'Modél terjemahan «{scartato}» nénten saking perpustakaan resmi Ollama tur nénten kanggén: mangkin {modello}. Ragané dados milih sané tiosan ring Pangaturan, Mesin.',
+    '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» nénten dados kanggén: wantah modél saking perpustakaan resmi Ollama (wasta:varian), nénten alamat situs tiosan miwah nénten modél «cloud».',
 }

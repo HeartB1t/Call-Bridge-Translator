@@ -864,4 +864,7 @@ TESTI = {
     'Su questo desktop (Wayland) il tasto per parlare non arriva a Call Bridge mentre sei in Zoom o Teams. Per ora entra con la sessione «Xorg» dalla schermata di accesso, oppure usa la voce diretta.': "ਇਸ ਡੈਸਕਟਾਪ (Wayland) 'ਤੇ ਜਦੋਂ ਤੁਸੀਂ Zoom ਜਾਂ Teams ਵਿੱਚ ਹੁੰਦੇ ਹੋ ਤਾਂ ਬੋਲਣ ਦੀ ਕੁੰਜੀ Call Bridge ਤੱਕ ਨਹੀਂ ਪਹੁੰਚਦੀ। ਫ਼ਿਲਹਾਲ, ਲੌਗਇਨ ਸਕ੍ਰੀਨ ਤੋਂ “Xorg” ਸੈਸ਼ਨ ਨਾਲ ਦਾਖ਼ਲ ਹੋਵੋ, ਜਾਂ ਲਾਈਵ ਆਵਾਜ਼ ਵਰਤੋ।",
     '{gb} GB da scaricare': '{gb} GB ਡਾਊਨਲੋਡ ਕਰਨਾ ਹੈ',
     '☁ {modello} non è ancora su questo PC ({dettagli}).': "☁ {modello} ਅਜੇ ਇਸ PC 'ਤੇ ਨਹੀਂ ਹੈ ({dettagli})।",
+    'Claude in cloud (con la tua chiave)': 'ਕਲਾਊਡ ਵਿੱਚ Claude (ਤੁਹਾਡੀ ਕੁੰਜੀ ਨਾਲ)',
+    'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': 'ਅਨੁਵਾਦ ਮਾਡਲ «{scartato}» Ollama ਦੀ ਅਧਿਕਾਰਤ ਲਾਇਬ੍ਰੇਰੀ ਦਾ ਨਹੀਂ ਹੈ ਅਤੇ ਵਰਤਿਆ ਨਹੀਂ ਜਾਵੇਗਾ: ਹੁਣ ਇਹ {modello} ਹੈ। ਤੁਸੀਂ ਸੈਟਿੰਗਾਂ, ਇੰਜਣ ਵਿੱਚ ਕੋਈ ਹੋਰ ਚੁਣ ਸਕਦੇ ਹੋ।',
+    '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» ਵਰਤਿਆ ਨਹੀਂ ਜਾ ਸਕਦਾ: ਸਿਰਫ਼ Ollama ਦੀ ਅਧਿਕਾਰਤ ਲਾਇਬ੍ਰੇਰੀ ਦੇ ਮਾਡਲ (ਨਾਮ:ਵੇਰੀਐਂਟ), ਹੋਰ ਸਾਈਟਾਂ ਦੇ ਪਤੇ ਜਾਂ «cloud» ਮਾਡਲ ਨਹੀਂ।',
 }

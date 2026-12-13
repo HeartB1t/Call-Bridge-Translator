@@ -860,4 +860,7 @@ TESTI = {
     'Su questo desktop (Wayland) il tasto per parlare non arriva a Call Bridge mentre sei in Zoom o Teams. Per ora entra con la sessione «Xorg» dalla schermata di accesso, oppure usa la voce diretta.': 'このデスクトップ（Wayland）では、Zoom や Teams を使用中に発話キーが Call Bridge に届きません。当面は、ログイン画面で「Xorg」セッションを選んでログインするか、ダイレクトの声を使ってください。',
     '{gb} GB da scaricare': '{gb} GB のダウンロードが必要',
     '☁ {modello} non è ancora su questo PC ({dettagli}).': '☁ {modello} はまだこの PC にありません（{dettagli}）。',
+    'Claude in cloud (con la tua chiave)': 'クラウドの Claude（あなたのキーで）',
+    'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': '翻訳モデル「{scartato}」は Ollama 公式ライブラリのものではないため使用しません。現在は {modello} です。別のモデルは「設定」の「エンジン」で選べます。',
+    '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ 「{modello}」は使用できません。Ollama 公式ライブラリのモデル（名前:バリアント）のみで、ほかのサイトのアドレスや「cloud」モデルは使えません。',
 }

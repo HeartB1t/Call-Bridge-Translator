@@ -862,4 +862,7 @@ TESTI = {
     'Su questo desktop (Wayland) il tasto per parlare non arriva a Call Bridge mentre sei in Zoom o Teams. Per ora entra con la sessione «Xorg» dalla schermata di accesso, oppure usa la voce diretta.': 'Di desktop ko (Wayland) tombol untuak mangecek indak sampai ka Call Bridge salamo Sanak di Zoom atau Teams. Untuak kini, masuak jo sesi «Xorg» dari layar login, atau pakai suaro langsuang.',
     '{gb} GB da scaricare': '{gb} GB ka diunduah',
     '☁ {modello} non è ancora su questo PC ({dettagli}).': '☁ {modello} alun ado di PC ko ({dettagli}).',
+    'Claude in cloud (con la tua chiave)': 'Claude di cloud (jo kunci Sanak)',
+    'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': 'Model tarjamahan «{scartato}» bukan dari pustaka resmi Ollama dan indak dipakai: kini {modello}. Sanak bisa mamiliah nan lain di Pangaturan, Mesin.',
+    '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» indak bisa dipakai: hanyo model dari pustaka resmi Ollama (namo:varian), indak alamaik situs lain dan indak model «cloud».',
 }

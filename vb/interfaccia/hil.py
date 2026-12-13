@@ -862,4 +862,7 @@ TESTI = {
     'Su questo desktop (Wayland) il tasto per parlare non arriva a Call Bridge mentre sei in Zoom o Teams. Per ora entra con la sessione «Xorg» dalla schermata di accesso, oppure usa la voce diretta.': 'Sa sini nga desktop (Wayland) ang push-to-talk nga key indi makaabot sa Call Bridge samtang yara ka sa Zoom ukon Teams. Subong anay, mag-sign in gamit ang session nga «Xorg» sa login screen, ukon gamita ang live nga tingog.',
     '{gb} GB da scaricare': '{gb} GB nga i-download',
     '☁ {modello} non è ancora su questo PC ({dettagli}).': '☁ Ang {modello} wala pa sa sini nga PC ({dettagli}).',
+    'Claude in cloud (con la tua chiave)': 'Claude sa cloud (gamit ang imo key)',
+    'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': 'Ang modelo sang pagbadbad nga «{scartato}» indi halin sa opisyal nga library sang Ollama kag indi ini gamiton: {modello} na ini subong. Puede ka magpili sang iban sa Settings, Engines.',
+    '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ Ang «{modello}» indi mahimo gamiton: mga modelo lang halin sa opisyal nga library sang Ollama (ngalan:variant), wala sang address sang iban nga site kag wala sang «cloud» nga modelo.',
 }

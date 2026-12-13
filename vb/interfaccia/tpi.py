@@ -862,4 +862,7 @@ TESTI = {
     'Su questo desktop (Wayland) il tasto per parlare non arriva a Call Bridge mentre sei in Zoom o Teams. Per ora entra con la sessione «Xorg» dalla schermata di accesso, oppure usa la voce diretta.': 'Long dispela desktop (Wayland), ki bilong toktok i no kamap long Call Bridge taim yu stap long Zoom o Teams. Nau, go insait wantaim sesen «Xorg» long skrin bilong login, o yusim vois laiv.',
     '{gb} GB da scaricare': '{gb} GB bilong daunlodim',
     '☁ {modello} non è ancora su questo PC ({dettagli}).': '☁ {modello} i no stap long dispela PC yet ({dettagli}).',
+    'Claude in cloud (con la tua chiave)': 'Claude long klaut (wantaim ki bilong yu)',
+    'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': 'Model bilong tanim tok «{scartato}» i no bilong ofisol laibreri bilong Ollama na bai yu no yusim: nau em {modello}. Yu ken makim narapela long Seting, Ol Masin.',
+    '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» i no inap yusim: ol model tasol bilong ofisol laibreri bilong Ollama (nem:kain), nogat adres bilong narapela sait na nogat «klaut» model.',
 }
