@@ -394,6 +394,31 @@ class TestCentoLingue(unittest.TestCase):
             interfaccia.imposta(vecchia)
 
 
+    def test_fase_e_distintivo_misurati_senza_limiti_vecchi(self):
+        """Malese: si accorciano fase e distintivo. Rifare il calcolo (ogni nuovo tempo sulla barra) deve dare
+        sempre la stessa larghezza: prima si misurava col distintivo ancora limitato e la testata usciva di 6 px
+        a un giro sì e uno no (revisione Codex della PR 14)."""
+        from vb.barra_sottotitoli import BarraSottotitoli
+        from vb.impostazioni import Impostazioni
+        from vb.ponte_segnali_qt import PonteEventi
+        vecchia = interfaccia.lingua()
+        try:
+            interfaccia.imposta("ms")
+            b = BarraSottotitoli(Impostazioni(barra_nascosti=[], resoconto_call=True), PonteEventi())
+            b.show()
+            self.app.processEvents()
+            b.imposta_fase("traduzione")
+            margini = b._colonna.contentsMargins()
+            for _ in range(3):
+                b._adatta_fase()
+                self.app.processEvents()
+                larghezza = b.testata.minimumSize().width() + margini.left() + margini.right()
+                self.assertLessEqual(larghezza, BarraSottotitoli.LARGHEZZA)
+            b.close()
+        finally:
+            interfaccia.imposta(vecchia)
+
+
 class TestDocumentazioneLingue(unittest.TestCase):
     def test_tabella_aggiornata(self):
         from tabella_lingue_interfaccia import FILE, tabella

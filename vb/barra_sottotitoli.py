@@ -1102,11 +1102,12 @@ class BarraSottotitoli(QWidget):
         piena = getattr(self, "_larghezza_fase_piena", 0)
         if not piena:
             return
+        # Prima si tolgono i limiti della volta precedente (fase e distintivo), poi si misura.
         self.etichetta_fase.setFixedWidth(piena)
+        self.distintivo_modo.limita(0)
         self.testata.invalidate()
         margini = 36   # margini sinistro e destro della colonna (18 + 18)
         eccesso = self.testata.minimumSize().width() + margini - self.LARGHEZZA
-        self.distintivo_modo.limita(0)
         if eccesso > 0:
             ridotta = max(self.FASE_MINIMA, piena - eccesso)
             self.etichetta_fase.setFixedWidth(ridotta)
