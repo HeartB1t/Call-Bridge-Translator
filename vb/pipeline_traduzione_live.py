@@ -426,7 +426,7 @@ class PipelineVoiceBridge:
         esito = self.mascheratore.maschera(testo)
         return esito.testo, esito.mappa
 
-    def _flusso(self, protetto: str, da: str, a: str, chi: str) -> Iterable[str]:
+    def _flusso(self, protetto: str, da: str, a: str, chi: str, finale: bool = True) -> Iterable[str]:
         """La traduzione in streaming, col contesto delle ultime frasi DELLA STESSA PERSONA se il motore lo accetta."""
         contesto = self._contesti.get((chi, da))
         # Anche i motori cloud possono ripetere «Translate:» in testa: si toglie qui per tutti (per Ollama è già tolta
@@ -435,7 +435,10 @@ class PipelineVoiceBridge:
             flusso = self.traduttore.traduci_stream(protetto, da, a, contesto=list(contesto))
         else:
             flusso = self.traduttore.traduci_stream(protetto, da, a)
-        return self._segna_riuscita(senza_etichetta(protetto, flusso))
+        pezzi = senza_etichetta(protetto, flusso)
+        # Solo una traduzione definitiva azzera il conto degli scarti: banco 1.13.7, una provvisoria riuscita
+        # toglieva l'avviso rosso anche se poi la frase vera veniva scartata.
+        return self._segna_riuscita(pezzi) if finale else pezzi
 
     def _segna_riuscita(self, pezzi: Iterable[str]) -> Iterator[str]:
         """Una traduzione arrivata fino in fondo con del testo: il conto delle frasi scartate riparte da zero."""
@@ -450,11 +453,11 @@ class PipelineVoiceBridge:
     def _ricorda(self, originale: str, lingua: str, chi: str) -> None:
         self._contesti.setdefault((chi, lingua), deque(maxlen=3)).append(originale.strip())
 
-    def _traduzione_progressiva(self, testo: str, da: str, a: str) -> Iterator[str]:
+    def _traduzione_progressiva(self, testo: str, da: str, a: str, finale: bool = True) -> Iterator[str]:
         """Per i sottotitoli (corsia «loro»): il testo tradotto finora, già con i dati originali rimessi."""
         protetto, mappa = self._proteggi(testo)
         finora = ""
-        for pezzo in self._flusso(protetto, da, a, "loro"):
+        for pezzo in self._flusso(protetto, da, a, "loro", finale):
             finora += pezzo
             yield rifinisci(MascheratoreDati.ripristina(finora, mappa)[0].strip(), a)
 
@@ -571,6 +574,15 @@ class PipelineVoiceBridge:
         try:
             self._elabora_loro(tr, definitivo, t0)
         except Exception as e:  # noqa: BLE001
+            from .traduzione_motori import ModelloCheRagiona
+            if not definitivo and isinstance(e, ModelloCheRagiona):
+                # Banco 1.13.7: le provvisorie scartate contavano come frasi a sé (una frase = due scarti). Conta
+                # solo la frase definitiva, che arriva comunque.
+                log.info("traduzione provvisoria scartata: %s", e)
+                return
+            if definitivo:
+                # La provvisoria già mostrata non resta come se fosse la traduzione: torna l'originale.
+                self.eventi.sottotitolo_loro("", tr.testo, True)
             self._errore("ascolto", e)
             if not (definitivo and self._ollama_giu(e)):
                 return
@@ -631,7 +643,7 @@ class PipelineVoiceBridge:
 
         def leggi() -> None:
             try:
-                for parziale in self._traduzione_progressiva(testo, da, a):
+                for parziale in self._traduzione_progressiva(testo, da, a, finale=False):
                     if basta.is_set():
                         break
                     uscita.put(("pezzo", parziale))

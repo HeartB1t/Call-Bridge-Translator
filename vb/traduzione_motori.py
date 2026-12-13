@@ -530,7 +530,50 @@ def _ragionamento_al_posto_della_traduzione(testo: str, inizio: str, a: str = ""
             return True
     if _descrive_la_situazione(testo, inizio):
         return True
-    return bool(_PARLA_DI_TRADURRE.search(inizio)) and not _PARLA_DI_TRADURRE.search(testo)
+    return _parla_di_tradurre(testo, inizio, a)
+
+
+# La parola «tradurre» nella STESSA lingua della traduzione può essere la traduzione giusta di un sinonimo: banco
+# 1.13.7, «Volgi in inglese il messaggio del capo.» -> «Translate the boss's message into English.», ma anche
+# «rendere in», «passare in», «mettere in» e i loro simili in ogni lingua. Nella lingua d'arrivo allora la parola da
+# sola non basta: serve la forma di chi parla del proprio lavoro («we are translating», «I need to translate», «the
+# user wants», «translation request», «from Italian into English»). Una parola di un'ALTRA lingua (un «translat»
+# inglese dentro una traduzione in italiano o in cantonese) resta un segno di ragionamento come prima.
+_RADICE_PER_LINGUA = {
+    "en": "translat",
+    **{c: "tradu" for c in ("it", "es", "pt", "pt_pt", "fr", "ro", "ca", "gl", "oc", "co", "sc")},
+    "de": "übersetz", "lb": "übersetz",
+    **{c: "翻译" for c in ("zh",)}, **{c: "翻譯" for c in ("yue", "zh_tw")},
+    "ja": "翻訳", "ko": "번역",
+}
+_RAGIONA_SUL_TRADURRE = re.compile(
+    r"\b(?:i|we|i'll|i'm|we're|we'll|let me|let's|i need to|we need to|i have to|i will|i should|i must|i can|"
+    r"i've|my)\b[^.!?\n]{0,30}\btranslat"
+    r"|translat\w*\s+(?:request|task|from\s+\w+\s+(?:to|into)\b|of\s+(?:the|this)\s+(?:sentence|text|phrase|input)\b)"
+    r"|\b(?:the\s+)?(?:user|speaker|input)\b[^.!?\n]{0,40}\btranslat"
+    r"|\btranslat\w*\s*(?:is|would be)\s*:", re.I)
+
+
+def _parla_di_tradurre(testo: str, inizio: str, a: str = "") -> bool:
+    if _PARLA_DI_TRADURRE.search(testo):
+        return False
+    radice = _RADICE_PER_LINGUA.get(a, "")
+    if not radice:
+        return bool(_PARLA_DI_TRADURRE.search(inizio))
+    altre = [m.group(0) for m in _PARLA_DI_TRADURRE.finditer(inizio) if m.group(0).lower() != radice]
+    if altre:
+        return True
+    if radice == "translat":
+        return bool(_RAGIONA_SUL_TRADURRE.search(inizio))
+    # Nelle altre lingue: la parola nella propria lingua conta solo con chi parla del proprio lavoro («l'utente»,
+    # «用户», «dobbiamo», «我们需要»): «用户要求我把这句话翻译成中文» resta un ragionamento.
+    return bool(_PARLA_DI_TRADURRE.search(inizio)) and bool(_CHI_RAGIONA.search(inizio))
+
+
+_CHI_RAGIONA = re.compile(
+    r"l'utente|el usuario|l'utilisateur|o usu[aá]rio|o utilizador|der benutzer|der nutzer|"
+    r"dobbiamo|devo tradurre|necesitamos|necesito traducir|nous devons|je dois traduire|precisamos|preciso traduzir|"
+    r"wir müssen|ich muss|用户|用戶|我们需要|我們需要|我需要|ユーザー|必要があります|사용자", re.I)
 
 
 def troppo_lunga(testo: str, uscita: str) -> bool:

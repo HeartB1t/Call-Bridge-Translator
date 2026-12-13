@@ -10,7 +10,6 @@ import sys
 from dataclasses import replace
 
 from PySide6.QtCore import (
-    QRect,
     QEasingCurve, QElapsedTimer, QPoint, QPointF, QRectF, QSize, Qt, QTimer, QVariantAnimation, Signal, Slot,
 )
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPainterPath, QPalette, QPen
@@ -20,7 +19,8 @@ from PySide6.QtWidgets import (
 
 from .impostazioni import LINGUE, Impostazioni
 from .ponte_segnali_qt import PonteEventi
-from .tema import ACCENTO, AMBRA, GRIGIO, ROSSO, SFONDO, STILE_SUGGERIMENTO, TESTO, VERDE, carattere, colore
+from .tema import (ACCENTO, AMBRA, BORDO, CAMPO, GRIGIO, ROSSO, SFONDO, STILE_SUGGERIMENTO, TESTO, VERDE, carattere,
+                   colore)
 from . import interfaccia
 from .interfaccia import testi_fissi, t as _t
 
@@ -579,6 +579,38 @@ class PulsanteInfo(QAbstractButton):
         p.drawEllipse(QRectF(self.rect()).adjusted(2, 2, -2, -2))
         p.setFont(carattere(11, QFont.Weight.Bold))
         p.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, "i")
+
+
+class FumettoSpiegazione(QLabel):
+    """La spiegazione dei comandi in un riquadro che resta 15 s (o finché non ci si clicca). Banco 1.13.7: dal menu del
+    tasto destro un QToolTip si chiudeva insieme al menu e non si vedeva niente."""
+    DURATA_MS = 15000
+
+    def __init__(self, parent: QWidget | None = None):
+        super().__init__(parent, Qt.WindowType.ToolTip | Qt.WindowType.FramelessWindowHint
+                         | Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.WindowDoesNotAcceptFocus)
+        self.setWordWrap(True)
+        self.setMaximumWidth(520)
+        self.setStyleSheet(f"QLabel {{ background: {CAMPO}; color: {TESTO}; border: 1px solid {BORDO}; "
+                           "padding: 6px 10px; font-size: 12px; }")
+        self._timer = QTimer(self)
+        self._timer.setSingleShot(True)
+        self._timer.timeout.connect(self.hide)
+
+    def mostra(self, testo: str, dove: QPoint) -> None:
+        self.setText(testo)
+        self.adjustSize()
+        schermo = self.screen().availableGeometry() if self.screen() else None
+        if schermo is not None:
+            dove = QPoint(min(max(dove.x(), schermo.left()), schermo.right() - self.width()),
+                          min(max(dove.y(), schermo.top()), schermo.bottom() - self.height()))
+        self.move(dove)
+        self.show()
+        self.raise_()
+        self._timer.start(self.DURATA_MS)
+
+    def mousePressEvent(self, _):
+        self.hide()
 
 
 class PulsanteInfoPiccola(PulsanteInfo):
@@ -1169,13 +1201,20 @@ class BarraSottotitoli(QWidget):
         # La barra sta sopra a tutto: il menu deve stare sopra di lei, non dietro.
         menu.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, True)
         menu.addAction(_t("Impostazioni"), self.apri_impostazioni.emit)
-        menu.addAction(_t("Come funzionano i comandi"), lambda: QToolTip.showText(
-            e.globalPos(), self.pulsante_info.testo(), self, QRect(), 12000))
+        dove = e.globalPos()
+        # Dopo che il menu si è chiuso, in un riquadro che resta (un QToolTip spariva con il menu).
+        menu.addAction(_t("Come funzionano i comandi"), lambda: QTimer.singleShot(
+            0, lambda: self.mostra_spiegazione(dove)))
         if self._imp.barra_nascosti:
             menu.addAction(_t("Mostra tutti i comandi"), self.mostra_tutti_i_comandi)
         menu.addSeparator()
         menu.addAction(_t("Chiudi Call Bridge"), self.close)
         menu.exec(e.globalPos())
+
+    def mostra_spiegazione(self, dove: QPoint) -> None:
+        if getattr(self, "_fumetto", None) is None:
+            self._fumetto = FumettoSpiegazione()
+        self._fumetto.mostra(self.pulsante_info.testo(), dove)
 
     def mostra_tutti_i_comandi(self) -> None:
         if self._aspetto_salvato is not None:
