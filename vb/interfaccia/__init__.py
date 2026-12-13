@@ -49,10 +49,10 @@ _NOMI_NATIVI = {
     "tl": "Tagalog", "tt": "Татарча", "uk": "Українська", "uz": "Oʻzbekcha", "yi": "ייִדיש",
     "yo": "Yorùbá", "yue": "粵語 (繁體)",
 }
-# Dalla 1.13, su richiesta di Fabio («anche 200»): altre 100 lingue in cui sono tradotti SOLO menu e messaggi.
+# Dalla 1.13: altre lingue in cui sono tradotti SOLO menu e messaggi.
 # Call Bridge non le riconosce nelle call (Whisper non le conosce): nella tendina stanno in un gruppo a parte,
-# con una nota che lo dice. Scelte per numero di parlanti, più varianti utili (cinese tradizionale di Taiwan,
-# portoghese europeo, serbo in caratteri latini) e lingue regionali italiane.
+# con una nota che lo dice. Scelte per numero di parlanti, più le lingue regionali italiane. (Le varianti cinese di Taiwan,
+# portoghese europeo e serbo latino stanno invece con le lingue riconosciute: vedi VARIANTI.)
 SOLO_MENU = {
     "ga": "Gaeilge",
     "gd": "Gàidhlig",
@@ -167,7 +167,11 @@ def _ordine(voce: tuple[str, str]) -> tuple[int, str]:
 
 
 # Nell'ordine della tendina (cento voci: si apre con la barra di scorrimento, vedi tema.tendina_scorrevole).
-LINGUE_INTERFACCIA = {**dict(sorted(_NOMI_NATIVI.items(), key=_ordine)), **dict(sorted(SOLO_MENU.items(), key=_ordine))}
+# Varianti di lingue che Call Bridge riconosce nelle call (serbo, portoghese, cinese): stanno con quelle, non tra le
+# «solo menu», perché la call in quella lingua è riconosciuta.
+VARIANTI = {codice: SOLO_MENU.pop(codice) for codice in ("sr_latn", "pt_pt", "zh_tw")}
+LINGUE_INTERFACCIA = {**dict(sorted({**_NOMI_NATIVI, **VARIANTI}.items(), key=_ordine)),
+                      **dict(sorted(SOLO_MENU.items(), key=_ordine))}
 SOLO_MENU_INTESTAZIONE = "#solo_menu"   # voce non sceglibile che separa i due gruppi nella tendina
 # Scritte da destra a sinistra: l'interfaccia si specchia.
 DA_DESTRA = frozenset({"ar", "ur", "fa", "he", "ps", "sd", "yi", "ug", "ckb", "ks", "skr", "dv"})
@@ -179,6 +183,9 @@ AFFIDABILI = frozenset({
     "it", "en", "es", "fr", "de", "pt", "zh", "ja", "ko", "ru", "ar", "hi", "tr", "vi",
     "bg", "bs", "ca", "cs", "da", "el", "fa", "gl", "he", "hr", "lt", "lv", "mk", "ms", "nl", "no", "pl", "ro",
     "sk", "sl", "sr", "sv", "th", "uk",
+    # Varianti ricavate da file già affidabili: serbo latino (da sr), portoghese europeo (da pt),
+    # cinese tradizionale di Taiwan (da zh, con i termini di Windows zh-TW).
+    "sr_latn", "pt_pt", "zh_tw",
 })
 # Codici di Windows diversi da quelli di Whisper.
 _DA_WINDOWS = {"nb": "no", "jv": "jw", "fil": "tl", "iw": "he", "zh_hk": "yue", "zh_mo": "yue", "zh_tw": "zh_tw",
@@ -262,9 +269,17 @@ def _decidi() -> str:
     return scegli(_preferita_salvata(), lingua_di_windows())
 
 
+_NIENTE = object()
+
+
 def _file_testi(codice: str) -> dict[str, str]:
+    # Importare vb.interfaccia.<codice> lega il modulo come attributo del pacchetto: con «os» (osseto)
+    # coprirebbe il modulo os usato qui sopra. Rimettiamo il nome di prima.
+    precedente = globals().get(codice, _NIENTE)
     try:
         modulo = importlib.import_module(f"{__name__}.{codice}")
+        if precedente is not _NIENTE and precedente is not modulo:
+            globals()[codice] = precedente
         return dict(getattr(modulo, "TESTI", {}))
     except ImportError:
         log.warning("lingua dell'interfaccia %s non trovata", codice)

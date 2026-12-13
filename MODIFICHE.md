@@ -1,5 +1,21 @@
 # Modifiche
 
+## In arrivo (dopo la 1.12.9): interfaccia in 200 lingue
+
+- Altre 100 lingue per menu e messaggi, 200 in tutto. Tre sono varianti di lingue che Call Bridge riconosce nelle
+  call (cinese tradizionale di Taiwan, portoghese europeo, serbo in caratteri latini). Le altre 97 sono «solo menu»:
+  Call Bridge non le riconosce nelle call. Nella tendina stanno in un gruppo a parte con un titolo, e sotto la
+  tendina una nota lo dice (Impostazioni e configurazione guidata).
+- Tutte tradotte con l'intelligenza artificiale, nessuna rivista da un madrelingua: 41 giudicate affidabili, le
+  altre 159 con la nota «da rivedere». Elenco con la colonna «Nelle call» in docs/LINGUE-INTERFACCIA.md.
+- Da destra a sinistra anche uiguro, curdo sorani, kashmiri, saraiki e maldiviano.
+- Caratteri di serie di Windows anche per odia, santali, manipuri (Nirmala UI), dzongkha (Microsoft Himalaya),
+  tigrino e tamazight (Ebrima), inuktitut e cherokee (Gadugi), maldiviano (MV Boli), cinese di Taiwan (Microsoft
+  JhengHei UI). La copertura di queste scritture non è ancora controllata su Windows.
+- Il setup è tradotto anche in irlandese, gaelico scozzese, corso, esperanto, asturiano, curdo, serbo latino e
+  portoghese europeo; il cinese tradizionale del setup ora segue il cinese di Taiwan.
+- Correzione: caricare la lingua osseta (codice «os») copriva il modulo os di Python dentro l'interfaccia.
+
 ## 1.12.9, 13 dicembre 2026: tipo di call, traduzione cloud a scelta, interfaccia in 100 lingue
 
 - L'interfaccia (barra, Impostazioni, configurazione guidata, messaggi) passa da 21 a 100 lingue: tutte quelle che
