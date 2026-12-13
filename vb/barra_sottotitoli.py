@@ -1423,6 +1423,24 @@ class BarraSottotitoli(QWidget):
         # La barra può crescere subito dopo (riga d'avviso): si ricontrolla che non la copra.
         QTimer.singleShot(300, lambda f=finestra: self._allarme is f and (self._fuori_dalla_barra(f), f.raise_()))
 
+    def allarme_in_vista(self, coperta) -> None:
+        """L'avviso aperto non resta dietro un'altra finestra (`coperta`, il suo rettangolo): banco 1.13.3, apriva
+        le Impostazioni e l'avviso del modello scartato spariva dietro. Si sposta a destra o a sinistra della
+        finestra se c'è posto (altrimenti resta dov'è), e torna sopra a tutto."""
+        finestra = self._allarme
+        if finestra is None or not finestra.isVisible():
+            return
+        cornice = finestra.frameGeometry()
+        schermo = finestra.screen() or self.screen()
+        if cornice.intersects(coperta) and schermo is not None:
+            libero = schermo.availableGeometry()
+            y = max(libero.top(), min(cornice.top(), libero.bottom() + 1 - cornice.height()))
+            if coperta.right() + 12 + cornice.width() - 1 <= libero.right():
+                finestra.move(coperta.right() + 12, y)
+            elif coperta.left() - 12 - cornice.width() >= libero.left():
+                finestra.move(coperta.left() - 12 - cornice.width(), y)
+        finestra.raise_()
+
     def _fuori_dalla_barra(self, finestra) -> None:
         """Banco 1.12.8 sul portatile: la finestra del modello bloccato si apriva al centro della barra (che sta
         sempre in primo piano) e Riscarica non si poteva cliccare. Ora si apre sopra la barra, o sotto se sopra

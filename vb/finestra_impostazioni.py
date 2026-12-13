@@ -379,6 +379,7 @@ class TendinaModelli(Tendina):
         suggerimenti.setFilterMode(Qt.MatchFlag.MatchContains)
         suggerimenti.popup().setItemDelegate(_DelegatoModelli(suggerimenti.popup()))
         suggerimenti.popup().setStyleSheet(tema_corrente().STILE_SUGGERIMENTI_TENDINA)
+        suggerimenti.popup().installEventFilter(self)   # anche i suggerimenti larghi quanto il nome più lungo
         self.setCompleter(suggerimenti)
         self.setCurrentText(attuale)
 
@@ -440,13 +441,36 @@ class TendinaModelli(Tendina):
         bordi = 2 * vista.frameWidth() + vista.verticalScrollBar().sizeHint().width() + 2 * _DelegatoModelli.MARGINE
         return max(voci, default=0) + bordi
 
+    def eventFilter(self, oggetto, evento):
+        completamento = self.completer()
+        if completamento is not None and oggetto is completamento.popup() and evento.type() == QEvent.Type.Show:
+            schermo = self.screen()
+            voluta = self.larghezza_elenco()
+            if schermo is not None:
+                voluta = min(voluta, schermo.availableGeometry().width() - 40)
+            oggetto.setMinimumWidth(max(voluta, self.width()))
+        return super().eventFilter(oggetto, evento)
+
     def showPopup(self) -> None:
+        # Banco 1.13.3: alla prima apertura la larghezza si misurava prima che il riquadro avesse il suo stile
+        # (carattere più grande) e i nomi tornavano tagliati. Lo stile va messo prima, e dopo l'apertura il
+        # riquadro si allarga davvero se Qt l'ha fatto più stretto, restando dentro lo schermo.
+        riquadro = self.view().window()
+        if not riquadro.styleSheet():
+            riquadro.setStyleSheet(STILE_RIQUADRO_TENDINA)
+        self.view().ensurePolished()
         voluta = self.larghezza_elenco()
         schermo = self.screen()
-        if schermo is not None:
-            voluta = min(voluta, schermo.availableGeometry().width() - 40)
-        self.view().setMinimumWidth(max(voluta, self.width()))
+        area = schermo.availableGeometry() if schermo is not None else None
+        if area is not None:
+            voluta = min(voluta, area.width() - 40)
+        voluta = max(voluta, self.width())
+        self.view().setMinimumWidth(voluta - 2 * riquadro.contentsMargins().left())
         super().showPopup()
+        if riquadro.width() < voluta:
+            riquadro.resize(voluta, riquadro.height())
+        if area is not None and riquadro.geometry().right() > area.right():
+            riquadro.move(max(area.left(), area.right() - riquadro.width()), riquadro.y())
 
     def keyPressEvent(self, e):
         # Invio conferma il nome scritto: non deve arrivare al pulsante Salva e chiudere la finestra a metà scelta.

@@ -633,6 +633,9 @@ class AppBarra:
         f.setModal(False)
         f.setWindowModality(Qt.WindowModality.NonModal)
         f.show()
+        # Banco 1.13.3: un avviso aperto (es. modello scartato) finiva dietro le Impostazioni. Resta in vista,
+        # accanto alla finestra se c'è posto, e sopra.
+        QTimer.singleShot(0, lambda f=f: f.isVisible() and self.barra.allarme_in_vista(f.frameGeometry()))
         return f
 
     def _chiusa(self, f) -> None:

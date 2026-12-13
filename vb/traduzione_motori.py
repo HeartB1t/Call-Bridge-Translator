@@ -682,15 +682,25 @@ def prova_traduzione(indirizzo: str, modello: str, timeout: float = 120.0) -> tu
     testo, da, a = FRASE_DI_PROVA
     traduttore = TraduttoreOllama(modello, indirizzo, timeout=timeout)
     traduttore.precarica(timeout=timeout)
-    inizio = time.monotonic()
-    tradotto = "".join(traduttore.traduci_stream(testo, da, a)).strip()
-    secondi = time.monotonic() - inizio
-    if troppo_lunga(testo, tradotto) or _ragionamento_al_posto_della_traduzione(testo, tradotto[:200]):
-        # Prova 1.12.2: il ragionamento troncato dal limite di lunghezza finiva qui come ValueError e il modello
-        # non veniva cambiato.
-        raise ModelloCheRagiona(modello)
-    if not tradotto:
-        raise ValueError("risposta vuota dal modello")
+
+    def una_volta() -> tuple[float, str]:
+        inizio = time.monotonic()
+        tradotto = "".join(traduttore.traduci_stream(testo, da, a)).strip()
+        secondi = time.monotonic() - inizio
+        if troppo_lunga(testo, tradotto) or _ragionamento_al_posto_della_traduzione(testo, tradotto[:200]):
+            # Prova 1.12.2: il ragionamento troncato dal limite di lunghezza finiva qui come ValueError e il
+            # modello non veniva cambiato.
+            raise ModelloCheRagiona(modello)
+        if not tradotto:
+            raise ValueError("risposta vuota dal modello")
+        return secondi, tradotto
+
+    # Banco 1.13.3: la prima frase legge anche tutte le istruzioni (25 s con la scheda video piena) e quel tempo,
+    # mostrato all'utente, non è quello di una call, dove le istruzioni restano in memoria tra una frase e l'altra.
+    # Si traduce due volte e si mostra il tempo della seconda.
+    primo, _ = una_volta()
+    secondi, tradotto = una_volta()
+    log.info("prova di %s: prima frase %.1f s (con le istruzioni), poi %.1f s", modello, primo, secondi)
     return secondi, tradotto
 
 
