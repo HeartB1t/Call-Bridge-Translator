@@ -70,6 +70,33 @@ ingresso predefiniti prima di creare i cavi e li rimette com'erano.
    quelli di Windows; su Linux si usano le impostazioni normali. Alcuni testi parlano ancora di "menu Start".
 7. **Pacchetto**: oggi uno script; più avanti AppImage o pacchetti .deb/.rpm, e la firma.
 
+## Prova su un PC Linux vero (da riga di comando, anche con Claude Code sul PC)
+
+Consigliato: Debian 13 o Kali con desktop **Xfce** (sessione X11, così il tasto per parlare funziona).
+
+1. Pacchetti di sistema (una volta, con sudo):
+   `sudo apt install git python3-venv pipewire-pulse libxcb-cursor0 xdotool`
+   Scheda NVIDIA (per esempio RTX 3090): driver proprietario. Debian 13: abilitare «contrib non-free
+   non-free-firmware» in /etc/apt/sources.list, poi `sudo apt install nvidia-driver firmware-misc-nonfree`
+   e riavviare; Kali: `sudo apt install nvidia-driver nvidia-cuda-toolkit`. Deve rispondere `nvidia-smi`.
+2. Ollama: `curl -fsSL https://ollama.com/install.sh | sh`, poi `ollama pull qwen3:8b`
+   (con 4-8 GB di memoria video: `ollama pull qwen3:4b-instruct-2507-q4_K_M`).
+3. Call Bridge: dalla cartella del repository `./installatore/linux/installa.sh`.
+4. Controlli automatici (nessuna voce, circa un minuto):
+   `~/.local/share/CallBridge/python/bin/python sviluppo/prova_linux.py --json prova-linux.json`
+   Dice OK / NO / SALTATA per: ambiente, cavi, uscita predefinita, tono nei due cavi, cavi isolati, audio
+   dell'app col microfono vero (3 aperture e chiusure), Whisper su GPU, Ollama, tasto per parlare simulato.
+5. Prove con le cuffie (a voce, servono una persona e una call):
+   - aprire Call Bridge dal menu: la barra compare, nessun terminale aperto;
+   - in Zoom o Meet (nel browser): microfono **Call Bridge Microphone**; con Ctrl+Spazio tenuto premuto una
+     frase in italiano arriva tradotta all'altro capo; senza tasto, con Diretta acceso, passa la tua voce;
+   - interprete: altoparlante **Call Bridge Speaker**; l'interlocutore si sente in cuffia tradotto, con
+     l'originale sotto a volume basso; nessuna eco (la tua voce tradotta non torna indietro);
+   - Muto: con Muto acceso all'altro capo non arriva niente;
+   - chiudere la barra: nessun errore, e i suoni del PC escono ancora dalle cuffie;
+   - riavviare il PC e riaprire Call Bridge: i cavi ricompaiono da soli.
+   Il registro è in `~/.config/CallBridge/callbridge.log`.
+
 ## Come è stato provato (dicembre 2026)
 
 Tutto **nel cloud**, su un Linux senza scheda audio né scheda video, non su un PC vero:

@@ -201,3 +201,15 @@ class TestInstallatoreLinux(unittest.TestCase):
         for nome, versione in versioni(testo).items():
             if nome in windows:
                 self.assertEqual(versione, windows[nome], nome)
+
+
+class TestProvaSulPC(unittest.TestCase):
+    def test_lo_script_di_prova_si_carica(self):
+        import importlib.util
+        from pathlib import Path
+        percorso = Path(__file__).resolve().parent.parent / "sviluppo" / "prova_linux.py"
+        spec = importlib.util.spec_from_file_location("prova_linux", percorso)
+        modulo = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(modulo)   # niente audio all'import: le prove partono solo da main()
+        modulo.esito("prova", "OK", "x")
+        self.assertEqual(modulo.ESITI[-1]["esito"], "OK")
