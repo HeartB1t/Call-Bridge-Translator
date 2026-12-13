@@ -93,6 +93,12 @@ class TestCaviLinux(unittest.TestCase):
         self.assertEqual(p.predefiniti["sink"], "alsa_output.usb-Jabra")
         self.assertEqual(p.predefiniti["source"], "alsa_input.usb-Jabra")
 
+    def test_guasto_a_meta_rimette_comunque_le_cuffie(self):
+        p = PactlFinto(guasto="module-remap-source")
+        with self.assertRaises(RuntimeError):
+            cl.assicura_cavi(True, esegui=p)
+        self.assertEqual(p.predefiniti["sink"], "alsa_output.usb-Jabra")
+
     def test_togli_toglie_solo_i_nostri(self):
         p = PactlFinto()
         cl.assicura_cavi(True, esegui=p)

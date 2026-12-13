@@ -143,17 +143,21 @@ def assicura_cavi(interprete: bool = True, esegui: Esecutore = _esegui) -> Esito
     cavi = [(VOCE, NOME_VOCE, MICROFONO, NOME_MICROFONO)]
     if interprete:
         cavi.append((ALTOPARLANTE, NOME_ALTOPARLANTE, ASCOLTO, NOME_ASCOLTO))
-    for nome_sink, desc_sink, nome_source, desc_source in cavi:
-        crea_sink, crea_source = _comandi_cavo(nome_sink, desc_sink, nome_source, desc_source)
-        for nome, comando, presenti in ((nome_sink, crea_sink, sink), (nome_source, crea_source, source)):
-            if nome in presenti:
-                esito.gia_presenti.append(nome)
-                continue
-            esegui(comando)
-            esito.creati.append(nome)
-    if esito.creati:
-        log.info("cavi virtuali creati: %s", ", ".join(esito.creati))
-        _rimetti_predefiniti(esegui, uscita, ingresso)
+    try:
+        for nome_sink, desc_sink, nome_source, desc_source in cavi:
+            crea_sink, crea_source = _comandi_cavo(nome_sink, desc_sink, nome_source, desc_source)
+            for nome, comando, presenti in ((nome_sink, crea_sink, sink), (nome_source, crea_source, source)):
+                if nome in presenti:
+                    esito.gia_presenti.append(nome)
+                    continue
+                esegui(comando)
+                esito.creati.append(nome)
+    finally:
+        # Anche se un pezzo fallisce a metà: un'uscita già creata può aver preso il posto delle cuffie come
+        # predefinita, e lasciata così zittirebbe il PC (e l'avvio dopo fotograferebbe il valore sbagliato).
+        if esito.creati:
+            log.info("cavi virtuali creati: %s", ", ".join(esito.creati))
+            _rimetti_predefiniti(esegui, uscita, ingresso)
     return esito
 
 
