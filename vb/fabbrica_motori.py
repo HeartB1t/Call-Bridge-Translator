@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import impostazioni as imp_mod
-from .chiavi_api_sicure import leggi_chiave
+from .chiavi_api_sicure import SERVIZI, leggi_chiave
 from .glossario_termini_soc import Glossario
 from .guardia_rete import GUARDIA
 from .integrita_modelli import assicura_whisper, verifica_file_singoli
@@ -70,14 +70,17 @@ def costruisci(imp: Impostazioni, avanzamento=None, scarica_voci: bool = False) 
     mascheratore = MascheratoreDati(glossario.riservati, da_non_mascherare=glossario.termini)
 
     traduttore = TraduttoreOllama(imp.modello_ollama, imp.indirizzo_ollama, termini)
-    if imp.motore_traduzione == "claude":
-        chiave = leggi_chiave("anthropic")
+    if imp.motore_traduzione in imp_mod.TRADUTTORI_CLOUD:
+        servizio = imp_mod.TRADUTTORI_CLOUD[imp.motore_traduzione]
+        nome = SERVIZI[servizio]
+        chiave = leggi_chiave(servizio)
         if imp.solo_locale:
-            avvisi.append(_t("Solo locale attivo: uso Ollama invece di Claude"))
+            avvisi.append(_t("Solo locale attivo: uso Ollama invece di {nome}", nome=nome))
         elif not chiave:
-            avvisi.append(_t("Chiave Claude API mancante (Impostazioni › Motori): uso Ollama"))
+            avvisi.append(_t("Chiave {nome} mancante (Impostazioni › Motori): uso Ollama", nome=nome))
         else:
-            traduttore = TraduttoreClaude(chiave, termini=glossario.per_traduttore(cloud=True))
+            # Al cloud vanno i termini del glossario ma mai quelli riservati (revisione di sicurezza A2).
+            traduttore = _traduttore_cloud(imp.motore_traduzione, chiave, glossario.per_traduttore(cloud=True))
     traduttore.ambito = imp.ambito   # tipo di call: istruzioni ed esempi del traduttore (Impostazioni, Lingue)
 
     voci = imp.percorsi_voci()
@@ -142,11 +145,22 @@ def costruisci(imp: Impostazioni, avanzamento=None, scarica_voci: bool = False) 
     return Motori(riconoscitore, traduttore, sintesi, riserva, mascheratore, avvisi, sintesi_loro, riserva_loro)
 
 
+def _traduttore_cloud(motore: str, chiave: str, termini: str):
+    from .traduttori_cloud import TraduttoreDeepL, TraduttoreGoogle, TraduttoreOpenAI
+    if motore == "openai":
+        return TraduttoreOpenAI(chiave, termini=termini)
+    if motore == "deepl":
+        return TraduttoreDeepL(chiave, termini=termini)
+    if motore == "google":
+        return TraduttoreGoogle(chiave, termini=termini)
+    return TraduttoreClaude(chiave, termini=termini)
+
+
 def provider_cloud(motori: Motori) -> tuple[str, ...]:
     """Gli unici host cloud che la guardia di rete deve lasciar passare, dedotti dai motori davvero in uso."""
     attivi = []
     if getattr(motori.traduttore, "cloud", False):
-        attivi.append("claude")
+        attivi.append(getattr(motori.traduttore, "provider", "claude"))
     if isinstance(motori.sintesi, SintesiElevenLabs):
         attivi.append("elevenlabs")
     return tuple(attivi)

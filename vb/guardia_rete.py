@@ -1,7 +1,8 @@
 """Guardia di rete dentro il processo: ogni connessione in uscita passa da qui, viene decisa e registrata.
 
 - Solo locale: solo loopback (e il server Ollama, se è su un IP privato).
-- Cloud: in più solo gli host dei provider che hai scelto (api.anthropic.com, api.elevenlabs.io).
+- Cloud: in più solo gli host dei provider che hai scelto (api.anthropic.com, api.openai.com, api.deepl.com,
+  translation.googleapis.com, api.elevenlabs.io).
 - Download dei modelli: Hugging Face è permesso solo dentro `consenti_download()`, poi si richiude.
 - Elenchi letti dalle impostazioni (voci ElevenLabs): l'host del provider solo dentro `consenti_provider()`,
   e mai in solo locale.
@@ -34,7 +35,13 @@ HOST_DOWNLOAD = ("huggingface.co", "hf.co")
 # Controllo degli aggiornamenti (vb/aggiornamento.py): GitHub e i suoi host dei file delle release, solo dentro
 # `consenti_aggiornamenti()`, cioè quando lo chiedi tu dalle impostazioni.
 HOST_AGGIORNAMENTI = ("github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com")
-HOST_PROVIDER = {"claude": "api.anthropic.com", "elevenlabs": "api.elevenlabs.io"}
+HOST_PROVIDER = {"claude": "api.anthropic.com", "elevenlabs": "api.elevenlabs.io", "openai": "api.openai.com",
+                 "deepl": ("api.deepl.com", "api-free.deepl.com"), "google": "translation.googleapis.com"}
+
+
+def host_del_provider(provider: str) -> tuple[str, ...]:
+    host = HOST_PROVIDER[provider]
+    return (host,) if isinstance(host, str) else tuple(host)
 VARIABILI_PROXY = ("http_proxy", "https_proxy", "all_proxy", "ftp_proxy", "ws_proxy", "wss_proxy")
 # Prima riga di una richiesta verso un proxy: "CONNECT host:443 HTTP/1.1" o "GET http://host/percorso HTTP/1.1".
 _RICHIESTA_PROXY = re.compile(
@@ -98,7 +105,7 @@ class GuardiaRete:
         if ollama and (_e_loopback(ollama) or _e_privato(ollama)):
             host.add(ollama.lower())
         if not solo_locale:
-            host |= {HOST_PROVIDER[p] for p in provider if p in HOST_PROVIDER}
+            host |= {h for p in provider if p in HOST_PROVIDER for h in host_del_provider(p)}
         with self._lock:
             self._host = host
             self._ip_risolti = {h for h in host if _e_privato(h)}
@@ -151,19 +158,21 @@ class GuardiaRete:
     def consenti_provider(self, provider: str):
         """Apre per la durata del blocco il solo host di quel provider: serve alle impostazioni per leggere
         un elenco (es. le voci ElevenLabs) prima che quel servizio sia in uso. Mai in modalità solo locale."""
-        host = HOST_PROVIDER[provider]
+        tutti = host_del_provider(provider)
         if self._originali and self.modalita == "solo_locale":
-            self._annota(host, None, False, "elenco dalle impostazioni: modalità solo_locale")
-            raise ConnessioneBloccata(f"Call Bridge: {host} bloccato (modalità solo_locale)")
+            self._annota(tutti[0], None, False, "elenco dalle impostazioni: modalità solo_locale")
+            raise ConnessioneBloccata(f"Call Bridge: {tutti[0]} bloccato (modalità solo_locale)")
         with self._lock:
-            self._provisori[host] = self._provisori.get(host, 0) + 1
+            for host in tutti:
+                self._provisori[host] = self._provisori.get(host, 0) + 1
         try:
             yield
         finally:
             with self._lock:
-                self._provisori[host] -= 1
-                if not self._provisori[host]:
-                    del self._provisori[host]
+                for host in tutti:
+                    self._provisori[host] -= 1
+                    if not self._provisori[host]:
+                        del self._provisori[host]
 
     def _annota(self, host: str, porta, permessa: bool, motivo: str) -> None:
         voce = VoceRegistro(time.time(), host, porta, permessa, motivo)

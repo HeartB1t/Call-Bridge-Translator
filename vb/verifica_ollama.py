@@ -363,12 +363,12 @@ def elimina(indirizzo: str, modello: str, timeout: float = 30.0) -> None:
 def testo_modello_bloccato(modello: str, esito: Esito) -> str:
     """Il messaggio per l'utente quando il modello non si usa: cosa succede, perché, cosa fare."""
     if esito.stato == "cloud":
-        return _t("Traduzione bloccata: {modello} è un modello cloud di Ollama e il testo delle frasi uscirebbe dal PC. Scegli un modello locale in Impostazioni, Traduzione.", modello=modello)
+        return _t("Traduzione bloccata: {modello} è un modello cloud di Ollama e il testo delle frasi uscirebbe dal PC. Scegli un modello locale in Impostazioni, Motori, Traduzione.", modello=modello)
     return _t("Traduzione bloccata per sicurezza: il modello {modello} non è quello originale. Motivo: {motivo}. Qualcuno o un programma lo ha cambiato. Va riscaricato pulito: usa il pulsante «Riscarica».", modello=modello, motivo=esito.motivo)
 
 
 def testo_non_verificato(modello: str, esito: Esito) -> str:
-    testo = _t("Attenzione: il modello di traduzione {modello} non è tra quelli che Call Bridge sa verificare. Funziona, ma nessuno ha controllato che sia quello originale. Se non l'hai scelto tu, torna al modello consigliato in Impostazioni, Traduzione.", modello=modello)
+    testo = _t("Attenzione: il modello di traduzione {modello} non è tra quelli che Call Bridge sa verificare. Funziona, ma nessuno ha controllato che sia quello originale. Se non l'hai scelto tu, torna al modello consigliato in Impostazioni, Motori, Traduzione.", modello=modello)
     return f"{testo} ({esito.motivo})" if esito.motivo else testo
 
 

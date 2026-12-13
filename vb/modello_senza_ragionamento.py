@@ -79,7 +79,7 @@ class CorrettoreModello:
             self.avviso(_t("Il modello {vecchio} ragionava invece di tradurre: ora traduco con {nuovo}.", vecchio=vecchio, nuovo=nuovo))
         except Exception as e:  # noqa: BLE001 - si resta col vecchio e si dice cosa fare a mano
             log.warning("passaggio a %s non riuscito: %s", nuovo, e)
-            self.avviso(_t("Il modello {modello} scrive il suo ragionamento invece della traduzione. In Impostazioni, Traduzione scegli {consigliato}, oppure riapri Configura Call Bridge.", modello=vecchio, consigliato=nuovo))
+            self.avviso(_t("Il modello {modello} scrive il suo ragionamento invece della traduzione. In Impostazioni, Motori, Traduzione scegli {consigliato}, oppure riapri Configura Call Bridge.", modello=vecchio, consigliato=nuovo))
 
     def _ricorda(self, vecchio: str, nuovo: str) -> None:
         """Nelle impostazioni, rilette adesso: si cambia solo il modello e solo se è ancora quello vecchio."""

@@ -1066,8 +1066,9 @@ class TestRegoleImpostazioni(ProvaFinestra):
     def test_tabella_dei_motori_consentiti(self):
         self.assertEqual(motori_consentiti(True, False), ({"ollama"}, {"piper", "sistema"}))
         self.assertEqual(motori_consentiti(True, True), ({"ollama"}, {"piper", "sistema"}))
-        self.assertEqual(motori_consentiti(False, False), ({"ollama", "claude"}, {"piper", "sistema"}))
-        self.assertEqual(motori_consentiti(False, True), ({"ollama", "claude"}, {"piper", "sistema", "clone_cloud"}))
+        cloud = {"ollama", "claude", "openai", "deepl", "google"}
+        self.assertEqual(motori_consentiti(False, False), (cloud, {"piper", "sistema"}))
+        self.assertEqual(motori_consentiti(False, True), (cloud, {"piper", "sistema", "clone_cloud"}))
 
     def test_di_default_solo_locale_e_niente_cloud(self):
         f = self.apri()

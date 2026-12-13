@@ -30,7 +30,7 @@ log = logging.getLogger("voicebridge.migrazione")
 VECCHIO = "VoiceBridge"
 NUOVO = "CallBridge"
 NOTA = "migrazione_nome.txt"
-SERVIZI_CHIAVI = ("anthropic", "elevenlabs")
+SERVIZI_CHIAVI = ("anthropic", "elevenlabs")   # le chiavi nuove (OpenAI, DeepL, Google) nascono già sotto «CallBridge»
 RUNONCE = r"Software\Microsoft\Windows\CurrentVersion\RunOnce"
 
 

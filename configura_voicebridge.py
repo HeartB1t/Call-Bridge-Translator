@@ -754,6 +754,26 @@ class PaginaOllama(Pagina):
         self.corpo.addStretch(1)
         self._stato = ""
         self._avvio_automatico = False
+        # Modello trovato manomesso dalla traduzione di prova. Banco 1.12.8: il timer rileggeva lo stato di Ollama
+        # («pronto»), rimetteva la spunta verde e nascondeva «Riscarica». Resta bloccato finché non è riscaricato.
+        self._bloccato = ""
+
+    def isComplete(self):
+        return not self.lavoro.in_corso and self._stato != "manomesso"
+
+    def _stato_vero(self, stato: str) -> str:
+        return "manomesso" if stato == "pronto" and self._bloccato == self.guida.motori.modello_ollama else stato
+
+    def _mostra_bloccato(self) -> None:
+        modello = self.guida.motori.modello_ollama
+        self._stato = "manomesso"
+        self.stato.setText(_t("✗ Il modello {modello} non è quello ufficiale: riscaricalo pulito prima di andare avanti.",
+                              modello=modello))
+        self.stato.setStyleSheet(f"color: {ROSSO};")
+        self.azione.setText(_t("Riscarica {modello} pulito", modello=modello))
+        self.azione.setVisible(True)
+        self.azione.setEnabled(not self.lavoro.in_corso)
+        self.completeChanged.emit()
 
     def initializePage(self):
         self.aggiorna()
@@ -765,8 +785,12 @@ class PaginaOllama(Pagina):
 
     def aggiorna(self):
         g = self.guida
-        self._stato, _ = stato_ollama(g.imp.indirizzo_ollama, g.motori.modello_ollama)
+        stato, _ = stato_ollama(g.imp.indirizzo_ollama, g.motori.modello_ollama)
+        self._stato = self._stato_vero(stato)
         modello = g.motori.modello_ollama
+        if self._stato == "manomesso":
+            self._mostra_bloccato()
+            return
         peso = PESO_MODELLI_GB.get(modello.lower())
         scarica = (_t("Scarica {modello} (circa {gb} GB)", modello=modello, gb=_numero(peso)) if peso
                    else _t("Scarica {modello}", modello=modello))
@@ -806,7 +830,7 @@ class PaginaOllama(Pagina):
                 self._manomesso = e.esito.stato == "manomesso"
                 self._segnali_prova.fine.emit(False, testo_modello_bloccato(modello, e.esito))
             except ModelloCheRagiona:
-                self._segnali_prova.fine.emit(False, _t("✗ Il modello {modello} scrive il suo ragionamento invece della traduzione: in call non va. Da PowerShell «ollama pull {consigliato}», poi sceglilo in Impostazioni, Traduzione.", modello=modello, consigliato=MODELLO_SENZA_RAGIONAMENTO))
+                self._segnali_prova.fine.emit(False, _t("✗ Il modello {modello} scrive il suo ragionamento invece della traduzione: in call non va. Da PowerShell «ollama pull {consigliato}», poi sceglilo in Impostazioni, Motori, Traduzione.", modello=modello, consigliato=MODELLO_SENZA_RAGIONAMENTO))
             except Exception as e:  # noqa: BLE001 - il messaggio va all'utente, in parole semplici
                 self._segnali_prova.fine.emit(False, _t("✗ La traduzione di prova non è riuscita: {messaggio}", messaggio=spiega_errore(e)))
 
@@ -816,11 +840,8 @@ class PaginaOllama(Pagina):
         self.prova.setText(testo)
         self.prova.setStyleSheet(f"color: {VERDE if ok else ROSSO if getattr(self, '_manomesso', False) else AMBRA};")
         if getattr(self, "_manomesso", False):
-            self._stato = "manomesso"
-            self.azione.setText(_t("Riscarica {modello} pulito", modello=self.guida.motori.modello_ollama))
-            self.azione.setVisible(True)
-            self.azione.setEnabled(True)
-            self.completeChanged.emit()
+            self._bloccato = self.guida.motori.modello_ollama
+            self._mostra_bloccato()
 
     def _azione(self):
         g = self.guida
@@ -852,7 +873,7 @@ class PaginaOllama(Pagina):
             return   # scaricamento o attesa dell'avvio già in corso: ci pensano loro
         g = self.guida
         stato, _ = stato_ollama(g.imp.indirizzo_ollama, g.motori.modello_ollama, timeout=1.0)
-        if stato != self._stato:
+        if self._stato_vero(stato) != self._stato:
             self.aggiorna()
 
     def _aspetta_ollama(self, fino_a: float | None = None) -> None:
@@ -889,6 +910,9 @@ class PaginaOllama(Pagina):
                 self.aggiorna()
             return
         self.dettaglio.setText(_t("Modello scaricato.") if ok else _t('Scaricamento non riuscito: {messaggio}', messaggio=messaggio))
+        if ok and self._stato == "manomesso":
+            self._bloccato = ""   # riscaricato pulito: la traduzione di prova (col controllo) lo verifica di nuovo
+            self._provato = ""
         self.aggiorna()
 
 

@@ -17,6 +17,8 @@ LINGUE = _elenco_lingue()   # le 100 lingue di Whisper; livelli e limiti in vb/l
 MODELLI_WHISPER = ["small", "medium", "large-v3-turbo", "large-v3"]
 
 MOTORI_TRADUZIONE: dict[str, str] = {}
+# Traduttori cloud: motore -> nome della chiave nel Gestore credenziali (vb/chiavi_api_sicure.SERVIZI).
+TRADUTTORI_CLOUD = {"claude": "anthropic", "openai": "openai", "deepl": "deepl", "google": "google"}
 
 
 @testi_fissi(globals())
@@ -25,6 +27,9 @@ def _testi_motori_traduzione():
     MOTORI_TRADUZIONE = {
         "ollama": _t("Ollama in locale (la traduzione resta sul PC)"),
         "claude": _t("Claude API in cloud (Haiku 5.5)"),
+        "openai": _t("OpenAI in cloud (con la tua chiave)"),
+        "deepl": _t("DeepL in cloud (con la tua chiave)"),
+        "google": _t("Google Traduttore in cloud (con la tua chiave)"),
     }
     return {"MOTORI_TRADUZIONE": MOTORI_TRADUZIONE}
 
@@ -214,7 +219,7 @@ class Impostazioni:
 
     @property
     def cloud_attivo(self) -> bool:
-        return not self.solo_locale and (self.motore_traduzione == "claude" or self.motore_voce == "clone_cloud")
+        return not self.solo_locale and (self.motore_traduzione in TRADUTTORI_CLOUD or self.motore_voce == "clone_cloud")
 
 
 def cartella_dati() -> Path:

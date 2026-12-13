@@ -41,11 +41,12 @@ from .interfaccia import testi_fissi, t as _t
 
 log = logging.getLogger("voicebridge.impostazioni")
 
-MOTORI_CLOUD = {"claude"}
+MOTORI_CLOUD = set(imp_mod.TRADUTTORI_CLOUD)
 VOCI_CLOUD = {"clone_cloud"}
 VOCI_CLONATE = {"clone_locale", "clone_cloud"}
 VOCI_IN_ARRIVO = {"clone_locale"}
-FORNITORI = {"claude": "Anthropic", "clone_cloud": "ElevenLabs"}
+FORNITORI = {"claude": "Anthropic", "openai": "OpenAI", "deepl": "DeepL", "google": "Google",
+             "clone_cloud": "ElevenLabs"}
 
 PREDEFINITO: str = ""
 
@@ -851,8 +852,17 @@ class FinestraImpostazioni(QDialog):
         self._modelli_noti: list[str] = []  # nomi letti da Ollama all'ultima ricerca riuscita
         self._modello_mancante = False  # la nota sotto il campo sta dicendo «non è installato»
         self.indirizzo_ollama = QLineEdit(self._imp.indirizzo_ollama)
+        # Una riga sola per la chiave del traduttore cloud scelto (Claude, OpenAI, DeepL o Google): la scheda è piena.
+        # Con Ollama scelto mostra quella di Claude, il cloud di sempre.
         self.pulsante_chiave_claude = QPushButton(_t("Chiave Claude API…"))
-        self.stato_chiave_claude = self._riga_chiave("anthropic", self.pulsante_chiave_claude)
+        self.pulsante_chiave_cloud = self.pulsante_chiave_claude
+        self.stato_chiave_claude = QLabel()
+        self.stato_chiave_cloud = self.stato_chiave_claude
+        for servizio in imp_mod.TRADUTTORI_CLOUD.values():
+            self._stato_chiavi[servizio] = self.stato_chiave_cloud
+        self.pulsante_chiave_cloud.clicked.connect(lambda: self._chiedi_chiave(self._servizio_cloud()))
+        self.motore_traduzione.currentIndexChanged.connect(self._mostra_chiave_cloud)
+        self._mostra_chiave_cloud()
         self.usa_glossario = Casella(_t("Usa il glossario dei termini tecnici"), self._imp.usa_glossario)
         self.pulsante_glossario = QPushButton(_t("Apri glossario"))
         self.pulsante_glossario.clicked.connect(self._apri_glossario)
@@ -880,7 +890,7 @@ class FinestraImpostazioni(QDialog):
         self.stato_modelli.hide()
         pagina.campo(_t("Indirizzo Ollama"), self.indirizzo_ollama)
         self.avviso_ollama = pagina.nota("", "avviso")
-        pagina.campo(_t("Chiave Claude API"), _affianca(self.stato_chiave_claude, self.pulsante_chiave_claude))
+        pagina.campo(_t("Chiave del traduttore cloud"), _affianca(self.stato_chiave_cloud, self.pulsante_chiave_cloud))
         pagina.nota(_t("Le chiavi stanno nel Gestore credenziali di Windows, mai nel file delle impostazioni."))
         pagina.stacco()
         pagina.campo(_t("Glossario"), _affianca(self.usa_glossario, QLabel(""), self.pulsante_glossario))
@@ -1238,6 +1248,16 @@ class FinestraImpostazioni(QDialog):
         nota = pagina.nota("", "avviso", sotto)
         self._avvisi_cloud.append(nota)
         return nota
+
+    def _servizio_cloud(self) -> str:
+        return imp_mod.TRADUTTORI_CLOUD.get(self.motore_traduzione.currentData(), "anthropic")
+
+    def _mostra_chiave_cloud(self, *_a) -> None:
+        servizio = self._servizio_cloud()
+        testi = {"anthropic": _t("Chiave Claude API…"), "openai": _t("Chiave OpenAI…"), "deepl": _t("Chiave DeepL…"),
+                 "google": _t("Chiave Google Cloud…")}
+        self.pulsante_chiave_cloud.setText(testi[servizio])
+        self._aggiorna_stato_chiave(servizio)
 
     def _riga_chiave(self, servizio: str, pulsante: QPushButton) -> QLabel:
         stato = QLabel()

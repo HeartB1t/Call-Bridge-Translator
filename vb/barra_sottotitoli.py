@@ -1403,10 +1403,35 @@ class BarraSottotitoli(QWidget):
             self._allarme = finestra
         elif testo not in finestra.text():
             finestra.setText(f"{finestra.text()}\n\n{testo}")
+        finestra.adjustSize()
+        self._fuori_dalla_barra(finestra)
         finestra.show()
         finestra.raise_()
+        finestra.activateWindow()
         if not tipo:
             self.mostra_avviso_importante(testo)
+        # La barra può crescere subito dopo (riga d'avviso): si ricontrolla che non la copra.
+        QTimer.singleShot(300, lambda f=finestra: self._allarme is f and (self._fuori_dalla_barra(f), f.raise_()))
+
+    def _fuori_dalla_barra(self, finestra) -> None:
+        """Banco 1.12.8 sul portatile: la finestra del modello bloccato si apriva al centro della barra (che sta
+        sempre in primo piano) e Riscarica non si poteva cliccare. Ora si apre sopra la barra, o sotto se sopra
+        non c'è posto, sempre dentro lo schermo."""
+        schermo = self.screen()
+        if schermo is None:
+            return
+        libero, barra, cornice = schermo.availableGeometry(), self.frameGeometry(), finestra.frameGeometry()
+        larghezza, altezza = cornice.width(), cornice.height()
+        x = max(libero.left(), min(barra.center().x() - larghezza // 2, libero.right() + 1 - larghezza))
+        sopra, sotto = barra.top() - 12 - altezza, barra.bottom() + 13
+        if sopra >= libero.top():
+            y = sopra
+        elif sotto + altezza - 1 <= libero.bottom():
+            y = sotto
+        else:   # schermo piccolo: dalla parte con più spazio, sempre dentro lo schermo
+            y = libero.top() if barra.top() - libero.top() >= libero.bottom() - barra.bottom() else \
+                libero.bottom() + 1 - altezza
+        finestra.move(x, max(libero.top(), y))
 
     @Slot(str)
     def mostra_errore(self, testo: str) -> None:

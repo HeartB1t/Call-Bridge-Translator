@@ -230,13 +230,13 @@ def scegli_motori(pc: ProfiloPC) -> SceltaMotori:
         # small, turbo resta una scelta in Impostazioni, e l'utente lo sa con un avviso chiaro.
         return SceltaMotori("small", True, MODELLO_4B,
                             _t('{gpu} con {vram_gb:g} GB: Whisper small e il modello di traduzione 4B sulla scheda video.', gpu=pc.gpu, vram_gb=pc.vram_gb),
-                            _t("Attenzione: con 4 GB di memoria video il riconoscimento della voce è quello leggero (Whisper small) e sbaglia più parole: circa 28 su 100, contro 15 su 100 del modello più grande. Se ti serve più precisione hai due strade.\n1) In Impostazioni, Motori, scegli Whisper large-v3-turbo: sbaglia meno, ma i sottotitoli arrivano circa 2 secondi più tardi.\n2) In Impostazioni, Traduzione, scegli la traduzione cloud (Claude): traduce meglio e lascia tutta la scheda video al riconoscimento, ma il testo delle frasi esce dal PC e va al servizio cloud. La tua voce resta sul PC."),
+                            _t("Attenzione: con 4 GB di memoria video il riconoscimento della voce è quello leggero (Whisper small) e sbaglia più parole: circa 28 su 100, contro 15 su 100 del modello più grande. Se ti serve più precisione hai due strade.\n1) In Impostazioni, Motori, scegli Whisper large-v3-turbo: sbaglia meno, ma i sottotitoli arrivano circa 2 secondi più tardi.\n2) In Impostazioni, Motori, Traduzione, scegli la traduzione cloud (Claude, OpenAI, DeepL o Google): traduce meglio e lascia tutta la scheda video al riconoscimento, ma il testo delle frasi esce dal PC e va al servizio cloud. La tua voce resta sul PC."),
                             whisper_alternativo="large-v3-turbo")
     if pc.gpu and pc.vram_gb >= 2.5:
         return SceltaMotori("small", False, "qwen3:1.7b",
                             _t('{gpu} con {vram_gb:g} GB: modello piccolo 1.7B sulla scheda video, Whisper small sul processore.', gpu=pc.gpu, vram_gb=pc.vram_gb),
                             _t("Con questo PC la traduzione locale è lenta e meno precisa: per chiamate personali puoi "
-                            "valutare Claude (cloud) nelle impostazioni."))
+                            "valutare una traduzione cloud (Claude, OpenAI, DeepL o Google) nelle impostazioni."))
     if pc.ram_gb >= 16:
         return SceltaMotori("small", False, MODELLO_4B,
                             _t("Nessuna scheda NVIDIA: Whisper small e modello 4B sul processore."),
@@ -244,7 +244,7 @@ def scegli_motori(pc: ProfiloPC) -> SceltaMotori:
     return SceltaMotori("small", False, "qwen3:1.7b",
                         _t('Nessuna scheda NVIDIA e {ram_gb:g} GB di memoria: modello piccolo 1.7B sul processore.', ram_gb=pc.ram_gb),
                         _t("Con questo PC la traduzione locale è lenta e meno precisa: per chiamate personali puoi "
-                        "valutare Claude (cloud) nelle impostazioni."))
+                        "valutare una traduzione cloud (Claude, OpenAI, DeepL o Google) nelle impostazioni."))
 
 
 # ---------------------------------------------------------------------------------------------- dispositivi
