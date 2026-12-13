@@ -4,6 +4,7 @@ Riceve tutto dal PonteEventi (sul thread della GUI) e non ruba mai il fuoco all'
 """
 from __future__ import annotations
 
+import logging
 import math
 import sys
 from dataclasses import replace
@@ -22,6 +23,8 @@ from .ponte_segnali_qt import PonteEventi
 from .tema import ACCENTO, AMBRA, GRIGIO, ROSSO, SFONDO, STILE_SUGGERIMENTO, TESTO, VERDE, carattere, colore
 from . import interfaccia
 from .interfaccia import testi_fissi, t as _t
+
+log = logging.getLogger("voicebridge.barra")
 
 ETICHETTE_FASE: dict[str, str] = {}
 
@@ -973,6 +976,7 @@ class BarraSottotitoli(QWidget):
         self.pannello_trattenute.decisa.connect(self._frase_decisa)
         self.riga_avviso = RigaAvviso()
         self.riga_avviso.sparita.connect(self._pianifica_altezza)
+        self.riga_avviso.sparita.connect(self._rimetti_avviso_fisso)
         # Resoconto della call: nel margine in basso a sinistra, di fronte alla versione (in basso a destra).
         self.pulsante_resoconto = PulsanteResoconto(self)
         self.pulsante_resoconto.clicked.connect(self.alterna_resoconto)
@@ -1038,6 +1042,8 @@ class BarraSottotitoli(QWidget):
         ponte.segnale_allarme.connect(self.mostra_allarme)
         ponte.segnale_blocco.connect(self.mostra_blocco)
         ponte.segnale_chiudi_allarme.connect(self.chiudi_allarme)
+        ponte.segnale_avviso_fisso.connect(self.mostra_avviso_fisso)
+        self._avviso_fisso: tuple[str, bool] | None = None
         self._allarme = None
         self._blocco: tuple[str, str] | None = None   # (testo, tipo) finché la traduzione non può partire
 
@@ -1157,7 +1163,11 @@ class BarraSottotitoli(QWidget):
     def contextMenuEvent(self, e):
         """Tasto destro sulla barra: si arriva sempre alle Impostazioni, anche col pulsante nascosto."""
         from PySide6.QtWidgets import QMenu
+        # Nel registro: il banco 1.13.6 non vedeva il menu; così si capisce se il clic destro arriva alla barra.
+        log.info("menu del tasto destro sulla barra")
         menu = QMenu(self)
+        # La barra sta sopra a tutto: il menu deve stare sopra di lei, non dietro.
+        menu.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, True)
         menu.addAction(_t("Impostazioni"), self.apri_impostazioni.emit)
         menu.addAction(_t("Come funzionano i comandi"), lambda: QToolTip.showText(
             e.globalPos(), self.pulsante_info.testo(), self, QRect(), 12000))
@@ -1213,7 +1223,10 @@ class BarraSottotitoli(QWidget):
         self.etichetta_lingue.setText(f"{loro} → {mia}")
         _tingi(self.etichetta_lingue, QColor(GRIGIO))
         self.pulsante_lingue.imposta(imp.mia_lingua, imp.lingua_interlocutore)
-        self.pulsante_info.imposta_coppia(imp.mia_lingua, imp.lingua_interlocutore)
+        # Tutte e due le (i): quella in testata e quella piccola nel margine in basso, che è quella di serie.
+        # Banco 1.13.6: si aggiornava solo la prima e la (i) in vista diceva ancora «IT | EN».
+        for info in (self.pulsante_info, self._info_margine):
+            info.imposta_coppia(imp.mia_lingua, imp.lingua_interlocutore)
         self.pulsante_voce.imposta(imp.voce_diretta)
         self.pulsante_sottofondo.imposta(imp.voce_sottofondo)
         self._mostra_muto(imp.muto)
@@ -1377,6 +1390,23 @@ class BarraSottotitoli(QWidget):
         self.riga_avviso.mostra(testo, False)
         self.riga_avviso.congeda(self.durata_avviso_importante_ms, self.durata_dissolvenza_ms)
         self._pianifica_altezza()
+
+    @Slot(str, bool)
+    def mostra_avviso_fisso(self, testo: str, rosso: bool) -> None:
+        """Resta finché non arriva il testo vuoto: niente conto alla rovescia. Un altro avviso può passarci sopra;
+        quando quello sparisce, questo torna."""
+        if not testo.strip():
+            fisso, self._avviso_fisso = self._avviso_fisso, None
+            if fisso and self.riga_avviso.isVisible() and self.riga_avviso.testo.text() == fisso[0].strip():
+                self.riga_avviso.congeda(0, self.durata_dissolvenza_ms)
+            return
+        self._avviso_fisso = (testo, bool(rosso))
+        self.riga_avviso.mostra(testo, bool(rosso))
+        self._pianifica_altezza()
+
+    def _rimetti_avviso_fisso(self) -> None:
+        if self._avviso_fisso is not None:
+            QTimer.singleShot(0, lambda: self._avviso_fisso is not None and self.mostra_avviso_fisso(*self._avviso_fisso))
 
     @Slot(str, str)
     def mostra_blocco(self, testo: str, tipo: str) -> None:

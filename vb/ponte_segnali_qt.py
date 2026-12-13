@@ -30,6 +30,7 @@ class PonteEventi(QObject):
     segnale_allarme = Signal(str)
     segnale_blocco = Signal(str, str)
     segnale_chiudi_allarme = Signal()
+    segnale_avviso_fisso = Signal(str, bool)
 
     conferma_frase = Signal(int, bool)
     parla = Signal(bool)
@@ -84,6 +85,11 @@ class PonteEventi(QObject):
         """Avviso di sicurezza che non deve passare inosservato (per esempio un modello di traduzione cambiato):
         una finestra che resta aperta finché l'utente non la chiude."""
         self._emetti("segnale_allarme", testo)
+
+    def avviso_fisso(self, testo: str, rosso: bool = False) -> None:
+        """Avviso che resta sulla barra finché serve (giallo, o rosso se `rosso`); testo vuoto lo toglie. Per
+        esempio il modello che da qualche frase scrive altro al posto della traduzione."""
+        self._emetti("segnale_avviso_fisso", testo, bool(rosso))
 
     def chiudi_allarme(self) -> None:
         """Il modello di traduzione è cambiato: la finestra d'avviso sul modello di prima non vale più."""

@@ -77,9 +77,11 @@ class TestBarra(Base):
         barra = BarraSottotitoli(Impostazioni(mia_lingua="en", lingua_interlocutore="yue"), PonteEventi())
         self.addCleanup(barra.deleteLater)
         self.assertIn("EN | YUE:", barra.pulsante_info.testo())
+        self.assertIn("EN | YUE:", barra._info_margine.testo(), "la (i) piccola, quella di serie")
         self.assertEqual(barra.pulsante_lingue.text(), "EN | YUE")
         barra.inverti_lingue()
         self.assertIn("YUE | EN:", barra.pulsante_info.toolTip())
+        self.assertIn("YUE | EN:", barra._info_margine.toolTip())
 
 
 if __name__ == "__main__":

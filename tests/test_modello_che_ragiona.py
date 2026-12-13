@@ -96,46 +96,63 @@ class TestBarraDiceCosaFare(unittest.TestCase):
 
 
 class TestCorrettoreModello(unittest.TestCase):
-    """Prova finale 1.12.1: chi aggiorna dalla 1.12.0 resta con «qwen3:4b» finché non riapre la configurazione."""
+    """Banco 1.13.5: l'app scaricava e metteva da sola un altro modello alla prima frase scartata. Ora lo dice e basta:
+    avviso giallo fisso dopo GIALLO_DOPO frasi scartate di fila, rosso dopo ROSSO_DOPO; niente download, niente
+    cambio del traduttore, niente impostazioni salvate."""
 
-    def crea(self, installati):
+    def crea(self, modello="gemma4:12b"):
         from vb.modello_senza_ragionamento import CorrettoreModello
-        self.avvisi, self.scaricati, self.salvate = [], [], []
-        from vb.impostazioni import Impostazioni
-        self.traduttore = TraduttoreOllama("qwen3:4b")
-        self.traduttore.precarica = lambda *a, **k: True
-        return CorrettoreModello(
-            self.traduttore, self.avvisi.append,
-            carica_impostazioni=lambda: Impostazioni(modello_ollama="qwen3:4b"),
-            salva_impostazioni=self.salvate.append,
-            scarica=lambda indirizzo, modello, av, timeout=0: self.scaricati.append(modello),
-            elenca=lambda indirizzo, timeout: installati)
+        self.avvisi = []
+        self.traduttore = TraduttoreOllama(modello)
+        return CorrettoreModello(self.traduttore, lambda testo, rosso: self.avvisi.append((testo, rosso)))
 
-    def test_scarica_e_passa_al_modello_instruct(self):
-        c = self.crea(["qwen3:4b"])
-        self.assertTrue(c.ragiona("qwen3:4b", subito=True))
-        self.assertEqual(self.scaricati, [MODELLO_SENZA_RAGIONAMENTO])
-        self.assertEqual(self.traduttore.modello, MODELLO_SENZA_RAGIONAMENTO)
-        self.assertEqual(self.salvate[0].modello_ollama, MODELLO_SENZA_RAGIONAMENTO)
-        self.assertEqual(len(self.avvisi), 2)
-        self.assertFalse(c.ragiona("qwen3:4b", subito=True), "una volta sola")
+    def test_una_frase_scartata_non_allarma(self):
+        c = self.crea()
+        c.ragiona("gemma4:12b")
+        c.ragiona("gemma4:12b")
+        self.assertEqual(self.avvisi, [])
+        self.assertEqual(self.traduttore.modello, "gemma4:12b")
 
-    def test_gia_installato_niente_scaricamento(self):
-        c = self.crea(["qwen3:4b", MODELLO_SENZA_RAGIONAMENTO])
-        c.ragiona("qwen3:4b", subito=True)
-        self.assertEqual(self.scaricati, [])
-        self.assertEqual(self.traduttore.modello, MODELLO_SENZA_RAGIONAMENTO)
+    def test_giallo_poi_rosso_mai_cambio(self):
+        from vb.modello_senza_ragionamento import GIALLO_DOPO, ROSSO_DOPO
+        c = self.crea()
+        for _ in range(GIALLO_DOPO):
+            c.ragiona("gemma4:12b")
+        self.assertEqual(len(self.avvisi), 1)
+        self.assertIn("gemma4:12b", self.avvisi[0][0])
+        self.assertFalse(self.avvisi[0][1], "giallo")
+        for _ in range(ROSSO_DOPO - GIALLO_DOPO):
+            c.ragiona("gemma4:12b")
+        self.assertTrue(self.avvisi[-1][1], "rosso")
+        self.assertEqual(self.traduttore.modello, "gemma4:12b", "il modello non cambia mai da solo")
+        self.assertFalse(hasattr(c, "_passa") or hasattr(c, "_ricorda"))
 
-    def test_controllo_all_avvio_solo_coi_modelli_sospetti(self):
+    def test_una_traduzione_riuscita_toglie_l_avviso(self):
+        from vb.modello_senza_ragionamento import GIALLO_DOPO
+        c = self.crea()
+        for _ in range(GIALLO_DOPO):
+            c.ragiona("gemma4:12b")
+        c.riuscita()
+        self.assertEqual(self.avvisi[-1], ("", False))
+        self.assertEqual(c.scartate_di_fila, 0)
+        n = len(self.avvisi)
+        c.riuscita()
+        self.assertEqual(len(self.avvisi), n, "senza avviso in vista non si manda niente")
+        c.ragiona("gemma4:12b")
+        self.assertEqual(len(self.avvisi), n, "il conto riparte da zero")
+
+    def test_controllo_all_avvio_propone_e_non_cambia(self):
         from vb.modello_senza_ragionamento import da_controllare
         self.assertTrue(da_controllare("qwen3:4b"))
         self.assertTrue(da_controllare("qwen3:4b-thinking-2507-q4_K_M"))
         self.assertFalse(da_controllare("qwen3:8b"))
         self.assertFalse(da_controllare(MODELLO_SENZA_RAGIONAMENTO))
-        c = self.crea([])
+        c = self.crea("qwen3:4b")
         with _finto_ollama(["Okay, let's tackle this translation request. The user wants me to translate it."]):
             c.controlla_all_avvio()
-        self.assertEqual(self.traduttore.modello, MODELLO_SENZA_RAGIONAMENTO)
+        self.assertEqual(self.traduttore.modello, "qwen3:4b")
+        self.assertEqual(len(self.avvisi), 1)
+        self.assertIn(MODELLO_SENZA_RAGIONAMENTO, self.avvisi[0][0])
 
 
 class TestRispostaDiServizio(unittest.TestCase):
@@ -192,21 +209,17 @@ class TestRagionamentoDellaProva122(unittest.TestCase):
         with _finto_ollama([lunga[i:i + 10] for i in range(0, len(lunga), 10)]), self.assertRaises(ModelloCheRagiona):
             list(TraduttoreOllama("qwen3:4b").traduci_stream("Hello.", "en", "it"))
 
-    def test_prova_all_avvio_cambia_il_modello(self):
-        from vb.impostazioni import Impostazioni
+    def test_prova_all_avvio_troncata_propone_soltanto(self):
         from vb.modello_senza_ragionamento import CorrettoreModello
         traduttore = TraduttoreOllama("qwen3:4b")
-        traduttore.precarica = lambda *a, **k: True
-        salvate = []
-        c = CorrettoreModello(traduttore, lambda _t: None, carica_impostazioni=lambda: Impostazioni(modello_ollama="qwen3:4b"),
-                              salva_impostazioni=salvate.append, scarica=lambda *a, **k: None,
-                              elenca=lambda *a: [MODELLO_SENZA_RAGIONAMENTO])
+        avvisi = []
+        c = CorrettoreModello(traduttore, lambda testo, rosso: avvisi.append(testo))
         # troncato dal limite di lunghezza: nessuna parola nota, solo troppo lungo
         troncato = "Ci sentiamo domani alle dieci, ma prima vediamo bene ogni parola della frase e il suo tono, " * 2
         with _finto_ollama([troncato]):
             c.controlla_all_avvio()
-        self.assertEqual(traduttore.modello, MODELLO_SENZA_RAGIONAMENTO)
-        self.assertEqual(salvate[0].modello_ollama, MODELLO_SENZA_RAGIONAMENTO)
+        self.assertEqual(traduttore.modello, "qwen3:4b")
+        self.assertEqual(len(avvisi), 1)
 
     def test_traduzioni_che_parlano_di_tradurre(self):
         with _finto_ollama(["Can you translate this document for me?"]):
@@ -252,3 +265,46 @@ class TestRagionamentoCheDescriveLaSituazione(unittest.TestCase):
         self.assertGreater(len(coppie), 50)
         scartate = [b for a, b in coppie if _ragionamento_al_posto_della_traduzione(a, b)]
         self.assertEqual(scartate, [])
+
+
+class TestPipelineSenzaCambio(unittest.TestCase):
+    def test_scarto_in_call_passa_al_correttore_e_basta(self):
+        from vb.pipeline_traduzione_live import PipelineVoiceBridge
+        finta = mock.Mock()
+        finta._ultimo_avviso_ollama = -1000.0
+        PipelineVoiceBridge._errore(finta, "ascolto", ModelloCheRagiona("gemma4:12b"))
+        finta.correttore_modello.ragiona.assert_called_once_with("gemma4:12b")
+        finta.eventi.errore.assert_not_called()
+
+    def test_traduzione_riuscita_azzera(self):
+        from vb.pipeline_traduzione_live import PipelineVoiceBridge
+        finta = mock.Mock()
+        self.assertEqual("".join(PipelineVoiceBridge._segna_riuscita(finta, iter(["Ci ", "sentiamo."]))), "Ci sentiamo.")
+        finta.correttore_modello.riuscita.assert_called_once()
+        finta = mock.Mock()
+        list(PipelineVoiceBridge._segna_riuscita(finta, iter(["", " "])))
+        finta.correttore_modello.riuscita.assert_not_called()
+
+
+class TestAvvisoFissoSullaBarra(unittest.TestCase):
+    def test_resta_finche_serve(self):
+        from vb import qt_senza_schermo
+        qt_senza_schermo.prepara(forza=True)
+        from PySide6.QtWidgets import QApplication
+        from vb.barra_sottotitoli import BarraSottotitoli
+        from vb.impostazioni import Impostazioni
+        from vb.ponte_segnali_qt import PonteEventi
+        app = QApplication.instance() or QApplication([])
+        ponte = PonteEventi()
+        barra = BarraSottotitoli(Impostazioni(), ponte)
+        self.addCleanup(barra.deleteLater)
+        barra.show()
+        barra.mostra_avviso_fisso("Il modello x non sta traducendo", False)
+        self.assertTrue(barra.riga_avviso.isVisible())
+        self.assertFalse(barra.riga_avviso._attesa.isActive(), "nessun conto alla rovescia")
+        barra.mostra_avviso("altro avviso")
+        barra.riga_avviso._sparisci()
+        app.processEvents()
+        self.assertEqual(barra.riga_avviso.testo.text(), "Il modello x non sta traducendo", "torna dopo l'altro")
+        barra.mostra_avviso_fisso("", False)
+        self.assertIsNone(barra._avviso_fisso)

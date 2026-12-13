@@ -1,21 +1,27 @@
-"""Passa da solo al modello «instruct» quando quello scelto ragiona invece di tradurre.
+"""Quando il modello scelto ragiona invece di tradurre: lo si DICE, non si cambia niente.
 
-Prova finale della 1.12.1 sul portatile: chi aggiorna dalla 1.12.0 resta con «qwen3:4b» nelle impostazioni (la
-configurazione guidata non si riapre aggiornando), e quel modello ragiona sempre: nessuna frase tradotta finché
-non si riapriva a mano «Configura Call Bridge». Ora all'avvio si fa una traduzione di prova (solo con i modelli che
-possono essere quello sbagliato) e, se il modello ragiona, si scarica e si usa MODELLO_SENZA_RAGIONAMENTO. Lo
-stesso succede se il ragionamento si scopre durante la call. Si cambia solo con la prova in mano, mai a priori."""
+Storia. Dalla 1.12.1 l'app passava da sola a MODELLO_SENZA_RAGIONAMENTO (lo scaricava, circa 2,5 GB, lo usava e lo
+salvava nelle impostazioni) appena una frase veniva scartata come ragionamento, anche durante una call. Banco 1.13.5
+sul fisso: una traduzione buona verso il cantonese con «Translate:» davanti è stata scartata e l'app ha cominciato
+a scaricare un modello che nessuno aveva chiesto. Decisione dopo quella prova: durante una call l'app non cambia e
+non scarica MAI un modello da sola e non tocca le impostazioni. Se le frasi scartate si ripetono, un avviso fisso
+sulla barra lo dice (giallo, poi rosso se non esce più niente); il modello lo cambia chi usa l'app, a call finita,
+dalle Impostazioni. All'avvio, per i modelli che possono essere la versione che ragiona sempre («qwen3:4b»), si fa
+una traduzione di prova e, se ragiona, si propone il modello giusto con lo stesso avviso: proporre, non fare."""
 from __future__ import annotations
 
 import logging
 import threading
-from dataclasses import replace
 
 from .interfaccia import t as _t
-from .traduzione_motori import (MODELLO_SENZA_RAGIONAMENTO, ModelloCheRagiona, elenca_modelli_ollama,
-                                prova_traduzione, stesso_modello)
+from .traduzione_motori import MODELLO_SENZA_RAGIONAMENTO, ModelloCheRagiona, prova_traduzione, stesso_modello
 
 log = logging.getLogger("voicebridge.modello")
+
+# Frasi scartate DI FILA prima dell'avviso giallo: una sola può essere un caso (un modello che una volta commenta),
+# tre di fila no. Dopo ROSSO_DOPO di fila non è uscita nessuna traduzione da parecchie frasi: l'avviso diventa rosso.
+GIALLO_DOPO = 3
+ROSSO_DOPO = 6
 
 
 def da_controllare(modello: str) -> bool:
@@ -25,14 +31,21 @@ def da_controllare(modello: str) -> bool:
     return stesso_modello(nome, "qwen3:4b") or "thinking" in nome
 
 
+def testo_proposta(modello: str) -> str:
+    return _t("Il modello {modello} scrive il suo ragionamento invece della traduzione. In Impostazioni, Motori, "
+              "Traduzione scegli {consigliato}, oppure riapri Configura Call Bridge.",
+              modello=modello, consigliato=MODELLO_SENZA_RAGIONAMENTO)
+
+
 class CorrettoreModello:
-    def __init__(self, traduttore, avviso, carica_impostazioni=None, salva_impostazioni=None,
-                 scarica=None, elenca=elenca_modelli_ollama):
+    """Conta le frasi scartate di fila e lo dice sulla barra. `avviso(testo, rosso)` mostra un avviso fisso
+    (testo vuoto = toglierlo). Non scarica, non cambia il traduttore, non salva impostazioni."""
+
+    def __init__(self, traduttore, avviso):
         self.traduttore, self.avviso = traduttore, avviso
-        self._carica, self._salva, self._scarica, self._elenca = (carica_impostazioni, salva_impostazioni,
-                                                                  scarica, elenca)
-        self._avviato = threading.Lock()
-        self.cambiato = False
+        self._lock = threading.Lock()
+        self.scartate_di_fila = 0
+        self._livello = ""   # "", "giallo" o "rosso": quello mostrato ora
 
     def controlla_all_avvio(self) -> None:
         modello = getattr(self.traduttore, "modello", "")
@@ -42,54 +55,37 @@ class CorrettoreModello:
             secondi, _ = prova_traduzione(self.traduttore.indirizzo, modello, timeout=120)
             log.info("traduzione di prova con %s riuscita in %.1f s", modello, secondi)
         except ModelloCheRagiona:
-            self.ragiona(modello, subito=True)
+            log.warning("%s ragiona invece di tradurre: propongo %s (niente cambia da solo)", modello,
+                        MODELLO_SENZA_RAGIONAMENTO)
+            with self._lock:
+                self._livello = "giallo"
+            self.avviso(testo_proposta(modello), False)
         except Exception as e:  # noqa: BLE001 - Ollama spento o lento: ci pensa la pipeline alla prima frase
             log.info("traduzione di prova all'avvio non fatta (%s)", type(e).__name__)
 
-    def ragiona(self, modello: str, subito: bool = False) -> bool:
-        """Il modello ha ragionato invece di tradurre: passa al modello giusto (una volta sola). False se non c'è
-        niente da fare (è già quello giusto, o il passaggio è già in corso o fatto)."""
-        if stesso_modello(modello, MODELLO_SENZA_RAGIONAMENTO) or not self._avviato.acquire(blocking=False):
-            return False
-        if subito:
-            self._passa(modello)
+    def ragiona(self, modello: str) -> None:
+        """Una frase scartata perché il modello scrive altro al posto della traduzione."""
+        with self._lock:
+            self.scartate_di_fila += 1
+            n = self.scartate_di_fila
+            livello = "rosso" if n >= ROSSO_DOPO else "giallo" if n >= GIALLO_DOPO else ""
+            if not livello:
+                return
+            self._livello = livello
+        log.warning("%s frasi di fila scartate con %s: avviso %s sulla barra", n, modello, livello)
+        if livello == "rosso":
+            self.avviso(_t("Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call "
+                           "finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.",
+                           modello=modello, n=n, consigliato=MODELLO_SENZA_RAGIONAMENTO), True)
         else:
-            threading.Thread(target=self._passa, args=(modello,), daemon=True, name="cambio-modello").start()
-        return True
+            self.avviso(_t("Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro "
+                           "al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.",
+                           modello=modello, n=n), False)
 
-    def _passa(self, vecchio: str) -> None:
-        nuovo = MODELLO_SENZA_RAGIONAMENTO
-        indirizzo = self.traduttore.indirizzo
-        try:
-            installati = self._elenca(indirizzo, 5.0)
-            if not any(stesso_modello(m, nuovo) for m in installati):
-                self.avviso(_t("Il modello {vecchio} ragiona invece di tradurre: scarico {nuovo} (circa 2,5 GB) e lo uso appena è pronto.", vecchio=vecchio, nuovo=nuovo))
-                log.warning("%s ragiona invece di tradurre: scarico %s", vecchio, nuovo)
-                scarica = self._scarica
-                if scarica is None:
-                    from .configurazione_iniziale import scarica_modello_ollama as scarica
-                scarica(indirizzo, nuovo, None, timeout=60)
-            self.traduttore.modello = nuovo
-            self.cambiato = True
-            log.warning("modello di traduzione cambiato: %s -> %s", vecchio, nuovo)
-            self._ricorda(vecchio, nuovo)
-            precarica = getattr(self.traduttore, "precarica", None)
-            if precarica:
-                precarica()
-            self.avviso(_t("Il modello {vecchio} ragionava invece di tradurre: ora traduco con {nuovo}.", vecchio=vecchio, nuovo=nuovo))
-        except Exception as e:  # noqa: BLE001 - si resta col vecchio e si dice cosa fare a mano
-            log.warning("passaggio a %s non riuscito: %s", nuovo, e)
-            self.avviso(_t("Il modello {modello} scrive il suo ragionamento invece della traduzione. In Impostazioni, Motori, Traduzione scegli {consigliato}, oppure riapri Configura Call Bridge.", modello=vecchio, consigliato=nuovo))
-
-    def _ricorda(self, vecchio: str, nuovo: str) -> None:
-        """Nelle impostazioni, rilette adesso: si cambia solo il modello e solo se è ancora quello vecchio."""
-        carica, salva = self._carica, self._salva
-        if carica is None or salva is None:
-            from . import impostazioni as imp_mod
-            carica, salva = carica or imp_mod.carica, salva or imp_mod.salva
-        try:
-            imp = carica()
-            if stesso_modello(imp.modello_ollama, vecchio):
-                salva(replace(imp, modello_ollama=nuovo))
-        except Exception as e:  # noqa: BLE001 - la call continua col modello nuovo anche se il file non si scrive
-            log.warning("impostazioni non aggiornate col modello nuovo: %s", e)
+    def riuscita(self) -> None:
+        """Una traduzione è uscita: il conto riparte e l'avviso, se c'era, si toglie."""
+        with self._lock:
+            self.scartate_di_fila = 0
+            togli, self._livello = bool(self._livello), ""
+        if togli:
+            self.avviso("", False)

@@ -174,23 +174,14 @@ def memoria_video_necessaria(modello_whisper: str, whisper_su_gpu: bool, modello
     return totale
 
 
-def modello_dopo_il_controllo(modello: str) -> str:
-    """«qwen3:4b» all'avvio diventa da solo la versione instruct (vb/modello_senza_ragionamento): l'avviso sulla
-    memoria si calcola su quella. Prova 1.12.3: l'avviso parlava del modello vecchio e 10 s dopo il programma lo
-    cambiava da solo, mandando l'utente in Impostazioni per niente."""
-    nome = modello.strip().lower()
-    if nome in ("qwen3:4b", "qwen3:4b-q4_k_m") or nome.startswith("qwen3:4b-thinking"):
-        return MODELLO_4B
-    return modello
-
-
 def avviso_memoria_video(imp, pc: ProfiloPC) -> str:
     """Una frase se i modelli scelti non stanno nella scheda video di QUESTO PC (per esempio impostazioni copiate da
     un PC con una scheda più grande): la traduzione finirebbe in parte sul processore e diventerebbe lenta."""
     if not pc.gpu or pc.vram_gb <= 0:
         return ""
     locale = getattr(imp, "motore_traduzione", "ollama") == "ollama"
-    modello_ollama = modello_dopo_il_controllo(imp.modello_ollama)
+    # Il modello scelto, così com'è: dalla 1.13.7 l'app non lo cambia più da sola all'avvio.
+    modello_ollama = imp.modello_ollama
     compresso = precisione_whisper(getattr(imp, "whisper_precisione", "auto"), pc) == "int8_float16"
     serve = memoria_video_necessaria(imp.modello_whisper, imp.whisper_su_gpu, modello_ollama, locale, compresso)
     consiglio = scegli_motori(pc)

@@ -221,7 +221,7 @@ class Controllore(QObject):
             correttore = None
             if precarica:  # Ollama carica il modello mentre noi carichiamo Whisper: i due tempi si sovrappongono
                 from vb.modello_senza_ragionamento import CorrettoreModello
-                correttore = CorrettoreModello(motori.traduttore, self.ponte.avviso_importante)
+                correttore = CorrettoreModello(motori.traduttore, self.ponte.avviso_fisso)
 
                 scalda = getattr(motori.traduttore, "scalda", None)
                 # Prima la direzione mia, poi la loro: di solito la prima frase della call è la loro.
@@ -230,7 +230,7 @@ class Controllore(QObject):
                 def precarica_e_prova():
                     precarica()
                     self._avvisa_modello(motori.traduttore)
-                    correttore.controlla_all_avvio()   # chi aggiorna con «qwen3:4b» passa da solo al modello giusto
+                    correttore.controlla_all_avvio()   # con «qwen3:4b» che ragiona: propone il modello giusto, non cambia
                     if scalda and generazione == self._generazione:
                         scalda(direzioni)
                 threading.Thread(target=precarica_e_prova, daemon=True, name="precarica-ollama").start()

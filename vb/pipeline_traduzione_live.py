@@ -432,8 +432,20 @@ class PipelineVoiceBridge:
         # Anche i motori cloud possono ripetere «Translate:» in testa: si toglie qui per tutti (per Ollama è già tolta
         # prima del controllo dei ragionamenti, e una seconda passata non trova più niente).
         if getattr(self.traduttore, "usa_contesto", False) and not self.maschera_attiva and contesto:
-            return senza_etichetta(protetto, self.traduttore.traduci_stream(protetto, da, a, contesto=list(contesto)))
-        return senza_etichetta(protetto, self.traduttore.traduci_stream(protetto, da, a))
+            flusso = self.traduttore.traduci_stream(protetto, da, a, contesto=list(contesto))
+        else:
+            flusso = self.traduttore.traduci_stream(protetto, da, a)
+        return self._segna_riuscita(senza_etichetta(protetto, flusso))
+
+    def _segna_riuscita(self, pezzi: Iterable[str]) -> Iterator[str]:
+        """Una traduzione arrivata fino in fondo con del testo: il conto delle frasi scartate riparte da zero."""
+        scritto = False
+        for p in pezzi:
+            scritto = scritto or bool(p.strip())
+            yield p
+        correttore = getattr(self, "correttore_modello", None)
+        if scritto and correttore is not None:
+            correttore.riuscita()
 
     def _ricorda(self, originale: str, lingua: str, chi: str) -> None:
         self._contesti.setdefault((chi, lingua), deque(maxlen=3)).append(originale.strip())
@@ -983,11 +995,13 @@ class PipelineVoiceBridge:
             log.warning("traduzione scartata: %s", e)
             return
         if isinstance(e, ModelloCheRagiona):
-            # La frase non esce (meglio niente che un ragionamento in inglese nella call), la barra resta pronta e
-            # dice cosa fare, al massimo ogni 30 s. Se si può, si passa da soli al modello giusto.
+            # La frase non esce (meglio niente che un ragionamento in inglese nella call), la barra resta pronta.
+            # Durante la call non si cambia e non si scarica MAI un modello da soli: dopo qualche frase scartata di
+            # fila un avviso fisso lo dice (vb/modello_senza_ragionamento), e il modello lo sceglie chi usa l'app.
             log.warning("traduzione scartata: %s", e)
             correttore = getattr(self, "correttore_modello", None)
-            if correttore is not None and correttore.ragiona(e.modello):
+            if correttore is not None:
+                correttore.ragiona(e.modello)
                 return
             if time.monotonic() - self._ultimo_avviso_ollama > 30:
                 self._ultimo_avviso_ollama = time.monotonic()
