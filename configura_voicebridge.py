@@ -39,7 +39,8 @@ from vb.configurazione_iniziale import (
 from vb.certificati import spiega_errore, usa_certificati_di_sistema
 from vb.traduzione_motori import MODELLO_SENZA_RAGIONAMENTO
 from vb.verifica_ollama import testo_modello_bloccato
-from vb.finestra_impostazioni import Casella, Tendina, dispositivi_audio, scelte_lingua_interfaccia
+from vb.finestra_impostazioni import (Casella, TendinaLingue, dispositivi_audio,
+                                      scelte_lingua_interfaccia)
 from vb.tema import AMBRA, CARTA, DISATTIVO, FOGLIO_STILE, GRIGIO, ROSSO, SFONDO, TESTO, VERDE, tendina_scorrevole
 from vb import interfaccia
 from vb.interfaccia import t as _t
@@ -138,7 +139,7 @@ class PaginaPC(Pagina):
         # Lingua dell'interfaccia: si sceglie qui per prima; cambiandola la configurazione si riapre in quella lingua.
         riga_lingua = QHBoxLayout()
         riga_lingua.addWidget(QLabel(_t("Lingua dell'interfaccia")))
-        self.lingua = Tendina(scelte_lingua_interfaccia(), lingua_interfaccia_scelta())
+        self.lingua = TendinaLingue(scelte_lingua_interfaccia(), lingua_interfaccia_scelta())
         self.lingua.currentIndexChanged.connect(self._lingua_cambiata)
         riga_lingua.addWidget(self.lingua, 1)
         self.corpo.addLayout(riga_lingua)

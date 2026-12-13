@@ -172,6 +172,32 @@ def _ordine(voce: tuple[str, str]) -> tuple[int, str]:
 VARIANTI = {codice: SOLO_MENU.pop(codice) for codice in ("sr_latn", "pt_pt", "zh_tw")}
 LINGUE_INTERFACCIA = {**dict(sorted({**_NOMI_NATIVI, **VARIANTI}.items(), key=_ordine)),
                       **dict(sorted(SOLO_MENU.items(), key=_ordine))}
+# Nome in lettere latine (inglese) accanto alle lingue scritte con un altro alfabeto: nella tendina si trovano
+# anche scrivendo «Kurd» o «Hindi», senza dover scorrere fino in fondo (banco 1.13.2: il curdo sorani era a 184/200).
+NOMI_LATINI = {
+    "el": "Greek", "ba": "Bashkir", "be": "Belarusian", "bg": "Bulgarian", "mk": "Macedonian", "mn": "Mongolian",
+    "ru": "Russian", "sr": "Serbian", "tt": "Tatar", "tg": "Tajik", "uk": "Ukrainian", "kk": "Kazakh",
+    "hy": "Armenian", "yi": "Yiddish", "he": "Hebrew", "ur": "Urdu", "ar": "Arabic", "sd": "Sindhi",
+    "fa": "Persian", "ps": "Pashto", "ne": "Nepali", "mr": "Marathi", "sa": "Sanskrit", "hi": "Hindi",
+    "as": "Assamese", "bn": "Bengali", "pa": "Punjabi", "gu": "Gujarati", "ta": "Tamil", "te": "Telugu",
+    "kn": "Kannada", "ml": "Malayalam", "si": "Sinhala", "th": "Thai", "lo": "Lao", "bo": "Tibetan",
+    "my": "Burmese", "ka": "Georgian", "ko": "Korean", "am": "Amharic", "km": "Khmer",
+    "zh": "Chinese, Simplified", "zh_tw": "Chinese, Traditional", "ja": "Japanese", "yue": "Cantonese",
+    "os": "Ossetian", "kv": "Komi", "ky": "Kyrgyz", "mhr": "Mari", "ce": "Chechen", "sah": "Yakut",
+    "udm": "Udmurt", "cv": "Chuvash", "skr": "Saraiki", "ug": "Uyghur", "ckb": "Kurdish, Sorani",
+    "ks": "Kashmiri", "dv": "Dhivehi", "kok": "Konkani", "doi": "Dogri", "brx": "Bodo", "bho": "Bhojpuri",
+    "mai": "Maithili", "or": "Odia", "dz": "Dzongkha", "ti": "Tigrinya", "chr": "Cherokee", "iu": "Inuktitut",
+    "sat": "Santali", "zgh": "Tamazight", "mni": "Manipuri",
+}
+
+
+def nome_in_tendina(codice: str) -> str:
+    """Il nome nativo, più quello latino tra parentesi per gli alfabeti non latini: «کوردیی ناوەندی (Kurdish, Sorani)»."""
+    nome = LINGUE_INTERFACCIA.get(codice, codice)
+    latino = NOMI_LATINI.get(codice)
+    return f"{nome} ({latino})" if latino else nome
+
+
 SOLO_MENU_INTESTAZIONE = "#solo_menu"   # voce non sceglibile che separa i due gruppi nella tendina
 # Scritte da destra a sinistra: l'interfaccia si specchia.
 DA_DESTRA = frozenset({"ar", "ur", "fa", "he", "ps", "sd", "yi", "ug", "ckb", "ks", "skr", "dv"})

@@ -162,6 +162,34 @@ class TestFinestraModelliNelloSchermo(Base):
         d.close()
 
 
+class TestMenuLingue(Base):
+    def test_nomi_latini_e_ricerca(self):
+        """Banco 1.13.2: il curdo sorani era a 184/200 e con rotella o Fine non si raggiungeva. Ora accanto agli
+        alfabeti non latini c'è il nome in lettere latine e scrivendo si trova la voce che lo contiene."""
+        import unicodedata
+        from PySide6.QtCore import Qt
+        from PySide6.QtTest import QTest
+        from vb.finestra_impostazioni import TendinaLingue, scelte_lingua_interfaccia
+        voci = scelte_lingua_interfaccia()
+        self.assertEqual(voci["ckb"], "کوردیی ناوەندی (Kurdish, Sorani)")
+        self.assertEqual(voci["it"], "Italiano")
+        for codice, testo in voci.items():
+            lettere = [c for c in testo if c.isalpha()]
+            if codice and not codice.startswith("#"):
+                self.assertTrue(any("LATIN" in unicodedata.name(c, "") for c in lettere), f"{codice}: {testo}")
+        t = TendinaLingue(voci, "it")
+        self.addCleanup(t.deleteLater)
+        t.show()
+        QTest.keyClicks(t, "kurd")
+        self.app.processEvents()
+        self.assertTrue(t.view().isVisible(), "scrivendo si apre l'elenco")
+        QTest.keyClick(t.view(), Qt.Key.Key_Return)
+        self.app.processEvents()
+        self.assertEqual(t.currentData(), "ckb")
+        self.assertFalse(t.abilitata("#solo_menu"), "l'intestazione resta non sceglibile")
+        t.hidePopup()
+
+
 class TestNomiLunghi(Base):
     def test_si_leggono_interi(self):
         f = self.finestra()

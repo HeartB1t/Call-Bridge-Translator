@@ -19,7 +19,7 @@ from PySide6.QtCore import QEvent, QObject, QRectF, QSize, Qt, QTimer, QUrl, Sig
 from PySide6.QtGui import QColor, QDesktopServices, QKeySequence, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDialog, QFileDialog, QGridLayout, QHBoxLayout, QInputDialog, QKeySequenceEdit,
-    QCompleter, QFrame, QLabel, QLineEdit, QProgressBar, QPushButton, QScrollArea, QSlider, QStyledItemDelegate, QStyleOptionViewItem,
+    QCompleter, QFrame, QLabel, QLineEdit, QListView, QProgressBar, QPushButton, QScrollArea, QSlider, QStyledItemDelegate, QStyleOptionViewItem,
     QTabWidget, QVBoxLayout, QWidget,
 )
 
@@ -200,13 +200,13 @@ def scelte_lingua_interfaccia() -> dict[str, str]:
     sistema = interfaccia.lingua_di_windows()
     come_windows = _t("Come Windows")
     if sistema in interfaccia.LINGUE_INTERFACCIA:
-        come_windows += f" ({interfaccia.LINGUE_INTERFACCIA[sistema]})"
+        come_windows += f" ({interfaccia.nome_in_tendina(sistema)})"
     voci = {"": come_windows}
-    for codice, nome in interfaccia.LINGUE_INTERFACCIA.items():
+    for codice in interfaccia.LINGUE_INTERFACCIA:
         if codice in interfaccia.SOLO_MENU and interfaccia.SOLO_MENU_INTESTAZIONE not in voci:
             # Le lingue che Call Bridge non riconosce nelle call stanno sotto, dopo un'intestazione che lo dice.
             voci[interfaccia.SOLO_MENU_INTESTAZIONE] = _t("Solo menu: lingue che Call Bridge non riconosce nelle call")
-        voci[codice] = nome
+        voci[codice] = interfaccia.nome_in_tendina(codice)
     return voci
 
 class Tendina(QComboBox):
@@ -315,6 +315,49 @@ class _DelegatoModelli(QStyledItemDelegate):
             misura.setWidth(misura.width() + opzione.fontMetrics.horizontalAdvance(dimensione) + self.STACCO)
         return misura
 
+
+
+class _VistaCercabile(QListView):
+    """Elenco aperto di una tendina dove scrivere trova la voce che CONTIENE il testo, non solo quella che comincia
+    così: «Kurd» trova «کوردیی ناوەندی (Kurdish, Sorani)», «hindi» trova «हिन्दी (Hindi)»."""
+
+    def __init__(self):
+        super().__init__()
+        self._cercato, self._quando = "", 0.0
+
+    def keyboardSearch(self, testo: str) -> None:
+        import time
+        adesso = time.monotonic()
+        self._cercato = (self._cercato if adesso - self._quando < 1.0 else "") + testo
+        self._quando = adesso
+        modello = self.model()
+        inizio = modello.index(0, 0)
+        trovati = [i for i in modello.match(inizio, Qt.ItemDataRole.DisplayRole, self._cercato, -1,
+                                            Qt.MatchFlag.MatchContains | Qt.MatchFlag.MatchWrap)
+                   if i.flags() & Qt.ItemFlag.ItemIsEnabled]
+        if trovati:
+            self.setCurrentIndex(trovati[0])
+            self.scrollTo(trovati[0])
+
+
+class TendinaLingue(Tendina):
+    """La lingua dell'interfaccia: 200 voci. Scrivendo (anche a tendina chiusa) si apre l'elenco sulla voce che
+    contiene il testo, in qualunque punto del nome (banco 1.13.2: il curdo sorani non si raggiungeva)."""
+
+    def __init__(self, voci, attuale: str = "", parent: QWidget | None = None):
+        super().__init__(voci, attuale, parent=parent)
+        self.setView(_VistaCercabile())
+        self.setItemDelegate(QStyledItemDelegate(self))
+        tendina_scorrevole(self)
+
+    def keyPressEvent(self, e):
+        testo = e.text()
+        if testo and testo.isprintable() and not testo.isspace() and not self.view().isVisible():
+            self.showPopup()
+            self.view().keyboardSearch(testo)
+            e.accept()
+            return
+        super().keyPressEvent(e)
 
 class TendinaModelli(Tendina):
     """Modello Ollama: si sceglie tra quelli installati, oppure si scrive il nome a mano."""
@@ -877,7 +920,7 @@ class FinestraImpostazioni(QDialog):
         self.mia_lingua = Tendina(elenco, self._imp.mia_lingua)
         self.lingua_interlocutore = Tendina(elenco, self._imp.lingua_interlocutore)
         self.rileva_lingua_auto = Casella(_t("Rileva automaticamente la lingua di chi parla"), self._imp.rileva_lingua_auto)
-        self.lingua_interfaccia = Tendina(scelte_lingua_interfaccia(), self._imp.lingua_interfaccia)
+        self.lingua_interfaccia = TendinaLingue(scelte_lingua_interfaccia(), self._imp.lingua_interfaccia)
         self.sottotitoli_provvisori = Tendina(imp_mod.SOTTOTITOLI_PROVVISORI, self._imp.sottotitoli_provvisori)
         self.ambito = Tendina(imp_mod.AMBITI, self._imp.ambito)
 
