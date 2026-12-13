@@ -827,7 +827,7 @@ class PaginaOllama(Pagina):
                 self._manomesso = e.esito.stato == "manomesso"
                 self._segnali_prova.fine.emit(False, testo_modello_bloccato(modello, e.esito))
             except ModelloCheRagiona:
-                self._segnali_prova.fine.emit(False, _t("✗ Il modello {modello} scrive il suo ragionamento invece della traduzione: in call non va. Da PowerShell «ollama pull {consigliato}», poi sceglilo in Impostazioni, Traduzione.", modello=modello, consigliato=MODELLO_SENZA_RAGIONAMENTO))
+                self._segnali_prova.fine.emit(False, _t("✗ Il modello {modello} scrive il suo ragionamento invece della traduzione: in call non va. Da PowerShell «ollama pull {consigliato}», poi sceglilo in Impostazioni, Motori, Traduzione.", modello=modello, consigliato=MODELLO_SENZA_RAGIONAMENTO))
             except Exception as e:  # noqa: BLE001 - il messaggio va all'utente, in parole semplici
                 self._segnali_prova.fine.emit(False, _t("✗ La traduzione di prova non è riuscita: {messaggio}", messaggio=spiega_errore(e)))
 

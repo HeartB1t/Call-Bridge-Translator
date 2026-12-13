@@ -27,6 +27,8 @@
   davanti: prima coprivano la barra e Riscarica non si poteva cliccare.
 - Configurazione, passo 4: con un modello manomesso restano il testo rosso e «Riscarica», senza spunta verde, e
   Avanti resta fermo finché il modello non è riscaricato e verificato.
+- I messaggi dicono «Impostazioni, Motori, Traduzione» come si chiamano davvero scheda e riga (prima «Impostazioni,
+  Traduzione», scheda che non esiste).
 
 ## 1.12.8, 13 dicembre 2026: modelli con Ollama 0.40 e anteprima dell'aspetto
 

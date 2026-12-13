@@ -949,7 +949,7 @@ class PipelineVoiceBridge:
                 return
             if time.monotonic() - self._ultimo_avviso_ollama > 30:
                 self._ultimo_avviso_ollama = time.monotonic()
-                self.eventi.errore(_t("Il modello {modello} scrive il suo ragionamento invece della traduzione. In Impostazioni, Traduzione scegli {consigliato}, oppure riapri Configura Call Bridge.", modello=e.modello, consigliato=MODELLO_SENZA_RAGIONAMENTO))
+                self.eventi.errore(_t("Il modello {modello} scrive il suo ragionamento invece della traduzione. In Impostazioni, Motori, Traduzione scegli {consigliato}, oppure riapri Configura Call Bridge.", modello=e.modello, consigliato=MODELLO_SENZA_RAGIONAMENTO))
             return
         indirizzo = getattr(self.traduttore, "indirizzo", None)
         if indirizzo and isinstance(e, (urllib.error.URLError, ConnectionError, TimeoutError)):
