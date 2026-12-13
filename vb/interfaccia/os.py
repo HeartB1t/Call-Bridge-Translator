@@ -865,4 +865,6 @@ TESTI = {
     'Claude in cloud (con la tua chiave)': 'Claude мигъы (дӕ дӕгъӕлимӕ)',
     'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': 'Тӕлмацы модел «{scartato}» Ollama-йы фӕткон библиотекӕйӕ нӕу ӕмӕ йӕ нӕ пайда кӕнын: ныр у {modello}. Ӕндӕр ӕй равзарӕн ис Уагӕвӕрдты, Мотортӕ.',
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}»-йӕ пайда кӕнӕн нӕй: ӕрмӕст Ollama-йы фӕткон библиотекӕйы моделтӕ (ном:вариант), ӕндӕр сайтты адрестӕ ӕмӕ «cloud» моделтӕ нӕ.',
+    'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Модел {modello} нӕ тӕлмац кӕны: {n} хъуыдыйады кӕрӕдзи фӕдыл аппӕрстой, уымӕн ӕмӕ тӕлмацы бӕсты ӕндӕр цыдӕр фыссы. Звонок куы фесты, уӕд ӕндӕр равзар Уагӕвӕрдты, Мотортӕ.',
+    'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Модел {modello} нал тӕлмац кӕны: фӕстаг {n} хъуыдыйадӕй иу дӕр нӕ рацыд. Звонок куы фесты, уӕд ӕндӕр равзар Уагӕвӕрдты, Мотортӕ, зӕгъӕм {consigliato}.',
 }

@@ -865,4 +865,6 @@ TESTI = {
     'Claude in cloud (con la tua chiave)': 'Claude, क्लाउड (अहाँक कुंजी संग)',
     'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': 'अनुवाद मॉडल «{scartato}» Ollama केर आधिकारिक लाइब्रेरीक नहि अछि आ एकर उपयोग नहि होएत: आब {modello} अछि। अहाँ सेटिंग्स, इंजन मे कोनो आन चुनि सकैत छी।',
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» क उपयोग नहि भ सकैत अछि: मात्र Ollama केर आधिकारिक लाइब्रेरीक मॉडल (नाम:वेरिएंट), आन साइटक पता नहि आ «cloud» मॉडल नहि।',
+    'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': "मॉडल {modello} अनुवाद नहि क' रहल अछि: लगातार {n} वाक्य हटा देल गेल, कारण ई अनुवादक बदला किछु आन लिखैत अछि। कॉल समाप्त भेलाक बाद सेटिंग्स, इंजन मे कोनो आन चुनू।",
+    'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'मॉडल {modello} आब अनुवाद नहि करैत अछि: अंतिम {n} वाक्य मे सँ एकोटा नहि निकलल। कॉल समाप्त भेलाक बाद सेटिंग्स, इंजन मे कोनो आन चुनू, उदाहरण लेल {consigliato}।',
 }

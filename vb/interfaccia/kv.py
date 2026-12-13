@@ -865,4 +865,6 @@ TESTI = {
     'Claude in cloud (con la tua chiave)': 'Claude, кымӧр (ас ключӧн)',
     'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': '«{scartato}» вуджӧдан модель абу Ollama официальнӧй библиотекаысь да оз вӧдитчыны: ӧні {modello}. Мӧдӧс позьӧ бӧрйыны Настройкаясын, Моторъясын.',
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» вӧдитчыны оз позь: сӧмын Ollama официальнӧй библиотекаса модельяс (ним:вариант), мукӧд сайтъяслӧн адресъяс да «cloud» модельяс оз туй.',
+    'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': '{modello} модель оз вуджӧд: {n} сёрникузя ӧти бӧрся мӧдӧн шыбытӧма, вуджӧдӧм пыдди мукӧдтор гижӧ вӧсна. Сёрни бӧрын бӧрйы мӧдсӧ Настройкаясын, Моторъясын.',
+    'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': '{modello} модель оз нин вуджӧд: бӧръя {n} сёрникузя пиысь ни ӧти абу петӧма. Сёрни бӧрын бӧрйы мӧдсӧ Настройкаясын, Моторъясын, шуам, {consigliato}.',
 }

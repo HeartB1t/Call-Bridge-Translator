@@ -863,4 +863,6 @@ TESTI = {
     'Claude in cloud (con la tua chiave)': '云端 Claude（使用你的密钥）',
     'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': '翻译模型“{scartato}”不属于 Ollama 官方模型库，不会使用：现在改用 {modello}。你可以在“设置 > 引擎”中选择其他模型。',
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ 无法使用“{modello}”：仅限 Ollama 官方模型库中的模型（名称:变体），不能使用其他网站的地址，也不能使用“cloud”模型。',
+    'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': '模型 {modello} 没有在翻译：已连续丢弃 {n} 句，因为它输出的是其他内容而不是译文。通话结束后，请在“设置 › 引擎”中换一个。',
+    'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': '模型 {modello} 已不再翻译：最近 {n} 句一句也没有输出。通话结束后，请在“设置 › 引擎”中换一个，例如 {consigliato}。',
 }

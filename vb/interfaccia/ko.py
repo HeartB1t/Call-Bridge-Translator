@@ -863,4 +863,6 @@ TESTI = {
     'Claude in cloud (con la tua chiave)': '클라우드 Claude(내 키 사용)',
     'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': '번역 모델 ‘{scartato}’은(는) Ollama 공식 라이브러리의 모델이 아니므로 사용하지 않습니다. 지금은 {modello}을(를) 사용합니다. 설정, 엔진에서 다른 모델을 선택할 수 있습니다.',
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ ‘{modello}’은(는) 사용할 수 없습니다. Ollama 공식 라이브러리의 모델(이름:변형)만 가능하며, 다른 사이트 주소나 ‘cloud’ 모델은 안 됩니다.',
+    'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': '모델 {modello}이(가) 번역하지 않습니다: 번역 대신 다른 내용을 써서 문장 {n}개가 연속으로 버려졌습니다. 통화가 끝난 뒤 설정, 엔진에서 다른 모델을 선택하세요.',
+    'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': '모델 {modello}이(가) 더 이상 번역하지 않습니다: 최근 문장 {n}개 중 하나도 나오지 않았습니다. 통화가 끝난 뒤 설정, 엔진에서 다른 모델(예: {consigliato})을 선택하세요.',
 }

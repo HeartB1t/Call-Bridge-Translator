@@ -867,4 +867,6 @@ TESTI = {
     'Claude in cloud (con la tua chiave)': 'Claude în cloud (cu cheia ta)',
     'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': 'Modelul de traducere «{scartato}» nu este din biblioteca oficială Ollama și nu se folosește: acum este {modello}. Poți alege altul în Setări, Motoare.',
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» nu se poate folosi: doar modele din biblioteca oficială Ollama (nume:variantă), fără adrese ale altor site-uri și fără modele «cloud».',
+    'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Modelul {modello} nu traduce: {n} fraze la rând au fost aruncate pentru că scrie altceva în loc de traducere. După apel, alege altul în Setări, Motoare.',
+    'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Modelul {modello} nu mai traduce: nicio frază din ultimele {n} nu a ieșit. După apel, alege altul în Setări, Motoare, de exemplu {consigliato}.',
 }

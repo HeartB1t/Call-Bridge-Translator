@@ -865,4 +865,6 @@ TESTI = {
     'Claude in cloud (con la tua chiave)': 'Claude ኣብ ክላውድ (ብመፍትሕካ)',
     'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': 'ሞዴል ትርጉም «{scartato}» ካብቲ ወግዓዊ ቤት መጻሕፍቲ Ollama ኣይኮነን፣ ስለዚ ኣይጥቀመሉን: ሕጂ {modello} እዩ። ካልእ ኣብ ቅጥዕታት፣ ሞተራት ክትመርጽ ትኽእል ኢኻ።',
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» ክጥቀመሉ ኣይክኣልን: ካብቲ ወግዓዊ ቤት መጻሕፍቲ Ollama ዝመጹ ሞዴላት ጥራይ (ስም:ዓይነት)፣ ኣድራሻታት ካልኦት መርበባት ወይ ሞዴላት «cloud» ኣይኮኑን።',
+    'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'ሞዴል {modello} ይትርጉም ኣይኮነን ዘሎ: ኣብ ክንዲ ትርጉም ካልእ ስለ ዝጽሕፍ {n} ሓረጋት ብተኸታታሊ ተደርቢየን። ድሕሪ ምውዳእ ጻውዒት ኣብ ቅጥዕታት፣ ሞተራት ካልእ ሞዴል ምረጽ።',
+    'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'ሞዴል {modello} ደጊም ኣይተርጉምን: ካብተን ናይ መወዳእታ {n} ሓረጋት ሓንቲ እኳ ኣይወጸትን። ድሕሪ ምውዳእ ጻውዒት ኣብ ቅጥዕታት፣ ሞተራት ካልእ ሞዴል ምረጽ፣ ንኣብነት {consigliato}።',
 }
