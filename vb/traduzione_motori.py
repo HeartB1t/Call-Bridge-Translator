@@ -451,6 +451,51 @@ def _risposta_di_servizio(testo: str, inizio: str) -> bool:
 TRATTIENI_INIZIO = 60
 
 
+# L'etichetta della richiesta («Translate:», a volte «Translation:») ripetuta davanti a una traduzione buona.
+# Banco 1.13.5 sul fisso, gemma4:12b: «Translate: 明晚十點再傾。», «Translate: Созвонимся завтра в десять.»,
+# «Translate:\nهل يمكنك…», mentre zh/ja/ko/hi/it passavano. Succede con le coppie che non hanno esempi
+# (gli esempi già fatti esistono solo per italiano e inglese): senza un turno di risposta da imitare, il modello copia
+# la forma della richiesta. Non è un ragionamento: si toglie l'etichetta e la traduzione resta. Vale per ogni lingua
+# d'arrivo e ogni motore, perché si guarda solo la parola prima dei due punti in testa alla risposta.
+_ETICHETTA_IN_TESTA = re.compile(
+    r"^\s*[*_#\[(]*\s*(?:translate|translation|translated(?: text)?|traduzione|traduci|traducción|traduction|"
+    r"tradução|übersetzung|перевод|переклад|翻译|翻譯|翻訳|번역|ترجمة|अनुवाद)\s*[*_\])]*\s*[:：]\s*[*_]*\s*",
+    re.I)
+# Quanti caratteri servono per decidere: l'etichetta più lunga con i segni intorno sta sotto.
+_DECIDI_ETICHETTA = 28
+
+
+def senza_etichetta(testo: str, pezzi: Iterable[str]) -> Iterator[str]:
+    """La risposta del modello senza l'etichetta ripetuta in testa. Se la frase da tradurre comincia lei stessa
+    così («Translation: done»), non si tocca niente."""
+    if _ETICHETTA_IN_TESTA.match(testo or ""):
+        yield from pezzi
+        return
+    inizio, fatto = "", False
+    for p in pezzi:
+        if fatto:
+            yield p
+            continue
+        inizio += p
+        trovata = _ETICHETTA_IN_TESTA.match(inizio)
+        if trovata:
+            if not inizio[trovata.end():].strip():
+                continue   # finora solo l'etichetta: si aspetta la traduzione
+            log.info("tolta l'etichetta %r ripetuta dal modello davanti alla traduzione", trovata.group(0).strip())
+            fatto = True
+            yield inizio[trovata.end():]
+            continue
+        corto = inizio.lstrip()
+        if len(corto) >= _DECIDI_ETICHETTA or any(c in corto for c in ":：\n"):
+            fatto = True
+            yield inizio
+    if not fatto and inizio:
+        trovata = _ETICHETTA_IN_TESTA.match(inizio)
+        resto = inizio[trovata.end():] if trovata else inizio
+        if resto:
+            yield resto
+
+
 # Un ragionamento parla del tradurre; una traduzione no, a meno che la frase stessa ne parli. Prova 1.12.2 sul
 # portatile: «We are translating from English to Italian. The context is a work call…» non aveva nessuna delle
 # frasi qui sopra ed è finito nei sottotitoli. Questo controllo non dipende da come comincia il ragionamento.
@@ -635,7 +680,7 @@ class TraduttoreOllama:
                 for _ in self._contenuti(r):
                     pass
                 return
-            pezzi = _senza_pensieri(self._contenuti(r))
+            pezzi = senza_etichetta(testo, _senza_pensieri(self._contenuti(r)))
             yield from self._controlla_inizio(testo, pezzi, a)
 
     def _contenuti(self, righe: Iterable[bytes]) -> Iterator[str]:

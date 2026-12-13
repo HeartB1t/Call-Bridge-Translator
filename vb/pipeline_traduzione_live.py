@@ -29,7 +29,8 @@ from .impostazioni import Impostazioni
 from .mascheramento_dati_sensibili import MascheratoreDati
 from .segmentatore_vad import FINESTRA, FREQ, SegmentatoreVAD
 from .sintesi_vocale_motori import VoceAssente
-from .traduzione_motori import MODELLO_SENZA_RAGIONAMENTO, frasi_in_streaming, nome_lingua, nomi_aggiunti, rifinisci
+from .traduzione_motori import (MODELLO_SENZA_RAGIONAMENTO, frasi_in_streaming, nome_lingua, nomi_aggiunti, rifinisci,
+                                senza_etichetta)
 from .registro_trascrizioni import RegistroTrascrizioni
 from .riconoscimento_whisper import SOGLIA_VOCE_RMS, energia_voce, saturazione
 from .lingue import cifre_verificabili
@@ -428,9 +429,11 @@ class PipelineVoiceBridge:
     def _flusso(self, protetto: str, da: str, a: str, chi: str) -> Iterable[str]:
         """La traduzione in streaming, col contesto delle ultime frasi DELLA STESSA PERSONA se il motore lo accetta."""
         contesto = self._contesti.get((chi, da))
+        # Anche i motori cloud possono ripetere «Translate:» in testa: si toglie qui per tutti (per Ollama è già tolta
+        # prima del controllo dei ragionamenti, e una seconda passata non trova più niente).
         if getattr(self.traduttore, "usa_contesto", False) and not self.maschera_attiva and contesto:
-            return self.traduttore.traduci_stream(protetto, da, a, contesto=list(contesto))
-        return self.traduttore.traduci_stream(protetto, da, a)
+            return senza_etichetta(protetto, self.traduttore.traduci_stream(protetto, da, a, contesto=list(contesto)))
+        return senza_etichetta(protetto, self.traduttore.traduci_stream(protetto, da, a))
 
     def _ricorda(self, originale: str, lingua: str, chi: str) -> None:
         self._contesti.setdefault((chi, lingua), deque(maxlen=3)).append(originale.strip())
