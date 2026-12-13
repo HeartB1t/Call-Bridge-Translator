@@ -864,4 +864,7 @@ TESTI = {
     'Su questo desktop (Wayland) il tasto per parlare non arriva a Call Bridge mentre sei in Zoom o Teams. Per ora entra con la sessione «Xorg» dalla schermata di accesso, oppure usa la voce diretta.': 'Ma kēia papakaumaka (Wayland), ʻaʻole hōʻea ka pihi kamaʻilio iā Call Bridge i kou wā ma Zoom a i ʻole Teams. No kēia manawa, e komo me ke kau «Xorg» mai ka pale komo, a i ʻole e hoʻohana i ka leo ola.',
     '{gb} GB da scaricare': '{gb} GB e hoʻoiho',
     '☁ {modello} non è ancora su questo PC ({dettagli}).': '☁ ʻAʻole i loaʻa ʻo {modello} ma kēia kamepiula ({dettagli}).',
+    'Claude in cloud (con la tua chiave)': 'Claude ma ke ao lewa (me kou kī)',
+    'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': 'ʻAʻole no ka waihona kūhelu o Ollama ke kumu hoʻohālike unuhi «{scartato}», a ʻaʻole e hoʻohana ʻia: ʻo {modello} ia i kēia manawa. Hiki iā ʻoe ke koho i kekahi ʻē aʻe ma Hoʻonohonoho, Mīkini.',
+    '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ ʻAʻole hiki ke hoʻohana iā «{modello}»: nā kumu hoʻohālike wale nō mai ka waihona kūhelu o Ollama (inoa:ʻano), ʻaʻohe helu wahi o nā pūnaewele ʻē aʻe a ʻaʻohe kumu hoʻohālike «ao lewa».',
 }

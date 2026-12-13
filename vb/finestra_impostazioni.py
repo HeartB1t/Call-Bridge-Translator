@@ -2023,9 +2023,12 @@ class FinestraImpostazioni(QDialog):
 
         threading.Thread(target=lavoro, daemon=True, name="voci-elevenlabs").start()
 
-    SPIEGAZIONE_SOLO_LOCALE = (
-        _t("Elenco vuoto perché «Solo locale» è attivo: Call Bridge non contatta ElevenLabs. Per le tue voci togli "
-        "la spunta in Privacy, Salva e riapri; con la voce ElevenLabs ciò che dici va a ElevenLabs in chiaro."))
+    @property
+    def SPIEGAZIONE_SOLO_LOCALE(self) -> str:
+        # Letta a ogni uso, non all'import: la finestra può nascere in una lingua diversa da quella di partenza.
+        return _t("Elenco vuoto perché «Solo locale» è attivo: Call Bridge non contatta ElevenLabs. Per le tue voci "
+                  "togli la spunta in Privacy, Salva e riapri; con la voce ElevenLabs ciò che dici va a ElevenLabs "
+                  "in chiaro.")
 
     def _spiega_voci(self, *_a) -> None:
         """Dice sempre perché la tendina delle voci è vuota: in solo locale, senza chiave o finché non si salva."""

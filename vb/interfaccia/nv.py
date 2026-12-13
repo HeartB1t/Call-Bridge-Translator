@@ -862,4 +862,7 @@ TESTI = {
     'Su questo desktop (Wayland) il tasto per parlare non arriva a Call Bridge mentre sei in Zoom o Teams. Per ora entra con la sessione «Xorg» dalla schermata di accesso, oppure usa la voce diretta.': "Díí desktop (Wayland) bii' Zoom doodaii' Teams bii' sínídáago, yáníłti' biniiyé key éí Call Bridge bich'į' doo yíkah da. K'ad t'éiyá login screen bii'dę́ę́' «Xorg» session bee yah aninááh, doodaii' t'áá k'ad nizaad choiníł'į́.",
     '{gb} GB da scaricare': "{gb} GB yahdoo'ááł",
     '☁ {modello} non è ancora su questo PC ({dettagli}).': "☁ {modello} t'ah díí PC bii' doo hólǫ́ǫ da ({dettagli}).",
+    'Claude in cloud (con la tua chiave)': "Claude, k'os (cloud) (nikii bee)",
+    'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': "Ata' halne' model «{scartato}» éí Ollama bi library t'áá íiyisíí át'éii bits'ą́ą́dóó doo át'ée da, doo bee naalnish da: k'ad éí {modello}. Hasht'e' Ádíl'į́, Bee Naalnishí góne' ła' ha'íí'ą́.",
+    '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': "✗ «{modello}» doo bee naalnish da: Ollama bi library t'áá íiyisíí át'éii bii' model t'éiyá (bízhi':variant), site łahgo át'éii bi address doodaii' «cloud» model ádin.",
 }

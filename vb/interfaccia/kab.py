@@ -862,4 +862,7 @@ TESTI = {
     'Su questo desktop (Wayland) il tasto per parlare non arriva a Call Bridge mentre sei in Zoom o Teams. Per ora entra con la sessione «Xorg» dalla schermata di accesso, oppure usa la voce diretta.': 'Deg tnarit-a (Wayland) tasarut n umeslay ur tettawweḍ ara ɣer Call Bridge mi ara tiliḍ deg Zoom neɣ Teams. Akka tura, kcem s tɣimit «Xorg» seg ugdil n tuqqna, neɣ seqdec taɣect srid.',
     '{gb} GB da scaricare': '{gb} GB ara d-yettwasidren',
     '☁ {modello} non è ancora su questo PC ({dettagli}).': '☁ {modello} ulac-it yakan deg uselkim-a ({dettagli}).',
+    'Claude in cloud (con la tua chiave)': 'Claude deg usigna (s tsarut-ik)',
+    'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': 'Tamudemt n tsuqilt «{scartato}» mačči seg temkarḍit tunṣibt n Ollama, ur tettwaseqdac ara: tura d {modello}. Tzemreḍ ad tferneḍ tayeḍ deg Iɣewwaren, Imseddayen.',
+    '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» ur yezmir ara ad yettwaseqdec: ala timudmin n temkarḍit tunṣibt n Ollama (isem:tanfalit), ulac tansiwin n yismal-nniḍen, ulac timudmin «cloud».',
 }

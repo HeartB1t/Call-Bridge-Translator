@@ -193,5 +193,41 @@ class TestVoceClaude(unittest.TestCase):
         self.assertEqual(interfaccia.t_in("it", "Claude in cloud (con la tua chiave)"), "Claude in cloud (con la tua chiave)")
 
 
+class TestTestiNonFissatiAllImport(unittest.TestCase):
+    def test_nessun_testo_tradotto_in_cima_a_moduli_o_classi(self):
+        """Un _t() scritto in cima a un modulo o a una classe resta nella lingua dell'avvio (banco 1.13.1:
+        «Aggiorna» e la spiegazione delle voci in solo locale in italiano con l'interfaccia in un'altra lingua)."""
+        import ast
+        from pathlib import Path
+        radice = Path(__file__).resolve().parent.parent
+        trovati = []
+        for file in [*radice.joinpath("vb").glob("*.py"), *radice.glob("*.py")]:
+            albero = ast.parse(file.read_text(encoding="utf-8"))
+            for nodo in ast.walk(albero):
+                if not isinstance(nodo, (ast.Module, ast.ClassDef)):
+                    continue
+                for istruzione in nodo.body:
+                    if not isinstance(istruzione, (ast.Assign, ast.AnnAssign)):
+                        continue
+                    for parte in ast.walk(istruzione):
+                        if isinstance(parte, ast.Call) and getattr(parte.func, "id", "") in ("_t", "t"):
+                            trovati.append(f"{file.name}:{istruzione.lineno}")
+                            break
+        self.assertEqual(trovati, [])
+
+    def test_spiegazione_voci_segue_la_lingua(self):
+        from vb.finestra_impostazioni import FinestraImpostazioni
+        vecchia = interfaccia.lingua()
+        try:
+            interfaccia.imposta("en")
+            self.assertEqual(FinestraImpostazioni.SPIEGAZIONE_SOLO_LOCALE.fget(None),
+                             interfaccia.t_in("en", "Elenco vuoto perché «Solo locale» è attivo: Call Bridge non "
+                                              "contatta ElevenLabs. Per le tue voci togli la spunta in Privacy, "
+                                              "Salva e riapri; con la voce ElevenLabs ciò che dici va a ElevenLabs "
+                                              "in chiaro."))
+        finally:
+            interfaccia.imposta(vecchia)
+
+
 if __name__ == "__main__":
     unittest.main()

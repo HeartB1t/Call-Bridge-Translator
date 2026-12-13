@@ -864,4 +864,7 @@ TESTI = {
     'Su questo desktop (Wayland) il tasto per parlare non arriva a Call Bridge mentre sei in Zoom o Teams. Per ora entra con la sessione «Xorg» dalla schermata di accesso, oppure usa la voce diretta.': "Fuq dan id-desktop (Wayland) iċ-ċavetta biex titkellem ma tasalx għand Call Bridge waqt li tkun f'Zoom jew Teams. Għalissa, idħol bis-sessjoni «Xorg» mill-iskrin tad-dħul, jew uża l-vuċi diretta.",
     '{gb} GB da scaricare': '{gb} GB biex jitniżżlu',
     '☁ {modello} non è ancora su questo PC ({dettagli}).': '☁ {modello} għadu mhux fuq dan il-PC ({dettagli}).',
+    'Claude in cloud (con la tua chiave)': 'Claude fil-cloud (biċ-ċavetta tiegħek)',
+    'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': "Il-mudell tat-traduzzjoni «{scartato}» mhuwiex mil-librerija uffiċjali ta' Ollama u mhux se jintuża: issa huwa {modello}. Tista' tagħżel ieħor fl-Issettjar, Magni.",
+    '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': "✗ «{modello}» ma jistax jintuża: mudelli biss mil-librerija uffiċjali ta' Ollama (isem:varjant), l-ebda indirizz ta' siti oħra u l-ebda mudell «cloud».",
 }

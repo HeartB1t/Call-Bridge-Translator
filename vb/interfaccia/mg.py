@@ -864,4 +864,7 @@ TESTI = {
     'Su questo desktop (Wayland) il tasto per parlare non arriva a Call Bridge mentre sei in Zoom o Teams. Per ora entra con la sessione «Xorg» dalla schermata di accesso, oppure usa la voce diretta.': "Amin'ity desktop ity (Wayland) tsy tonga any amin'i Call Bridge ny kitendry hitenenana raha ao amin'ny Zoom na Teams ianao. Amin'izao fotoana izao, midira miaraka amin'ny session «Xorg» avy amin'ny efijery fidirana, na ampiasao ny feo mivantana.",
     '{gb} GB da scaricare': '{gb} GB tokony hosintonina',
     '☁ {modello} non è ancora su questo PC ({dettagli}).': "☁ Mbola tsy ao amin'ity PC ity i {modello} ({dettagli}).",
+    'Claude in cloud (con la tua chiave)': "Claude amin'ny cloud (miaraka amin'ny fanalahidinao)",
+    'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': "Tsy avy amin'ny tranomboky ofisialin'i Ollama ny modely fandikana «{scartato}» ka tsy ampiasaina: {modello} izao no ampiasaina. Afaka misafidy hafa ao amin'ny Fikirana, Motera ianao.",
+    '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': "✗ Tsy azo ampiasaina ny «{modello}»: modely avy amin'ny tranomboky ofisialin'i Ollama ihany (anarana:karazany), tsy misy adiresin'ny tranonkala hafa na modely «cloud».",
 }

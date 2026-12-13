@@ -862,4 +862,7 @@ TESTI = {
     'Su questo desktop (Wayland) il tasto per parlare non arriva a Call Bridge mentre sei in Zoom o Teams. Per ora entra con la sessione «Xorg» dalla schermata di accesso, oppure usa la voce diretta.': 'Ci biro bii (Wayland), tuusu wax bi agsiwul ci Call Bridge bu ngay nekk ci Zoom walla Teams. Leegi nag, duggal ak sesiyoŋ «Xorg» ci ekraanu dugg bi, walla jëfandikool baat saa si.',
     '{gb} GB da scaricare': '{gb} GB ngir yebbi',
     '☁ {modello} non è ancora su questo PC ({dettagli}).': '☁ {modello} nekkagul ci PC bii ({dettagli}).',
+    'Claude in cloud (con la tua chiave)': 'Claude ci cloud (ak sa caabi)',
+    'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': 'Modeelu tekki «{scartato}» jógewul ci bibliotek ofisiyel bu Ollama, kon duñu ko jëfandikoo: léegi {modello} lañuy jëfandikoo. Mën nga tànn beneen ci Tànneef, Motëer.',
+    '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» mënuñu ko jëfandikoo: modeel yi jóge ci bibliotek ofisiyel bu Ollama rekk (tur:wàll), du adresu yeneen sit, du modeel «cloud».',
 }

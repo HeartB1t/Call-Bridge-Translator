@@ -862,4 +862,7 @@ TESTI = {
     'Su questo desktop (Wayland) il tasto per parlare non arriva a Call Bridge mentre sei in Zoom o Teams. Per ora entra con la sessione «Xorg» dalla schermata di accesso, oppure usa la voce diretta.': 'ᱱᱚᱶᱟ ᱰᱮᱥᱠᱴᱚᱯ (Wayland) ᱨᱮ Zoom ᱥᱮ Teams ᱨᱮ ᱛᱟᱦᱮᱸ ᱚᱠᱛᱚ ᱨᱚᱲ ᱪᱟᱹᱵᱤ Call Bridge ᱴᱷᱮᱱ ᱵᱟᱝ ᱥᱮᱴᱮᱨᱚᱜᱼᱟ᱾ ᱱᱤᱛᱚᱜ ᱞᱟᱹᱜᱤᱫ ᱞᱚᱜᱤᱱ ᱥᱠᱨᱤᱱ ᱠᱷᱚᱱ «Xorg» ᱥᱮᱥᱚᱱ ᱛᱮ ᱵᱚᱞᱚᱱ ᱢᱮ, ᱥᱮ ᱞᱟᱭᱤᱵᱷ ᱟᱲᱟᱝ ᱵᱮᱵᱷᱟᱨ ᱢᱮ᱾',
     '{gb} GB da scaricare': '{gb} GB ᱰᱟᱣᱱᱞᱚᱰ ᱞᱟᱹᱜᱤᱫ',
     '☁ {modello} non è ancora su questo PC ({dettagli}).': '☁ {modello} ᱫᱚ ᱱᱚᱶᱟ PC ᱨᱮ ᱱᱤᱛ ᱦᱟᱹᱵᱤᱡ ᱵᱟᱹᱱᱩᱜᱼᱟ ({dettagli})᱾',
+    'Claude in cloud (con la tua chiave)': 'Claude, ᱠᱞᱟᱣᱰ (ᱟᱢᱟᱜ ᱪᱟᱹᱵᱤ ᱥᱟᱶ)',
+    'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': 'ᱛᱚᱨᱡᱚᱢᱟ ᱢᱚᱰᱮᱞ «{scartato}» ᱫᱚ Ollama ᱨᱮᱭᱟᱜ ᱚᱯᱷᱤᱥᱤᱭᱟᱞ ᱞᱟᱭᱵᱨᱮᱨᱤ ᱠᱷᱚᱱ ᱵᱟᱝ ᱠᱟᱱᱟ ᱟᱨ ᱵᱟᱝ ᱵᱮᱵᱷᱟᱨᱚᱜᱼᱟ: ᱱᱤᱛᱚᱜ ᱫᱚ {modello} ᱠᱟᱱᱟ᱾ ᱥᱟᱡᱟᱣᱠᱚ, ᱤᱧᱡᱤᱱ ᱨᱮ ᱟᱨᱦᱚᱸ ᱢᱤᱫᱴᱟᱹᱝ ᱵᱟᱪᱷᱟᱣ ᱫᱟᱲᱮᱭᱟᱜᱼᱟᱢ᱾',
+    '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» ᱵᱟᱝ ᱵᱮᱵᱷᱟᱨ ᱫᱟᱲᱮᱭᱟᱜᱼᱟ: ᱠᱷᱟᱹᱞᱤ Ollama ᱨᱮᱭᱟᱜ ᱚᱯᱷᱤᱥᱤᱭᱟᱞ ᱞᱟᱭᱵᱨᱮᱨᱤ ᱨᱮᱭᱟᱜ ᱢᱚᱰᱮᱞᱠᱚ (ᱧᱩᱛᱩᱢ:ᱨᱩᱯ), ᱮᱴᱟᱜ ᱥᱟᱭᱤᱴ ᱨᱮᱭᱟᱜ ᱴᱷᱤᱠᱟᱹᱱᱟ ᱟᱨ «cloud» ᱢᱚᱰᱮᱞᱠᱚ ᱵᱟᱝ᱾',
 }

@@ -864,4 +864,7 @@ TESTI = {
     'Su questo desktop (Wayland) il tasto per parlare non arriva a Call Bridge mentre sei in Zoom o Teams. Per ora entra con la sessione «Xorg» dalla schermata di accesso, oppure usa la voce diretta.': "Ar y bwrdd gwaith hwn (Wayland) nid yw'r fysell gwthio i siarad yn cyrraedd Call Bridge tra byddwch yn Zoom neu Teams. Am y tro, mewngofnodwch gyda'r sesiwn “Xorg” o'r sgrin mewngofnodi, neu defnyddiwch lais byw.",
     '{gb} GB da scaricare': "{gb} GB i'w lwytho i lawr",
     '☁ {modello} non è ancora su questo PC ({dettagli}).': '☁ Dydy {modello} ddim ar y PC hwn eto ({dettagli}).',
+    'Claude in cloud (con la tua chiave)': "Claude yn y cwmwl (gyda'ch allwedd chi)",
+    'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': "Nid yw'r model cyfieithu “{scartato}” o lyfrgell swyddogol Ollama ac ni chaiff ei ddefnyddio: {modello} yw e nawr. Gallwch ddewis un arall yn Gosodiadau, Peiriannau.",
+    '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ Does dim modd defnyddio “{modello}”: dim ond modelau o lyfrgell swyddogol Ollama (enw:amrywiad), dim cyfeiriadau gwefannau eraill na modelau “cloud”.',
 }

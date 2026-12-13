@@ -862,4 +862,7 @@ TESTI = {
     'Su questo desktop (Wayland) il tasto per parlare non arriva a Call Bridge mentre sei in Zoom o Teams. Per ora entra con la sessione «Xorg» dalla schermata di accesso, oppure usa la voce diretta.': "Air an deasg seo (Wayland), cha ruig an iuchair bruidhinn Call Bridge fhad 's a tha thu ann an Zoom no Teams. Airson a-nis, clàraich a-steach leis an t-seisean «Xorg» o sgrìn a' chlàraidh a-steach, no cleachd guth beò.",
     '{gb} GB da scaricare': '{gb} GB ri luchdadh a-nuas',
     '☁ {modello} non è ancora su questo PC ({dettagli}).': "☁ Chan eil {modello} air a' PC seo fhathast ({dettagli}).",
+    'Claude in cloud (con la tua chiave)': 'Claude sa nèal (leis an iuchair agad)',
+    'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': "Chan ann o leabharlann oifigeil Ollama a tha am modail eadar-theangachaidh «{scartato}» agus cha tèid a chleachdadh: 's e {modello} a th' ann a-nis. 'S urrainn dhut fear eile a thaghadh sna Roghainnean, Einnseanan.",
+    '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ Cha ghabh «{modello}» a chleachdadh: modailean o leabharlann oifigeil Ollama a-mhàin (ainm:tionndadh), gun seòlaidhean làraichean eile no modailean «nèil».',
 }

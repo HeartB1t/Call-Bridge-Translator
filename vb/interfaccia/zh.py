@@ -860,4 +860,7 @@ TESTI = {
     'Su questo desktop (Wayland) il tasto per parlare non arriva a Call Bridge mentre sei in Zoom o Teams. Per ora entra con la sessione «Xorg» dalla schermata di accesso, oppure usa la voce diretta.': '在此桌面环境（Wayland）下，当你在 Zoom 或 Teams 中时，说话键无法传到 Call Bridge。目前请在登录界面选择“Xorg”会话登录，或使用直通。',
     '{gb} GB da scaricare': '需下载 {gb} GB',
     '☁ {modello} non è ancora su questo PC ({dettagli}).': '☁ {modello} 尚未在这台电脑上（{dettagli}）。',
+    'Claude in cloud (con la tua chiave)': '云端 Claude（使用你的密钥）',
+    'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': '翻译模型“{scartato}”不属于 Ollama 官方模型库，不会使用：现在改用 {modello}。你可以在“设置 > 引擎”中选择其他模型。',
+    '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ 无法使用“{modello}”：仅限 Ollama 官方模型库中的模型（名称:变体），不能使用其他网站的地址，也不能使用“cloud”模型。',
 }

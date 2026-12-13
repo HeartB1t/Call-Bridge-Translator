@@ -862,4 +862,7 @@ TESTI = {
     'Su questo desktop (Wayland) il tasto per parlare non arriva a Call Bridge mentre sei in Zoom o Teams. Per ora entra con la sessione «Xorg» dalla schermata di accesso, oppure usa la voce diretta.': 'King desktop a ini (Wayland) ing key ban magsalita e miyabut king Call Bridge kabang atyu ka king Zoom o Teams. Pansamantala, mag-login ka king session a «Xorg» ibat king login screen, o gamitan me ing live a boses.',
     '{gb} GB da scaricare': '{gb} GB a i-download',
     '☁ {modello} non è ancora su questo PC ({dettagli}).': '☁ Ing {modello} ala ya pa king PC a ini ({dettagli}).',
+    'Claude in cloud (con la tua chiave)': 'Claude king cloud (kapamilatan ning key mu)',
+    'Il modello di traduzione «{scartato}» non è della libreria ufficiale di Ollama e non si usa: ora è {modello}. Puoi sceglierne un altro in Impostazioni, Motori.': 'Ing modelu ning pamanalikas a «{scartato}» ali ya king opisyal a library ning Ollama at ali ya gamitan: {modello} ne ngeni. Malyari kang mamili aliwa king Settings, Engine.',
+    '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ Ali malyaring gamitan ing «{modello}»: modelu mu ning opisyal a library ning Ollama (lagyu:variant), ala dapat address ning aliwang site o «cloud» a modelu.',
 }
