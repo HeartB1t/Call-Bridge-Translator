@@ -22,6 +22,8 @@
   14B, 30B-A3B), con quanto pesano, se su questo PC sono consigliati, ci stanno o serve una scheda più grande, e lo
   spazio libero sul disco. «Scarica e prova» scarica, controlla l'impronta ufficiale e fa una traduzione di prova
   col tempo. Il modello in uso cambia solo dopo, quando premi Salva; quello di prima resta in Ollama.
+- Accanto a ogni modello c'è per quale PC è consigliato (scheda video e memoria), e in cima l'app propone da sola il
+  più capace che ci sta sul PC in uso, già pronto con Invio.
 
 ## 1.12.9, 13 dicembre 2026: tipo di call, traduzione cloud a scelta, interfaccia in 100 lingue
 

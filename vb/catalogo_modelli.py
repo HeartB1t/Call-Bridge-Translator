@@ -25,17 +25,34 @@ class ModelloVerificato(NamedTuple):
     nome: str
     scaricamento_gb: float   # quanto pesa da scaricare (pesi del manifest ufficiale)
     descrizione: str         # testo italiano, tradotto con _t quando si mostra
+    sistema: str             # per quale PC è consigliato, a prescindere da quello in uso (il prodotto va su PC diversi)
 
 
 # Dal più leggero al più capace. Un modello si aggiunge qui solo dopo averne fissato l'impronta in MODELLI_FISSATI.
 CATALOGO: tuple[ModelloVerificato, ...] = (
-    ModelloVerificato(MODELLO_4B, 2.5, "Leggero e veloce, per schede da 4 a 8 GB."),
-    ModelloVerificato("qwen3:8b", 5.2, "Traduce meglio del 4B, per schede da 10 GB in su."),
-    ModelloVerificato("qwen3:14b", 9.3, "Traduce meglio dell'8B, per schede da 12 GB in su."),
+    ModelloVerificato(MODELLO_4B, 2.5, "Leggero e veloce.",
+                      "PC con scheda NVIDIA da 4 a 8 GB, o senza scheda con almeno 16 GB di memoria."),
+    ModelloVerificato("qwen3:8b", 5.2, "Traduce meglio del 4B.", "PC con scheda NVIDIA da 10 GB in su."),
+    ModelloVerificato("qwen3:14b", 9.3, "Traduce meglio dell'8B.", "PC con scheda NVIDIA da 12 GB in su."),
     ModelloVerificato("qwen3:30b-a3b-instruct-2507-q4_K_M", 18.6,
-                      "Il più capace, per schede da 24 GB. Veloce per la sua misura: a ogni parola lavora solo una "
-                      "parte del modello."),
+                      "Il più capace. Veloce per la sua misura: a ogni parola lavora solo una parte del modello.",
+                      "PC con scheda NVIDIA da 24 GB (per esempio RTX 3090 o 4090)."),
 )
+
+def descrivi(modello: ModelloVerificato) -> tuple[str, str]:
+    """(descrizione, sistema consigliato) nella lingua dell'interfaccia. Le chiamate a _t con il testo scritto qui
+    servono a sviluppo/testi_interfaccia.py, che trova i testi da tradurre solo così."""
+    testi = {
+        nome_intero(MODELLO_4B): (_t("Leggero e veloce."),
+                                  _t("PC con scheda NVIDIA da 4 a 8 GB, o senza scheda con almeno 16 GB di memoria.")),
+        "qwen3:8b": (_t("Traduce meglio del 4B."), _t("PC con scheda NVIDIA da 10 GB in su.")),
+        "qwen3:14b": (_t("Traduce meglio dell'8B."), _t("PC con scheda NVIDIA da 12 GB in su.")),
+        "qwen3:30b-a3b-instruct-2507-q4_k_m": (
+            _t("Il più capace. Veloce per la sua misura: a ogni parola lavora solo una parte del modello."),
+            _t("PC con scheda NVIDIA da 24 GB (per esempio RTX 3090 o 4090).")),
+    }
+    return testi.get(nome_intero(modello.nome), (modello.descrizione, modello.sistema))
+
 
 SPAZIO_IN_PIU_GB = 1.0   # Ollama scarica in file temporanei prima di spostarli: un po' di margine sul disco
 
@@ -64,12 +81,21 @@ def giudica(modello: ModelloVerificato, pc: ProfiloPC, imp) -> Giudizio:
         whisper *= FATTORE_WHISPER_COMPRESSO
     serve = whisper + memoria_video(modello.nome) + MARGINE_VIDEO_GB
     if nome_intero(scegli_motori(pc).modello_ollama) == nome_intero(modello.nome):
-        return Giudizio("consigliato", _t("Consigliato per questo PC."))
+        return Giudizio("consigliato", _t("Ci sta. È quello che la configurazione sceglie di serie: il più veloce."))
     if serve <= pc.vram_gb:
         return Giudizio("ci_sta", _t("Ci sta: circa {gb} GB di memoria video su {totale}, insieme a Whisper.",
                                      gb=_gb(serve), totale=_gb(pc.vram_gb)))
     return Giudizio("stretto", _t("Serve una scheda da almeno {gb} GB: su questa ({totale} GB) andrebbe in parte sul "
                                   "processore e le frasi arriverebbero tardi.", gb=_gb(serve), totale=_gb(pc.vram_gb)))
+
+
+def proposto(pc: ProfiloPC, imp) -> ModelloVerificato | None:
+    """Il modello che l'app propone da sola per QUESTO PC: il più capace che ci sta nella scheda video accanto a
+    Whisper. Senza scheda NVIDIA il 4B, se la memoria basta (gira sul processore, come sceglie la configurazione)."""
+    if not pc.gpu or pc.vram_gb <= 0:
+        return CATALOGO[0] if pc.ram_gb >= 16 else None
+    adatti = [m for m in CATALOGO if giudica(m, pc, imp).stato in ("consigliato", "ci_sta")]
+    return adatti[-1] if adatti else None
 
 
 def spazio_libero_gb(cartella: Path | None = None) -> float | None:
