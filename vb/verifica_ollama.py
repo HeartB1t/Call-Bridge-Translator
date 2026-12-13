@@ -86,14 +86,16 @@ _MAX_RISPOSTA = 4 * 1024 * 1024
 
 
 class Esito(NamedTuple):
-    # "verificato"; "non_verificato" (modello dell'utente, senza riferimento); "non_verificabile" (modello ufficiale
+    # "verificato"; "solo_ollama" (dell'elenco di Call Bridge «verificati solo da Ollama», senza istruzioni nascoste:
+    # nessun avviso, deciso dopo il banco 1.13.1); "non_verificato" (modello dell'utente, senza riferimento);
+    # "non_verificabile" (modello ufficiale
     # per impronta, ma un controllo non si è potuto fare o non torna in modo certo); "manomesso"; "cloud"
     stato: str
     motivo: str = ""  # cosa non combacia, in parole semplici (anche nel registro)
 
     @property
     def utilizzabile(self) -> bool:
-        return self.stato in ("verificato", "non_verificato", "non_verificabile")
+        return self.stato in ("verificato", "solo_ollama", "non_verificato", "non_verificabile")
 
 
 class ModelloManomesso(RuntimeError):
@@ -326,7 +328,12 @@ def controlla(indirizzo: str, modello: str, timeout: float = 5.0, cartella: Path
     if rif is None:
         if con_indirizzi:
             return Esito("manomesso", _t("lo stampo delle frasi o le istruzioni nascoste contengono un indirizzo web"))
-        return Esito("non_verificato", _t("ha istruzioni nascoste (SYSTEM)") if sistema.strip() else "")
+        if sistema.strip():
+            return Esito("non_verificato", _t("ha istruzioni nascoste (SYSTEM)"))
+        from .catalogo_modelli import cerca   # qui: catalogo_modelli importa questo modulo
+        if cerca(modello) is not None:
+            return Esito("solo_ollama")
+        return Esito("non_verificato")
 
     # 1. Prova certa: il manifest. È quello che Ollama usa per trovare pesi, stampo e parametri.
     digest = str(voce.get("digest") or "").lower().removeprefix("sha256:")

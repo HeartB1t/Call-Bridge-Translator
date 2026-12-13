@@ -527,6 +527,10 @@ class TraduttoreOllama:
         self.esito, self._controllato = esito, modello
         if esito.stato == "verificato":
             log.info("modello %s verificato: impronta ufficiale e file originali", modello)
+        elif esito.stato == "solo_ollama":
+            # Banco 1.13.1, per questi modelli (es. gemma4:12b) niente WARNING né finestra.
+            log.info("modello %s verificato solo da Ollama: nell'elenco di Call Bridge, senza istruzioni nascoste",
+                     modello)
         elif esito.stato == "non_verificato":
             log.warning("modello %s non verificato: non è tra quelli che Call Bridge conosce %s", modello, esito.motivo)
         elif esito.utilizzabile:
