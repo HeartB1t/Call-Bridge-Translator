@@ -36,7 +36,7 @@ In Zoom, Teams o Meet:
 | Tasto per parlare | RegisterHotKey | pynput: funziona sotto **Xorg**; sotto **Wayland** no (vedi limiti) |
 | Chiavi API | Credential Manager | portachiavi del desktop (GNOME Portachiavi, KWallet) tramite keyring |
 | Librerie CUDA di Whisper | cartelle aggiunte al PATH | caricate a mano dal Python privato (`_precarica_librerie_cuda_linux`) |
-| Dipendenze con impronte | `requirements.lock` | `requirements-linux.lock` (stesse versioni, senza i pacchetti di Windows) |
+| Dipendenze con impronte | `installatore/requirements.lock` | `installatore/linux/requirements-linux.lock` (stesse versioni, senza i pacchetti di Windows) |
 | Impostazioni | `%APPDATA%\CallBridge` | `~/.config/CallBridge` |
 | Programma | `C:\Users\…\Programs\CallBridge` | `~/.local/share/CallBridge/programma` |
 

@@ -2,8 +2,8 @@
 # Stesse versioni di requirements.lock (Windows); senza pywin32/comtypes, con le librerie che servono su
 # Linux (python-xlib per il tasto, secretstorage/jeepney per il portachiavi). Python 3.12 o più recente.
 # Tolto evdev: c'è solo in sorgente (andrebbe compilato) e serve a pynput solo senza Xorg.
-# Rigenerare: uv pip compile requirements.txt --generate-hashes --python-platform x86_64-manylinux_2_34
-#   --python-version 3.12 -c <versioni di requirements.lock>, poi togliere evdev.
+# Rigenerare: uv pip compile installatore/requirements.txt --generate-hashes --python-platform x86_64-manylinux_2_34
+#   --python-version 3.12 -c <versioni di installatore/requirements.lock>, poi togliere evdev.
 annotated-types==0.8.0 \
     --hash=sha256:13b2beaad985e05e2d6407ee4c4f35590b11f8d693a258a561055cac8f64cab7 \
     --hash=sha256:f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0

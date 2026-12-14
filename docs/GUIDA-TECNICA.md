@@ -26,7 +26,7 @@ Lancia `CallBridge-Setup-1.12.0.exe` (non serve l'amministratore) e premi Avanti
 
 1. copia Call Bridge in `%LOCALAPPDATA%\Programs\CallBridge`;
 2. installa un **Python 3.12 privato** (pacchetto ufficiale python.org, accettato solo con la firma della Python
-   Software Foundation), le librerie con le impronte SHA-256 di `requirements.lock`, le librerie CUDA **solo se c'è
+   Software Foundation), le librerie con le impronte SHA-256 di `installatore/requirements.lock`, le librerie CUDA **solo se c'è
    una scheda NVIDIA**, e **Ollama** se manca (firma verificata);
 3. apre la **configurazione guidata** in 7 passi, ognuno con la scelta già fatta:
 
@@ -70,7 +70,7 @@ togliendo «solo locale».
    ```powershell
    py -3.12 -m venv .venv
    .venv\Scripts\activate
-   pip install --require-hashes -r requirements.lock
+   pip install --require-hashes -r installatore/requirements.lock
    python installatore/scarica_voci_piper.py
    python voice_bridge.py
    ```
@@ -79,7 +79,7 @@ togliendo «solo locale».
 
 5. **GPU NVIDIA (consigliata):** servono i driver aggiornati (collaudato con RTX 3090, driver 621.47) e le librerie CUDA 12 di cuBLAS, cuDNN e NVRTC. Installale con gli hash, come il resto:
    ```powershell
-   pip install --require-hashes -r requirements-cuda.lock
+   pip install --require-hashes -r installatore/requirements-cuda.lock
    ```
    Call Bridge mette da solo le cartelle `site-packages\nvidia\*\bin` nel PATH del proprio processo, perché ctranslate2 cerca `cublas64_12.dll` solo lì e solo alla prima trascrizione. All'avvio fa anche una trascrizione di prova di mezzo secondo: se la GPU non funziona davvero passa a Whisper `small` su CPU e il controllo del collaudo lo segnala. Senza GPU l'app passa da sola alla CPU.
 
@@ -172,7 +172,7 @@ In entrambi i dispositivi si possono cambiare anche a riunione iniziata. Il micr
 | **Firewall di Windows** | Barriera esterna: blocca in uscita tutto tranne il loopback, per il Python di Call Bridge. | `installatore/regole_firewall_voicebridge.ps1` |
 | **Segreti** | Le chiavi API stanno nel Credential Manager. Il campione vocale viene cifrato con DPAPI (legato al tuo account Windows) e su disco non resta mai in chiaro. | `vb/chiavi_api_sicure.py`, `vb/protezione_dpapi.py` |
 | **Integrità dei modelli** | I modelli vengono scaricati in una cartella di Call Bridge e al primo download si registra l'impronta SHA-256 di ogni file. A ogni avvio le impronte vengono riverificate: un file cambiato fa rifiutare il modello. I formati pickle (.pt/.pth/.ckpt), che possono eseguire codice, sono rifiutati a priori. | `vb/integrita_modelli.py` |
-| **Catena di fornitura** | Dipendenze con versione esatta e hash (`requirements.lock`). Su Windows `pynput` non c'è proprio. | `requirements.lock` |
+| **Catena di fornitura** | Dipendenze con versione esatta e hash (`requirements.lock`). Su Windows `pynput` non c'è proprio. | `installatore/requirements.lock` |
 | **Barra fuori dalle condivisioni** | Con `SetWindowDisplayAffinity` la barra la vedi solo tu: in condivisione schermo, registrazioni e screenshot non compare, perché ci passano frasi e dati della call. Attivo di default (Impostazioni › Privacy). | `vb/barra_sottotitoli.py` |
 | **Tasto senza hook** | `RegisterHotKey`, l'API ufficiale di Windows: il programma riceve solo la tua combinazione e non vede mai gli altri tasti, quindi niente comportamento da keylogger agli occhi dell'EDR. In modalità "tieni premuto" il rilascio si legge interrogando solo quel tasto. In modalità "alterna" non c'è nessun controllo della tastiera. | `vb/tasto_windows_registerhotkey.py` |
 

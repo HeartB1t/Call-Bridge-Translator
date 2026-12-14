@@ -21,7 +21,7 @@ RADICE = Path(__file__).resolve().parent.parent
 ELENCO = [
     "voice_bridge.py", "configura_voicebridge.py",
     "installatore/scarica_voci_piper.py", "installatore/regole_firewall_voicebridge.ps1",
-    "requirements.lock", "requirements-cuda.lock", "README.md", "docs/lingue/README.it.md", "LEGGIMI-PRIVACY.txt",
+    "installatore/requirements.lock", "installatore/requirements-cuda.lock", "README.md", "docs/lingue/README.it.md", "LEGGIMI-PRIVACY.txt",
     "vb/*.py", "vb/interfaccia/*.py", "dati/glossario_iniziale.txt", "dati/voicebridge.ico",
     "installatore/comune.ps1", "installatore/installa_dipendenze.ps1", "installatore/installa_driver.ps1",
     "installatore/regola_firewall.ps1",

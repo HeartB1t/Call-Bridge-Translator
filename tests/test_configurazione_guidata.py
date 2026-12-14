@@ -636,7 +636,7 @@ class TestMessaggiChiari(unittest.TestCase):
             testo = (RADICE / file).read_text(encoding="utf-8")
             main = testo[testo.index("def main() -> int:"):]
             self.assertIn("usa_certificati_di_sistema()", main[:400], file)
-        self.assertIn("truststore==", (RADICE / "requirements.lock").read_text(encoding="utf-8"))
+        self.assertIn("truststore==", (RADICE / "installatore" / "requirements.lock").read_text(encoding="utf-8"))
         from vb import certificati
         with mock.patch.dict(sys.modules, {"truststore": mock.MagicMock()}) as moduli:
             certificati._FATTO = False
@@ -724,7 +724,7 @@ class TestFileDelSetup(unittest.TestCase):
             righe = cp.crea(Path(t) / "p")
             nomi = {r[0] for r in righe}
             for necessario in ("voice_bridge.py", "configura_voicebridge.py", "vb/pipeline_traduzione_live.py",
-                               "installatore/installa_dipendenze.ps1", "requirements.lock", "LEGGIMI-PRIVACY.txt"):
+                               "installatore/installa_dipendenze.ps1", "installatore/requirements.lock", "LEGGIMI-PRIVACY.txt"):
                 self.assertIn(necessario, nomi)
             self.assertIn("dati/voicebridge.ico", nomi)
             for mai in ("MODIFICHE.md", "collaudo/COLLAUDO.md"):

@@ -8,8 +8,8 @@ Cosa c'è nel setup
 
 Cosa scarica durante l'installazione (siti ufficiali, controllati)
   - Python 3.12 (python.org via NuGet): accettato solo con la firma digitale della Python Software Foundation.
-  - Librerie Python: ognuna deve avere l'impronta SHA-256 scritta in requirements.lock.
-  - Librerie CUDA (solo con scheda NVIDIA): impronte SHA-256 in requirements-cuda.lock.
+  - Librerie Python: ognuna deve avere l'impronta SHA-256 scritta in installatore\requirements.lock.
+  - Librerie CUDA (solo con scheda NVIDIA): impronte SHA-256 in installatore\requirements-cuda.lock.
   - Ollama (ollama.com): accettato solo con la firma digitale di Ollama.
   - Driver VB-Cable e Hi-Fi Cable (vb-audio.com), solo se li installi dalla configurazione: accettati solo con la
     firma di VB-Audio. Sono donationware dell'autore: se li usi spesso, valuta una donazione.

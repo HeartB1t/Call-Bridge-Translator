@@ -51,7 +51,7 @@ try {
     Scrivi "2/4 Librerie (impronte SHA-256 verificate da pip)… qualche minuto." "Cyan"
     Esegui-Esterno {
         & $Python -m pip install --disable-pip-version-check --no-warn-script-location --require-hashes --progress-bar off `
-            -r (Join-Path $Cartella "requirements.lock") 2>&1 | ForEach-Object {
+            -r (Join-Path $Cartella "installatore\requirements.lock") 2>&1 | ForEach-Object {
                 $Riga = "$_"
                 Nel-Registro $Riga
                 if ($Riga -match "^(Collecting|Successfully|ERROR)") { Write-Host "  $(Senza-Accenti $Riga)" }
@@ -75,7 +75,7 @@ try {
         Scrivi "3/4 Scheda NVIDIA trovata ($Scheda): librerie CUDA (circa 1 GB)…" "Cyan"
         Esegui-Esterno {
             & $Python -m pip install --disable-pip-version-check --no-warn-script-location --require-hashes --progress-bar off `
-                -r (Join-Path $Cartella "requirements-cuda.lock") 2>&1 | ForEach-Object { Nel-Registro "$_" }
+                -r (Join-Path $Cartella "installatore\requirements-cuda.lock") 2>&1 | ForEach-Object { Nel-Registro "$_" }
         }
         if ($LASTEXITCODE -ne 0) { Scrivi "  CUDA non installato: Call Bridge userà il processore (più lento)." "Yellow" }
     } else {

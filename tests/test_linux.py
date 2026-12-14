@@ -191,13 +191,13 @@ class TestInstallatoreLinux(unittest.TestCase):
     def test_lock_linux_senza_pacchetti_di_windows(self):
         from pathlib import Path
         radice = Path(__file__).resolve().parent.parent
-        testo = (radice / "requirements-linux.lock").read_text(encoding="utf-8")
+        testo = (radice / "installatore" / "linux" / "requirements-linux.lock").read_text(encoding="utf-8")
         for nome in ("pywin32==", "comtypes==", "\nevdev=="):
             self.assertNotIn(nome, testo)
         # Stesse versioni di Windows per i pacchetti in comune.
         def versioni(t):
             return dict(r.split(" ")[0].split("==") for r in t.splitlines() if "==" in r and not r.startswith((" ", "#")))
-        windows = versioni((radice / "requirements.lock").read_text(encoding="utf-8"))
+        windows = versioni((radice / "installatore" / "requirements.lock").read_text(encoding="utf-8"))
         for nome, versione in versioni(testo).items():
             if nome in windows:
                 self.assertEqual(versione, windows[nome], nome)

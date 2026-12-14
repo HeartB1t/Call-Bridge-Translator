@@ -60,10 +60,11 @@ mkdir -p "$BASE"
 rm -rf "$PROGRAMMA.nuovo"
 mkdir -p "$PROGRAMMA.nuovo"
 # Solo quello che serve all'app: niente prove, documenti di sviluppo, installatore di Windows.
-for voce in voice_bridge.py configura_voicebridge.py vb dati LEGGIMI-PRIVACY.txt requirements-linux.lock \
-            requirements-cuda-linux.lock; do
+for voce in voice_bridge.py configura_voicebridge.py vb dati LEGGIMI-PRIVACY.txt; do
   cp -r "$SORGENTE/$voce" "$PROGRAMMA.nuovo/"
 done
+cp "$SORGENTE/installatore/linux/requirements-linux.lock" "$SORGENTE/installatore/linux/requirements-cuda-linux.lock" \
+   "$PROGRAMMA.nuovo/"
 find "$PROGRAMMA.nuovo" -name __pycache__ -type d -prune -exec rm -rf {} +
 rm -rf "$PROGRAMMA"
 mv "$PROGRAMMA.nuovo" "$PROGRAMMA"

@@ -537,7 +537,7 @@ def togli_regola_firewall(avanza) -> bool:
 
 def installa_librerie_cuda(avanza) -> str:
     """pip install delle librerie CUDA fissate con le impronte (requirements-cuda.lock), come il passo 3 del setup."""
-    elenco = CARTELLA / "requirements-cuda.lock"
+    elenco = CARTELLA / "installatore" / "requirements-cuda.lock"
     python = Path(sys.executable)
     if python.name.lower() == "pythonw.exe":
         python = python.with_name("python.exe")
