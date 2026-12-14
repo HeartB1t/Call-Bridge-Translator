@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="380" viewBox="0 0 1000 380" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif">
+<defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8c959f"/></marker></defs>
+<rect width="1000" height="380" rx="18" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="32" y="46" font-size="22" font-weight="700" fill="#1f2328">How Call Bridge works</text>
+<text x="32" y="72" font-size="13.5" fill="#57606a">Everything runs on your PC by default. Cloud services are optional and off until you turn them on.</text>
+<rect x="20" y="100" width="960" height="112" rx="14" fill="#0969da" fill-opacity="0.06"/>
+<text x="32" y="120" font-size="12" font-weight="700" letter-spacing="1.5" fill="#0969da">THEM → YOU</text>
+<rect x="32" y="130" width="168" height="64" rx="12" fill="#ffffff" stroke="#0969da" stroke-width="2"/><text x="116" y="158" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2328">Call app</text><text x="116" y="178" text-anchor="middle" font-size="12" fill="#57606a">Zoom · Teams · Meet</text>
+<line x1="202" y1="162" x2="220" y2="162" stroke="#8c959f" stroke-width="2" marker-end="url(#f)"/>
+<rect x="222" y="130" width="168" height="64" rx="12" fill="#ffffff" stroke="#0969da" stroke-width="2"/><text x="306" y="158" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2328">Listen</text><text x="306" y="178" text-anchor="middle" font-size="12" fill="#57606a">call audio</text>
+<line x1="392" y1="162" x2="410" y2="162" stroke="#8c959f" stroke-width="2" marker-end="url(#f)"/>
+<rect x="412" y="130" width="168" height="64" rx="12" fill="#ffffff" stroke="#0969da" stroke-width="2"/><text x="496" y="158" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2328">Whisper</text><text x="496" y="178" text-anchor="middle" font-size="12" fill="#57606a">speech → text</text>
+<line x1="582" y1="162" x2="600" y2="162" stroke="#8c959f" stroke-width="2" marker-end="url(#f)"/>
+<rect x="602" y="130" width="168" height="64" rx="12" fill="#ffffff" stroke="#0969da" stroke-width="2"/><text x="686" y="158" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2328">Translate</text><text x="686" y="178" text-anchor="middle" font-size="12" fill="#57606a">Ollama, local</text>
+<line x1="772" y1="162" x2="790" y2="162" stroke="#8c959f" stroke-width="2" marker-end="url(#f)"/>
+<rect x="792" y="130" width="168" height="64" rx="12" fill="#ffffff" stroke="#0969da" stroke-width="2"/><text x="876" y="158" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2328">Subtitle bar</text><text x="876" y="178" text-anchor="middle" font-size="12" fill="#57606a">+ voice in headphones*</text>
+<rect x="20" y="232" width="960" height="112" rx="14" fill="#e8590c" fill-opacity="0.06"/>
+<text x="32" y="252" font-size="12" font-weight="700" letter-spacing="1.5" fill="#e8590c">YOU → THEM</text>
+<rect x="32" y="262" width="168" height="64" rx="12" fill="#ffffff" stroke="#e8590c" stroke-width="2"/><text x="116" y="290" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2328">Your mic</text><text x="116" y="310" text-anchor="middle" font-size="12" fill="#57606a">hold the key</text>
+<line x1="202" y1="294" x2="220" y2="294" stroke="#8c959f" stroke-width="2" marker-end="url(#f)"/>
+<rect x="222" y="262" width="168" height="64" rx="12" fill="#ffffff" stroke="#e8590c" stroke-width="2"/><text x="306" y="290" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2328">Whisper</text><text x="306" y="310" text-anchor="middle" font-size="12" fill="#57606a">speech → text</text>
+<line x1="392" y1="294" x2="410" y2="294" stroke="#8c959f" stroke-width="2" marker-end="url(#f)"/>
+<rect x="412" y="262" width="168" height="64" rx="12" fill="#ffffff" stroke="#e8590c" stroke-width="2"/><text x="496" y="290" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2328">Translate</text><text x="496" y="310" text-anchor="middle" font-size="12" fill="#57606a">Ollama, local</text>
+<line x1="582" y1="294" x2="600" y2="294" stroke="#8c959f" stroke-width="2" marker-end="url(#f)"/>
+<rect x="602" y="262" width="168" height="64" rx="12" fill="#ffffff" stroke="#e8590c" stroke-width="2"/><text x="686" y="290" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2328">Piper voice</text><text x="686" y="310" text-anchor="middle" font-size="12" fill="#57606a">speaks it</text>
+<line x1="772" y1="294" x2="790" y2="294" stroke="#8c959f" stroke-width="2" marker-end="url(#f)"/>
+<rect x="792" y="262" width="168" height="64" rx="12" fill="#ffffff" stroke="#e8590c" stroke-width="2"/><text x="876" y="290" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2328">Virtual mic</text><text x="876" y="310" text-anchor="middle" font-size="12" fill="#57606a">VB-CABLE → the call</text>
+<text x="968" y="366" text-anchor="end" font-size="12" fill="#57606a">* interpreter mode, optional</text>
+</svg>

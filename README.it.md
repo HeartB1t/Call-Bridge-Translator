@@ -2,94 +2,213 @@
 
 [English](README.md) · **Italiano** · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-Traduzione in tempo reale delle videochiamate (Zoom, Teams, Meet, WhatsApp per Windows). Tu parli nella tua
-lingua, dall'altra parte sentono la loro. Di serie tutto gira sul tuo PC.
+**Traduzione vocale in tempo reale per le tue call su Windows.** Tu parli nella tua lingua, dall'altra parte
+sentono la loro, e quello che dicono lo leggi in sottotitoli. Funziona con Zoom, Microsoft Teams, Google Meet,
+WhatsApp per Windows e qualsiasi app che ti lascia scegliere il microfono. Di serie tutto gira sul tuo PC: nessun
+account, nessun bot nella riunione, niente da installare dall'altra parte.
+
+<p align="center">
+  <img src="docs/immagini/barra-in-call-it.png" width="760" alt="La barra di Call Bridge durante una call: la frase dell'interlocutore, la sua traduzione e la tua risposta tradotta">
+</p>
+
+<p align="center">
+  <a href="https://github.com/HeartB1t/Call-Bridge/releases"><b>⬇ Scarica</b></a> ·
+  <a href="#installazione">Installazione</a> ·
+  <a href="#impostare-zoom-teams-e-meet">Zoom / Teams / Meet</a> ·
+  <a href="#privacy-e-sicurezza">Privacy</a> ·
+  <a href="https://ko-fi.com/heartb1t">☕ Offri un caffè allo sviluppatore</a>
+</p>
+
+---
 
 ## A cosa serve
 
 Call Bridge è per chi deve lavorare in una lingua che non è la sua: chiamate di supporto, riunioni con colleghi
-stranieri, call miste in cui qualcuno parla la tua lingua e qualcuno no. Non entra nella riunione come un bot e
-non chiede niente all'altra parte: per l'app della call è solo un microfono.
+stranieri, colloqui, call miste in cui qualcuno parla la tua lingua e qualcuno no.
+
+- **Tu leggi loro.** Quello che dicono compare, tradotto, su una piccola barra che resta sopra le altre finestre.
+- **Loro sentono te.** Tieni premuto un tasto, parli nella tua lingua, lo rilasci: nella call si sente la
+  traduzione con una voce naturale, attraverso un microfono virtuale.
+- **Per gli altri non cambia niente.** Per l'app della call Call Bridge è solo un microfono. Nessuno deve
+  installare qualcosa o accettare un bot.
 
 ## Come funziona
 
-1. **Ascolto.** Call Bridge cattura l'audio della call e lo trascrive con Whisper. La traduzione compare come
-   sottotitolo su una piccola barra che resta sopra le altre finestre.
-2. **Traduzione.** Ogni frase viene tradotta da un modello linguistico che gira sul tuo PC (Ollama), una frase
-   alla volta, così le prime parole arrivano senza aspettare la fine di un intervento lungo.
-3. **Voce.** Tieni premuto un tasto, parli nella tua lingua, lo rilasci: la traduzione viene detta da una voce
-   sintetica (Piper) dentro un microfono virtuale (VB-CABLE) che scegli nell'app della call.
+<p align="center">
+  <img src="docs/immagini/come-funziona-it.svg" width="900" alt="Schema: l'audio della call va a Whisper, poi al traduttore, poi alla barra dei sottotitoli; il tuo microfono va a Whisper, al traduttore, alla voce Piper e al microfono virtuale">
+</p>
 
-Facoltativi: **modalità interprete** (la traduzione la *senti* anche in cuffia, con la voce originale bassa
-sotto), **voce diretta** (senza tasto la tua voce vera va nella call, per chi parla la tua lingua), **voce in
-sottofondo** (la tua voce vera resta bassa sotto la traduzione) e **Muto**. Sono tutti interruttori sulla barra,
-spiegati dal pulsante (i).
+Le corsie sono due e indipendenti, e lavorano una frase alla volta: le prime parole arrivano senza aspettare la
+fine di un intervento lungo.
 
-## Privacy
+| Passo | Cosa succede | Dove |
+|---|---|---|
+| **Ascolto** | Call Bridge cattura l'audio della call (quello che senti in cuffia). | sul tuo PC |
+| **Riconoscimento** | [Whisper](https://github.com/SYSTRAN/faster-whisper) trasforma la voce in testo, in 100 lingue. | sul tuo PC (scheda NVIDIA se c'è) |
+| **Traduzione** | Un modello linguistico in [Ollama](https://ollama.com) traduce la frase. | sul tuo PC |
+| **Controlli** | Numeri, date e orari vengono confrontati tra originale e traduzione. Se non tornano, la frase aspetta il tuo OK. | sul tuo PC |
+| **Voce** | [Piper](https://github.com/rhasspy/piper) dice la tua frase tradotta nel microfono virtuale [VB-CABLE](https://vb-audio.com/Cable/), che scegli nell'app della call. | sul tuo PC |
 
-- **Locale di serie.** Riconoscimento, traduzione e voce girano sul tuo PC. Non esce niente finché non accendi tu
-  un servizio cloud (Claude per la traduzione, ElevenLabs per la voce) con la tua chiave.
-- Con la traduzione Claude accesa, indirizzi IP, nomi di host, utenti, email, hash e percorsi vengono mascherati
-  prima dell'invio e rimessi dopo la traduzione.
-- **La voce ElevenLabs riceve il testo in chiaro**, perché deve pronunciare i valori veri. Non usarla in call con
-  dati riservati.
-- Le chiavi stanno nel Credential Manager di Windows. Le trascrizioni sono spente di serie. Il log contiene stati
-  ed errori, mai quello che è stato detto.
-- Modelli, voci e installatori scaricati vengono verificati con impronte SHA-256 fissate o firme digitali.
-- **Blocco di Internet** (facoltativo, nel setup o in Impostazioni › Privacy). Se lo attivi, Windows non lascia
-  più collegare Call Bridge a Internet e tutto resta sul PC. Non funzionano la voce e la traduzione nel cloud né il
-  controllo degli aggiornamenti. Conviene attivarlo dopo aver finito l'installazione e le prime prove. Si toglie
-  dallo stesso punto; Windows chiede il permesso di amministratore.
+**Interruttori sulla barra** (ognuno spiegato dal pulsante (i)):
 
-## Lingue
+| Interruttore | Cosa fa |
+|---|---|
+| **IT \| EN** | Inverte le due lingue con un clic (mostra la coppia che hai scelto). |
+| **Muto** | Nella call non va niente di tuo; i sottotitoli continuano. |
+| **Diretta** | Senza tasto la tua voce vera va nella call, per chi parla la tua lingua. |
+| **Sottofondo** | La tua voce vera resta bassa sotto la traduzione. |
+| **Interprete** (Impostazioni) | La traduzione la *senti* anche in cuffia, con la voce originale bassa sotto. |
 
-Tutte le 100 lingue che Whisper riconosce, a livelli dichiarati: **completo** (voce locale e controllo di numeri
-e date) per italiano, inglese, francese, tedesco, spagnolo e portoghese; **voce locale** per altre 51;
-**sottotitoli e traduzione** per le restanti. Le impostazioni dicono cosa manca per la coppia scelta. La qualità
-della traduzione è misurata per italiano, inglese, francese, tedesco e spagnolo (almeno 9 frasi giuste su 10,
-cifre e date comprese). Tutte le altre lingue, portoghese e cinese compresi, sono segnate **sperimentali**
-negli elenchi: controlla le frasi, soprattutto giorni, cifre e date.
-
-**Interfaccia in 200 lingue.** Menu, pulsanti e messaggi esistono in 200 lingue (Impostazioni > Lingue). 103 sono lingue che Call Bridge sa anche riconoscere nelle call (le 100 di Whisper, più cinese tradizionale di Taiwan, portoghese europeo e serbo in caratteri latini). Le altre 97 sono **solo menu**: si possono usare per l'interfaccia, ma una call in quella lingua non viene riconosciuta; nella tendina stanno in un gruppo a parte, con una nota che lo dice. L'italiano è l'originale; tutte le altre lingue sono tradotte con l'intelligenza artificiale e nessuna è ancora stata rivista da un madrelingua. 41 sono considerate affidabili; le altre 159 hanno sotto la tendina la nota *da rivedere*, e un testo non ancora tradotto esce in inglese. Elenco completo, con call sì o solo menu, direzione di scrittura, carattere di Windows e affidabilità: [docs/LINGUE-INTERFACCIA.md](docs/LINGUE-INTERFACCIA.md).
+<p align="center">
+  <img src="docs/immagini/barra-cifre-da-controllare-it.png" width="760" alt="Una frase trattenuta perché l'orario nella traduzione non torna con l'originale, con i pulsanti Invia e Scarta">
+  <br><sub>Una frase con i numeri che non tornano resta sulla barra finché non scegli <b>Invia</b> o <b>Scarta</b>.</sub>
+</p>
 
 ## Requisiti
 
-- Windows 10 o 11 a 64 bit.
-- Consigliata una scheda video NVIDIA (circa 1 s a frase). Senza funziona sul processore, più lento (circa 2-4 s
-  a frase).
-- Cuffie (con le casse la traduzione rientrerebbe nella call).
-- Spazio su disco: circa 7 GB senza scheda NVIDIA, 9-10 GB con una scheda da 4-8 GB, 12-13 GB con una scheda da 10 GB
-  o più. Il setup lo dice prima di scaricare.
-- Connessione a Internet solo durante l'installazione: si scaricano 6-11 GB, circa 20-35 minuti a 50 Mbit/s.
+| | Minimo | Consigliato |
+|---|---|---|
+| Sistema | Windows 10 o 11 a 64 bit | Windows 11 |
+| Scheda video | nessuna (gira sul processore, 2-4 s a frase) | NVIDIA da 8 GB o più (circa 1 s a frase) |
+| Memoria | sotto 16 GB funziona, con un modello più piccolo | 16 GB o più |
+| Disco | circa 7 GB | 12-13 GB con una scheda da 10 GB o più |
+| Audio | **cuffie** (un altoparlante rimanderebbe la traduzione nella call) | cuffie con un buon microfono |
+| Internet | solo durante l'installazione (6-11 GB, 20-35 minuti a 50 Mbit/s) | |
+
+Il setup legge scheda video e memoria e sceglie i modelli adatti. Prima di scaricare ti dice quanto spazio serve.
 
 ## Installazione
 
-Scarica `CallBridge-Setup-<versione>.exe` dalla pagina Releases e avvialo (non servono i diritti di
-amministratore, tranne che per il driver audio). Installa un Python privato, le librerie, Ollama e il driver
-VB-CABLE, poi apre una configurazione guidata passo per passo: microfono e cuffie, modello di traduzione, voci e
-cosa scegliere in Zoom, Teams o Meet. Il setup non ha ancora una firma digitale, quindi Windows SmartScreen chiede
-una conferma.
+1. **Scarica** `CallBridge-Setup-<versione>.exe` dalla pagina [Releases](https://github.com/HeartB1t/Call-Bridge/releases).
+   Accanto c'è la sua impronta SHA-256, se vuoi controllare il file.
+2. **Lancialo.** Non servono i permessi di amministratore (li chiede solo il driver audio). Il setup non è ancora
+   firmato digitalmente, quindi Windows SmartScreen può mostrare una finestra blu: scegli *Ulteriori informazioni*
+   › *Esegui comunque*.
+3. Il setup installa, ognuno verificato con un'impronta fissata o una firma digitale: un Python privato, le
+   librerie, le librerie NVIDIA (solo se hai una scheda NVIDIA), Ollama e il driver VB-CABLE.
+4. Si apre la **configurazione guidata**, con la scelta già fatta a ogni passo:
+
+   | Passo | Cosa fa |
+   |---|---|
+   | 1. Il tuo PC | legge scheda video e memoria, sceglie i modelli |
+   | 2. Cavi virtuali | controlla VB-CABLE e lo installa se manca |
+   | 3. Microfono e cuffie | sceglie le tue cuffie vere e ti fa riascoltare per 3 secondi |
+   | 4. Traduzione | avvia Ollama e scarica il modello di traduzione |
+   | 5. Voci e riconoscimento | scarica le voci Piper e Whisper |
+   | 6. Zoom, Teams, Meet | ti dice cosa scegliere nell'app della call, coi nomi veri dei dispositivi del tuo PC |
+   | 7. Fatto | salva e avvia la barra, in modalità «solo locale» |
+
+La rilanci quando vuoi dal menu Start: **Configura Call Bridge**.
+
+## Impostare Zoom, Teams e Meet
+
+Nell'app della call cambi **solo il microfono**: scegli quello il cui nome finisce con **(VB-Audio Virtual Cable)**,
+per esempio `CABLE Output (VB-Audio Virtual Cable)` (la prima parola cambia con la lingua di Windows).
+L'altoparlante restano le tue cuffie. Il passo 6 della configurazione guidata mostra i nomi esatti sul tuo PC.
+
+| App | Dove |
+|---|---|
+| Zoom | Impostazioni › Audio › Microfono |
+| Microsoft Teams | Impostazioni › Dispositivi › Microfono |
+| Google Meet | Impostazioni (⋮) › Audio › Microfono, nel browser |
+| WhatsApp per Windows e altre app | impostazioni audio o dei dispositivi › Microfono |
+
+Il tasto per parlare di serie è **Ctrl+Spazio** (Impostazioni › Audio). Evita la barra spaziatrice da sola: in Zoom
+riattiva il microfono. Per la **modalità interprete** l'*altoparlante* dell'app diventa il secondo cavo, quello che
+finisce con **(VB-Audio Hi-Fi Cable)**, e Call Bridge ti suona tutto in cuffia: lo spiegano la configurazione
+guidata e la [guida tecnica](docs/GUIDA-TECNICA.md#modalità-interprete).
+
+## La prima call
+
+1. Avvia Call Bridge dall'icona sul desktop. La barra dice **Pronto** quando i modelli sono caricati (la prima
+   volta scarica Whisper: qualche minuto).
+2. Scegli la tua lingua e la loro in Impostazioni › Lingue, oppure inverti con il pulsante **IT | EN** sulla barra.
+3. Quando parlano, leggi il sottotitolo. Quando vuoi rispondere, tieni premuto **Ctrl+Spazio**, parla, rilascia.
+4. Occhio alle frasi gialle: aspettano il tuo **Invia** perché un numero o una data non tornavano.
+
+<table>
+  <tr>
+    <td><img src="docs/immagini/impostazioni-lingue-it.png" width="420" alt="Impostazioni, scheda Lingue"></td>
+    <td><img src="docs/immagini/impostazioni-motori-it.png" width="420" alt="Impostazioni, scheda Motori"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Lingue: la tua, la loro, tipo di call, lingua dell'interfaccia.</sub></td>
+    <td align="center"><sub>Motori: riconoscimento, modello di traduzione, glossario dei tuoi termini.</sub></td>
+  </tr>
+</table>
+
+## Lingue
+
+- **Nelle call:** tutte le 100 lingue riconosciute da Whisper. Livello completo (voce locale e controllo di
+  numeri e date) per italiano, inglese, francese, tedesco, spagnolo e portoghese; voce locale per altre 51;
+  sottotitoli e traduzione per le altre. La qualità della traduzione è stata misurata per italiano, inglese,
+  francese, tedesco e spagnolo (almeno 9 frasi corrette su 10, numeri e date compresi). Le altre lingue sono
+  segnate **sperimentali**: controlla le frasi, soprattutto numeri e date.
+- **Interfaccia:** menu e messaggi in 200 lingue (Impostazioni › Lingue). L'italiano è l'originale; le altre sono
+  tradotte con l'intelligenza artificiale e nessuna è ancora stata rivista da un madrelingua. Elenco completo:
+  [docs/LINGUE-INTERFACCIA.md](docs/LINGUE-INTERFACCIA.md).
+
+## Modelli
+
+Call Bridge propone il modello di traduzione adatto al tuo PC. In Impostazioni › Motori › **Altri modelli…** vedi
+gli altri che sa verificare (da 4B a 30B), quanto spazio occupano e se la tua scheda video li regge. **Scarica e
+prova** scarica un modello, controlla la sua impronta ufficiale e traduce una frase di prova col tempo impiegato.
+Il modello in uso cambia solo quando premi Salva.
+
+## Privacy e sicurezza
+
+<p align="center">
+  <img src="docs/immagini/impostazioni-privacy-it.png" width="520" alt="Impostazioni, scheda Privacy">
+</p>
+
+- **Solo locale, di serie.** Voce, testo e traduzione restano sul tuo PC. Non esce niente finché non togli tu
+  *Solo locale* e scegli un servizio cloud con la tua chiave: Claude, OpenAI, DeepL o Google per la traduzione,
+  ElevenLabs per la voce.
+- **Mascheramento.** Con un traduttore cloud, indirizzi IP, nomi di host, utenti, email, hash e percorsi vengono
+  sostituiti prima dell'invio e rimessi dopo. Se un dato si perde nella traduzione, la barra te lo dice.
+  I termini che nel glossario segni come riservati (iniziano con `!`) non vanno mai al cloud.
+- **La voce ElevenLabs riceve il testo in chiaro**, perché deve pronunciare i valori veri. Non usarla in call con
+  dati riservati.
+- **Le chiavi** stanno nel Gestore credenziali di Windows, mai in un file.
+- **Di serie non si registra niente.** Trascrizioni e resoconti delle call sono spenti; se accendi i resoconti,
+  restano sul tuo PC e si cancellano dopo i giorni che scegli. Il log contiene stati ed errori, mai quello che è
+  stato detto.
+- **Nascosta nelle condivisioni.** La barra non compare nella condivisione dello schermo né nelle registrazioni
+  (si può cambiare).
+- **Scaricamenti verificati.** Modelli, voci, installatori e aggiornamenti vengono accettati solo con la loro
+  impronta SHA-256 fissata o una firma digitale valida. Gli aggiornamenti si cercano solo quando premi il pulsante.
+- **Blocco di Internet** (facoltativo). Windows non lascia più collegare Call Bridge a Internet: tutto resta sul
+  PC. Attivalo dopo l'installazione e le prime prove.
+
+Cosa contiene il setup, cosa scarica e dove salva i dati: [LEGGIMI-PRIVACY.txt](LEGGIMI-PRIVACY.txt).
 
 ## Limiti
 
-- Solo Windows.
-- Traduzione automatica e riconoscimento vocale sbagliano: numeri e date vengono controllati (per le lingue di
-  livello completo) e una frase dubbia aspetta il tuo OK, ma controlla sempre ciò che conta.
+- Per ora solo Windows (una versione per Linux è in preparazione: [docs/LINUX.md](docs/LINUX.md)).
+- Riconoscimento vocale e traduzione automatica sbagliano: controlla sempre quello che conta.
+- Circa un secondo di ritardo a frase con una buona scheda NVIDIA; di più senza.
 - La modalità interprete richiede un secondo cavo virtuale (Hi-Fi Cable), da installare a mano.
-- L'uso aziendale di VB-CABLE richiede una licenza di VB-Audio (vedi sotto).
+- L'uso aziendale di VB-CABLE richiede una licenza di VB-Audio.
 
-## Crediti
+## Sostieni il progetto
+
+Call Bridge è gratuito. Se ti è utile, puoi
+**[offrire un caffè allo sviluppatore su Ko-fi](https://ko-fi.com/heartb1t)** ☕. Lo stesso link è nelle
+Impostazioni e nel menu del tasto destro della barra.
+
+## Riconoscimenti
 
 - Ispirato a [Cicada](https://github.com/wquguru/cicada).
 - Riconoscimento vocale: [faster-whisper](https://github.com/SYSTRAN/faster-whisper) con i modelli Whisper di OpenAI.
-- Traduzione: [Ollama](https://ollama.com) con i modelli Qwen; facoltativamente Claude (Anthropic).
-- Voci: [Piper](https://github.com/rhasspy/piper) e le sue voci; facoltativamente ElevenLabs.
-- Microfono virtuale: VB-CABLE di VB-Audio Software ([www.vb-cable.com](https://www.vb-cable.com)), donationware;
-  l'uso professionale richiede una licenza di VB-Audio.
+- Traduzione: [Ollama](https://ollama.com) con modelli aperti (Qwen, Gemma e altri); facoltativi Claude, OpenAI,
+  DeepL o Google con la tua chiave.
+- Voci: [Piper](https://github.com/rhasspy/piper) e le sue voci; facoltativa ElevenLabs.
+- Interfaccia: [Qt for Python (PySide6)](https://doc.qt.io/qtforpython/).
+- Microfono virtuale: VB-CABLE di VB-Audio Software ([vb-cable.com](https://vb-cable.com)). VB-CABLE is a
+  donationware, all participations are welcome.
 
 ## Altro
 
-- Guida tecnica: [docs/GUIDA-TECNICA.md](docs/GUIDA-TECNICA.md)
+- Guida tecnica, installazione a mano e modalità interprete: [docs/GUIDA-TECNICA.md](docs/GUIDA-TECNICA.md)
 - Note di versione: [MODIFICHE.md](MODIFICHE.md)
-- Cosa contiene il setup e dove salva i dati: [LEGGIMI-PRIVACY.txt](LEGGIMI-PRIVACY.txt)
 - Licenza: non ancora scelta.
