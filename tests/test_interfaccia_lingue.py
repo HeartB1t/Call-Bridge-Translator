@@ -397,7 +397,7 @@ class TestCentoLingue(unittest.TestCase):
     def test_fase_e_distintivo_misurati_senza_limiti_vecchi(self):
         """Malese: si accorciano fase e distintivo. Rifare il calcolo (ogni nuovo tempo sulla barra) deve dare
         sempre la stessa larghezza: prima si misurava col distintivo ancora limitato e la testata usciva di 6 px
-        a un giro sì e uno no (revisione Codex della PR 14)."""
+        a un giro sì e uno no (revisione della PR 14)."""
         from vb.barra_sottotitoli import BarraSottotitoli
         from vb.impostazioni import Impostazioni
         from vb.ponte_segnali_qt import PonteEventi

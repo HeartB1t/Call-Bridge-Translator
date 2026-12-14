@@ -922,7 +922,7 @@ Spenta di default: con la casella non spuntata niente cambia rispetto alla 1.4.
   della call, instradamento senza eco, voce Piper italiana); a modalità spenta è una riga informativa che non conta.
 - **Voce di Windows**: un lucchetto mette in fila le due corsie se ripiegano entrambe su SAPI (pyttsx3 ha un solo
   motore per processo).
-- **README**: non avviare l'app da dentro Claude desktop. Il processo figlio del pacchetto MSIX riceve un microfono
+- **README**: non avviare l'app da dentro un'altra app installata come pacchetto MSIX. Il processo figlio riceve un microfono
   quasi muto (picchi 0,003 contro 0,1 da un terminale normale).
 - Test: 365 (89 nuovi): mixer (volume, ducking, rampe, tetti, deriva), voce della corsia "loro", dispositivi finti e
   errori di `AudioWindows`, nomi dei cavi, scheda Interprete, controllo d'ambiente.
@@ -993,8 +993,8 @@ allarmi, latenza (voce Piper, 3 ripetizioni) mediana 359 ms e p90 422 ms.
 - **Prima frase a freddo da 19 s** (`vb/traduzione_motori.py`, `voice_bridge.py`): all'avvio VoiceBridge chiede a
   Ollama di caricare il modello (`/api/generate` senza prompt) mentre carica Whisper, e `keep_alive` passa da 30 minuti
   a 2 ore. Se Ollama è spento c'è solo un avviso nel log.
-- **README, nota MSIX**: l'app Claude desktop è un pacchetto MSIX, e i processi che lancia vedono un `AppData` virtualizzato
-  (`%LOCALAPPDATA%\Packages\Claude_…\LocalCache`). Voci Piper e modelli scaricati da lì non si vedono da un terminale normale.
+- **README, nota MSIX**: un'app installata come pacchetto MSIX fa vedere ai processi che lancia un `AppData` virtualizzato
+  (`%LOCALAPPDATA%\Packages\<app>_…\LocalCache`). Voci Piper e modelli scaricati da lì non si vedono da un terminale normale.
 - Test: 256 (6 nuovi: GPU che fallisce alla prima trascrizione, PATH delle DLL, precarico Ollama acceso e spento, orari "9 e 30").
 
 ## 1.2, 1 dicembre 2026 (dal primo collaudo su Windows 10, VM VirtualBox)

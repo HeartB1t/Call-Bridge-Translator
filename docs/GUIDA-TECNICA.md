@@ -83,9 +83,9 @@ togliendo «solo locale».
    ```
    Call Bridge mette da solo le cartelle `site-packages\nvidia\*\bin` nel PATH del proprio processo, perché ctranslate2 cerca `cublas64_12.dll` solo lì e solo alla prima trascrizione. All'avvio fa anche una trascrizione di prova di mezzo secondo: se la GPU non funziona davvero passa a Whisper `small` su CPU e il controllo del collaudo lo segnala. Senza GPU l'app passa da sola alla CPU.
 
-   **Se usi Claude desktop per lanciare comandi:** l'app Claude è un pacchetto MSIX, quindi i processi che avvia vedono un `AppData` virtualizzato (`%LOCALAPPDATA%\Packages\Claude_…\LocalCache\…`). Le voci Piper, i modelli Whisper e le impostazioni scaricati da lì non compaiono nell'`AppData` vero e un terminale normale non li vede. Scarica voci e modelli da un PowerShell normale, oppure copiali da quella cartella.
+   **Se lanci comandi da dentro un'app installata come pacchetto MSIX** (per esempio alcune app del Microsoft Store), i processi che avvia vedono un `AppData` virtualizzato (`%LOCALAPPDATA%\Packages\<app>_…\LocalCache\…`). Le voci Piper, i modelli Whisper e le impostazioni scaricati da lì non compaiono nell'`AppData` vero e un terminale normale non li vede. Scarica voci e modelli da un PowerShell normale, oppure copiali da quella cartella.
 
-   **Non avviare Call Bridge da dentro Claude desktop.** Un processo figlio del pacchetto MSIX riceve un microfono quasi muto: picchi di 0,003 contro 0,1 dallo stesso microfono in un terminale normale. Con un segnale così la barra dice "Non ho sentito la tua voce" e il push-to-talk non parte. `python voice_bridge.py` (e `collaudo ... registra`) vanno lanciati da un PowerShell o da un Prompt dei comandi aperti a mano.
+   **Non avviare Call Bridge da dentro un'app MSIX.** Un processo figlio di un pacchetto MSIX riceve un microfono quasi muto: picchi di 0,003 contro 0,1 dallo stesso microfono in un terminale normale. Con un segnale così la barra dice "Non ho sentito la tua voce" e il push-to-talk non parte. `python voice_bridge.py` (e `collaudo ... registra`) vanno lanciati da un PowerShell o da un Prompt dei comandi aperti a mano.
 
 6. **In Zoom o Teams:** come **microfono** scegli `CABLE Output (VB-Audio Virtual Cable)`. Gli altoparlanti restano le tue cuffie.
 
