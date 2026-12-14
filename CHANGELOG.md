@@ -35,6 +35,9 @@ Call Bridge Translator traduce le tue call a voce, in tempo reale, sul tuo PC. Q
 - Un avvio non riuscito chiude tutto quello che aveva aperto, e non possono mai girare due barre insieme.
 - Molte correzioni dalle prove su PC veri: frasi spezzate, sottotitoli provvisori, finestre che uscivano dallo schermo ad alta risoluzione, falsi allarmi sui modelli.
 
+### Licenza
+Call Bridge Translator è software libero con licenza GPL-3.0 o successiva (file `LICENSE`, anche nella cartella del programma). Le licenze di librerie, voci e modelli sono in `docs/THIRD-PARTY-NOTICES.md`.
+
 ### Installazione
 Scarica `CallBridgeTranslator-Setup-2.0.0.exe` e controlla l'impronta SHA-256 con il file `.sha256`. Poi avvia il setup: la configurazione guidata sceglie i modelli adatti al tuo PC. Se aggiorni una versione precedente, le impostazioni restano.
 

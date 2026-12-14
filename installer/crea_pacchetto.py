@@ -22,6 +22,8 @@ ELENCO = [
     "voice_bridge.py", "configura_voicebridge.py",
     "installer/scarica_voci_piper.py", "installer/regole_firewall_voicebridge.ps1",
     "installer/requirements.lock", "installer/requirements-cuda.lock", "README.md", "docs/languages/README.it.md", "PRIVACY.txt",
+    # Licenza (GPL-3.0-or-later) e licenze dei componenti terzi: chi installa deve poterle leggere.
+    "LICENSE", "docs/THIRD-PARTY-NOTICES.md",
     "vb/*.py", "vb/interfaccia/*.py", "data/glossario_iniziale.txt", "data/voicebridge.ico",
     "installer/comune.ps1", "installer/installa_dipendenze.ps1", "installer/installa_driver.ps1",
     "installer/regola_firewall.ps1",

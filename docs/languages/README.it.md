@@ -218,4 +218,4 @@ Impostazioni e nel menu del tasto destro della barra.
 
 - Guida tecnica, installazione a mano e modalità interprete: [docs/TECHNICAL-GUIDE.md](../TECHNICAL-GUIDE.md)
 - Note di versione: [CHANGELOG.md](../../CHANGELOG.md)
-- Licenza: non ancora scelta.
+- Licenza: [GPL-3.0 o successiva](../../LICENSE), software libero. Voci, modelli e altri componenti hanno le loro licenze: [docs/THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) (in inglese).

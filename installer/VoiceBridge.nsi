@@ -46,7 +46,7 @@ VIAddVersionKey /LANG=1040 "ProductName" "${NOME}"
 VIAddVersionKey /LANG=1040 "FileDescription" "Installazione di ${NOME}"
 VIAddVersionKey /LANG=1040 "FileVersion" "${VERSIONE}"
 VIAddVersionKey /LANG=1040 "ProductVersion" "${VERSIONE}"
-VIAddVersionKey /LANG=1040 "LegalCopyright" "${NOME}"
+VIAddVersionKey /LANG=1040 "LegalCopyright" "Copyright (C) 2026 HeartB1t. GPL-3.0-or-later"
 
 !include "MUI2.nsh"
 !include "LogicLib.nsh"

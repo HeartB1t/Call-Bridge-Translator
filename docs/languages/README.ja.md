@@ -92,4 +92,4 @@ Releases ページから `CallBridgeTranslator-Setup-<バージョン>.exe` を�
 - 技術ガイド（イタリア語）：[docs/TECHNICAL-GUIDE.md](../TECHNICAL-GUIDE.md)
 - リリースノート（イタリア語）：[CHANGELOG.md](../../CHANGELOG.md)
 - インストーラーの内容とデータの保存場所（イタリア語）：[PRIVACY.txt](../../PRIVACY.txt)
-- ライセンス：未定。
+- ライセンス：[GPL-3.0 以降](../../LICENSE)、フリーソフトウェア。音声、モデル、その他のコンポーネントにはそれぞれのライセンスがあります：[docs/THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md)（英語）。

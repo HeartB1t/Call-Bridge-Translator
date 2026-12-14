@@ -91,4 +91,4 @@ Windows SmartScreen pide confirmación.
 - Guía técnica (en italiano): [docs/TECHNICAL-GUIDE.md](../TECHNICAL-GUIDE.md)
 - Notas de versión (en italiano): [CHANGELOG.md](../../CHANGELOG.md)
 - Qué contiene el instalador y dónde guarda los datos (en italiano): [PRIVACY.txt](../../PRIVACY.txt)
-- Licencia: todavía no elegida.
+- Licencia: [GPL-3.0 o posterior](../../LICENSE), software libre. Voces, modelos y otros componentes tienen sus propias licencias: [docs/THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) (en inglés).

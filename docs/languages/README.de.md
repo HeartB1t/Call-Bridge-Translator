@@ -98,4 +98,4 @@ nicht digital signiert, daher fragt Windows SmartScreen nach einer Bestätigung.
 - Technische Anleitung (auf Italienisch): [docs/TECHNICAL-GUIDE.md](../TECHNICAL-GUIDE.md)
 - Versionshinweise (auf Italienisch): [CHANGELOG.md](../../CHANGELOG.md)
 - Inhalt des Installationsprogramms und Speicherort der Daten (auf Italienisch): [PRIVACY.txt](../../PRIVACY.txt)
-- Lizenz: noch nicht gewählt.
+- Lizenz: [GPL-3.0 oder später](../../LICENSE), freie Software. Stimmen, Modelle und andere Komponenten haben eigene Lizenzen: [docs/THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) (auf Englisch).

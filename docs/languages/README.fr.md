@@ -98,4 +98,4 @@ donc une confirmation.
 - Guide technique (en italien) : [docs/TECHNICAL-GUIDE.md](../TECHNICAL-GUIDE.md)
 - Notes de version (en italien) : [CHANGELOG.md](../../CHANGELOG.md)
 - Contenu de l'installateur et emplacement des données (en italien) : [PRIVACY.txt](../../PRIVACY.txt)
-- Licence : pas encore choisie.
+- Licence : [GPL-3.0 ou ultérieure](../../LICENSE), logiciel libre. Les voix, modèles et autres composants ont leurs propres licences : [docs/THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) (en anglais).

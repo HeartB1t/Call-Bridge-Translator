@@ -81,4 +81,4 @@ Teams 或 Meet 中该如何选择。安装程序目前还没有数字签名，�
 - 技术指南（意大利语）：[docs/TECHNICAL-GUIDE.md](../TECHNICAL-GUIDE.md)
 - 版本说明（意大利语）：[CHANGELOG.md](../../CHANGELOG.md)
 - 安装程序包含的内容及数据存放位置（意大利语）：[PRIVACY.txt](../../PRIVACY.txt)
-- 许可证：尚未选定。
+- 许可证：[GPL-3.0 或更高版本](../../LICENSE)，自由软件。语音、模型和其他组件有各自的许可证：[docs/THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md)（英文）。

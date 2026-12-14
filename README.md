@@ -216,4 +216,12 @@ right-click menu of the bar.
 
 - Technical guide, manual installation and interpreter mode (Italian): [docs/TECHNICAL-GUIDE.md](docs/TECHNICAL-GUIDE.md)
 - Release notes (Italian): [CHANGELOG.md](CHANGELOG.md)
-- License: not chosen yet.
+- Third-party components and their licenses: [docs/THIRD-PARTY-NOTICES.md](docs/THIRD-PARTY-NOTICES.md)
+
+## License
+
+Call Bridge Translator is free software, released under the
+**[GNU General Public License v3.0 or later](LICENSE)** (GPL-3.0-or-later).
+You can use, study, share and change it; if you distribute a modified version, it must stay under the same license
+with its source code. Voices, models and other components keep their own licenses:
+see [docs/THIRD-PARTY-NOTICES.md](docs/THIRD-PARTY-NOTICES.md).
