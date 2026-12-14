@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» ii sáhte geavahuvvot: dušše modeallat Ollama virggálaš girjerádjosis (namma:variánta), eai eará siidduid čujuhusat eaige «cloud»-modeallat.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Modealla {modello} ii jorgal: {n} cealkka maŋŋálagaid leat sihkkojuvvon go dat čállá juoidá eará jorgaleami sadjái. Go riŋgen lea nohkan, vállje eará Ásahusain, Mohtorat.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Modealla {modello} ii šat jorgal: ii oktage maŋimuš {n} cealkagis boahtán. Go riŋgen lea nohkan, vállje eará Ásahusain, Mohtorat, ovdamearkka dihte {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Fálle ovdánahttái kofe',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Rahpasa neahttalohkkis. Dát lea eaktodáhtolaš: Call Bridge bissu nuvttá.',
 }

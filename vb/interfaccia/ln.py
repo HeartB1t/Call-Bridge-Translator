@@ -869,4 +869,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» ekoki kosalelama te: kaka ba modèle ya bibliothèque ya solo ya Ollama (nkombo:variante), ba adresse ya ba site mosusu te mpe ba modèle «cloud» te.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Modèle {modello} ezali kobongola te: ba fraze {n} oyo elandani ebwakami mpo ekomaka makambo mosusu na esika ya libongoli. Soki libiangi esili, pona mosusu na Bibongiseli, Ba moteur.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Modèle {modello} ebongolaka lisusu te: ata fraze moko te na kati ya {n} ya nsuka ebimaki. Soki libiangi esili, pona mosusu na Bibongiseli, Ba moteur, ndakisa {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Pesa mokeli kafe',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Efungwamaka na navigateur. Ezali ya kotindama te: Call Bridge etikali ofele.',
 }

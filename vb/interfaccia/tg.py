@@ -869,4 +869,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}»-ро истифода бурдан мумкин нест: танҳо моделҳои китобхонаи расмии Ollama (ном:вариант), на суроғаҳои сайтҳои дигар ва на моделҳои «cloud».',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Модели {modello} тарҷума намекунад: {n} ҷумла пай дар пай рад карда шуд, зеро ба ҷои тарҷума чизи дигар менависад. Пас аз анҷоми занг дар Танзимот, Муҳаррикҳо модели дигарро интихоб кунед.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Модели {modello} дигар тарҷума намекунад: аз {n} ҷумлаи охирин ҳеҷ кадомаш набаромад. Пас аз анҷоми занг дар Танзимот, Муҳаррикҳо модели дигарро интихоб кунед, масалан {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Ба барноманавис як қаҳва харед',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Дар браузер кушода мешавад. Ихтиёрӣ аст: Call Bridge ройгон мемонад.',
 }

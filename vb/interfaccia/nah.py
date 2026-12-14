@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» ahmo welis motekitiltis: san machiyomeh ipan Ollama itlanawatilli amoxkalli (tokayotl:variante), ahmo okse sitio itlakawal noso «cloud» machiyomeh.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Machiyotl {modello} ahmo tlahtolkwepa: {n} tlahtolli se satepan oksé omotlaxkeh pampa kihkuiloa oksé tlamantli ahmo tlahtolkwepaliztli. Ihkuak tlami notsaliztli, xikpepena oksé ipan Tlayektlaliliztli, Motormeh.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Machiyotl {modello} ayokmo tlahtolkwepa: ahmo okiski niyon se ipan in {n} tlahtolli tlatlamian. Ihkuak tlami notsaliztli, xikpepena oksé ipan Tlayektlaliliztli, Motormeh, kemeh {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Xikmakatsi se kafe akin kichihtok',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Motlapoa ipan navegador. Ahmo monekih: Call Bridge mokawa ahmo tlakowalli.',
 }

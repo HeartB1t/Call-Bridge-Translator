@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» nénten dados kanggén: wantah modél saking perpustakaan resmi Ollama (wasta:varian), nénten alamat situs tiosan miwah nénten modél «cloud».',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Modél {modello} nénten nerjemahang: {n} kalimat maurutan kakutang santukan ipun nulis sané tios, nénten terjemahan. Sasampun call puput, pilih sané tiosan ring Pangaturan, Mesin.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Modél {modello} nénten malih nerjemahang: nénten wénten saking {n} kalimat pamuput sané medal. Sasampun call puput, pilih sané tiosan ring Pangaturan, Mesin, minakadi {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Tumbasang developer kopi',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Kabuka ring browser ragané. Puniki pilihan kémanten: Call Bridge tetep gratis.',
 }

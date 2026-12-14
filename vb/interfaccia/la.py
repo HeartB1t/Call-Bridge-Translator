@@ -868,4 +868,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» adhiberi non potest: tantum exemplaria bibliothecae officialis Ollama (nomen:varians), nec inscriptiones aliorum situum nec exemplaria «cloud».',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Exemplar {modello} non vertit: {n} sententiae continuae reiectae sunt, quia aliud pro translatione scribit. Colloquio finito aliud in Optiones, Machinae elige.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Exemplar {modello} vertere desiit: nulla ex ultimis {n} sententiis exiit. Colloquio finito aliud in Optiones, Machinae elige, exempli gratia {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Programmatori potionem caffeae eme',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'In navigatro aperitur. Voluntarium est: Call Bridge gratuitum manet.',
 }

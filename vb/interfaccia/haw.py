@@ -869,4 +869,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ ʻAʻole hiki ke hoʻohana iā «{modello}»: nā kumu hoʻohālike wale nō mai ka waihona kūhelu o Ollama (inoa:ʻano), ʻaʻohe helu wahi o nā pūnaewele ʻē aʻe a ʻaʻohe kumu hoʻohālike «ao lewa».',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'ʻAʻole e unuhi ana ke kumu hoʻohālike {modello}: ua hoʻokaʻawale ʻia nā ʻōlelo {n} i ka lālani no ka mea kākau ʻo ia i kekahi mea ʻē aʻe ma kahi o ka unuhi. Ma hope o ke kelepona, e koho i kekahi ʻē aʻe ma Hoʻonohonoho, Mīkini.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'ʻAʻole e unuhi hou ke kumu hoʻohālike {modello}: ʻaʻohe i puka mai kekahi o nā ʻōlelo {n} hope loa. Ma hope o ke kelepona, e koho i kekahi ʻē aʻe ma Hoʻonohonoho, Mīkini, e laʻa me {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Kūʻai i kope na ka mea hoʻomohala',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Wehe ʻia ma ka mea mākaʻikaʻi. He koho wale nō: manuahi mau ʻo Call Bridge.',
 }

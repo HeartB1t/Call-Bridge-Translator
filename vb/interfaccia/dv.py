@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» ބޭނުމެއް ނުކުރެވޭ: ހަމައެކަނި Ollama ގެ ރަސްމީ ލައިބްރަރީގެ މޮޑެލްތައް (ނަން:ވޭރިއަންޓް)، އެހެން ސައިޓްތަކުގެ އެޑްރެސްއެއް ނުވަތަ «cloud» މޮޑެލެއް ނޫން.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': '{modello} މޮޑެލު ތަރުޖަމާ ނުކުރޭ: ތަރުޖަމާގެ ބަދަލުގައި އެހެން އެއްޗެއް ލިޔާތީ، ފަހަތުން ފަހަތަށް {n} ޖުމްލަ ދޫކޮށްލެވިއްޖެ. ކޯލް ނިމުމުން ސެޓިންގްސް، އިންޖިން ގައި އެހެން މޮޑެލެއް ހޮވާ.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': '{modello} މޮޑެލު މިހާރު ތަރުޖަމާ ނުކުރޭ: ފަހުގެ {n} ޖުމްލައިން އެއްވެސް ޖުމްލައެއް ނުނިކުމެ. ކޯލް ނިމުމުން ސެޓިންގްސް، އިންޖިން ގައި އެހެން މޮޑެލެއް ހޮވާ، މިސާލަކަށް {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'ޑިވެލޮޕަރަށް ކޮފީއެއް ދޭށެވެ',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'ބްރައުޒަރުގައި ހުޅުވޭނެ. މިއީ ލާޒިމް ކަމެއް ނޫން: Call Bridge ހިލޭ ކަމުގައި ދެމިހުންނާނެ.',
 }

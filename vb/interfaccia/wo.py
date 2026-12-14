@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» mënuñu ko jëfandikoo: modeel yi jóge ci bibliotek ofisiyel bu Ollama rekk (tur:wàll), du adresu yeneen sit, du modeel «cloud».',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Modeel {modello} du tekki: {n} kàddu yu toppoo lañu bàyyi ndax dafay bind leneen te du tekki bi. Bu woote bi jeexee, tànnal beneen ci Tànneef, Motëer.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Modeel {modello} tekkeetul: benn ci {n} kàddu yu mujj yi génnul. Bu woote bi jeexee, tànnal beneen ci Tànneef, Motëer, misaal {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Jox ab kafe ki defar programme bi',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Dafay ubbiku ci browser bi. Du lu war: Call Bridge day des bu amul pay.',
 }

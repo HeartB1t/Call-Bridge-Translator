@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ Wontumi mfa «{modello}» nni dwuma: Ollama library ankasa mu model nkoaa (din:variant), ɛnyɛ website foforɔ address anaa «cloud» model.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Model {modello} nkyerɛ ase: wɔapo nsɛmfua {n} a edi so efisɛ ɛkyerɛw biribi foforɔ mmom sen nkyerɛaseɛ no. Sɛ frɛ no ba awiei a, paw foforɔ wɔ Nhyehyɛe, Engyin mu.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Model {modello} nkyerɛ ase bio: nsɛmfua {n} a etwa to no mu biara amfi. Sɛ frɛ no ba awiei a, paw foforɔ wɔ Nhyehyɛe, Engyin mu, sɛ nhwɛsoɔ {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Tɔ kɔfe ma nea ɔyɛɛ app yi',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Ebue wɔ wo browser mu. Ɛyɛ wo pɛ: Call Bridge da so yɛ kwa.',
 }

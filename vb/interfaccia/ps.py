@@ -869,4 +869,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» نه شي کارېدلی: یوازې د Ollama د رسمي کتابتون ماډلونه (نوم:ډول)، د نورو سایټونو پتې او «cloud» ماډلونه نه.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'ماډل {modello} ژباړه نه کوي: {n} پرلپسې جملې رد شوې ځکه چې د ژباړې پر ځای بل څه لیکي. له کال وروسته په تنظیمات، انجنونه کې بل غوره کړئ.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'ماډل {modello} نور ژباړه نه کوي: له وروستیو {n} جملو څخه هېڅ یوه ونه وتله. له کال وروسته په تنظیمات، انجنونه کې بل غوره کړئ، د بېلګې په توګه {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'پراختیاکوونکي ته یوه قهوه ورکړئ',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'په براوزر کې پرانیستل کېږي. اختیاري ده: Call Bridge وړیا پاتې کېږي.',
 }

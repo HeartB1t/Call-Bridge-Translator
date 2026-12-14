@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ 無法使用「{modello}」：僅限 Ollama 官方模型庫中的模型（名稱:變體），不能使用其他網站的位址，也不能使用「cloud」模型。',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': '模型 {modello} 沒有在翻譯：已連續捨棄 {n} 句，因為它輸出的是其他內容而不是譯文。通話結束後，請在「設定 › 引擎」中換一個。',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': '模型 {modello} 已不再翻譯：最近 {n} 句一句也沒有輸出。通話結束後，請在「設定 › 引擎」中換一個，例如 {consigliato}。',
+    'Offri un caffè allo sviluppatore': '請開發者喝杯咖啡',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': '將在瀏覽器中開啟。完全自願：Call Bridge 依然免費。',
 }

@@ -869,4 +869,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ Does dim modd defnyddio “{modello}”: dim ond modelau o lyfrgell swyddogol Ollama (enw:amrywiad), dim cyfeiriadau gwefannau eraill na modelau “cloud”.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': "Nid yw'r model {modello} yn cyfieithu: cafodd {n} brawddeg yn olynol eu gwrthod am ei fod yn ysgrifennu rhywbeth arall yn lle'r cyfieithiad. Ar ôl yr alwad, dewiswch un arall yn Gosodiadau, Peiriannau.",
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': "Mae'r model {modello} wedi rhoi'r gorau i gyfieithu: ni ddaeth yr un o'r {n} brawddeg olaf allan. Ar ôl yr alwad, dewiswch un arall yn Gosodiadau, Peiriannau, er enghraifft {consigliato}.",
+    'Offri un caffè allo sviluppatore': "Prynwch goffi i'r datblygwr",
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': "Mae'n agor yn eich porwr. Mae'n ddewisol: mae Call Bridge yn parhau am ddim.",
 }

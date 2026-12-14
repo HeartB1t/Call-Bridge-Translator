@@ -869,4 +869,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ אי אפשר להשתמש ב-«{modello}»: רק מודלים מהספרייה הרשמית של Ollama (שם:גרסה), בלי כתובות של אתרים אחרים ובלי מודלי «ענן».',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'המודל {modello} לא מתרגם: {n} משפטים ברצף נפסלו כי הוא כותב משהו אחר במקום את התרגום. בסיום השיחה, בחר מודל אחר בהגדרות, מנועים.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'המודל {modello} הפסיק לתרגם: אף אחד מ-{n} המשפטים האחרונים לא יצא. בסיום השיחה, בחר מודל אחר בהגדרות, מנועים, למשל {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'קנה למפתח כוס קפה',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'נפתח בדפדפן. זה לא חובה: Call Bridge נשאר חינמי.',
 }

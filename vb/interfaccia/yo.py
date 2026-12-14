@@ -869,4 +869,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ A kò lè lo «{modello}»: àwọn àwòṣe láti inú ibi-ìkówèésí Ollama ti ìjọba nìkan (orúkọ:oríṣi), kò sí àdírẹ́sì àwọn ojúlé mìíràn tàbí àwọn àwòṣe «cloud».',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Àwòṣe {modello} kò túmọ̀: a ti ju gbólóhùn {n} tí ó tẹ̀lé ara wọn sílẹ̀ nítorí pé ó ń kọ nǹkan mìíràn dípò ìtúmọ̀. Lẹ́yìn ìpè, yan òmíràn nínú Ètò, Ẹ́ńjìnì.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Àwòṣe {modello} kò túmọ̀ mọ́: kò sí èyíkéyìí nínú gbólóhùn {n} tó kẹ́yìn tó jáde. Lẹ́yìn ìpè, yan òmíràn nínú Ètò, Ẹ́ńjìnì, fún àpẹẹrẹ {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Ra kọfí fún olùgbéejáde',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Yóò ṣí nínú aṣàwákiri. Kò pọn dandan: Call Bridge ṣì jẹ́ ọ̀fẹ́.',
 }

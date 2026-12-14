@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» no se pol doperarlo: solo modeli de la libreria ufissiale de Ollama (nome:variante), gnente indirissi de altri siti né modeli «cloud».',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': "El modelo {modello} no'l tradùse: {n} frasi de fila scartade parché el scrive altro invesse de la tradusion. A ciamada finìa sièlzine n'altro in Inpostasion, Motori.",
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': "El modelo {modello} no'l tradùse pì: nissuna de le ultime {n} frasi la xe vegnùa fora. A ciamada finìa sièlzine n'altro in Inpostasion, Motori, par esenpio {consigliato}.",
+    'Offri un caffè allo sviluppatore': 'Ofri un cafè al svilupador',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Se verze nel browser. Xe facoltativo: Call Bridge el resta gratis.',
 }

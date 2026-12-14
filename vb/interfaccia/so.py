@@ -869,4 +869,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» lama isticmaali karo: kaliya moodeelada maktabadda rasmiga ah ee Ollama (magac:nooc), ma aha cinwaannada goobo kale iyo moodeelada «cloud».',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Moodeelka {modello} ma turjumayo: {n} jumladood oo isku xiga ayaa la tuuray sababtoo ah wuxuu qoraa wax kale halkii turjumaadda. Wicitaanka kadib mid kale ka dooro Dejinta, Matoorada.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Moodeelka {modello} mar dambe ma turjumo: midna kama soo bixin {n}-da jumladood ee ugu dambeeyay. Wicitaanka kadib mid kale ka dooro Dejinta, Matoorada, tusaale ahaan {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'U iibi horumariyaha kafee',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Waxay ka furmaysaa biraawsarka. Waa ikhtiyaari: Call Bridge wuu sii ahaanayaa bilaash.',
 }

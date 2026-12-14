@@ -869,4 +869,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ “{modello}” ora bisa dienggo: mung model saka perpustakaan resmi Ollama (jeneng:varian), ora alamat situs liya lan ora model “cloud”.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Model {modello} ora nerjemahake: {n} ukara berturut-turut dibuang amarga model nulis liyane tinimbang terjemahan. Sawise telpon rampung, pilih model liyane ing Setelan, Mesin.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Model {modello} wis ora nerjemahake maneh: ora ana siji wae saka {n} ukara pungkasan sing metu. Sawise telpon rampung, pilih model liyane ing Setelan, Mesin, contone {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Traktir kopi kanggo pangembang',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Dibukak ing browser. Ora wajib: Call Bridge tetep gratis.',
 }

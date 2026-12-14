@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ „{modello}“ so wužiwać njeda: jenož modele z oficielneje biblioteki Ollama (mjeno:warianta), žane adresy druhich sydłow a žane „cloud“ modele.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Model {modello} njepřełožuje: {n} sadow za sobu je so zaćisnyło, dokelž město přełožka něšto druhe piše. Po rozmołwje wubjer druhi w Nastajenjach, Mašiny.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Model {modello} hižo njepřełožuje: žana z poslednich {n} sadow njeje wušła. Po rozmołwje wubjer druhi w Nastajenjach, Mašiny, na přikład {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Wuwiwarjej kofej wobstarać',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Wočini so we wobhladowaku. Je dobrowólne: Call Bridge wostanje darmotny.',
 }

@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ “{modello}” e sega ni rawa ni vakayagataki: modeli ga mai na valenivola vakamatanitu ni Ollama (yaca:mataqali), sega na itikotiko ni so tale na website se modeli “cloud”.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Na modeli {modello} e sega ni vakadewa tiko: {n} na iyatuvosa e veitaravi era biuti baleta ni vola tiko e dua tale na ka ia sega na vakadewa. Ni sa oti na veiqiri, digitaka e dua tale ena Ituvatuva, Enijini.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Na modeli {modello} sa sega ni vakadewa tale: e sega ni dua vei ira na {n} na iyatuvosa sa oti e basika mai. Ni sa oti na veiqiri, digitaka e dua tale ena Ituvatuva, Enijini, me vaka na {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Volia e dua na kofe vua na dauvakatorocaketaka',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'E dola ena browser. E ka ni digidigi ga: e na tiko ga me sega ni saumi na Call Bridge.',
 }

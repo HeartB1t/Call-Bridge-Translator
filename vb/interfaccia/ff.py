@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» huutortaake: modeelji defterdu Ollama laawɗundu tan (innde:fannu), alaa ñiiɓirɗe lowe goɗɗe, alaa modeelji «cloud».',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Modeel {modello} firataa: kelme {n} njokkondirɗe ŋakkaama sabu ina winnda goɗɗum e nokku firo. Si noddaango ngoo gasii, suɓo goɗngel e Teelte, Masiŋaaji.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Modeel {modello} firataa kadi: hay kelmol gooto e {n} sakkitiiɗe yaltaani. Si noddaango ngoo gasii, suɓo goɗngel e Teelte, Masiŋaaji, ko wayi no {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Hokku taƴtoowo oo kafe',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Ina udditoo e wanngorde. Ɗum waajibaa: Call Bridge ina heddoo yoɓetaake.',
 }

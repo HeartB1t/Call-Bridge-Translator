@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» بەکارناهێنرێت: تەنها مۆدێلەکانی کتێبخانەی فەرمیی Ollama (ناو:جۆر)، نە ناونیشانی ماڵپەڕەکانی تر و نە مۆدێلەکانی «cloud».',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'مۆدێلی {modello} وەرگێڕان ناکات: {n} ڕستە لەسەر یەک لابران چونکە لە جیاتی وەرگێڕان شتێکی تر دەنووسێت. دوای تەواوبوونی پەیوەندی، لە ڕێکخستنەکان، بزوێنەرەکان مۆدێلێکی تر هەڵبژێرە.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'مۆدێلی {modello} چیتر وەرگێڕان ناکات: هیچ یەکێک لە دوایین {n} ڕستە دەرنەچوو. دوای تەواوبوونی پەیوەندی، لە ڕێکخستنەکان، بزوێنەرەکان مۆدێلێکی تر هەڵبژێرە، بۆ نموونە {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'قاوەیەک بۆ گەشەپێدەر بکڕە',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'لە وێبگەڕدا دەکرێتەوە. ئارەزوومەندانەیە: Call Bridge هەر بێبەرامبەر دەمێنێتەوە.',
 }

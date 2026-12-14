@@ -869,4 +869,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ Ba za a iya amfani da “{modello}” ba: model daga ɗakin karatu na hukuma na Ollama kawai (suna:iri), ba adireshin wasu shafuka ba kuma ba model na “cloud” ba.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Model {modello} ba ya fassara: an watsar da jimloli {n} a jere saboda yana rubuta wani abu maimakon fassara. Bayan kiran ya ƙare, zaɓi wani a Saituna, Injuna.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Model {modello} ya daina fassara: babu ko ɗaya daga cikin jimloli {n} na ƙarshe da ya fito. Bayan kiran ya ƙare, zaɓi wani a Saituna, Injuna, misali {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Saya wa mai haɓakawa kofi',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Yana buɗewa a burauza. Ba dole ba ne: Call Bridge zai ci gaba da zama kyauta.',
 }

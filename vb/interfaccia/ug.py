@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» نى ئىشلەتكىلى بولمايدۇ: پەقەت Ollama نىڭ رەسمىي كۈتۈپخانىسىدىكى مودېللار (ئىسىم:نۇسخا)، باشقا تور بېكەتلەرنىڭ ئادرېسى ۋە «بۇلۇت» مودېللار بولمايدۇ.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': '{modello} مودېلى تەرجىمە قىلمايۋاتىدۇ: تەرجىمىنىڭ ئورنىغا باشقا نەرسە يازغانلىقى ئۈچۈن ئارقا-ئارقىدىن {n} جۈملە تاشلىۋېتىلدى. سۆزلىشىش تۈگىگەندىن كېيىن تەڭشەكلەر، ماتورلار بۆلىكىدە باشقا مودېل تاللاڭ.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': '{modello} مودېلى ئەمدى تەرجىمە قىلمايدۇ: ئاخىرقى {n} جۈملىنىڭ ھېچقايسىسى چىقمىدى. سۆزلىشىش تۈگىگەندىن كېيىن تەڭشەكلەر، ماتورلار بۆلىكىدە باشقا مودېل تاللاڭ، مەسىلەن {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'ئىجادچىغا بىر قەھۋە ئېلىپ بېرىڭ',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'توركۆرگۈدە ئېچىلىدۇ. ئىختىيارىي: Call Bridge ھەقسىز بولۇپ قالىدۇ.',
 }

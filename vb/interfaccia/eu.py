@@ -869,4 +869,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» ezin da erabili: Ollama-ren liburutegi ofizialeko ereduak bakarrik (izena:aldaera), ez beste guneetako helbiderik ez «cloud» eredurik.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': '{modello} eredua ez da itzultzen ari: jarraian {n} esaldi baztertu dira, itzulpenaren ordez beste zerbait idazten duelako. Deia amaitutakoan, aukeratu beste bat Ezarpenak, Motorrak atalean.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': '{modello} ereduak ez du gehiago itzultzen: azken {n} esaldietatik bat ere ez da atera. Deia amaitutakoan, aukeratu beste bat Ezarpenak, Motorrak atalean, adibidez {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Gonbidatu garatzaileari kafe bat',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Arakatzailean irekitzen da. Aukerakoa da: Call Bridge doakoa izaten jarraitzen du.',
 }

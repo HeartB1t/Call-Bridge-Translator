@@ -869,4 +869,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ „{modello}“ קען מען נישט ניצן: נאָר מאָדעלן פֿון דער אָפֿיציעלער Ollama־ביבליאָטעק (נאָמען:וואַריאַנט), קיין אַדרעסן פֿון אַנדערע זײַטלעך און קיין „cloud“־מאָדעלן.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'דער מאָדעל {modello} זעצט נישט איבער: {n} זאַצן נאָכאַנאַנד זענען אַוועקגעוואָרפֿן געוואָרן, ווײַל ער שרײַבט עפּעס אַנדערש אַנשטאָט דער איבערזעצונג. נאָכן שמועס קלײַב אויס אַן אַנדערן אין אײַנשטעלונגען, מאָטאָרן.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'דער מאָדעל {modello} זעצט מער נישט איבער: קיין איינער פֿון די לעצטע {n} זאַצן איז נישט אַרויסגעקומען. נאָכן שמועס קלײַב אויס אַן אַנדערן אין אײַנשטעלונגען, מאָטאָרן, למשל {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'קויף דעם אַנטוויקלער אַ קאַווע',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': "עפֿנט זיך אינעם בראַוזער. ס'איז פֿרײַוויליק: Call Bridge בלײַבט אומזיסט.",
 }

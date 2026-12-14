@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» janiw apnaqañjamäkiti: Ollama oficial biblioteca modelonakakiw (suti:variante), janiw yaqha sitionakan direccionanakapasa ni «cloud» modelonakasa.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': '{modello} modelox janiw jaqukipkiti: {n} arunak sarantat apanukutawa, jaqukipäwi lanti yaqha kun qillqatap layku. Jawsäwi tukuyatat qhipat yaqha ajllim Wakichäwinaka, Motoranaka ukan.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': '{modello} modelox janiw jaqukipxiti: qhipa {n} arunakat janiw maya mistunkiti. Jawsäwi tukuyatat qhipat yaqha ajllim Wakichäwinaka, Motoranaka ukan, sañäni {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Lurir jaqir mä café churäta',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': "Navegadoramanx jist'aratäniwa. Munañamarjamakiwa: Call Bridge inakiw qhiparaski.",
 }

@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» i no inap yusim: ol model tasol bilong ofisol laibreri bilong Ollama (nem:kain), nogat adres bilong narapela sait na nogat «klaut» model.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Model {modello} i no tanim tok: ol i rausim {n} sentens wanpela i bihainim narapela, long wanem em i raitim narapela samting long ples bilong tanim tok. Taim kol i pinis, makim narapela long Seting, Ol Masin.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Model {modello} i no tanim tok moa: i no gat wanpela bilong {n} las sentens i kamap. Taim kol i pinis, makim narapela long Seting, Ol Masin, olsem {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Baim kopi long man i wokim app',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'I op long brausa. Yu ken laik o nogat: Call Bridge i stap fri yet.',
 }

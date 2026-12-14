@@ -869,4 +869,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': "✗ «{modello}» ma jistax jintuża: mudelli biss mil-librerija uffiċjali ta' Ollama (isem:varjant), l-ebda indirizz ta' siti oħra u l-ebda mudell «cloud».",
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Il-mudell {modello} mhux qed jittraduċi: {n} sentenzi wara xulxin ġew skartati għax jikteb xi ħaġa oħra minflok it-traduzzjoni. Meta tispiċċa s-sejħa agħżel ieħor fl-Issettjar, Magni.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Il-mudell {modello} ma baqax jittraduċi: l-ebda waħda mill-aħħar {n} sentenzi ma ħarġet. Meta tispiċċa s-sejħa agħżel ieħor fl-Issettjar, Magni, pereżempju {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Ixtri kafè lill-iżviluppatur',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': "Jinfetaħ fil-browser. Mhux obbligatorju: Call Bridge jibqa' b'xejn.",
 }

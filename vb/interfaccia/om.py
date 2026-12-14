@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': "✗ «{modello}» fayyadamuun hin danda'amu: moodeloota kuusaa beekamaa Ollama qofa (maqaa:gosa), teessoo marsariitii biroo fi moodeloota «cloud» miti.",
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': "Moodelli {modello} hin hiiku jiru: hiikkaa bakka wanta biraa waan barreessuuf himoonni {n} walitti aanan gataman. Erga bilbilli xumuramee booda Qindaa'ina, Motoroota keessatti kan biraa filadhu.",
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': "Moodelli {modello} kana booda hin hiiku: himoota {n} dhumaa keessaa tokkollee hin baane. Erga bilbilli xumuramee booda Qindaa'ina, Motoroota keessatti kan biraa filadhu, fakkeenyaaf {consigliato}.",
+    'Offri un caffè allo sviluppatore': 'Qopheessaaf buna bitaa',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': "Biraawuzarii keessatti banama. Dirqama miti: Call Bridge bilisa ta'ee itti fufa.",
 }

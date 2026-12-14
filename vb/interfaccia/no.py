@@ -869,4 +869,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» kan ikke brukes: bare modeller fra Ollamas offisielle bibliotek (navn:variant), ingen adresser til andre nettsteder og ingen «cloud»-modeller.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Modellen {modello} oversetter ikke: {n} setninger på rad ble forkastet fordi den skriver noe annet i stedet for oversettelsen. Velg en annen under Innstillinger, Motorer når samtalen er ferdig.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Modellen {modello} oversetter ikke lenger: ingen av de siste {n} setningene kom ut. Velg en annen under Innstillinger, Motorer når samtalen er ferdig, for eksempel {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Spander en kaffe på utvikleren',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Åpnes i nettleseren. Det er valgfritt: Call Bridge forblir gratis.',
 }

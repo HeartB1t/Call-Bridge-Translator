@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» indak bisa dipakai: hanyo model dari pustaka resmi Ollama (namo:varian), indak alamaik situs lain dan indak model «cloud».',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Model {modello} indak manarjamahan: {n} kalimaik baturuik-turuik dibuang dek inyo manulih hal lain, bukan tarjamahan. Sasudah panggilan salasai, piliah model lain di Pangaturan, Mesin.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Model {modello} indak manarjamahan lai: indak ado ciek pun dari {n} kalimaik tarakhia nan kalua. Sasudah panggilan salasai, piliah model lain di Pangaturan, Mesin, contohnyo {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Tawaan kopi untuak pangembang',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Tabukak di browser. Indak wajib: Call Bridge tatap gratih.',
 }

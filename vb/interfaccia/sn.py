@@ -869,4 +869,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ “{modello}” haigoni kushandiswa: modhi dzeraibhurari yepamutemo yeOllama chete (zita:rudzi), hapana kero dzemamwe masaiti kana modhi dze“cloud”.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Modhi {modello} hairi kushandura: mitsara {n} yakatevedzana yarasirwa nekuti inonyora zvimwe panzvimbo peshanduro. Kufona kwapera, sarudza imwe muMarongero, Mainjini.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Modhi {modello} haichashanduri: hapana kana mumwe wemitsara {n} yekupedzisira wabuda. Kufona kwapera, sarudza imwe muMarongero, Mainjini, semuenzaniso {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Tengera mugadziri kofi',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Inovhurika mubrowser. Hazvimanikidzwe: Call Bridge inoramba iri mahara.',
 }

@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» ne uzeblas: nur modeloj el la oficiala biblioteko de Ollama (nomo:varianto), neniuj adresoj de aliaj retejoj nek «cloud»-modeloj.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'La modelo {modello} ne tradukas: {n} frazoj sinsekve estis forĵetitaj, ĉar ĝi skribas ion alian anstataŭ la tradukon. Post la voko elektu alian en Agordoj, Motoroj.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'La modelo {modello} ne plu tradukas: neniu el la lastaj {n} frazoj eliris. Post la voko elektu alian en Agordoj, Motoroj, ekzemple {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Regalu kafon al la programisto',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Malfermiĝas en la retumilo. Ĝi estas nedeviga: Call Bridge restas senpaga.',
 }

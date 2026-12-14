@@ -869,4 +869,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ Yo pa ka sèvi ak «{modello}»: sèlman modèl ki soti nan bibliyotèk ofisyèl Ollama (non:varyant), pa gen adrès lòt sit ni modèl «cloud».',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Modèl {modello} a pa p tradui: {n} fraz youn dèyè lòt te jete paske li ekri lòt bagay olye tradiksyon an. Lè apèl la fini, chwazi yon lòt nan Paramèt, Motè.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Modèl {modello} pa tradui ankò: okenn nan {n} dènye fraz yo pa soti. Lè apèl la fini, chwazi yon lòt nan Paramèt, Motè, pa egzanp {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Ofri devlopè a yon kafe',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Li louvri nan navigatè a. Li pa obligatwa: Call Bridge rete gratis.',
 }

@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ Ní féidir “{modello}” a úsáid: samhlacha ó leabharlann oifigiúil Ollama amháin (ainm:leagan), gan seoltaí suíomhanna eile ná samhlacha “néil”.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Níl an tsamhail {modello} ag aistriú: diúltaíodh do {n} abairt as a chéile mar go scríobhann sí rud éigin eile in ionad an aistriúcháin. Nuair a bheidh an glao thart, roghnaigh ceann eile i Socruithe, Innill.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Níl an tsamhail {modello} ag aistriú a thuilleadh: níor tháinig aon cheann de na {n} abairt dheireanacha amach. Nuair a bheidh an glao thart, roghnaigh ceann eile i Socruithe, Innill, mar shampla {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Ceannaigh caife don fhorbróir',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Osclaítear sa bhrabhsálaí é. Is roghnach é: fanann Call Bridge saor in aisce.',
 }

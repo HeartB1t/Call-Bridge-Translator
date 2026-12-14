@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» niy idzie używać: ino modele z ôficjalnyj biblioteki Ollama (miano:wariant), żŏdnych adres inkszych strōn ani modeli «cloud».',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Model {modello} niy przekłŏdŏ: {n} zdań po kolei ôdciepniyntych, bo pisze cosik inkszego miast przekładu. Po rozmowie wybier inkszy w Nasztalowaniach, Silniki.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Model {modello} już niy przekłŏdŏ: żŏdne z ôstatnich {n} zdań niy wyszło. Po rozmowie wybier inkszy w Nasztalowaniach, Silniki, na przykłŏd {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Postŏw programiście kafej',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Ôtwiyrŏ sie w przeglōndarce. To je dobrowolne: Call Bridge ôstŏwŏ darmowy.',
 }

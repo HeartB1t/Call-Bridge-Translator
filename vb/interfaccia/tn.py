@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» ga o ka ke wa dirisiwa: ke mebotlolo fela ya laeborari ya semmuso ya Ollama (leina:mofuta), ga go na diaterese tsa disaete tse dingwe le mebotlolo ya leru.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Mmotlolo {modello} ga o fetolele: dipolelo di le {n} di latelana di latlhilwe ka gonne o kwala sengwe se sele go na le phetolelo. Fa mogala o fedile, tlhopha o mongwe mo Ditlhophisong, Dienjene.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Mmotlolo {modello} ga o sa fetolele: ga go epe ya dipolelo tse {n} tsa bofelo e e tswileng. Fa mogala o fedile, tlhopha o mongwe mo Ditlhophisong, Dienjene, sekai {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Rekela modiri wa software kofi',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'E bulega mo sebatling. Ga se kgapeletso: Call Bridge e nna mahala.',
 }

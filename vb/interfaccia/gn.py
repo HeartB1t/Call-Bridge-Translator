@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': "✗ «{modello}» ndaikatúi ojepuru: Ollama librería oficial modelo añoite (téra:variante), ndaha'éi ambue sitio rape térã modelo «cloud».",
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': "Modelo {modello} nombohasái: {n} ñe'ẽjoaju oñondive oñemboyke ohai rupi ambue mba'e ñembohasa rangue. Opa rire ñehenói, eiporavo ambue Ñemboheko, Motor-pe.",
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': "Modelo {modello} nombohasavéima: ni peteĩ umi {n} ñe'ẽjoaju ipahaguéva ndosẽi. Opa rire ñehenói, eiporavo ambue Ñemboheko, Motor-pe, techapyrã {consigliato}.",
+    'Offri un caffè allo sviluppatore': "Ehepyme'ẽ peteĩ kafe apohárape",
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': "Ojeipe'a navegador-pe. Ndaha'éi tekotevẽ: Call Bridge opyta gratuito.",
 }
