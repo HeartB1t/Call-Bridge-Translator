@@ -1,6 +1,6 @@
 # Call Bridge
 
-[English](README.md) · [Italiano](README.it.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **한국어**
+[English](../../README.md) · [Italiano](README.it.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **한국어**
 
 > 이 페이지는 기계 번역의 도움을 받아 작성했으며 아직 원어민 검토를 거치지 않았습니다. 내용이 다를 경우 영어판을 기준으로 합니다.
 
@@ -50,7 +50,7 @@ Whisper가 인식하는 100개 언어를 모두 지원하며, 지원 수준을 �
 프랑스어, 독일어, 스페인어에서 측정했습니다(숫자·날짜 포함 10문장 중 9문장 이상 정확). 포르투갈어와 중국어를
 포함한 나머지 언어는 언어 목록에 **실험적**으로 표시됩니다. 요일, 숫자, 날짜를 특히 확인하세요.
 
-**200개 언어 인터페이스.** 메뉴, 버튼, 메시지는 200개 언어로 제공됩니다(설정 > 언어). 그중 103개는 Call Bridge가 통화에서도 인식하는 언어입니다(Whisper의 100개 언어와 대만 번체 중국어, 유럽 포르투갈어, 라틴 문자 세르비아어). 나머지 97개는 **메뉴 전용**입니다. 인터페이스에는 쓸 수 있지만 그 언어로 된 통화는 인식되지 않으며, 목록에서는 별도 그룹으로 묶고 안내 문구를 표시합니다. 원문은 이탈리아어이고, 다른 모든 언어는 AI로 번역했으며 아직 원어민 검토를 받지 않았습니다. 41개는 신뢰할 만한 것으로 평가했고, 나머지 159개는 메뉴 아래에 *검토 필요* 표시가 있으며 아직 번역되지 않은 문구는 영어로 나옵니다. 전체 목록(통화 지원 또는 메뉴 전용, 쓰기 방향, Windows 글꼴, 신뢰도): [docs/LINGUE-INTERFACCIA.md](docs/LINGUE-INTERFACCIA.md).
+**200개 언어 인터페이스.** 메뉴, 버튼, 메시지는 200개 언어로 제공됩니다(설정 > 언어). 그중 103개는 Call Bridge가 통화에서도 인식하는 언어입니다(Whisper의 100개 언어와 대만 번체 중국어, 유럽 포르투갈어, 라틴 문자 세르비아어). 나머지 97개는 **메뉴 전용**입니다. 인터페이스에는 쓸 수 있지만 그 언어로 된 통화는 인식되지 않으며, 목록에서는 별도 그룹으로 묶고 안내 문구를 표시합니다. 원문은 이탈리아어이고, 다른 모든 언어는 AI로 번역했으며 아직 원어민 검토를 받지 않았습니다. 41개는 신뢰할 만한 것으로 평가했고, 나머지 159개는 메뉴 아래에 *검토 필요* 표시가 있으며 아직 번역되지 않은 문구는 영어로 나옵니다. 전체 목록(통화 지원 또는 메뉴 전용, 쓰기 방향, Windows 글꼴, 신뢰도): [docs/LINGUE-INTERFACCIA.md](../LINGUE-INTERFACCIA.md).
 
 ## 요구 사항
 
@@ -78,7 +78,6 @@ Releases 페이지에서 `CallBridge-Setup-<버전>.exe`를 내려받아 실행�
 
 ## 크레딧
 
-- [Cicada](https://github.com/wquguru/cicada)에서 영감을 받았습니다.
 - 음성 인식: [faster-whisper](https://github.com/SYSTRAN/faster-whisper)와 OpenAI의 Whisper 모델.
 - 번역: [Ollama](https://ollama.com)와 Qwen 모델. 선택적으로 Claude(Anthropic).
 - 음성: [Piper](https://github.com/rhasspy/piper)와 그 음성들. 선택적으로 ElevenLabs.
@@ -87,7 +86,7 @@ Releases 페이지에서 `CallBridge-Setup-<버전>.exe`를 내려받아 실행�
 
 ## 더 보기
 
-- 기술 가이드(이탈리아어): [docs/GUIDA-TECNICA.md](docs/GUIDA-TECNICA.md)
-- 릴리스 노트(이탈리아어): [MODIFICHE.md](MODIFICHE.md)
-- 설치 프로그램 구성과 데이터 저장 위치(이탈리아어): [LEGGIMI-PRIVACY.txt](LEGGIMI-PRIVACY.txt)
+- 기술 가이드(이탈리아어): [docs/GUIDA-TECNICA.md](../GUIDA-TECNICA.md)
+- 릴리스 노트(이탈리아어): [MODIFICHE.md](../../MODIFICHE.md)
+- 설치 프로그램 구성과 데이터 저장 위치(이탈리아어): [LEGGIMI-PRIVACY.txt](../../LEGGIMI-PRIVACY.txt)
 - 라이선스: 아직 정하지 않음.

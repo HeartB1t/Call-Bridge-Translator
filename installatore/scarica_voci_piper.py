@@ -1,13 +1,17 @@
 """Scarica le voci neurali Piper (inglese e italiano) nella cartella dati di Call Bridge e le imposta.
 
-Uso:  python scarica_voci_piper.py            (voci predefinite)
-      python scarica_voci_piper.py --elenco   (tutte le voci disponibili)
+Uso:  python installatore/scarica_voci_piper.py            (voci predefinite)
+      python installatore/scarica_voci_piper.py --elenco   (tutte le voci disponibili)
 """
 from __future__ import annotations
 
 import argparse
 import sys
 from dataclasses import replace
+from pathlib import Path
+
+# Lo script sta in installatore/: il pacchetto vb è nella cartella sopra.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from piper.download_voices import list_voices
 

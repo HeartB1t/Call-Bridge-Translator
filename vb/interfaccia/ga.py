@@ -280,7 +280,7 @@ TESTI = {
     'Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta per te finirebbe nella call. Scegli le cuffie vere.': 'Ní féidir leis na cluasáin a bheith mar an micreafón fíorúil (“{cuffie}”): rachadh an guth a aistríodh duitse isteach sa ghlao. Roghnaigh do chluasáin iarbhír.',
     "Le due lingue coincidono: non c'è niente da tradurre.": 'Is ionann an dá theanga: níl aon rud le haistriú.',
     'Le mie cuffie': 'Mo chluasáin',
-    'Le scarica la configurazione guidata (o «python scarica_voci_piper.py»).': 'Íoslódálann an draoi socraithe iad (nó “python scarica_voci_piper.py”).',
+    'Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).': 'Íoslódálann an draoi socraithe iad (nó “python installatore/scarica_voci_piper.py”).',
     'Legge da ElevenLabs le voci del tuo account': 'Lódálann sé na guthanna i do chuntas ó ElevenLabs',
     'Lettone': 'Laitvis',
     'Librerie CUDA installate.': 'Leabharlanna CUDA suiteáilte.',

@@ -280,7 +280,7 @@ TESTI = {
     'Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta per te finirebbe nella call. Scegli le cuffie vere.': 'Hetfon i no ken virtual maikrofon («{cuffie}»): vois i tanim bilong yu bai i go long kol. Makim hetfon tru bilong yu.',
     "Le due lingue coincidono: non c'è niente da tradurre.": 'Tupela tok ples i wankain: i no gat samting bilong tanim.',
     'Le mie cuffie': 'Hetfon bilong mi',
-    'Le scarica la configurazione guidata (o «python scarica_voci_piper.py»).': 'Setap wisat i daunlodim (o «python scarica_voci_piper.py»).',
+    'Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).': 'Setap wisat i daunlodim (o «python installatore/scarica_voci_piper.py»).',
     'Legge da ElevenLabs le voci del tuo account': 'Loadim ol vois long akaun bilong yu long ElevenLabs',
     'Lettone': 'Tok Latvia',
     'Librerie CUDA installate.': 'Ol CUDA laibreri i stap pinis.',

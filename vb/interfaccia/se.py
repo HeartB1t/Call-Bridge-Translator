@@ -280,7 +280,7 @@ TESTI = {
     'Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta per te finirebbe nella call. Scegli le cuffie vere.': 'Oaivetelefovdna ii sáhte leat virtuála mikrofovdna («{cuffie}»): dutnje jorgaluvvon jietna manašii riŋgemii. Vállje duohta oaivetelefovnna.',
     "Le due lingue coincidono: non c'è niente da tradurre.": 'Goappašat gielat leat seammát: ii leat mihkkege jorgalit.',
     'Le mie cuffie': 'Mu oaivetelefovdna',
-    'Le scarica la configurazione guidata (o «python scarica_voci_piper.py»).': 'Bagadallon heiveheapmi viežžá daid (dahje «python scarica_voci_piper.py»).',
+    'Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).': 'Bagadallon heiveheapmi viežžá daid (dahje «python installatore/scarica_voci_piper.py»).',
     'Legge da ElevenLabs le voci del tuo account': 'Viežžá du konto jienaid ElevenLabsis',
     'Lettone': 'Láhtviagiella',
     'Librerie CUDA installate.': 'CUDA-girjerájut sajáiduhttojuvvon.',

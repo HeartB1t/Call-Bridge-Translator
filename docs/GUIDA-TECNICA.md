@@ -71,7 +71,7 @@ togliendo «solo locale».
    py -3.12 -m venv .venv
    .venv\Scripts\activate
    pip install --require-hashes -r requirements.lock
-   python scarica_voci_piper.py
+   python installatore/scarica_voci_piper.py
    python voice_bridge.py
    ```
 
@@ -124,7 +124,7 @@ tu ─microfono─▶ Call Bridge ─▶ CABLE Input ══▶ CABLE Output ─m
 
    Negli esempi sotto c'è Hi-Fi Cable; con un altro cavo usa i suoi nomi.
 2. In Windows › Suono controlla che l'**uscita predefinita siano le tue cuffie**: l'installazione dei cavi a volte la sposta su un cavo.
-3. `python scarica_voci_piper.py` deve aver scaricato anche la voce **italiana** (⚙ › Voce › "Voce Piper italiano"). Senza, in cuffia parla la voce di Windows e la barra ti avvisa.
+3. `python installatore/scarica_voci_piper.py` deve aver scaricato anche la voce **italiana** (⚙ › Voce › "Voce Piper italiano"). Senza, in cuffia parla la voce di Windows e la barra ti avvisa.
 4. In Call Bridge apri ⚙ › **Interprete**:
    - spunta "Fammi sentire l'interlocutore nella mia lingua, in cuffia";
    - "Audio della call (2° cavo)": `Hi-Fi Cable Output (VB-Audio Hi-Fi Cable)`;
@@ -169,7 +169,7 @@ In entrambi i dispositivi si possono cambiare anche a riunione iniziata. Il micr
 | Rinforzo | Cosa fa | Dove |
 |---|---|---|
 | **Guardia di rete** | Ogni connessione del processo passa da un controllo e viene registrata. In solo locale è permesso solo il loopback, più Ollama se è su un IP privato. In cloud passano solo gli host dei provider davvero in uso. Hugging Face è raggiungibile solo durante il download dei modelli. Anche il DNS degli host non permessi viene bloccato. I proxy (variabili e proxy di sistema) sono spenti per il processo, e un `CONNECT` verso un host non permesso viene fermato anche se passa da un proxy su 127.0.0.1. | `vb/guardia_rete.py` |
-| **Firewall di Windows** | Barriera esterna: blocca in uscita tutto tranne il loopback, per il Python di Call Bridge. | `regole_firewall_voicebridge.ps1` |
+| **Firewall di Windows** | Barriera esterna: blocca in uscita tutto tranne il loopback, per il Python di Call Bridge. | `installatore/regole_firewall_voicebridge.ps1` |
 | **Segreti** | Le chiavi API stanno nel Credential Manager. Il campione vocale viene cifrato con DPAPI (legato al tuo account Windows) e su disco non resta mai in chiaro. | `vb/chiavi_api_sicure.py`, `vb/protezione_dpapi.py` |
 | **Integrità dei modelli** | I modelli vengono scaricati in una cartella di Call Bridge e al primo download si registra l'impronta SHA-256 di ogni file. A ogni avvio le impronte vengono riverificate: un file cambiato fa rifiutare il modello. I formati pickle (.pt/.pth/.ckpt), che possono eseguire codice, sono rifiutati a priori. | `vb/integrita_modelli.py` |
 | **Catena di fornitura** | Dipendenze con versione esatta e hash (`requirements.lock`). Su Windows `pynput` non c'è proprio. | `requirements.lock` |

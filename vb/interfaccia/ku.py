@@ -280,7 +280,7 @@ TESTI = {
     'Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta per te finirebbe nella call. Scegli le cuffie vere.': 'Guhlêk nikare mîkrofona virtual be («{cuffie}»): dengê ku ji te re hatiye wergerandin dê biçe nav bangê. Guhlêka rastîn hilbijêre.',
     "Le due lingue coincidono: non c'è niente da tradurre.": 'Her du ziman yek in: tiştek ji bo wergerandinê tune.',
     'Le mie cuffie': 'Guhlêka min',
-    'Le scarica la configurazione guidata (o «python scarica_voci_piper.py»).': 'Mîhengkirina rêberkirî wan dadixe (an «python scarica_voci_piper.py»).',
+    'Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).': 'Mîhengkirina rêberkirî wan dadixe (an «python installatore/scarica_voci_piper.py»).',
     'Legge da ElevenLabs le voci del tuo account': 'Dengên hesabê te ji ElevenLabs dixwîne',
     'Lettone': 'Letonî',
     'Librerie CUDA installate.': 'Pirtûkxaneyên CUDA hatin sazkirin.',

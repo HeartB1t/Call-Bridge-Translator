@@ -269,7 +269,7 @@ TESTI = {
     'Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta per te finirebbe nella call. Scegli le cuffie vere.': 'कर्णश्रावकम् आभासी ध्वनिग्राहकं भवितुं न शक्नोति («{cuffie}»): त्वदर्थम् अनूदितः स्वरः आह्वाने गच्छेत्। वास्तविकं कर्णश्रावकं चिनु।',
     "Le due lingue coincidono: non c'è niente da tradurre.": 'उभे भाषे समाने: अनुवादनीयं किमपि नास्ति।',
     'Le mie cuffie': 'मम कर्णश्रावकम्',
-    'Le scarica la configurazione guidata (o «python scarica_voci_piper.py»).': 'मार्गदर्शितविन्यासः तान् अवतारयति (अथवा «python scarica_voci_piper.py»)।',
+    'Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).': 'मार्गदर्शितविन्यासः तान् अवतारयति (अथवा «python installatore/scarica_voci_piper.py»)।',
     'Legge da ElevenLabs le voci del tuo account': 'ElevenLabs-तः तव खातस्य स्वरान् पठति',
     'Lettone': 'लात्वियन्',
     'Librerie CUDA installate.': 'CUDA-ग्रन्थालयाः प्रतिष्ठापिताः।',

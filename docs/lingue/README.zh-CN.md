@@ -1,6 +1,6 @@
 # Call Bridge
 
-[English](README.md) · [Italiano](README.it.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md)
+[English](../../README.md) · [Italiano](README.it.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md)
 
 > 本页为机器辅助翻译，尚未经母语者审校。如有不准确之处，以英文版为准。
 
@@ -43,7 +43,7 @@ Call Bridge 面向需要用非母语工作的人：技术支持电话、与外�
 （10 句中至少 9 句正确，包括数字和日期）。其他语言（包括葡萄牙语和中文）在语言列表中标为**实验性**：
 请检查译文，尤其是星期、数字和日期。
 
-**界面支持 200 种语言。** 菜单、按钮和提示信息提供 200 种语言（设置 > 语言）。其中 103 种是 Call Bridge 在通话中也能识别的语言（Whisper 的 100 种，加上台湾繁体中文、欧洲葡萄牙语和拉丁字母塞尔维亚语）。其余 97 种**仅限菜单**：可以用作界面语言，但无法识别用该语言进行的通话；在列表中它们单独成组，并附有说明。意大利语是原文；其他所有语言都由 AI 翻译，尚未经过母语者审校。其中 41 种评为可靠；其余 159 种在菜单下方标注*待审校*，尚未翻译的文字会以英文显示。完整列表（通话支持或仅限菜单、书写方向、Windows 字体、可靠程度）：[docs/LINGUE-INTERFACCIA.md](docs/LINGUE-INTERFACCIA.md)。
+**界面支持 200 种语言。** 菜单、按钮和提示信息提供 200 种语言（设置 > 语言）。其中 103 种是 Call Bridge 在通话中也能识别的语言（Whisper 的 100 种，加上台湾繁体中文、欧洲葡萄牙语和拉丁字母塞尔维亚语）。其余 97 种**仅限菜单**：可以用作界面语言，但无法识别用该语言进行的通话；在列表中它们单独成组，并附有说明。意大利语是原文；其他所有语言都由 AI 翻译，尚未经过母语者审校。其中 41 种评为可靠；其余 159 种在菜单下方标注*待审校*，尚未翻译的文字会以英文显示。完整列表（通话支持或仅限菜单、书写方向、Windows 字体、可靠程度）：[docs/LINGUE-INTERFACCIA.md](../LINGUE-INTERFACCIA.md)。
 
 ## 系统要求
 
@@ -70,7 +70,6 @@ Teams 或 Meet 中该如何选择。安装程序目前还没有数字签名，�
 
 ## 致谢
 
-- 灵感来自 [Cicada](https://github.com/wquguru/cicada)。
 - 语音识别：[faster-whisper](https://github.com/SYSTRAN/faster-whisper)，使用 OpenAI 的 Whisper 模型。
 - 翻译：[Ollama](https://ollama.com) 与 Qwen 模型；可选 Claude（Anthropic）。
 - 语音：[Piper](https://github.com/rhasspy/piper) 及其语音；可选 ElevenLabs。
@@ -79,7 +78,7 @@ Teams 或 Meet 中该如何选择。安装程序目前还没有数字签名，�
 
 ## 更多
 
-- 技术指南（意大利语）：[docs/GUIDA-TECNICA.md](docs/GUIDA-TECNICA.md)
-- 版本说明（意大利语）：[MODIFICHE.md](MODIFICHE.md)
-- 安装程序包含的内容及数据存放位置（意大利语）：[LEGGIMI-PRIVACY.txt](LEGGIMI-PRIVACY.txt)
+- 技术指南（意大利语）：[docs/GUIDA-TECNICA.md](../GUIDA-TECNICA.md)
+- 版本说明（意大利语）：[MODIFICHE.md](../../MODIFICHE.md)
+- 安装程序包含的内容及数据存放位置（意大利语）：[LEGGIMI-PRIVACY.txt](../../LEGGIMI-PRIVACY.txt)
 - 许可证：尚未选定。

@@ -280,7 +280,7 @@ TESTI = {
     'Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta per te finirebbe nella call. Scegli le cuffie vere.': 'Ang headset dili mahimong ang virtual nga mikropono («{cuffie}»): ang tingog nga gihubad para nimo moadto sa tawag. Pilia ang imong tinuod nga headset.',
     "Le due lingue coincidono: non c'è niente da tradurre.": 'Pareho ang duha ka pinulongan: walay hubaron.',
     'Le mie cuffie': 'Akong headset',
-    'Le scarica la configurazione guidata (o «python scarica_voci_piper.py»).': 'Gi-download sa giya sa setup (o «python scarica_voci_piper.py»).',
+    'Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).': 'Gi-download sa giya sa setup (o «python installatore/scarica_voci_piper.py»).',
     'Legge da ElevenLabs le voci del tuo account': 'Kargahon gikan sa ElevenLabs ang mga tingog sa imong account',
     'Lettone': 'Latvian',
     'Librerie CUDA installate.': 'Na-install na ang mga CUDA library.',

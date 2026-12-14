@@ -280,7 +280,7 @@ class TestSetupEFirewall(unittest.TestCase):
         self.assertIn('StrCpy $INSTDIR "$VecchiaCartella"', nsi)
 
     def test_regola_firewall_col_nome_nuovo_e_vecchia_tolta(self):
-        ps = (RADICE / "regole_firewall_voicebridge.ps1").read_text(encoding="utf-8-sig")
+        ps = (RADICE / "installatore" / "regole_firewall_voicebridge.ps1").read_text(encoding="utf-8-sig")
         self.assertIn('$Nome = "Call Bridge - blocco uscita non locale"', ps)
         self.assertIn('$NomeVecchio = "VoiceBridge - blocco uscita non locale"', ps)
         self.assertEqual(ps.count("foreach ($N in $Nomi)"), 3)

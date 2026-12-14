@@ -2,16 +2,16 @@
   Call Bridge: regole del firewall di Windows (barriera esterna, oltre alla guardia di rete interna).
 
   Uso (PowerShell come amministratore, dalla cartella del progetto):
-    .\regole_firewall_voicebridge.ps1 -Modalita Locale     # Python di Call Bridge può parlare solo con 127.0.0.1 / ::1
-    .\regole_firewall_voicebridge.ps1 -Modalita Rimuovi    # toglie la regola (serve per scaricare i modelli o usare il cloud)
-    .\regole_firewall_voicebridge.ps1 -Modalita Stato
+    .\installatore\regole_firewall_voicebridge.ps1 -Modalita Locale     # Python di Call Bridge può parlare solo con 127.0.0.1 / ::1
+    .\installatore\regole_firewall_voicebridge.ps1 -Modalita Rimuovi    # toglie la regola (serve per scaricare i modelli o usare il cloud)
+    .\installatore\regole_firewall_voicebridge.ps1 -Modalita Stato
 
   Funziona bloccando in uscita tutti gli indirizzi TRANNE il loopback, solo per il python.exe del venv.
   Le regole di blocco vincono sulle regole di permesso: nessun'altra regola può riaprire il traffico.
 #>
 param(
     [Parameter(Mandatory = $true)][ValidateSet("Locale", "Rimuovi", "Stato")][string]$Modalita,
-    [string]$Python = (Join-Path $PSScriptRoot ".venv\Scripts\python.exe")
+    [string]$Python = (Join-Path (Split-Path -Parent $PSScriptRoot) ".venv\Scripts\python.exe")
 )
 
 $Nome = "Call Bridge - blocco uscita non locale"

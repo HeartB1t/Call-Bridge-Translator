@@ -1,6 +1,6 @@
 # Call Bridge
 
-[English](README.md) · **Italiano** · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+[English](../../README.md) · **Italiano** · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
 **Traduzione vocale in tempo reale per le tue call su Windows.** Tu parli nella tua lingua, dall'altra parte
 sentono la loro, e quello che dicono lo leggi in sottotitoli. Funziona con Zoom, Microsoft Teams, Google Meet,
@@ -8,11 +8,11 @@ WhatsApp per Windows e qualsiasi app che ti lascia scegliere il microfono. Di se
 account, nessun bot nella riunione, niente da installare dall'altra parte.
 
 <p align="center">
-  <img src="docs/immagini/barra-in-call-it.png" width="760" alt="La barra di Call Bridge durante una call: la frase dell'interlocutore, la sua traduzione e la tua risposta tradotta">
+  <img src="../immagini/barra-in-call-it.png" width="760" alt="La barra di Call Bridge durante una call: la frase dell'interlocutore, la sua traduzione e la tua risposta tradotta">
 </p>
 
 <p align="center">
-  <a href="https://github.com/HeartB1t/Call-Bridge/releases"><b>⬇ Scarica</b></a> ·
+  <a href="https://github.com/HeartB1t/Call-Bridge/releases/latest"><b>⬇ Scarica</b></a> ·
   <a href="#installazione">Installazione</a> ·
   <a href="#impostare-zoom-teams-e-meet">Zoom / Teams / Meet</a> ·
   <a href="#privacy-e-sicurezza">Privacy</a> ·
@@ -20,6 +20,14 @@ account, nessun bot nella riunione, niente da installare dall'altra parte.
 </p>
 
 ---
+
+> ### ⬇ Scarica e installa (Windows 10/11)
+> 1. Apri l'[**ultima versione**](https://github.com/HeartB1t/Call-Bridge/releases/latest) e scarica
+>    **`CallBridge-Setup-<versione>.exe`** (sotto *Assets*).
+> 2. **Fai doppio clic** e segui il setup guidato: installa e configura tutto (dettagli in
+>    [Installazione](#installazione)).
+>
+> Non serve scaricare il codice sorgente: i file di questo repository sono quelli da cui si crea il setup.
 
 ## A cosa serve
 
@@ -35,7 +43,7 @@ stranieri, colloqui, call miste in cui qualcuno parla la tua lingua e qualcuno n
 ## Come funziona
 
 <p align="center">
-  <img src="docs/immagini/come-funziona-it.svg" width="900" alt="Schema: l'audio della call va a Whisper, poi al traduttore, poi alla barra dei sottotitoli; il tuo microfono va a Whisper, al traduttore, alla voce Piper e al microfono virtuale">
+  <img src="../immagini/come-funziona-it.svg" width="900" alt="Schema: l'audio della call va a Whisper, poi al traduttore, poi alla barra dei sottotitoli; il tuo microfono va a Whisper, al traduttore, alla voce Piper e al microfono virtuale">
 </p>
 
 Le corsie sono due e indipendenti, e lavorano una frase alla volta: le prime parole arrivano senza aspettare la
@@ -60,7 +68,7 @@ fine di un intervento lungo.
 | **Interprete** (Impostazioni) | La traduzione la *senti* anche in cuffia, con la voce originale bassa sotto. |
 
 <p align="center">
-  <img src="docs/immagini/barra-cifre-da-controllare-it.png" width="760" alt="Una frase trattenuta perché l'orario nella traduzione non torna con l'originale, con i pulsanti Invia e Scarta">
+  <img src="../immagini/barra-cifre-da-controllare-it.png" width="760" alt="Una frase trattenuta perché l'orario nella traduzione non torna con l'originale, con i pulsanti Invia e Scarta">
   <br><sub>Una frase con i numeri che non tornano resta sulla barra finché non scegli <b>Invia</b> o <b>Scarta</b>.</sub>
 </p>
 
@@ -116,7 +124,7 @@ L'altoparlante restano le tue cuffie. Il passo 6 della configurazione guidata mo
 Il tasto per parlare di serie è **Ctrl+Spazio** (Impostazioni › Audio). Evita la barra spaziatrice da sola: in Zoom
 riattiva il microfono. Per la **modalità interprete** l'*altoparlante* dell'app diventa il secondo cavo, quello che
 finisce con **(VB-Audio Hi-Fi Cable)**, e Call Bridge ti suona tutto in cuffia: lo spiegano la configurazione
-guidata e la [guida tecnica](docs/GUIDA-TECNICA.md#modalità-interprete).
+guidata e la [guida tecnica](../GUIDA-TECNICA.md#modalità-interprete).
 
 ## La prima call
 
@@ -128,8 +136,8 @@ guidata e la [guida tecnica](docs/GUIDA-TECNICA.md#modalità-interprete).
 
 <table>
   <tr>
-    <td><img src="docs/immagini/impostazioni-lingue-it.png" width="420" alt="Impostazioni, scheda Lingue"></td>
-    <td><img src="docs/immagini/impostazioni-motori-it.png" width="420" alt="Impostazioni, scheda Motori"></td>
+    <td><img src="../immagini/impostazioni-lingue-it.png" width="420" alt="Impostazioni, scheda Lingue"></td>
+    <td><img src="../immagini/impostazioni-motori-it.png" width="420" alt="Impostazioni, scheda Motori"></td>
   </tr>
   <tr>
     <td align="center"><sub>Lingue: la tua, la loro, tipo di call, lingua dell'interfaccia.</sub></td>
@@ -146,7 +154,7 @@ guidata e la [guida tecnica](docs/GUIDA-TECNICA.md#modalità-interprete).
   segnate **sperimentali**: controlla le frasi, soprattutto numeri e date.
 - **Interfaccia:** menu e messaggi in 200 lingue (Impostazioni › Lingue). L'italiano è l'originale; le altre sono
   tradotte con l'intelligenza artificiale e nessuna è ancora stata rivista da un madrelingua. Elenco completo:
-  [docs/LINGUE-INTERFACCIA.md](docs/LINGUE-INTERFACCIA.md).
+  [docs/LINGUE-INTERFACCIA.md](../LINGUE-INTERFACCIA.md).
 
 ## Modelli
 
@@ -158,7 +166,7 @@ Il modello in uso cambia solo quando premi Salva.
 ## Privacy e sicurezza
 
 <p align="center">
-  <img src="docs/immagini/impostazioni-privacy-it.png" width="520" alt="Impostazioni, scheda Privacy">
+  <img src="../immagini/impostazioni-privacy-it.png" width="520" alt="Impostazioni, scheda Privacy">
 </p>
 
 - **Solo locale, di serie.** Voce, testo e traduzione restano sul tuo PC. Non esce niente finché non togli tu
@@ -180,11 +188,11 @@ Il modello in uso cambia solo quando premi Salva.
 - **Blocco di Internet** (facoltativo). Windows non lascia più collegare Call Bridge a Internet: tutto resta sul
   PC. Attivalo dopo l'installazione e le prime prove.
 
-Cosa contiene il setup, cosa scarica e dove salva i dati: [LEGGIMI-PRIVACY.txt](LEGGIMI-PRIVACY.txt).
+Cosa contiene il setup, cosa scarica e dove salva i dati: [LEGGIMI-PRIVACY.txt](../../LEGGIMI-PRIVACY.txt).
 
 ## Limiti
 
-- Per ora solo Windows (una versione per Linux è in preparazione: [docs/LINUX.md](docs/LINUX.md)).
+- Per ora solo Windows (una versione per Linux è in preparazione: [docs/LINUX.md](../LINUX.md)).
 - Riconoscimento vocale e traduzione automatica sbagliano: controlla sempre quello che conta.
 - Circa un secondo di ritardo a frase con una buona scheda NVIDIA; di più senza.
 - La modalità interprete richiede un secondo cavo virtuale (Hi-Fi Cable), da installare a mano.
@@ -198,7 +206,6 @@ Impostazioni e nel menu del tasto destro della barra.
 
 ## Riconoscimenti
 
-- Ispirato a [Cicada](https://github.com/wquguru/cicada).
 - Riconoscimento vocale: [faster-whisper](https://github.com/SYSTRAN/faster-whisper) con i modelli Whisper di OpenAI.
 - Traduzione: [Ollama](https://ollama.com) con modelli aperti (Qwen, Gemma e altri); facoltativi Claude, OpenAI,
   DeepL o Google con la tua chiave.
@@ -209,6 +216,6 @@ Impostazioni e nel menu del tasto destro della barra.
 
 ## Altro
 
-- Guida tecnica, installazione a mano e modalità interprete: [docs/GUIDA-TECNICA.md](docs/GUIDA-TECNICA.md)
-- Note di versione: [MODIFICHE.md](MODIFICHE.md)
+- Guida tecnica, installazione a mano e modalità interprete: [docs/GUIDA-TECNICA.md](../GUIDA-TECNICA.md)
+- Note di versione: [MODIFICHE.md](../../MODIFICHE.md)
 - Licenza: non ancora scelta.

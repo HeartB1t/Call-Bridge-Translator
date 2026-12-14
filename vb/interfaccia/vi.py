@@ -331,7 +331,7 @@ TESTI = {
     "Voce in uscita": "Giọng đầu ra",
     "Voce Piper inglese": "Giọng Piper tiếng Anh",
     "Voce Piper italiana": "Giọng Piper tiếng Ý",
-    "Le scarica la configurazione guidata (o «python scarica_voci_piper.py»).": "Phần thiết lập có hướng dẫn sẽ tải chúng (hoặc «python scarica_voci_piper.py»).",
+    "Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).": "Phần thiết lập có hướng dẫn sẽ tải chúng (hoặc «python installatore/scarica_voci_piper.py»).",
     "La mia voce": "Giọng của tôi",
     "Campione voce": "Mẫu giọng",
     "La voce è un dato biometrico: il WAV resta su questo PC, cifrato con DPAPI e legato al tuo account (l'originale puoi cancellarlo). Senza consenso la clonazione resta spenta.": "Giọng nói là dữ liệu sinh trắc học: tệp WAV ở lại máy này, được mã hóa bằng DPAPI và gắn với tài khoản của bạn (bạn có thể xóa tệp gốc). Khi chưa có sự đồng ý, tính năng nhân bản vẫn tắt.",

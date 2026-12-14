@@ -269,7 +269,7 @@ TESTI = {
     'Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta per te finirebbe nella call. Scegli le cuffie vere.': 'Entzungailuak ezin dira mikrofono birtuala izan («{cuffie}»): zuretzat itzulitako ahotsa deira joango litzateke. Aukeratu zure benetako entzungailuak.',
     "Le due lingue coincidono: non c'è niente da tradurre.": 'Bi hizkuntzak berdinak dira: ez dago ezer itzultzeko.',
     'Le mie cuffie': 'Nire entzungailuak',
-    'Le scarica la configurazione guidata (o «python scarica_voci_piper.py»).': 'Konfigurazio-morroiak deskargatzen ditu (edo «python scarica_voci_piper.py»).',
+    'Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).': 'Konfigurazio-morroiak deskargatzen ditu (edo «python installatore/scarica_voci_piper.py»).',
     'Legge da ElevenLabs le voci del tuo account': 'Zure kontuko ahotsak ElevenLabs-etik irakurtzen ditu',
     'Lettone': 'Letoniera',
     'Librerie CUDA installate.': 'CUDA liburutegiak instalatuta.',

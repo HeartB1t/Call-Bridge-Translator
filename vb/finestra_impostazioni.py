@@ -1167,7 +1167,7 @@ class FinestraImpostazioni(QDialog):
         self.perche_voce_grigia.hide()
         pagina.campo(_t("Voce Piper inglese"), self.voce_piper_en)
         pagina.campo(_t("Voce Piper italiana"), self.voce_piper_it)
-        pagina.nota(_t("Le scarica la configurazione guidata (o «python scarica_voci_piper.py»)."))
+        pagina.nota(_t("Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»)."))
         pagina.sezione(_t("La mia voce"))
         pagina.campo(_t("Campione voce"), _affianca(self.stato_campione, self.pulsante_campione,
                                                 self.pulsante_elimina_campione))

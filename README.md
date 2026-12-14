@@ -1,6 +1,6 @@
 # Call Bridge
 
-**English** · [Italiano](README.it.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+**English** · [Italiano](docs/lingue/README.it.md) · [Español](docs/lingue/README.es.md) · [Français](docs/lingue/README.fr.md) · [Deutsch](docs/lingue/README.de.md) · [Português](docs/lingue/README.pt.md) · [简体中文](docs/lingue/README.zh-CN.md) · [日本語](docs/lingue/README.ja.md) · [한국어](docs/lingue/README.ko.md)
 
 **Real-time voice translation for your calls on Windows.** You speak your language, the other side hears theirs,
 and you read what they say as subtitles. It works with Zoom, Microsoft Teams, Google Meet, WhatsApp desktop and any
@@ -12,7 +12,7 @@ nothing to install on the other side.
 </p>
 
 <p align="center">
-  <a href="https://github.com/HeartB1t/Call-Bridge/releases"><b>⬇ Download</b></a> ·
+  <a href="https://github.com/HeartB1t/Call-Bridge/releases/latest"><b>⬇ Download</b></a> ·
   <a href="#installation">Installation</a> ·
   <a href="#setting-up-zoom-teams-and-meet">Zoom / Teams / Meet</a> ·
   <a href="#privacy-and-security">Privacy</a> ·
@@ -20,6 +20,14 @@ nothing to install on the other side.
 </p>
 
 ---
+
+> ### ⬇ Download and install (Windows 10/11)
+> 1. Open the [**latest release**](https://github.com/HeartB1t/Call-Bridge/releases/latest) and download
+>    **`CallBridge-Setup-<version>.exe`** (under *Assets*).
+> 2. **Double-click it** and follow the guided setup: it installs and configures everything (details in
+>    [Installation](#installation)).
+>
+> You do not need to download the source code: the files in this repository are what the setup is built from.
 
 ## What it is for
 

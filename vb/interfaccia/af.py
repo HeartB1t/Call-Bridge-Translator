@@ -269,7 +269,7 @@ TESTI = {
     'Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta per te finirebbe nella call. Scegli le cuffie vere.': 'Die kopstuk kan nie die virtuele mikrofoon wees nie («{cuffie}»): die stem wat vir jou vertaal word, sou in die oproep beland. Kies jou regte kopstuk.',
     "Le due lingue coincidono: non c'è niente da tradurre.": 'Albei tale is dieselfde: daar is niks om te vertaal nie.',
     'Le mie cuffie': 'My kopstuk',
-    'Le scarica la configurazione guidata (o «python scarica_voci_piper.py»).': 'Die opstellingsassistent laai dit af (of «python scarica_voci_piper.py»).',
+    'Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).': 'Die opstellingsassistent laai dit af (of «python installatore/scarica_voci_piper.py»).',
     'Legge da ElevenLabs le voci del tuo account': 'Laai die stemme in jou rekening van ElevenLabs',
     'Lettone': 'Letties',
     'Librerie CUDA installate.': 'CUDA-biblioteke geïnstalleer.',

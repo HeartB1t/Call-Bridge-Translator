@@ -269,7 +269,7 @@ TESTI = {
     'Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta per te finirebbe nella call. Scegli le cuffie vere.': 'Слушалице не могу бити виртуелни микрофон („{cuffie}“): глас преведен за тебе би завршио у позиву. Изабери праве слушалице.',
     "Le due lingue coincidono: non c'è niente da tradurre.": 'Оба језика су иста: нема шта да се преводи.',
     'Le mie cuffie': 'Моје слушалице',
-    'Le scarica la configurazione guidata (o «python scarica_voci_piper.py»).': 'Преузима их вођено подешавање (или „python scarica_voci_piper.py“).',
+    'Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).': 'Преузима их вођено подешавање (или „python installatore/scarica_voci_piper.py“).',
     'Legge da ElevenLabs le voci del tuo account': 'Учитава гласове твог налога са ElevenLabs',
     'Lettone': 'Летонски',
     'Librerie CUDA installate.': 'CUDA библиотеке су инсталиране.',

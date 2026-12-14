@@ -446,7 +446,7 @@ def comando_misura(args) -> int:
     audio0, _ = _audio_frase(frasi[0], args.sorgente, imp)
     if audio0 is None:
         sys.exit("Nessun audio: esegui prima `registra`, oppure scarica la voce Piper italiana "
-                 "(python scarica_voci_piper.py) e usa --sorgente piper.")
+                 "(python installatore/scarica_voci_piper.py) e usa --sorgente piper.")
     for _ in range(2):
         eventi.azzera()
         parla(p, audio0)

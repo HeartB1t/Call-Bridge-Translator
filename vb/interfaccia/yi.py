@@ -269,7 +269,7 @@ TESTI = {
     'Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta per te finirebbe nella call. Scegli le cuffie vere.': 'די אויערפֿאָנען קענען נישט זײַן דער ווירטועלער מיקראָפֿאָן („{cuffie}“): דאָס קול וואָס ווערט איבערגעזעצט פֿאַר דיר וואָלט אַרײַנגעקומען אין שמועס. קלײַב אויס די אמתע אויערפֿאָנען.',
     "Le due lingue coincidono: non c'è niente da tradurre.": 'ביידע שפּראַכן זענען די זעלבע: עס איז נישטאָ וואָס איבערצוזעצן.',
     'Le mie cuffie': 'מײַנע אויערפֿאָנען',
-    'Le scarica la configurazione guidata (o «python scarica_voci_piper.py»).': 'זיי ווערן אַראָפּגעלאָדן פֿון דער געפֿירטער קאָנפֿיגוראַציע (אָדער „python scarica_voci_piper.py“).',
+    'Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).': 'זיי ווערן אַראָפּגעלאָדן פֿון דער געפֿירטער קאָנפֿיגוראַציע (אָדער „python installatore/scarica_voci_piper.py“).',
     'Legge da ElevenLabs le voci del tuo account': 'לייענט פֿון ElevenLabs די קולות פֿון דײַן חשבון',
     'Lettone': 'לעטיש',
     'Librerie CUDA installate.': 'CUDA־ביבליאָטעקן אינסטאַלירט.',

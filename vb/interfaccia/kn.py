@@ -269,7 +269,7 @@ TESTI = {
     'Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta per te finirebbe nella call. Scegli le cuffie vere.': 'ಹೆಡ್\u200cಸೆಟ್ ವರ್ಚುವಲ್ ಮೈಕ್ರೊಫೋನ್ («{cuffie}») ಆಗಿರಲು ಸಾಧ್ಯವಿಲ್ಲ: ನಿಮಗಾಗಿ ಅನುವಾದಿಸಿದ ಧ್ವನಿ ಕರೆಗೆ ಹೋಗುತ್ತದೆ. ನಿಜವಾದ ಹೆಡ್\u200cಸೆಟ್ ಆರಿಸಿ.',
     "Le due lingue coincidono: non c'è niente da tradurre.": 'ಎರಡೂ ಭಾಷೆಗಳು ಒಂದೇ: ಅನುವಾದಿಸಲು ಏನೂ ಇಲ್ಲ.',
     'Le mie cuffie': 'ನನ್ನ ಹೆಡ್\u200cಸೆಟ್',
-    'Le scarica la configurazione guidata (o «python scarica_voci_piper.py»).': 'ಮಾರ್ಗದರ್ಶಿತ ಕಾನ್ಫಿಗರೇಶನ್ ಇವನ್ನು ಡೌನ್\u200cಲೋಡ್ ಮಾಡುತ್ತದೆ (ಅಥವಾ «python scarica_voci_piper.py»).',
+    'Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).': 'ಮಾರ್ಗದರ್ಶಿತ ಕಾನ್ಫಿಗರೇಶನ್ ಇವನ್ನು ಡೌನ್\u200cಲೋಡ್ ಮಾಡುತ್ತದೆ (ಅಥವಾ «python installatore/scarica_voci_piper.py»).',
     'Legge da ElevenLabs le voci del tuo account': 'ನಿಮ್ಮ ಖಾತೆಯ ಧ್ವನಿಗಳನ್ನು ElevenLabs ನಿಂದ ಓದುತ್ತದೆ',
     'Lettone': 'ಲಾಟ್ವಿಯನ್',
     'Librerie CUDA installate.': 'CUDA ಲೈಬ್ರರಿಗಳನ್ನು ಸ್ಥಾಪಿಸಲಾಗಿದೆ.',

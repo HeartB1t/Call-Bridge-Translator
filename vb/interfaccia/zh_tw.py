@@ -280,7 +280,7 @@ TESTI = {
     'Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta per te finirebbe nella call. Scegli le cuffie vere.': '耳機不能是虛擬麥克風（「{cuffie}」）：給你的翻譯語音會進入通話。請選擇真正的耳機。',
     "Le due lingue coincidono: non c'è niente da tradurre.": '兩種語言相同：沒有需要翻譯的內容。',
     'Le mie cuffie': '我的耳機',
-    'Le scarica la configurazione guidata (o «python scarica_voci_piper.py»).': '由設定精靈下載（或執行「python scarica_voci_piper.py」）。',
+    'Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).': '由設定精靈下載（或執行「python installatore/scarica_voci_piper.py」）。',
     'Legge da ElevenLabs le voci del tuo account': '從 ElevenLabs 讀取你帳戶中的語音',
     'Lettone': '拉脫維亞語',
     'Librerie CUDA installate.': 'CUDA 程式庫已安裝。',

@@ -1,6 +1,6 @@
 # Call Bridge
 
-[English](README.md) · [Italiano](README.it.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [简体中文](README.zh-CN.md) · **日本語** · [한국어](README.ko.md)
+[English](../../README.md) · [Italiano](README.it.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [简体中文](README.zh-CN.md) · **日本語** · [한국어](README.ko.md)
 
 > このページは機械支援による翻訳で、ネイティブスピーカーによる校正はまだ行っていません。内容に違いがある場合は英語版を正とします。
 
@@ -52,7 +52,7 @@ Whisper が認識する 100 言語すべてに対応し、対応レベルを明�
 フランス語、ドイツ語、スペイン語で測定済みです（数字・日付を含め 10 文中 9 文以上が正解）。ポルトガル語と中国語を
 含むそれ以外の言語は、言語リストで**実験的**と表示されます。曜日・数字・日付を特に確認してください。
 
-**200言語のインターフェース。** メニュー、ボタン、メッセージは 200 言語で表示できます（設定 > 言語）。そのうち 103 言語は通話でも認識できる言語です（Whisper の 100 言語に、台湾の繁体字中国語、ヨーロッパのポルトガル語、ラテン文字のセルビア語を加えたもの）。残りの 97 言語は**メニューのみ**です。インターフェースには使えますが、その言語の通話は認識されません。一覧では別のグループにまとめ、その旨の注記を表示します。イタリア語が原文で、ほかの言語はすべて AI で翻訳したもので、まだネイティブスピーカーの確認を受けていません。41 言語は信頼できると評価しています。残りの 159 言語はメニューの下に「*要確認*」と表示され、まだ翻訳されていない文は英語で表示されます。全一覧（通話対応かメニューのみか、書字方向、Windows フォント、信頼度）: [docs/LINGUE-INTERFACCIA.md](docs/LINGUE-INTERFACCIA.md)。
+**200言語のインターフェース。** メニュー、ボタン、メッセージは 200 言語で表示できます（設定 > 言語）。そのうち 103 言語は通話でも認識できる言語です（Whisper の 100 言語に、台湾の繁体字中国語、ヨーロッパのポルトガル語、ラテン文字のセルビア語を加えたもの）。残りの 97 言語は**メニューのみ**です。インターフェースには使えますが、その言語の通話は認識されません。一覧では別のグループにまとめ、その旨の注記を表示します。イタリア語が原文で、ほかの言語はすべて AI で翻訳したもので、まだネイティブスピーカーの確認を受けていません。41 言語は信頼できると評価しています。残りの 159 言語はメニューの下に「*要確認*」と表示され、まだ翻訳されていない文は英語で表示されます。全一覧（通話対応かメニューのみか、書字方向、Windows フォント、信頼度）: [docs/LINGUE-INTERFACCIA.md](../LINGUE-INTERFACCIA.md)。
 
 ## 動作環境
 
@@ -81,7 +81,6 @@ Releases ページから `CallBridge-Setup-<バージョン>.exe` をダウン�
 
 ## クレジット
 
-- [Cicada](https://github.com/wquguru/cicada) に着想を得ています。
 - 音声認識：[faster-whisper](https://github.com/SYSTRAN/faster-whisper)（OpenAI の Whisper モデルを使用）。
 - 翻訳：[Ollama](https://ollama.com) と Qwen モデル。オプションで Claude（Anthropic）。
 - 音声：[Piper](https://github.com/rhasspy/piper) とその音声。オプションで ElevenLabs。
@@ -90,7 +89,7 @@ Releases ページから `CallBridge-Setup-<バージョン>.exe` をダウン�
 
 ## その他
 
-- 技術ガイド（イタリア語）：[docs/GUIDA-TECNICA.md](docs/GUIDA-TECNICA.md)
-- リリースノート（イタリア語）：[MODIFICHE.md](MODIFICHE.md)
-- インストーラーの内容とデータの保存場所（イタリア語）：[LEGGIMI-PRIVACY.txt](LEGGIMI-PRIVACY.txt)
+- 技術ガイド（イタリア語）：[docs/GUIDA-TECNICA.md](../GUIDA-TECNICA.md)
+- リリースノート（イタリア語）：[MODIFICHE.md](../../MODIFICHE.md)
+- インストーラーの内容とデータの保存場所（イタリア語）：[LEGGIMI-PRIVACY.txt](../../LEGGIMI-PRIVACY.txt)
 - ライセンス：未定。

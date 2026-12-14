@@ -1,6 +1,6 @@
 # Call Bridge
 
-[English](README.md) · [Italiano](README.it.md) · **Español** · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+[English](../../README.md) · [Italiano](README.it.md) · **Español** · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
 Traducción en tiempo real de tus videollamadas (Zoom, Teams, Meet, WhatsApp para Windows). Tú hablas en tu
 idioma y al otro lado escuchan el suyo. Por defecto, todo funciona en tu propio PC.
@@ -50,7 +50,7 @@ está medida para italiano, inglés, francés, alemán y español (al menos 9 fr
 fechas). Los demás idiomas, portugués y chino incluidos, aparecen como **experimentales** en las listas: revisa
 las frases, sobre todo días, cifras y fechas.
 
-**Interfaz en 200 idiomas.** Menús, botones y mensajes existen en 200 idiomas (Ajustes > Idiomas). 103 son idiomas que Call Bridge también reconoce en las llamadas (los 100 de Whisper, más chino tradicional de Taiwán, portugués europeo y serbio en alfabeto latino). Los otros 97 son **solo menús**: puedes usarlos para la interfaz, pero una llamada en ese idioma no se reconoce; en la lista están en un grupo aparte, con una nota que lo indica. El italiano es el original; todos los demás idiomas se tradujeron con IA y ninguno ha sido revisado todavía por un hablante nativo. 41 se consideran fiables; los otros 159 llevan bajo el menú la nota *por revisar*, y un texto aún no traducido aparece en inglés. Lista completa (llamadas sí o solo menús, dirección de escritura, fuente de Windows y fiabilidad): [docs/LINGUE-INTERFACCIA.md](docs/LINGUE-INTERFACCIA.md).
+**Interfaz en 200 idiomas.** Menús, botones y mensajes existen en 200 idiomas (Ajustes > Idiomas). 103 son idiomas que Call Bridge también reconoce en las llamadas (los 100 de Whisper, más chino tradicional de Taiwán, portugués europeo y serbio en alfabeto latino). Los otros 97 son **solo menús**: puedes usarlos para la interfaz, pero una llamada en ese idioma no se reconoce; en la lista están en un grupo aparte, con una nota que lo indica. El italiano es el original; todos los demás idiomas se tradujeron con IA y ninguno ha sido revisado todavía por un hablante nativo. 41 se consideran fiables; los otros 159 llevan bajo el menú la nota *por revisar*, y un texto aún no traducido aparece en inglés. Lista completa (llamadas sí o solo menús, dirección de escritura, fuente de Windows y fiabilidad): [docs/LINGUE-INTERFACCIA.md](../LINGUE-INTERFACCIA.md).
 
 ## Requisitos
 
@@ -80,7 +80,6 @@ Windows SmartScreen pide confirmación.
 
 ## Créditos
 
-- Inspirado en [Cicada](https://github.com/wquguru/cicada).
 - Reconocimiento de voz: [faster-whisper](https://github.com/SYSTRAN/faster-whisper) con los modelos Whisper de OpenAI.
 - Traducción: [Ollama](https://ollama.com) con modelos Qwen; opcionalmente Claude (Anthropic).
 - Voces: [Piper](https://github.com/rhasspy/piper) y sus voces; opcionalmente ElevenLabs.
@@ -89,7 +88,7 @@ Windows SmartScreen pide confirmación.
 
 ## Más información
 
-- Guía técnica (en italiano): [docs/GUIDA-TECNICA.md](docs/GUIDA-TECNICA.md)
-- Notas de versión (en italiano): [MODIFICHE.md](MODIFICHE.md)
-- Qué contiene el instalador y dónde guarda los datos (en italiano): [LEGGIMI-PRIVACY.txt](LEGGIMI-PRIVACY.txt)
+- Guía técnica (en italiano): [docs/GUIDA-TECNICA.md](../GUIDA-TECNICA.md)
+- Notas de versión (en italiano): [MODIFICHE.md](../../MODIFICHE.md)
+- Qué contiene el instalador y dónde guarda los datos (en italiano): [LEGGIMI-PRIVACY.txt](../../LEGGIMI-PRIVACY.txt)
 - Licencia: todavía no elegida.

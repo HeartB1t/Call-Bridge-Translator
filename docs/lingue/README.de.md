@@ -1,6 +1,6 @@
 # Call Bridge
 
-[English](README.md) · [Italiano](README.it.md) · [Español](README.es.md) · [Français](README.fr.md) · **Deutsch** · [Português](README.pt.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+[English](../../README.md) · [Italiano](README.it.md) · [Español](README.es.md) · [Français](README.fr.md) · **Deutsch** · [Português](README.pt.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
 Echtzeit-Übersetzung für Ihre Videoanrufe (Zoom, Teams, Meet, WhatsApp für Windows). Sie sprechen Ihre Sprache,
 Ihr Gegenüber hört seine. Standardmäßig läuft alles auf Ihrem eigenen PC.
@@ -55,7 +55,7 @@ Englisch, Französisch, Deutsch und Spanisch gemessen (mindestens 9 von 10 Sätz
 inbegriffen). Alle anderen Sprachen, auch Portugiesisch und Chinesisch, sind in den Listen als **experimentell**
 markiert: Sätze prüfen, besonders Wochentage, Zahlen und Daten.
 
-**Oberfläche in 200 Sprachen.** Menüs, Schaltflächen und Meldungen gibt es in 200 Sprachen (Einstellungen > Sprachen). 103 davon kann Call Bridge auch in Anrufen erkennen (die 100 von Whisper, dazu traditionelles Chinesisch für Taiwan, europäisches Portugiesisch und Serbisch in lateinischer Schrift). Die übrigen 97 sind **nur Menüs**: Sie können sie für die Oberfläche nutzen, aber ein Anruf in dieser Sprache wird nicht erkannt; in der Liste stehen sie in einer eigenen Gruppe, mit einem Hinweis. Italienisch ist das Original; alle anderen Sprachen wurden mit KI übersetzt und noch von keinem Muttersprachler geprüft. 41 gelten als zuverlässig; die anderen 159 sind unter dem Menü als *zu prüfen* markiert, und ein noch nicht übersetzter Text erscheint auf Englisch. Vollständige Liste (Anrufe ja oder nur Menüs, Schreibrichtung, Windows-Schrift, Zuverlässigkeit): [docs/LINGUE-INTERFACCIA.md](docs/LINGUE-INTERFACCIA.md).
+**Oberfläche in 200 Sprachen.** Menüs, Schaltflächen und Meldungen gibt es in 200 Sprachen (Einstellungen > Sprachen). 103 davon kann Call Bridge auch in Anrufen erkennen (die 100 von Whisper, dazu traditionelles Chinesisch für Taiwan, europäisches Portugiesisch und Serbisch in lateinischer Schrift). Die übrigen 97 sind **nur Menüs**: Sie können sie für die Oberfläche nutzen, aber ein Anruf in dieser Sprache wird nicht erkannt; in der Liste stehen sie in einer eigenen Gruppe, mit einem Hinweis. Italienisch ist das Original; alle anderen Sprachen wurden mit KI übersetzt und noch von keinem Muttersprachler geprüft. 41 gelten als zuverlässig; die anderen 159 sind unter dem Menü als *zu prüfen* markiert, und ein noch nicht übersetzter Text erscheint auf Englisch. Vollständige Liste (Anrufe ja oder nur Menüs, Schreibrichtung, Windows-Schrift, Zuverlässigkeit): [docs/LINGUE-INTERFACCIA.md](../LINGUE-INTERFACCIA.md).
 
 ## Voraussetzungen
 
@@ -87,7 +87,6 @@ nicht digital signiert, daher fragt Windows SmartScreen nach einer Bestätigung.
 
 ## Danksagungen
 
-- Inspiriert von [Cicada](https://github.com/wquguru/cicada).
 - Spracherkennung: [faster-whisper](https://github.com/SYSTRAN/faster-whisper) mit den Whisper-Modellen von OpenAI.
 - Übersetzung: [Ollama](https://ollama.com) mit Qwen-Modellen; optional Claude (Anthropic).
 - Stimmen: [Piper](https://github.com/rhasspy/piper) und seine Stimmen; optional ElevenLabs.
@@ -96,7 +95,7 @@ nicht digital signiert, daher fragt Windows SmartScreen nach einer Bestätigung.
 
 ## Mehr
 
-- Technische Anleitung (auf Italienisch): [docs/GUIDA-TECNICA.md](docs/GUIDA-TECNICA.md)
-- Versionshinweise (auf Italienisch): [MODIFICHE.md](MODIFICHE.md)
-- Inhalt des Installationsprogramms und Speicherort der Daten (auf Italienisch): [LEGGIMI-PRIVACY.txt](LEGGIMI-PRIVACY.txt)
+- Technische Anleitung (auf Italienisch): [docs/GUIDA-TECNICA.md](../GUIDA-TECNICA.md)
+- Versionshinweise (auf Italienisch): [MODIFICHE.md](../../MODIFICHE.md)
+- Inhalt des Installationsprogramms und Speicherort der Daten (auf Italienisch): [LEGGIMI-PRIVACY.txt](../../LEGGIMI-PRIVACY.txt)
 - Lizenz: noch nicht gewählt.

@@ -269,7 +269,7 @@ TESTI = {
     'Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta per te finirebbe nella call. Scegli le cuffie vere.': 'Fon kepala tidak boleh menjadi mikrofon maya (“{cuffie}”): suara yang diterjemah untuk anda akan masuk ke panggilan. Pilih fon kepala yang sebenar.',
     "Le due lingue coincidono: non c'è niente da tradurre.": 'Kedua-dua bahasa sama: tiada apa untuk diterjemah.',
     'Le mie cuffie': 'Fon kepala saya',
-    'Le scarica la configurazione guidata (o «python scarica_voci_piper.py»).': 'Dimuat turun oleh konfigurasi berpandu (atau “python scarica_voci_piper.py”).',
+    'Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).': 'Dimuat turun oleh konfigurasi berpandu (atau “python installatore/scarica_voci_piper.py”).',
     'Legge da ElevenLabs le voci del tuo account': 'Membaca suara dalam akaun anda daripada ElevenLabs',
     'Lettone': 'Latvia',
     'Librerie CUDA installate.': 'Pustaka CUDA dipasang.',

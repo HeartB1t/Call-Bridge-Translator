@@ -331,7 +331,7 @@ TESTI = {
     "Voce in uscita": "Sauti ya kutoa",
     "Voce Piper inglese": "Sauti ya Piper ya Kiingereza",
     "Voce Piper italiana": "Sauti ya Piper ya Kiitaliano",
-    "Le scarica la configurazione guidata (o «python scarica_voci_piper.py»).": "Zinapakuliwa na usanidi unaoongozwa (au «python scarica_voci_piper.py»).",
+    "Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).": "Zinapakuliwa na usanidi unaoongozwa (au «python installatore/scarica_voci_piper.py»).",
     "La mia voce": "Sauti yangu",
     "Campione voce": "Sampuli ya sauti",
     "La voce è un dato biometrico: il WAV resta su questo PC, cifrato con DPAPI e legato al tuo account (l'originale puoi cancellarlo). Senza consenso la clonazione resta spenta.": "Sauti ni data ya kibayometriki: WAV inabaki kwenye kompyuta hii, imesimbwa kwa DPAPI na kufungamanishwa na akaunti yako (faili asili unaweza kulifuta). Bila ridhaa, kunakili sauti kunabaki kumezimwa.",

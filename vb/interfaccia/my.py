@@ -268,7 +268,7 @@ TESTI = {
     'Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta per te finirebbe nella call. Scegli le cuffie vere.': 'နားကြပ်က virtual မိုက်ခရိုဖုန်း (“{cuffie}”) ဖြစ်လို့ မရပါ: သင့်အတွက် ဘာသာပြန်ထားသော အသံက ခေါ်ဆိုမှုထဲ ရောက်သွားပါလိမ့်မယ်။ တကယ့်နားကြပ်ကို ရွေးပါ။',
     "Le due lingue coincidono: non c'è niente da tradurre.": 'ဘာသာစကား နှစ်ခုလုံး တူနေပါတယ်: ဘာသာပြန်စရာ မရှိပါ။',
     'Le mie cuffie': 'ကျွန်ုပ်၏ နားကြပ်',
-    'Le scarica la configurazione guidata (o «python scarica_voci_piper.py»).': 'တပ်ဆင်မှုလမ်းညွှန်က ၎င်းတို့ကို ဒေါင်းလုဒ်လုပ်ပေးပါတယ် (သို့မဟုတ် “python scarica_voci_piper.py”)။',
+    'Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).': 'တပ်ဆင်မှုလမ်းညွှန်က ၎င်းတို့ကို ဒေါင်းလုဒ်လုပ်ပေးပါတယ် (သို့မဟုတ် “python installatore/scarica_voci_piper.py”)။',
     'Legge da ElevenLabs le voci del tuo account': 'ElevenLabs မှ သင့်အကောင့်ထဲက အသံများကို ဖတ်ယူသည်',
     'Lettone': 'လတ်ဗီးယား',
     'Librerie CUDA installate.': 'CUDA library များ ထည့်သွင်းပြီးပါပြီ။',

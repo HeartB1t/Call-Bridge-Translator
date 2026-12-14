@@ -269,7 +269,7 @@ TESTI = {
     'Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta per te finirebbe nella call. Scegli le cuffie vere.': "Ni all y clustffonau fod y meicroffon rhithwir (“{cuffie}”): byddai'r llais wedi'i gyfieithu i chi yn mynd i'r alwad. Dewiswch eich clustffonau go iawn.",
     "Le due lingue coincidono: non c'è niente da tradurre.": "Mae'r ddwy iaith yr un fath: does dim i'w gyfieithu.",
     'Le mie cuffie': 'Fy nghlustffonau',
-    'Le scarica la configurazione guidata (o «python scarica_voci_piper.py»).': 'Caiff eu llwytho i lawr gan y dewin gosod (neu “python scarica_voci_piper.py”).',
+    'Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).': 'Caiff eu llwytho i lawr gan y dewin gosod (neu “python installatore/scarica_voci_piper.py”).',
     'Legge da ElevenLabs le voci del tuo account': "Yn llwytho'r lleisiau yn eich cyfrif o ElevenLabs",
     'Lettone': 'Latfieg',
     'Librerie CUDA installate.': "Llyfrgelloedd CUDA wedi'u gosod.",

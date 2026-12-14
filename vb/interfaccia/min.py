@@ -280,7 +280,7 @@ TESTI = {
     'Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta per te finirebbe nella call. Scegli le cuffie vere.': 'Headset indak buliah mikrofon virtual («{cuffie}»): suaro nan ditarjamahkan untuak Sanak ka masuak ka panggilan. Piliah headset Sanak nan sabananyo.',
     "Le due lingue coincidono: non c'è niente da tradurre.": 'Kaduo bahaso samo: indak ado nan paralu ditarjamahkan.',
     'Le mie cuffie': 'Headset ambo',
-    'Le scarica la configurazione guidata (o «python scarica_voci_piper.py»).': 'Diunduah dek konfigurasi tapandu (atau «python scarica_voci_piper.py»).',
+    'Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).': 'Diunduah dek konfigurasi tapandu (atau «python installatore/scarica_voci_piper.py»).',
     'Legge da ElevenLabs le voci del tuo account': 'Mamuek suaro-suaro di akun Sanak dari ElevenLabs',
     'Lettone': 'Latvia',
     'Librerie CUDA installate.': 'Pustaka CUDA alah tapasang.',
