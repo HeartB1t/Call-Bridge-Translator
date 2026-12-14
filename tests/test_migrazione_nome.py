@@ -404,6 +404,28 @@ class TestSetupEFirewall(unittest.TestCase):
         from vb import regola_firewall
         self.assertIn("Call Bridge - blocco uscita non locale", regola_firewall.NOMI_REGOLA)
 
+    def test_configurazione_toglie_anche_le_regole_coi_nomi_di_prima(self):
+        sys.path.insert(0, str(RADICE))
+        import configura_voicebridge as cfg
+        for nome in ("Call Bridge Translator", "Call Bridge", "VoiceBridge"):
+            self.assertIn(f"'{nome} - blocco uscita non locale'", cfg.COMANDO_TOGLI_REGOLE)
+
+    def test_lingua_dell_interfaccia_letta_anche_dalle_impostazioni_di_prima(self):
+        # La lingua si sceglie prima che la cartella dati venga spostata: al primo avvio dopo l'aggiornamento deve
+        # valere quella salvata nella 1.13.8, non quella di Windows.
+        from vb import interfaccia
+        with tempfile.TemporaryDirectory() as t:
+            (Path(t) / "CallBridge").mkdir()
+            (Path(t) / "CallBridge" / "impostazioni.json").write_text('{"lingua_interfaccia": "fr"}', encoding="utf-8")
+            with mock.patch.dict(os.environ, {"APPDATA": t}):
+                self.assertEqual(interfaccia._file_impostazioni(), Path(t) / "CallBridge" / "impostazioni.json")
+                self.assertEqual(interfaccia._preferita_salvata(), "fr")
+
+    def test_barra_nuova_trova_la_barra_di_prima(self):
+        from vb import istanza_unica
+        self.assertTrue(istanza_unica.nome_canale().startswith("CallBridge-barra-"),
+                        "stesso canale della 1.11-1.13: la barra nuova chiude quella vecchia ancora aperta")
+
     def test_aggiornamento_col_nome_nuovo_del_setup(self):
         from vb import aggiornamento
         self.assertTrue(aggiornamento.SCHEMA_FILE.fullmatch("CallBridgeTranslator-Setup-2.0.1.exe"))

@@ -35,7 +35,7 @@ class TestIstanzaUnica(unittest.TestCase):
 
     def test_nome_senza_nome_utente_in_chiaro(self):
         n = nome_canale()
-        self.assertTrue(n.startswith("CallBridgeTranslator-barra-"))
+        self.assertTrue(n.startswith("CallBridge-barra-"))
         self.assertNotIn(os.environ.get("USER", "@@") or "@@", n)
 
     def test_nessuna_barra_aperta(self):

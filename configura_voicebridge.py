@@ -503,7 +503,7 @@ def _nel_registro(titolo: str, *testi: str) -> None:
         pass
 
 
-COMANDO_TOGLI_REGOLE = ("foreach ($N in @('Call Bridge Translator - blocco uscita non locale', 'VoiceBridge - blocco uscita non locale')) "
+COMANDO_TOGLI_REGOLE = ("foreach ($N in @('Call Bridge Translator - blocco uscita non locale', 'Call Bridge - blocco uscita non locale', 'VoiceBridge - blocco uscita non locale')) "
                         "{ Get-NetFirewallRule -DisplayName $N -ErrorAction SilentlyContinue | Remove-NetFirewallRule }")
 
 

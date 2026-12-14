@@ -260,7 +260,7 @@ def _file_impostazioni():
     si carica, e la cartella dati non va spostata (migrazione) solo per sapere la lingua."""
     from pathlib import Path
     base = Path(os.environ.get("APPDATA") or os.path.expanduser("~/.config"))
-    for nome in ("CallBridgeTranslator", "VoiceBridge"):
+    for nome in ("CallBridgeTranslator", "CallBridge", "VoiceBridge"):   # nuovo, poi i nomi di prima
         percorso = base / nome / "impostazioni.json"
         if percorso.is_file():
             return percorso

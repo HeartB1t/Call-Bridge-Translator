@@ -27,7 +27,9 @@ def nome_canale() -> str:
         utente = getpass.getuser()
     except Exception:  # noqa: BLE001
         utente = "utente"
-    return "CallBridgeTranslator-barra-" + hashlib.sha256(utente.encode("utf-8")).hexdigest()[:16]
+    # Nome rimasto quello della 1.11 apposta: così una barra nuova trova e chiude anche una barra di una versione
+    # col nome di prima ancora aperta (l'utente non lo vede mai).
+    return "CallBridge-barra-" + hashlib.sha256(utente.encode("utf-8")).hexdigest()[:16]
 
 
 def chiudi_precedente(nome: str | None = None, attesa: float = 8.0) -> bool:
