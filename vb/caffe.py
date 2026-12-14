@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from urllib.parse import urlparse
 
-LINK_CAFFE = ""
+LINK_CAFFE = "https://ko-fi.com/heartb1t"
 
 
 def link_caffe() -> str:

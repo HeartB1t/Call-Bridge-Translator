@@ -63,3 +63,8 @@ class TestPulsante(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestLinkVero(unittest.TestCase):
+    def test_link_inserito(self):
+        self.assertEqual(caffe.link_caffe(), "https://ko-fi.com/heartb1t")
