@@ -210,6 +210,8 @@ QPushButton:disabled {{ color: {DISATTIVO}; }}
 QPushButton#primario {{ background: {ACCENTO}; border-color: {ACCENTO}; color: white; font-weight: 600; }}
 QPushButton#primario:hover {{ background: #F0623A; border-color: #F0623A; }}
 QPushButton#primario:focus {{ border-color: white; }}
+QPushButton#collegamento {{ background: transparent; border: none; color: {GRIGIO}; padding: 6px 4px; }}
+QPushButton#collegamento:hover {{ color: {ACCENTO}; text-decoration: underline; }}
 
 QScrollBar:vertical {{ background: transparent; width: 10px; margin: 2px; }}
 QScrollBar::handle:vertical {{ background: #5A6170; border-radius: 3px; min-height: 24px; }}

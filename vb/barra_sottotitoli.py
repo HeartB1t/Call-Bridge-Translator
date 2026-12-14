@@ -1207,6 +1207,9 @@ class BarraSottotitoli(QWidget):
             0, lambda: self.mostra_spiegazione(dove)))
         if self._imp.barra_nascosti:
             menu.addAction(_t("Mostra tutti i comandi"), self.mostra_tutti_i_comandi)
+        from . import caffe
+        if caffe.c_e_il_caffe():
+            menu.addAction("☕ " + _t("Offri un caffè allo sviluppatore"), caffe.apri_caffe)
         menu.addSeparator()
         menu.addAction(_t("Chiudi Call Bridge"), self.close)
         menu.exec(e.globalPos())

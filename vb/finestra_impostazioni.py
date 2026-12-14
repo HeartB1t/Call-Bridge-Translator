@@ -816,6 +816,17 @@ class FinestraImpostazioni(QDialog):
         self.pulsante_salva.clicked.connect(self._salva)
         pulsanti = QHBoxLayout()
         pulsanti.setSpacing(8)
+        # Facoltativo: compare solo quando c'è il link (vb/caffe.LINK_CAFFE).
+        from . import caffe
+        self.pulsante_caffe = QPushButton("☕ " + _t("Offri un caffè allo sviluppatore"))
+        self.pulsante_caffe.setObjectName("collegamento")
+        self.pulsante_caffe.setFlat(True)
+        self.pulsante_caffe.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.pulsante_caffe.setToolTip(_t("Si apre nel browser. È facoltativo: Call Bridge resta gratuito."))
+        self.pulsante_caffe.setAutoDefault(False)
+        self.pulsante_caffe.clicked.connect(caffe.apri_caffe)
+        self.pulsante_caffe.setVisible(caffe.c_e_il_caffe())
+        pulsanti.addWidget(self.pulsante_caffe)
         pulsanti.addWidget(self.errore_salvataggio, 1)
         pulsanti.addWidget(self.pulsante_annulla)
         pulsanti.addWidget(self.pulsante_salva)
