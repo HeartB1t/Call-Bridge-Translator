@@ -1,4 +1,4 @@
-"""Quale parte fa crescere la memoria? Fa girare UNA parte di Call Bridge da sola e misura la memoria privata.
+"""Quale parte fa crescere la memoria? Fa girare UNA parte di Call Bridge Translator da sola e misura la memoria privata.
 
 Prova 1.11.98: con la catena ferma (Muto, dal cavo) la memoria privata saliva di circa 30 MB al minuto, mentre gli
 oggetti Python restavano fermi: la crescita è nativa. Questo script separa i sospetti, uno per volta:
@@ -8,7 +8,7 @@ oggetti Python restavano fermi: la crescita è nativa. Questo script separa i so
     python tools\\prova_memoria.py whisper --minuti 10
     python tools\\prova_memoria.py barra --minuti 10
 
-- registra: un lettore WASAPI come quello di Call Bridge (48 kHz, blocchi da 50 ms, ricampionato a 16 kHz).
+- registra: un lettore WASAPI come quello di Call Bridge Translator (48 kHz, blocchi da 50 ms, ricampionato a 16 kHz).
 - suona: silenzio sul dispositivo, a trame da 20 ms, come il mixer verso il cavo.
 - whisper: il modello caricato su CUDA, poi una trascrizione ogni 5 s di audio lungo da 1 a 8 s (lunghezze diverse,
   come le frasi vere: la prova 1.11.99 cresceva di circa 2,4 MB per frase con 90 frasi in 15 minuti).

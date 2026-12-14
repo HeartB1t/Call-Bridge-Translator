@@ -1,6 +1,6 @@
-# Call Bridge su Linux
+# Call Bridge Translator su Linux
 
-> **Messo da parte (dicembre 2026).** Call Bridge oggi è solo per Windows. Questo lavoro resta qui e si riprende
+> **Messo da parte (dicembre 2026).** Call Bridge Translator oggi è solo per Windows. Questo lavoro resta qui e si riprende
 > se chi usa Linux lo chiede con una [segnalazione](https://github.com/HeartB1t/Call-Bridge/issues/new).
 
 Stato: **primo passo del port** (dicembre 2026). Il codice gira su Linux e i pezzi principali sono stati
@@ -17,7 +17,7 @@ PipeWire o PulseAudio (c'è di serie su tutti i desktop), `libxcb-cursor`.
 ./installer/linux/installa.sh --rimuovi  # toglie il programma (impostazioni e modelli restano)
 ```
 
-Poi Call Bridge è nel menu delle applicazioni. Il traduttore locale Ollama si installa a parte col comando
+Poi Call Bridge Translator è nel menu delle applicazioni. Il traduttore locale Ollama si installa a parte col comando
 ufficiale (`curl -fsSL https://ollama.com/install.sh | sh`): l'installatore non lancia script di altri.
 
 In Zoom, Teams o Meet:
@@ -31,27 +31,27 @@ In Zoom, Teams o Meet:
 
 | Pezzo | Windows | Linux |
 |---|---|---|
-| Cavi audio virtuali | driver VB-Cable e Hi-Fi Cable, da installare come amministratore | li crea Call Bridge con `pactl` (PipeWire/PulseAudio), senza driver né password: `vb/cavi_linux.py` |
+| Cavi audio virtuali | driver VB-Cable e Hi-Fi Cable, da installare come amministratore | li crea Call Bridge Translator con `pactl` (PipeWire/PulseAudio), senza driver né password: `vb/cavi_linux.py` |
 | Cattura e riproduzione | WASAPI (libreria soundcard) | PulseAudio/PipeWire (stessa libreria, stesso codice) |
 | Tasto per parlare | RegisterHotKey | pynput: funziona sotto **Xorg**; sotto **Wayland** no (vedi limiti) |
 | Chiavi API | Credential Manager | portachiavi del desktop (GNOME Portachiavi, KWallet) tramite keyring |
 | Librerie CUDA di Whisper | cartelle aggiunte al PATH | caricate a mano dal Python privato (`_precarica_librerie_cuda_linux`) |
 | Dipendenze con impronte | `installer/requirements.lock` | `installer/linux/requirements-linux.lock` (stesse versioni, senza i pacchetti di Windows) |
-| Impostazioni | `%APPDATA%\CallBridge` | `~/.config/CallBridge` |
-| Programma | `C:\Users\…\Programs\CallBridge` | `~/.local/share/CallBridge/programma` |
+| Impostazioni | `%APPDATA%\CallBridgeTranslator` | `~/.config/CallBridgeTranslator` |
+| Programma | `C:\Users\…\Programs\CallBridgeTranslator` | `~/.local/share/CallBridgeTranslator/programma` |
 
 **Perché i cavi su Linux sono più semplici.** Su Windows un dispositivo audio nuovo è un driver del kernel:
 serve installarlo, firmarlo, riavviare. Su Linux il server audio (PipeWire) è un normale programma
-dell'utente e sa creare dispositivi "finti" a richiesta. Call Bridge chiede due uscite che non vanno alle
+dell'utente e sa creare dispositivi "finti" a richiesta. Call Bridge Translator chiede due uscite che non vanno alle
 casse (*null-sink*) e due microfoni che ascoltano quelle uscite (*remap-source*). Spariscono al riavvio:
-Call Bridge li ricrea a ogni avvio (e l'installatore li crea subito, così Zoom li vede già).
+Call Bridge Translator li ricrea a ogni avvio (e l'installatore li crea subito, così Zoom li vede già).
 
 **Perché il remap-source.** Ogni uscita ha già un "monitor" che la si può registrare, ma il suo nome lo
 decide il sistema nella sua lingua ("Monitor of…", "Monitor di…") e molte app non mostrano i monitor tra i
 microfoni. Il remap-source ha un nome fisso e compare come un microfono normale.
 
 **Uscita predefinita.** Quando nasce un'uscita nuova il sistema a volte la rende predefinita e il PC smette
-di suonare in cuffia (lo stesso problema dei driver VB-Audio su Windows). Call Bridge fotografa uscita e
+di suonare in cuffia (lo stesso problema dei driver VB-Audio su Windows). Call Bridge Translator fotografa uscita e
 ingresso predefiniti prima di creare i cavi e li rimette com'erano.
 
 ## Limiti di oggi (prossimi passi)

@@ -276,7 +276,7 @@ class TestTestiNonFissatiAllImport(unittest.TestCase):
         try:
             interfaccia.imposta("en")
             self.assertEqual(FinestraImpostazioni.SPIEGAZIONE_SOLO_LOCALE.fget(None),
-                             interfaccia.t_in("en", "Elenco vuoto perché «Solo locale» è attivo: Call Bridge non "
+                             interfaccia.t_in("en", "Elenco vuoto perché «Solo locale» è attivo: Call Bridge Translator non "
                                               "contatta ElevenLabs. Per le tue voci togli la spunta in Privacy, "
                                               "Salva e riapri; con la voce ElevenLabs ciò che dici va a ElevenLabs "
                                               "in chiaro."))

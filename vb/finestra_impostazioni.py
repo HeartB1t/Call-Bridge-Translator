@@ -204,8 +204,8 @@ def scelte_lingua_interfaccia() -> dict[str, str]:
     voci = {"": come_windows}
     for codice in interfaccia.LINGUE_INTERFACCIA:
         if codice in interfaccia.SOLO_MENU and interfaccia.SOLO_MENU_INTESTAZIONE not in voci:
-            # Le lingue che Call Bridge non riconosce nelle call stanno sotto, dopo un'intestazione che lo dice.
-            voci[interfaccia.SOLO_MENU_INTESTAZIONE] = _t("Solo menu: lingue che Call Bridge non riconosce nelle call")
+            # Le lingue che Call Bridge Translator non riconosce nelle call stanno sotto, dopo un'intestazione che lo dice.
+            voci[interfaccia.SOLO_MENU_INTESTAZIONE] = _t("Solo menu: lingue che Call Bridge Translator non riconosce nelle call")
         voci[codice] = interfaccia.nome_in_tendina(codice)
     return voci
 
@@ -399,7 +399,7 @@ class TendinaModelli(Tendina):
 
     def imposta_elenco(self, modelli: list[ModelloOllama | str], da_scaricare: list[str] = ()) -> None:
         """Riempie l'elenco senza toccare quello che c'è scritto nel campo (e senza far credere che sia cambiato).
-        `da_scaricare`: modelli che non sono in Ollama ma Call Bridge sa scaricare; stanno in fondo, segnati, e
+        `da_scaricare`: modelli che non sono in Ollama ma Call Bridge Translator sa scaricare; stanno in fondo, segnati, e
         sceglierne uno apre la finestra per scaricarlo e provarlo."""
         from .catalogo_modelli import verificato_da_call_bridge
         scritto = self.currentText()
@@ -415,7 +415,7 @@ class TendinaModelli(Tendina):
                 self.setItemData(riga, dimensione, self.RUOLO_DIMENSIONE)
                 dettagli = [d for d in (f"{modello.parametri} parametri" if modello.parametri else "",
                                         _t('{dimensione} su disco', dimensione=dimensione) if dimensione else "",
-                                        _t("verificato da Call Bridge") if verificato_da_call_bridge(modello.nome)
+                                        _t("verificato da Call Bridge Translator") if verificato_da_call_bridge(modello.nome)
                                         else _t("verificato solo da Ollama")) if d]
                 self.setItemData(riga, " · ".join([modello.nome, *dettagli]), Qt.ItemDataRole.ToolTipRole)
             for nome in da_scaricare:
@@ -423,7 +423,7 @@ class TendinaModelli(Tendina):
                 riga = self.count() - 1
                 self.setItemData(riga, True, self.RUOLO_DA_SCARICARE)
                 self.setItemData(riga, "☁ " + _t("da scaricare"), self.RUOLO_DIMENSIONE)
-                self.setItemData(riga, " · ".join([nome, _t("da scaricare"), _t("verificato da Call Bridge")
+                self.setItemData(riga, " · ".join([nome, _t("da scaricare"), _t("verificato da Call Bridge Translator")
                                                    if verificato_da_call_bridge(nome) else
                                                    _t("verificato solo da Ollama")]), Qt.ItemDataRole.ToolTipRole)
             # Aprendo l'elenco deve essere evidenziato il modello scritto nel campo, non il primo in ordine alfabetico.
@@ -783,7 +783,7 @@ class FinestraImpostazioni(QDialog):
         un'altra lingua tiene le modifiche non ancora salvate). `lingua_all_apertura`: dove torna Annulla."""
         super().__init__(parent)
         from . import tema
-        self.setWindowTitle(_t("Impostazioni di Call Bridge"))
+        self.setWindowTitle(_t("Impostazioni di Call Bridge Translator"))
         self.setStyleSheet(tema.FOGLIO_STILE)
         self.lingua_all_apertura = lingua_all_apertura or interfaccia.lingua()
         self.sostituita = False   # rifatta in un'altra lingua: chiudere questa non annulla niente
@@ -822,7 +822,7 @@ class FinestraImpostazioni(QDialog):
         self.pulsante_caffe.setObjectName("collegamento")
         self.pulsante_caffe.setFlat(True)
         self.pulsante_caffe.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.pulsante_caffe.setToolTip(_t("Si apre nel browser. È facoltativo: Call Bridge resta gratuito."))
+        self.pulsante_caffe.setToolTip(_t("Si apre nel browser. È facoltativo: Call Bridge Translator resta gratuito."))
         self.pulsante_caffe.setAutoDefault(False)
         self.pulsante_caffe.clicked.connect(caffe.apri_caffe)
         self.pulsante_caffe.setVisible(caffe.c_e_il_caffe())
@@ -892,7 +892,7 @@ class FinestraImpostazioni(QDialog):
             _t("Combinazione non supportata: serve un solo tasto (lettera, numero, F1-F24, Spazio…), "
             "anche insieme a Ctrl, Alt, Maiusc o Win."), "avviso")
         pagina.campo(_t("Modalità tasto"), self.modalita_tasto)
-        pagina.nota(_t("Il tasto è registrato con l'API ufficiale di Windows: Call Bridge non vede mai gli altri tasti."))
+        pagina.nota(_t("Il tasto è registrato con l'API ufficiale di Windows: Call Bridge Translator non vede mai gli altri tasti."))
         self.voce_diretta = Casella(_t("Voce diretta: senza tasto la mia voce va nella call così com'è"),
                                     self._imp.voce_diretta)
         self.voce_sottofondo = Casella(_t("Voce in sottofondo: col tasto premuto la mia voce resta bassa sotto la traduzione"),
@@ -935,18 +935,18 @@ class FinestraImpostazioni(QDialog):
                                    "programma": _t("Dal programma della call, senza cavo (nuovo)")},
                                   "programma" if self._imp.cattura_programma else "cavo")
         self.programma_call = Tendina(NOMI_PROGRAMMI, self._imp.programma_call)
-        self.fonte_call.setToolTip(_t("«Dal programma»: Call Bridge ascolta solo Zoom, Teams o il programma scelto, "
+        self.fonte_call.setToolTip(_t("«Dal programma»: Call Bridge Translator ascolta solo Zoom, Teams o il programma scelto, "
                                    "senza Hi-Fi Cable. In Zoom l'altoparlante resta le tue cuffie: l'originale lo "
                                    "suona Zoom, abbassato al volume dell'originale. Vale anche senza interprete "
                                    "(i sottotitoli non sentono più gli altri suoni del PC). Serve Windows 10 2004 o "
-                                   "più recente; se non va, Call Bridge torna al cavo da solo."))
+                                   "più recente; se non va, Call Bridge Translator torna al cavo da solo."))
 
 
         pagina = _Pagina()
         pagina.intera(self.modalita_interprete)
         pagina.nota(_t("Una voce nella tua lingua (Piper, sempre locale) ti dice la traduzione frase per frase, con "
                     "l'originale sotto a volume basso. Serve un secondo cavo virtuale (VB-Audio Hi-Fi Cable, gratuito, "
-                    "oppure VB-Cable A+B): in Zoom o Teams l'altoparlante diventa «… (VB-Audio Hi-Fi Cable)», così la call la senti solo attraverso Call Bridge. "
+                    "oppure VB-Cable A+B): in Zoom o Teams l'altoparlante diventa «… (VB-Audio Hi-Fi Cable)», così la call la senti solo attraverso Call Bridge Translator. "
                     "«Audio della chiamata» (scheda Audio) non si usa più."), sotto="casella")
         pagina.campo(_t("Prendo la call"), self.fonte_call)
         pagina.campo(_t("Programma della call"), self.programma_call)
@@ -999,10 +999,10 @@ class FinestraImpostazioni(QDialog):
                     "tardi. Spenti la vedi solo a frase finita, prima."))
         pagina.stacco()
         pagina.campo(_t("Lingua dell'interfaccia"), self.lingua_interfaccia)
-        pagina.nota(_t("Menu, pulsanti e messaggi di Call Bridge. Non cambia le lingue della call. "
+        pagina.nota(_t("Menu, pulsanti e messaggi di Call Bridge Translator. Non cambia le lingue della call. "
                        "Si vede subito: Salva la tiene, Annulla torna a quella di prima."), "aiuto")
         # Onestà sulle traduzioni dei menu (vb/interfaccia.AFFIDABILI): si dice quali non ha ancora visto un madrelingua.
-        self.nota_lingua_solo_menu = pagina.nota(_t("Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi."), "avviso")
+        self.nota_lingua_solo_menu = pagina.nota(_t("Call Bridge Translator non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi."), "avviso")
         self.nota_lingua_da_rivedere = pagina.nota(_t("Questa lingua è tradotta con l'intelligenza artificiale e non è ancora stata rivista da un madrelingua: qualche testo può suonare strano."), "avviso")
         self._aggiorna_nota_lingua_interfaccia()
         return pagina.chiudi()
@@ -1212,7 +1212,7 @@ class FinestraImpostazioni(QDialog):
         self.salva_trascrizioni = Casella(_t("Salva le trascrizioni delle chiamate"), self._imp.salva_trascrizioni)
         pagina = _Pagina()
         pagina.intera(self.salva_trascrizioni)
-        pagina.nota(_t("Spento di default. Se lo attivi, le trovi in %APPDATA%\\CallBridge\\trascrizioni; "
+        pagina.nota(_t("Spento di default. Se lo attivi, le trovi in %APPDATA%\\CallBridgeTranslator\\trascrizioni; "
                     "nel log non finisce mai il contenuto delle frasi."), sotto="casella")
         pagina.stacco()
         pagina.intera(self.resoconto_call)
@@ -1225,7 +1225,7 @@ class FinestraImpostazioni(QDialog):
         pagina.stacco()
         pagina.campo(_t("Cancella i resoconti"), self.giorni_resoconti)
         pagina.campo(_t("Dove sono"), self.pulsante_resoconti)
-        pagina.nota(_t("In %LOCALAPPDATA%\\CallBridge\\resoconti, solo su questo PC. Il riassunto è un aiuto: "
+        pagina.nota(_t("In %LOCALAPPDATA%\\CallBridgeTranslator\\resoconti, solo su questo PC. Il riassunto è un aiuto: "
                     "controllalo sulla trascrizione prima di usarlo in una mail o in un rapporto."))
         return pagina.chiudi()
 
@@ -1295,7 +1295,7 @@ class FinestraImpostazioni(QDialog):
         disposizione.addWidget(self.pulsante_firewall)
         disposizione.addWidget(self.stato_firewall, 1)
         pagina.campo(_t("Blocco di Internet"), riga)
-        pagina.nota(_t("Se lo attivi, Call Bridge non può più collegarsi a Internet e tutto resta sul PC. Non "
+        pagina.nota(_t("Se lo attivi, Call Bridge Translator non può più collegarsi a Internet e tutto resta sul PC. Non "
                     "funzionano la voce e la traduzione nel cloud né il controllo degli aggiornamenti. Consiglio: "
                     "attivalo dopo aver finito le prime prove."), sotto="tutto")
         self._firewall_attivo = None
@@ -1304,7 +1304,7 @@ class FinestraImpostazioni(QDialog):
         from vb import regola_firewall
         if not regola_firewall.disponibile():
             self.pulsante_firewall.setEnabled(False)
-            self.stato_firewall.setText(_t("Solo su Windows, con Call Bridge installato dal setup."))
+            self.stato_firewall.setText(_t("Solo su Windows, con Call Bridge Translator installato dal setup."))
             return
         self._lavoro_firewall("leggi", regola_firewall.presente, _t("Controllo…"))
 
@@ -1347,7 +1347,7 @@ class FinestraImpostazioni(QDialog):
         elif presente is None:
             testo = _t("Non riesco a leggere lo stato del firewall.")
         elif presente:
-            testo = _t("Attivo: Call Bridge non esce su Internet.")
+            testo = _t("Attivo: Call Bridge Translator non esce su Internet.")
         else:
             testo = _t("Spento.")
         self.stato_firewall.setText(testo)
@@ -1400,7 +1400,7 @@ class FinestraImpostazioni(QDialog):
         if fase == "cerca":
             self._versione_nuova = risultato
             if risultato is None:
-                self.stato_aggiornamento.setText(_t("Call Bridge è aggiornato."))
+                self.stato_aggiornamento.setText(_t("Call Bridge Translator è aggiornato."))
                 self.pulsante_installa_aggiornamento.hide()
             else:
                 self.stato_aggiornamento.setText(_t("C'è la versione {versione}, con firma verificata. Il setup chiude la barra e la riapre alla fine.", versione=risultato.versione))
@@ -1575,7 +1575,7 @@ class FinestraImpostazioni(QDialog):
         if motore not in imp_mod.MODELLI_CLOUD_PREDEFINITI:
             return
         if self.solo_locale.isChecked():
-            self._stato_cloud(_t("«Solo locale» è attivo: Call Bridge non contatta il servizio."), True)
+            self._stato_cloud(_t("«Solo locale» è attivo: Call Bridge Translator non contatta il servizio."), True)
             return
         servizio = imp_mod.TRADUTTORI_CLOUD[motore]
         chiave = leggi_chiave(servizio)
@@ -1757,7 +1757,7 @@ class FinestraImpostazioni(QDialog):
         virtuale = self.microfono_virtuale.currentData()
         if virtuale not in self._uscite_presenti:
             testo_cavo = (_t("Questo dispositivo non è presente sul PC. Senza VB-CABLE la voce tradotta non arriva "
-                          "alla chiamata: si installa da «Configura Call Bridge» (menu Start, passo 2)."))
+                          "alla chiamata: si installa da «Configura Call Bridge Translator» (menu Start, passo 2)."))
         elif virtuale == self.uscita_chiamata.currentData():
             testo_cavo = (_t("Il microfono virtuale non può coincidere con l'audio della chiamata: "
                           "la voce tradotta rientrerebbe nei sottotitoli come un'eco."))
@@ -1853,7 +1853,7 @@ class FinestraImpostazioni(QDialog):
         threading.Thread(target=lavoro, daemon=True, name="modelli-ollama").start()
 
     def _riempi_modelli(self, installati) -> None:
-        """La tendina: prima i modelli in Ollama, poi quelli che Call Bridge sa scaricare e non ci sono ancora."""
+        """La tendina: prima i modelli in Ollama, poi quelli che Call Bridge Translator sa scaricare e non ci sono ancora."""
         from .catalogo_modelli import CATALOGO, SOLO_OLLAMA
         # I modelli installati con un nome fuori dalla libreria di Ollama non si propongono: non si potrebbero salvare.
         installati = [m for m in installati if imp_mod.modello_ollama_ammesso(m if isinstance(m, str) else m.nome)]
@@ -1877,7 +1877,7 @@ class FinestraImpostazioni(QDialog):
         if self._scaricamento_in_corso:
             return
         modello = cat.cerca(nome)
-        verifica = (_t("verificato da Call Bridge") if cat.verificato_da_call_bridge(nome)
+        verifica = (_t("verificato da Call Bridge Translator") if cat.verificato_da_call_bridge(nome)
                     else _t("verificato solo da Ollama"))
         peso = _t("{gb} GB da scaricare", gb=cat._gb(modello.scaricamento_gb)) if modello else ""
         libero = cat.spazio_libero_gb()
@@ -1999,7 +1999,7 @@ class FinestraImpostazioni(QDialog):
         if not modelli:
             self._dimentica_modelli()
         if modelli is None and errore == "bloccato":
-            self._stato_modelli(_t("La protezione di rete di Call Bridge non lascia ancora passare {indirizzo}: salva, poi riapri questa finestra per leggere l'elenco. {a_mano}", indirizzo=indirizzo, a_mano=a_mano), True)
+            self._stato_modelli(_t("La protezione di rete di Call Bridge Translator non lascia ancora passare {indirizzo}: salva, poi riapri questa finestra per leggere l'elenco. {a_mano}", indirizzo=indirizzo, a_mano=a_mano), True)
         elif modelli is None and errore == "non_ollama":
             self._stato_modelli(_t("A {indirizzo} risponde qualcosa che non sembra Ollama: controlla l'indirizzo (di solito la porta è 11434) e premi Aggiorna. {a_mano}", indirizzo=indirizzo, a_mano=a_mano), True)
         elif modelli is None:
@@ -2131,7 +2131,7 @@ class FinestraImpostazioni(QDialog):
     @property
     def SPIEGAZIONE_SOLO_LOCALE(self) -> str:
         # Letta a ogni uso, non all'import: la finestra può nascere in una lingua diversa da quella di partenza.
-        return _t("Elenco vuoto perché «Solo locale» è attivo: Call Bridge non contatta ElevenLabs. Per le tue voci "
+        return _t("Elenco vuoto perché «Solo locale» è attivo: Call Bridge Translator non contatta ElevenLabs. Per le tue voci "
                   "togli la spunta in Privacy, Salva e riapri; con la voce ElevenLabs ciò che dici va a ElevenLabs "
                   "in chiaro.")
 

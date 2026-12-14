@@ -1,6 +1,6 @@
-# Lingue dell'interfaccia di Call Bridge
+# Lingue dell'interfaccia di Call Bridge Translator
 
-Menu, pulsanti e messaggi di Call Bridge esistono in 200 lingue. 103 sono quelle che Call Bridge sa anche
+Menu, pulsanti e messaggi di Call Bridge Translator esistono in 200 lingue. 103 sono quelle che Call Bridge Translator sa anche
 riconoscere nelle call (le 100 di Whisper, più tre varianti: cinese tradizionale di Taiwan, portoghese europeo,
 serbo in caratteri latini); le altre 97 hanno **solo menu e messaggi**: si possono usare per
 l'interfaccia, ma una call in quella lingua non viene riconosciuta. Nella tendina stanno in un gruppo a parte, dopo

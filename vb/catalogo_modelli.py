@@ -1,10 +1,10 @@
-"""Modelli di traduzione che Call Bridge sa verificare, da scaricare dall'app su chi ha una scheda video più grande.
+"""Modelli di traduzione che Call Bridge Translator sa verificare, da scaricare dall'app su chi ha una scheda video più grande.
 
 Richiesta del 12/12: «chi può, può scaricare un modello più performante e installarlo». Regole:
 - in elenco solo modelli con l'impronta ufficiale fissata in vb/verifica_ollama.MODELLI_FISSATI, letta alla fonte
   (manifest di registry.ollama.ai): meglio un elenco corto che un modello non verificabile;
 - per ogni modello si dice se su QUESTO PC è consigliato, ci sta accanto a Whisper o serve una scheda più grande;
-- «Scarica e prova»: Ollama scarica (e verifica i pezzi), Call Bridge controlla l'impronta del manifest e i file sul
+- «Scarica e prova»: Ollama scarica (e verifica i pezzi), Call Bridge Translator controlla l'impronta del manifest e i file sul
   disco (vb/configurazione_iniziale.scarica_modello_ollama), poi fa una traduzione di prova e ne misura il tempo;
 - il modello in uso non cambia finché il nuovo non è verificato e non si preme Salva; quello vecchio resta in Ollama.
 """
@@ -39,7 +39,7 @@ CATALOGO: tuple[ModelloVerificato, ...] = (
                       "PC con scheda NVIDIA da 24 GB (per esempio RTX 3090 o 4090)."),
 )
 
-# Modelli della libreria ufficiale di Ollama che Call Bridge NON sa verificare con un'impronta sua: Ollama controlla
+# Modelli della libreria ufficiale di Ollama che Call Bridge Translator NON sa verificare con un'impronta sua: Ollama controlla
 # che ogni pezzo scaricato sia integro (sha256), ma un modello cambiato dopo sul disco non si riconoscerebbe.
 # A schermo stanno in una sezione a parte, «verificati solo da Ollama». Misure dal registro, arrotondate.
 SOLO_OLLAMA: tuple[ModelloVerificato, ...] = (
@@ -64,7 +64,7 @@ def verificato_da_call_bridge(nome: str) -> bool:
 
 
 def cerca(nome: str) -> ModelloVerificato | None:
-    """Il modello di uno dei due elenchi (verificati da Call Bridge o solo da Ollama), se c'è."""
+    """Il modello di uno dei due elenchi (verificati da Call Bridge Translator o solo da Ollama), se c'è."""
     return next((m for m in (*CATALOGO, *SOLO_OLLAMA) if nome_intero(m.nome) == nome_intero(nome)), None)
 
 
@@ -158,7 +158,7 @@ def scarica_e_prova(indirizzo: str, nome: str, avanzamento=None) -> tuple[float,
     Qualunque controllo non riuscito solleva un'eccezione e il modello in uso resta quello di prima."""
     nome = nome.strip()
     if riferimento(nome) is None and not nome_scaricabile(nome):
-        raise ValueError(_t("«{modello}» non è un modello della libreria di Ollama che Call Bridge può scaricare.",
+        raise ValueError(_t("«{modello}» non è un modello della libreria di Ollama che Call Bridge Translator può scaricare.",
                             modello=nome))
     from .traduzione_motori import prova_traduzione
     scarica_modello_ollama(indirizzo, nome, avanzamento, timeout=60)   # controlla l'impronta appena scaricato

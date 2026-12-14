@@ -1,4 +1,4 @@
-"""La versione di Call Bridge che sta girando (mostrata in piccolo sulla barra e scritta nel registro).
+"""La versione di Call Bridge Translator che sta girando (mostrata in piccolo sulla barra e scritta nel registro).
 
 Nel repository resta «sviluppo»: il setup la sostituisce con quella vera quando crea il pacchetto
 (installer/crea_pacchetto.py), così la barra dice la versione anche se «App installate» non la riporta."""

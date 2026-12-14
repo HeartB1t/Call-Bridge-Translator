@@ -12,9 +12,9 @@ RADICE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RADICE))
 FILE = RADICE / "docs" / "INTERFACE-LANGUAGES.md"
 
-INTESTAZIONE = """# Lingue dell'interfaccia di Call Bridge
+INTESTAZIONE = """# Lingue dell'interfaccia di Call Bridge Translator
 
-Menu, pulsanti e messaggi di Call Bridge esistono in {n} lingue. {w} sono quelle che Call Bridge sa anche
+Menu, pulsanti e messaggi di Call Bridge Translator esistono in {n} lingue. {w} sono quelle che Call Bridge Translator sa anche
 riconoscere nelle call (le 100 di Whisper, più tre varianti: cinese tradizionale di Taiwan, portoghese europeo,
 serbo in caratteri latini); le altre {m} hanno **solo menu e messaggi**: si possono usare per
 l'interfaccia, ma una call in quella lingua non viene riconosciuta. Nella tendina stanno in un gruppo a parte, dopo

@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
-# Call Bridge per Linux: installazione per il solo utente, senza password di amministratore.
+# Call Bridge Translator per Linux: installazione per il solo utente, senza password di amministratore.
 #
 #   ./installer/linux/installa.sh             installa o aggiorna
 #   ./installer/linux/installa.sh --rimuovi   toglie il programma (impostazioni, chiavi e modelli restano)
 #
 # Cosa fa:
 #   1. controlla Python 3.12+, il modulo venv e pactl (PipeWire o PulseAudio);
-#   2. copia il programma in ~/.local/share/CallBridge/programma;
-#   3. crea un Python privato in ~/.local/share/CallBridge/python e ci installa le dipendenze con le loro
+#   2. copia il programma in ~/.local/share/CallBridgeTranslator/programma;
+#   3. crea un Python privato in ~/.local/share/CallBridgeTranslator/python e ci installa le dipendenze con le loro
 #      impronte (requirements-linux.lock: se un pacchetto scaricato non è identico a quello atteso, pip si ferma);
 #   4. con una scheda NVIDIA, anche le librerie CUDA per Whisper (requirements-cuda-linux.lock, circa 1 GB);
-#   5. mette Call Bridge nel menu delle applicazioni (niente terminale aperto quando parte).
+#   5. mette Call Bridge Translator nel menu delle applicazioni (niente terminale aperto quando parte).
 # Ollama (il traduttore locale) non lo installa: lo dice alla fine, con il comando ufficiale.
 set -euo pipefail
 
-NOME="Call Bridge"
+NOME="Call Bridge Translator"
 DATI="${XDG_DATA_HOME:-$HOME/.local/share}"
-BASE="$DATI/CallBridge"
+BASE="$DATI/CallBridgeTranslator"
 PROGRAMMA="$BASE/programma"
 PYTHON_PRIVATO="$BASE/python"
 MENU="$DATI/applications/callbridge.desktop"
@@ -30,7 +30,7 @@ errore() { printf '\033[31m%s\033[0m\n' "$*" >&2; exit 1; }
 if [[ "${1:-}" == "--rimuovi" ]]; then
   pkill -f "$PROGRAMMA/voice_bridge.py" 2>/dev/null || true
   rm -rf "$PROGRAMMA" "$PYTHON_PRIVATO" "$MENU" "$ICONA" "$COMANDO"
-  scrivi "$NOME tolto. Impostazioni (~/.config/CallBridge), modelli e chiavi nel portachiavi restano:"
+  scrivi "$NOME tolto. Impostazioni (~/.config/CallBridgeTranslator), modelli e chiavi nel portachiavi restano:"
   scrivi "cancellali a mano solo se non lo usi più."
   exit 0
 fi
@@ -92,7 +92,7 @@ mkdir -p "$(dirname "$MENU")" "$(dirname "$ICONA")" "$(dirname "$COMANDO")"
 cp "$SORGENTE/graphics/icona.svg" "$ICONA"
 cat > "$COMANDO" <<FINE
 #!/bin/sh
-# Avvia $NOME (creato da installa.sh). Il registro è in ~/.config/CallBridge.
+# Avvia $NOME (creato da installa.sh). Il registro è in ~/.config/CallBridgeTranslator.
 exec "$PYTHON_PRIVATO/bin/python" "$PROGRAMMA/voice_bridge.py" "\$@"
 FINE
 chmod +x "$COMANDO"
@@ -106,11 +106,11 @@ Exec=$COMANDO
 Icon=callbridge
 Terminal=false
 Categories=AudioVideo;Audio;Network;
-StartupWMClass=Call Bridge
+StartupWMClass=Call Bridge Translator
 FINE
 command -v update-desktop-database >/dev/null && update-desktop-database "$(dirname "$MENU")" 2>/dev/null || true
 
-# Cavi virtuali subito, così compaiono in Zoom anche prima di aprire Call Bridge la prima volta.
+# Cavi virtuali subito, così compaiono in Zoom anche prima di aprire Call Bridge Translator la prima volta.
 (cd "$PROGRAMMA" && "$PYTHON_PRIVATO/bin/python" -m vb.cavi_linux crea >/dev/null 2>&1) || true
 
 scrivi ""
@@ -124,6 +124,6 @@ if ! command -v ollama >/dev/null; then
 fi
 if [[ "${XDG_SESSION_TYPE:-}" == "wayland" ]]; then
   scrivi ""
-  scrivi "Nota: sei in una sessione Wayland. Il tasto per parlare non arriva a Call Bridge mentre usi Zoom:"
+  scrivi "Nota: sei in una sessione Wayland. Il tasto per parlare non arriva a Call Bridge Translator mentre usi Zoom:"
   scrivi "per ora entra con la sessione «Xorg» (alla schermata di accesso) oppure usa la voce diretta."
 fi

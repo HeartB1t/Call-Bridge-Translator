@@ -3,10 +3,10 @@
 Ollama non passa al modello le parole così come sono: le mette in uno stampo (il TEMPLATE), aggiunge un eventuale
 testo SYSTEM e usa i parametri del modello (stop, top_p...). Chi rifà un modello con lo stesso nome (con
 «ollama create» o «ollama cp») può cambiare lo stampo e aggiungere testo a ogni frase senza toccare i pesi.
-Call Bridge prima controllava solo che il nome esistesse.
+Call Bridge Translator prima controllava solo che il nome esistesse.
 
 Ora, prima della prima traduzione con un modello:
-- per i modelli che Call Bridge installa (MODELLI_FISSATI) l'impronta del manifest (/api/tags) deve essere quella
+- per i modelli che Call Bridge Translator installa (MODELLI_FISSATI) l'impronta del manifest (/api/tags) deve essere quella
   ufficiale del registro di Ollama. Il manifest elenca le impronte di tutti i pezzi del modello (pesi, stampo,
   parametri, licenza), quindi se è quello ufficiale lo sono anche i pezzi che elenca. Si controlla poi che i file
   piccoli sul disco (stampo, parametri, configurazione) corrispondano davvero alle loro impronte e che i pesi abbiano
@@ -18,7 +18,7 @@ Ora, prima della prima traduzione con un modello:
 - un modello scelto dall'utente non ha un riferimento ufficiale: si usa, con un avviso chiaro «non verificato».
   Si blocca solo se lo stampo o il SYSTEM contengono un indirizzo web (una traduzione non ne ha bisogno);
 - i modelli «cloud» di Ollama non si usano: il testo uscirebbe dal PC passando da Ollama, fuori dalla guardia di
-  rete di Call Bridge.
+  rete di Call Bridge Translator.
 
 Impronte lette il 12/12/2026 da registry.ollama.ai (manifest ricalcolati: coincidono con gli ID di ollama.com).
 Quando Ollama ripubblica uno di questi modelli l'impronta cambia: va aggiornata qui, dopo averla verificata.
@@ -89,7 +89,7 @@ _FORMA_DIVERSA_DETTA: set = set()   # (modello, dubbi) già scritti nel registro
 
 
 class Esito(NamedTuple):
-    # "verificato"; "solo_ollama" (dell'elenco di Call Bridge «verificati solo da Ollama», senza istruzioni nascoste:
+    # "verificato"; "solo_ollama" (dell'elenco di Call Bridge Translator «verificati solo da Ollama», senza istruzioni nascoste:
     # nessun avviso, deciso dopo il banco 1.13.1); "non_verificato" (modello dell'utente, senza riferimento);
     # "non_verificabile" (modello ufficiale
     # per impronta, ma un controllo non si è potuto fare o non torna in modo certo); "manomesso"; "cloud"
@@ -102,7 +102,7 @@ class Esito(NamedTuple):
 
 
 class ModelloManomesso(RuntimeError):
-    """Il modello non è quello ufficiale (o è un modello cloud): Call Bridge non lo usa."""
+    """Il modello non è quello ufficiale (o è un modello cloud): Call Bridge Translator non lo usa."""
 
     def __init__(self, modello: str, esito: Esito):
         super().__init__(f"{modello}: {esito.motivo or esito.stato}")
@@ -392,12 +392,12 @@ def testo_modello_bloccato(modello: str, esito: Esito) -> str:
 
 
 def testo_non_verificato(modello: str, esito: Esito) -> str:
-    testo = _t("Attenzione: il modello di traduzione {modello} non è tra quelli che Call Bridge sa verificare. Funziona, ma nessuno ha controllato che sia quello originale. Se non l'hai scelto tu, torna al modello consigliato in Impostazioni, Motori, Traduzione.", modello=modello)
+    testo = _t("Attenzione: il modello di traduzione {modello} non è tra quelli che Call Bridge Translator sa verificare. Funziona, ma nessuno ha controllato che sia quello originale. Se non l'hai scelto tu, torna al modello consigliato in Impostazioni, Motori, Traduzione.", modello=modello)
     return f"{testo} ({esito.motivo})" if esito.motivo else testo
 
 
 def testo_non_verificabile(modello: str, esito: Esito) -> str:
-    return _t("Attenzione: il modello {modello} ha l'impronta ufficiale, ma un controllo non torna. Motivo: {motivo}. Call Bridge lo usa lo stesso. Se l'avviso resta, riscaricalo con il pulsante «Riscarica».", modello=modello, motivo=esito.motivo)
+    return _t("Attenzione: il modello {modello} ha l'impronta ufficiale, ma un controllo non torna. Motivo: {motivo}. Call Bridge Translator lo usa lo stesso. Se l'avviso resta, riscaricalo con il pulsante «Riscarica».", modello=modello, motivo=esito.motivo)
 
 
 def testo_avviso(modello: str, esito: Esito) -> str:

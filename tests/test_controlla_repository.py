@@ -35,7 +35,7 @@ class TestControllaRepository(unittest.TestCase):
 
     def test_percorso_personale(self):
         self.assertTrue(cr.problemi_nel_testo("README.md", "apri C:" + r"\Users\qualcuno\Desktop"))
-        self.assertEqual(cr.problemi_nel_testo("README.md", r"in %LOCALAPPDATA%\CallBridge"), [])
+        self.assertEqual(cr.problemi_nel_testo("README.md", r"in %LOCALAPPDATA%\CallBridgeTranslator"), [])
 
     def test_tipi_di_file_vietati_e_immagini(self):
         self.assertTrue(cr.problemi_nel_file("registrazione.wav", b"RIFF"))

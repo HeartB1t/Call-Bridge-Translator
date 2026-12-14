@@ -209,7 +209,7 @@ class TestGlossarioAggiornato(unittest.TestCase):
 
 
 class TestGlossarioGenerale(unittest.TestCase):
-    """Chi installa da zero ha un glossario senza termini di un settore (Call Bridge è per tutti)."""
+    """Chi installa da zero ha un glossario senza termini di un settore (Call Bridge Translator è per tutti)."""
     BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
     def test_nessun_termine_attivo_di_un_settore(self):
@@ -228,7 +228,7 @@ class TestGlossarioGenerale(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, mock.patch.object(imp, "cartella_dati", lambda: Path(d)):
             testo = imp.percorso_glossario().read_text(encoding="utf-8")
             testo2 = imp.percorso_glossario().read_text(encoding="utf-8")
-        self.assertTrue(testo.startswith("# Glossario di Call Bridge, versione generale."))
+        self.assertTrue(testo.startswith("# Glossario di Call Bridge Translator, versione generale."))
         self.assertNotIn("ascita", testo)
         self.assertEqual(testo, testo2)
 

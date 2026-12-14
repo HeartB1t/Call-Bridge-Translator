@@ -20,8 +20,8 @@ def app():
 def cartella(tmp_path, monkeypatch):
     monkeypatch.setenv("APPDATA", str(tmp_path))
     monkeypatch.delenv(interfaccia.VARIABILE, raising=False)
-    (tmp_path / "CallBridge").mkdir()
-    return tmp_path / "CallBridge" / "impostazioni.json"
+    (tmp_path / "CallBridgeTranslator").mkdir()
+    return tmp_path / "CallBridgeTranslator" / "impostazioni.json"
 
 
 def test_al_riavvio_vale_la_lingua_salvata(cartella):

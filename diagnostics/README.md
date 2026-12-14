@@ -1,4 +1,4 @@
-# Collaudo di Call Bridge su Windows
+# Collaudo di Call Bridge Translator su Windows
 
 Kit preparato il 1 dicembre 2026, partendo da `voicebridge-v1.zip`.
 Il kit gira sul PC Windows: serve audio vero, GPU, VB-Cable e Ollama.
@@ -86,13 +86,13 @@ Tutti i comandi si lanciano da `voicebridge\` con il venv attivo (`.venv\Scripts
 7. **Giudica le traduzioni:** apri il `risultati_....csv` con Excel e scrivi `OK` o `KO` nella colonna `giudizio` (OK = la diresti così in una call; i termini tecnici devono restare in inglese). La colonna `controllo_auto` ti indica le frasi da guardare meglio. Salva come CSV, poi:
    `python diagnostics\collaudo_voicebridge.py valuta diagnostics\risultati_....csv`
 8. **Prova dal vivo (qualitativa):** apri una riunione Zoom di prova con un secondo account sul telefono, microfono = `CABLE Output`. Avvia `python voice_bridge.py`, parla 5 frasi col tasto e confronta il badge di latenza sulla barra con quello misurato al passo 6. Poi condividi lo schermo e verifica dal telefono che **la barra non si vede**.
-9. **Privacy di rete durante la call** (PowerShell, mentre Call Bridge è acceso in Solo locale):
+9. **Privacy di rete durante la call** (PowerShell, mentre Call Bridge Translator è acceso in Solo locale):
    ```powershell
    $p = (Get-Process python | Sort-Object StartTime -Descending | Select-Object -First 1).Id
    Get-NetTCPConnection -OwningProcess $p | Where-Object { $_.RemoteAddress -notin '127.0.0.1','::1','0.0.0.0','::' }
    ```
    Atteso: nessuna riga. Ripeti dopo 5 minuti di call.
-10. **Firewall:** `.\regole_firewall_voicebridge.ps1 -Modalita Locale` (PowerShell amministratore), riavvia Call Bridge, ripeti il passo 3: Ollama deve restare raggiungibile.
+10. **Firewall:** `.\regole_firewall_voicebridge.ps1 -Modalita Locale` (PowerShell amministratore), riavvia Call Bridge Translator, ripeti il passo 3: Ollama deve restare raggiungibile.
 11. **Mandami** l'uscita dei passi 2, 3, 4, 6 e il CSV giudicato.
 12. **Modalità interprete (nuova nella 1.5, da fare per ultima).** Da qui non ho potuto provarla con l'audio vero: il mixer, la voce e i controlli sono provati con dispositivi finti.
     1. Installa VB-Audio Hi-Fi Cable (gratuito; vanno bene anche VB-Cable A+B o Voicemeeter), riavvia, e segui "Modalità interprete" nel README (⚙ › Interprete; in Zoom altoparlante = `Hi-Fi Cable Input`, microfono = `CABLE Output`). Lancia da un PowerShell normale, **non da dentro un'app MSIX**.
@@ -103,7 +103,7 @@ Tutti i comandi si lanciano da `voicebridge\` con il venv attivo (`.venv\Scripts
        - dal telefono **non** si sente né la voce italiana né un'eco di sé stessi;
        - i sottotitoli compaiono come prima.
     4. Parla tu col tasto mentre dal telefono continuano a parlare: la tua frase inglese deve arrivare al telefono e la voce italiana in cuffia non deve fermarsi.
-    5. Lascia la call aperta 15 minuti con qualcuno che parla (anche un video dal telefono) e poi guarda `%APPDATA%\CallBridge\callbridge.log`: cerca "buchi" e "interrotta". L'originale dopo 15 minuti deve suonare come all'inizio (è la prova della deriva tra cavo e cuffie).
+    5. Lascia la call aperta 15 minuti con qualcuno che parla (anche un video dal telefono) e poi guarda `%APPDATA%\CallBridgeTranslator\callbridgetranslator.log`: cerca "buchi" e "interrotta". L'originale dopo 15 minuti deve suonare come all'inizio (è la prova della deriva tra cavo e cuffie).
     6. Prova i tre errori del README (cattura = `CABLE Output`; cuffie = `CABLE Input`; cuffie = `Hi-Fi Cable Input`): la scheda deve avvisare in giallo e, salvando, la barra deve mostrare il messaggio invece di partire.
     7. Togli la spunta, rimetti le cuffie come altoparlante in Zoom: tutto deve tornare come al passo 8.
 13. **Traduzioni (nuovo nella 1.5.1).** Con Ollama acceso:
@@ -124,12 +124,12 @@ Tutti i comandi si lanciano da `voicebridge\` con il venv attivo (`.venv\Scripts
 15. **Setup (nuovo nella 1.7, beta).** Meglio in **Windows Sandbox** (Windows Pro: «Attiva/disattiva funzionalità
     Windows» › Sandbox), che è un Windows pulito come quello di un utente nuovo; la Sandbox non ha GPU né
     microfono, quindi lì si prova il percorso «solo processore» fino al passo 5.
-    1. Il setup è già compilato (`CallBridge-Setup-1.12.0.exe`, con NSIS: `installer/compila_setup.sh 1.12.0 <cartella>`).
-       Controlla l'impronta: `Get-FileHash .\CallBridge-Setup-1.12.0.exe` deve dare quella del file `.sha256`.
+    1. Il setup è già compilato (`CallBridgeTranslator-Setup-1.12.0.exe`, con NSIS: `installer/compila_setup.sh 1.12.0 <cartella>`).
+       Controlla l'impronta: `Get-FileHash .\CallBridgeTranslator-Setup-1.12.0.exe` deve dare quella del file `.sha256`.
        Non è firmato: SmartScreen avvisa, «Ulteriori informazioni» › «Esegui comunque».
-       Per vedere PowerShell in una sua finestra (solo collaudo): `.\CallBridge-Setup-1.12.0.exe /FINESTRA`.
+       Per vedere PowerShell in una sua finestra (solo collaudo): `.\CallBridgeTranslator-Setup-1.12.0.exe /FINESTRA`.
     2. Copia il setup nella Sandbox e lancialo: annota ogni passo che non è chiaro, quanto dura il passo 4,
-       e il contenuto di `%LOCALAPPDATA%\CallBridge\installazione.log`.
+       e il contenuto di `%LOCALAPPDATA%\CallBridgeTranslator\installazione.log`.
     3. Al passo 2 della configurazione premi «Installa VB-Cable»: deve scaricare, dire «firma valida» e aprire
        l'installatore VB-Audio. Se l'indirizzo del pacchetto è cambiato deve aprire il sito invece di fermarsi.
     4. Poi sul PC vero (sopra l'installazione esistente): deve riconoscere Jabra Link 370, VB-Cable, Hi-Fi Cable,

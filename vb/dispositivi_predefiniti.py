@@ -2,7 +2,7 @@
 
 Installando VB-Cable o Hi-Fi Cable, Windows spesso rende il cavo appena arrivato il dispositivo PREDEFINITO.
 Effetti: il PC non suona più nelle cuffie (va tutto in «CABLE Input») e i suoni di sistema, le notifiche e
-qualunque altro programma finiscono nella call, anche col Muto di Call Bridge (revisione di sicurezza M4).
+qualunque altro programma finiscono nella call, anche col Muto di Call Bridge Translator (revisione di sicurezza M4).
 
 Cosa si fa, e solo questo:
 - prima dell'installazione si legge quale uscita e quale ingresso sono predefiniti (il loro id di Windows);
@@ -143,7 +143,7 @@ def ripristina(prima: Fotografia, dopo: Fotografia | None = None, imposta=impost
 
 def avviso_cavo_predefinito(microfono_virtuale: str, sc=None) -> str:
     """Una frase se l'uscita predefinita di Windows è il microfono virtuale (CABLE Input): tutti i suoni del PC
-    andrebbero nella call, anche col Muto di Call Bridge. Vuota se è tutto a posto o non si sa."""
+    andrebbero nella call, anche col Muto di Call Bridge Translator. Vuota se è tutto a posto o non si sa."""
     from .interprete_cuffie import stesso_cavo
     uscita = leggi(sc).uscita
     if uscita and microfono_virtuale and (uscita.nome == microfono_virtuale or stesso_cavo(uscita.nome, microfono_virtuale)):

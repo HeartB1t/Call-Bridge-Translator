@@ -1,4 +1,4 @@
-; Setup di Call Bridge (NSIS 3, Unicode). Si compila anche su Linux: installer/compila_setup.sh
+; Setup di Call Bridge Translator (NSIS 3, Unicode). Si compila anche su Linux: installer/compila_setup.sh
 ;
 ; Passi visti dall'utente:
 ;   1. Benvenuto
@@ -23,19 +23,21 @@ Unicode true
   !define SORGENTE "pacchetto"
 !endif
 !ifndef USCITA
-  !define USCITA "CallBridge-Setup-${VERSIONE}.exe"
+  !define USCITA "CallBridgeTranslator-Setup-${VERSIONE}.exe"
 !endif
-!define NOME "Call Bridge"
-!define CHIAVE_DISINSTALLA "Software\Microsoft\Windows\CurrentVersion\Uninstall\CallBridge"
-; Fino alla 1.10 i nomi interni erano «VoiceBridge»: dalla 1.11 «CallBridge». Il setup sposta la cartella del
-; programma, toglie le chiavi vecchie e l'app sposta i dati al primo avvio (vb/migrazione_nome.py).
+!define NOME "Call Bridge Translator"
+!define CHIAVE_DISINSTALLA "Software\Microsoft\Windows\CurrentVersion\Uninstall\CallBridgeTranslator"
+; Nomi interni: «VoiceBridge» fino alla 1.10, «CallBridge» dalla 1.11, «CallBridgeTranslator» dalla 2.0.0 col nome
+; Call Bridge Translator. Il setup sposta la cartella del programma, toglie le chiavi di registro vecchie e l'app
+; sposta i dati e le chiavi API al primo avvio (vb/migrazione_nome.py).
+!define CHIAVE_DISINSTALLA_CALLBRIDGE "Software\Microsoft\Windows\CurrentVersion\Uninstall\CallBridge"
 !define CHIAVE_DISINSTALLA_VECCHIA "Software\Microsoft\Windows\CurrentVersion\Uninstall\VoiceBridge"
 
 Name "${NOME} ${VERSIONE}"
 OutFile "${USCITA}"
 RequestExecutionLevel user
-InstallDir "$LOCALAPPDATA\Programs\CallBridge"
-InstallDirRegKey HKCU "Software\CallBridge" "Cartella"
+InstallDir "$LOCALAPPDATA\Programs\CallBridgeTranslator"
+InstallDirRegKey HKCU "Software\CallBridgeTranslator" "Cartella"
 SetCompressor /SOLID lzma
 ShowInstDetails show
 ManifestDPIAware true
@@ -82,7 +84,7 @@ Var TestoSpazio
 !include "${LINGUE}"
 
 Var PowerShell
-Var VecchiaCartella   ; cartella di un'installazione prima della 1.11 («VoiceBridge»), se c'è
+Var VecchiaCartella   ; cartella di un'installazione col nome di prima («CallBridge» o «VoiceBridge»), se c'è
 Var DaSpostare        ; 1 = rinominarla nella cartella nuova (solo se era quella predefinita)
 
 Section "$(SEZ_BASE)" SecBase
@@ -98,12 +100,12 @@ Section "$(SEZ_BASE)" SecBase
   System::Call 'Kernel32::SetEnvironmentVariable(t "CB_VECCHIA", t "$VecchiaCartella")'
   DetailPrint "$(CHIUDO_BARRA)"
   ; Anche la configurazione guidata aperta (configura_voicebridge.py) tiene i file: si chiude prima di spostarli.
-  nsExec::ExecToLog `"$PowerShell" -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -Command "$$c = @($$env:CB_CARTELLA, $$env:CB_VECCHIA) | Where-Object { $$_ } | ForEach-Object { $$_ + '\python\' }; Get-CimInstance Win32_Process | Where-Object { $$p = $$_.ExecutablePath; $$p -and ($$c | Where-Object { $$p.StartsWith($$_, [StringComparison]::OrdinalIgnoreCase) }) -and $$_.CommandLine -match 'voice_bridge\.py|configura_voicebridge\.py' } | ForEach-Object { Write-Output ('Chiudo Call Bridge aperto (processo ' + $$_.ProcessId + ')'); Stop-Process -Id $$_.ProcessId -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 500 }"`
+  nsExec::ExecToLog `"$PowerShell" -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -Command "$$c = @($$env:CB_CARTELLA, $$env:CB_VECCHIA) | Where-Object { $$_ } | ForEach-Object { $$_ + '\python\' }; Get-CimInstance Win32_Process | Where-Object { $$p = $$_.ExecutablePath; $$p -and ($$c | Where-Object { $$p.StartsWith($$_, [StringComparison]::OrdinalIgnoreCase) }) -and $$_.CommandLine -match 'voice_bridge\.py|configura_voicebridge\.py' } | ForEach-Object { Write-Output ('Chiudo Call Bridge Translator aperto (processo ' + $$_.ProcessId + ')'); Stop-Process -Id $$_.ProcessId -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 500 }"`
   Pop $0
   ; Cartella del programma col nome di prima: si rinomina (stesso disco, istantaneo). Se non riesce (un file
   ; ancora aperto), si installa nella cartella di prima, che continua a funzionare, e lo si dice.
   ${If} $DaSpostare == "1"
-  ${AndIf} $INSTDIR == "$LOCALAPPDATA\Programs\CallBridge"
+  ${AndIf} $INSTDIR == "$LOCALAPPDATA\Programs\CallBridgeTranslator"
     ClearErrors
     Rename "$VecchiaCartella" "$INSTDIR"
     ${If} ${Errors}
@@ -145,9 +147,11 @@ Section "$(SEZ_BASE)" SecBase
   Delete "$INSTDIR\regole_firewall_voicebridge.ps1"
   SetOutPath "$INSTDIR"
   File /r "${SORGENTE}\*.*"
-  WriteRegStr HKCU "Software\CallBridge" "Cartella" "$INSTDIR"
-  ; Le chiavi col nome di prima non servono più: senza, «App installate» mostrerebbe due Call Bridge.
+  WriteRegStr HKCU "Software\CallBridgeTranslator" "Cartella" "$INSTDIR"
+  ; Le chiavi coi nomi di prima non servono più: senza, «App installate» mostrerebbe due programmi.
+  DeleteRegKey HKCU "${CHIAVE_DISINSTALLA_CALLBRIDGE}"
   DeleteRegKey HKCU "${CHIAVE_DISINSTALLA_VECCHIA}"
+  DeleteRegKey HKCU "Software\CallBridge"
   DeleteRegKey HKCU "Software\VoiceBridge"
   WriteUninstaller "$INSTDIR\Disinstalla.exe"
   WriteRegStr HKCU "${CHIAVE_DISINSTALLA}" "DisplayName" "${NOME}"
@@ -172,17 +176,23 @@ SectionEnd
 ; Chi aggiorna e aveva l'icona sul desktop (col nome vecchio o nuovo) la ritrova: la casella parte già spuntata.
 ; Nella prova della 1.9.0 il setup toglieva «Voice Bridge» dal desktop e la casella partiva spenta.
 Function .onInit
-  ; Installazione prima della 1.11 («VoiceBridge»): nella cartella predefinita si sposta nella nuova; in una
-  ; cartella scelta a mano si resta lì.
-  ReadRegStr $0 HKCU "Software\CallBridge" "Cartella"
+  ; Installazione col nome di prima («CallBridge» dalla 1.11, «VoiceBridge» fino alla 1.10): nella cartella
+  ; predefinita si sposta nella nuova; in una cartella scelta a mano si resta lì.
+  ReadRegStr $0 HKCU "Software\CallBridgeTranslator" "Cartella"
   ${If} $0 == ""
-    ReadRegStr $VecchiaCartella HKCU "Software\VoiceBridge" "Cartella"
+    ReadRegStr $VecchiaCartella HKCU "Software\CallBridge" "Cartella"
+    ${If} $VecchiaCartella == ""
+    ${OrIfNot} ${FileExists} "$VecchiaCartella\voice_bridge.py"
+      ReadRegStr $VecchiaCartella HKCU "Software\VoiceBridge" "Cartella"
+    ${EndIf}
     ${If} $VecchiaCartella != ""
     ${AndIf} ${FileExists} "$VecchiaCartella\voice_bridge.py"
-      ${If} $VecchiaCartella == "$LOCALAPPDATA\Programs\VoiceBridge"
-      ${AndIfNot} ${FileExists} "$LOCALAPPDATA\Programs\CallBridge\*.*"
-        StrCpy $DaSpostare "1"
-      ${ElseIf} $VecchiaCartella != "$LOCALAPPDATA\Programs\VoiceBridge"
+      ${If} $VecchiaCartella == "$LOCALAPPDATA\Programs\CallBridge"
+      ${OrIf} $VecchiaCartella == "$LOCALAPPDATA\Programs\VoiceBridge"
+        ${IfNot} ${FileExists} "$LOCALAPPDATA\Programs\CallBridgeTranslator\*.*"
+          StrCpy $DaSpostare "1"
+        ${EndIf}
+      ${Else}
         StrCpy $INSTDIR "$VecchiaCartella"
       ${EndIf}
     ${EndIf}
@@ -192,18 +202,23 @@ Function .onInit
   ; Senza la variabile, PowerShell 5.1 usa i suoi percorsi. Vale per questo processo e per quelli che lancia.
   System::Call 'Kernel32::SetEnvironmentVariable(t "PSModulePath", p 0)'
   ${If} ${FileExists} "$DESKTOP\Voice Bridge.lnk"
+  ${OrIf} ${FileExists} "$DESKTOP\Call Bridge.lnk"
   ${OrIf} ${FileExists} "$DESKTOP\${NOME}.lnk"
     !insertmacro SelectSection ${SecDesktop}
   ${EndIf}
   ; Scelta fatta in un'installazione interrotta prima dei collegamenti (il setup «riprende da dove si è fermato»).
-  ReadRegStr $0 HKCU "Software\CallBridge" "IconaDesktop"
+  ReadRegStr $0 HKCU "Software\CallBridgeTranslator" "IconaDesktop"
+  ${If} $0 == ""
+    ReadRegStr $0 HKCU "Software\CallBridge" "IconaDesktop"
+  ${EndIf}
   ${If} $0 == "1"
     !insertmacro SelectSection ${SecDesktop}
   ${ElseIf} $0 == "0"
     !insertmacro UnselectSection ${SecDesktop}
   ${EndIf}
   StrCpy $Aggiornamento "0"
-  ${If} ${FileExists} "$APPDATA\CallBridge\impostazioni.json"
+  ${If} ${FileExists} "$APPDATA\CallBridgeTranslator\impostazioni.json"
+  ${OrIf} ${FileExists} "$APPDATA\CallBridge\impostazioni.json"
   ${OrIf} ${FileExists} "$APPDATA\VoiceBridge\impostazioni.json"
     StrCpy $Aggiornamento "1"
   ${EndIf}
@@ -211,7 +226,7 @@ Function .onInit
   ; scaricamenti e il setup lo rimette alla fine solo se la casella è spuntata. Leggere non chiede permessi.
   ${If} $Aggiornamento == "1"
     Call TrovaPowerShell
-    nsExec::ExecToStack '"$PowerShell" -NoProfile -NonInteractive -WindowStyle Hidden -Command "foreach ($$n in @($\'Call Bridge - blocco uscita non locale$\', $\'VoiceBridge - blocco uscita non locale$\')) { if (Get-NetFirewallRule -DisplayName $$n -ErrorAction SilentlyContinue) { exit 10 } }; exit 11"'
+    nsExec::ExecToStack '"$PowerShell" -NoProfile -NonInteractive -WindowStyle Hidden -Command "foreach ($$n in @($\'Call Bridge Translator - blocco uscita non locale$\', $\'Call Bridge - blocco uscita non locale$\', $\'VoiceBridge - blocco uscita non locale$\')) { if (Get-NetFirewallRule -DisplayName $$n -ErrorAction SilentlyContinue) { exit 10 } }; exit 11"'
     Pop $0
     Pop $1
     ${If} $0 == "10"
@@ -296,15 +311,15 @@ FunctionEnd
 Section "-Componenti e configurazione"
   Call TrovaPowerShell
   ${If} ${SectionIsSelected} ${SecDesktop}
-    WriteRegStr HKCU "Software\CallBridge" "IconaDesktop" "1"
+    WriteRegStr HKCU "Software\CallBridgeTranslator" "IconaDesktop" "1"
   ${Else}
-    WriteRegStr HKCU "Software\CallBridge" "IconaDesktop" "0"
+    WriteRegStr HKCU "Software\CallBridgeTranslator" "IconaDesktop" "0"
   ${EndIf}
   ; 0. La regola del firewall di un'installazione precedente la toglie installa_dipendenze.ps1 come primo passo
   ;    (Togli-Regola-Firewall in comune.ps1, con una riga nel registro): il controllo che stava qui nella 1.7.10
   ;    non partiva.
   ; 1. Python, librerie, CUDA, Ollama. PowerShell gira nascosto e ogni riga che scrive compare qui, nel riquadro
-  ;    «Dettagli» del setup. Solo per il collaudo: CallBridge-Setup.exe /FINESTRA lo mostra in una sua finestra.
+  ;    «Dettagli» del setup. Solo per il collaudo: CallBridgeTranslator-Setup.exe /FINESTRA lo mostra in una sua finestra.
   StrCpy $0 ""
   ${IfNot} ${SectionIsSelected} ${SecOllama}
     StrCpy $0 "-SenzaOllama"
@@ -325,10 +340,12 @@ Section "-Componenti e configurazione"
   ${EndIf}
 
   ; 2. Collegamenti
-  ; Dalla 1.8.0 il prodotto si chiama Call Bridge: via i collegamenti col nome vecchio. Dalla 1.11 anche i nomi
-  ; interni (cartelle, chiavi, regola del firewall), con lo spostamento dei dati: vb/migrazione_nome.py.
+  ; Via i collegamenti coi nomi di prima: «Voice Bridge» fino alla 1.7, «Call Bridge» dalla 1.8 alla 2.0.0 col
+  ; nome vecchio. I nomi interni (cartelle, chiavi, regola del firewall) li sposta vb/migrazione_nome.py.
   RMDir /r "$SMPROGRAMS\Voice Bridge"
   Delete "$DESKTOP\Voice Bridge.lnk"
+  RMDir /r "$SMPROGRAMS\Call Bridge"
+  Delete "$DESKTOP\Call Bridge.lnk"
   CreateDirectory "$SMPROGRAMS\${NOME}"
   CreateShortcut "$SMPROGRAMS\${NOME}\${NOME}.lnk" "$INSTDIR\python\pythonw.exe" '"$INSTDIR\voice_bridge.py"' "$INSTDIR\data\voicebridge.ico" 0 SW_SHOWNORMAL "" "$(DESCRIZIONE_COLLEGAMENTO)"
   CreateShortcut "$SMPROGRAMS\${NOME}\Configura ${NOME}.lnk" "$INSTDIR\python\pythonw.exe" '"$INSTDIR\configura_voicebridge.py"' "$INSTDIR\data\voicebridge.ico" 0
@@ -341,10 +358,11 @@ Section "-Componenti e configurazione"
   ; 3. Configurazione guidata: fa parte del setup, si apre qui e il setup aspetta che finisca. Scarica Whisper,
   ;    voci ed eventualmente CUDA: per questo la regola del firewall arriva DOPO.
   ;    Dalla 1.12, aggiornando (impostazioni già presenti) non si riapre: la configurazione c'è già e resta com'era;
-  ;    si rifà quando si vuole da «Configura Call Bridge» nel menu Start. Alla fine si riapre la barra.
+  ;    si rifà quando si vuole da «Configura Call Bridge Translator» nel menu Start. Alla fine si riapre la barra.
   SetOutPath "$INSTDIR"
   StrCpy $Aggiornamento "0"
-  ${If} ${FileExists} "$APPDATA\CallBridge\impostazioni.json"
+  ${If} ${FileExists} "$APPDATA\CallBridgeTranslator\impostazioni.json"
+  ${OrIf} ${FileExists} "$APPDATA\CallBridge\impostazioni.json"
   ${OrIf} ${FileExists} "$APPDATA\VoiceBridge\impostazioni.json"
     StrCpy $Aggiornamento "1"
   ${EndIf}
@@ -367,7 +385,7 @@ Section "-Componenti e configurazione"
   ${EndIf}
 
   ; 5. Aggiornamento: si riapre la barra (il setup l'aveva chiusa). Alla prima installazione la apre la
-  ;    configurazione guidata, se l'utente lascia «Avvia Call Bridge adesso».
+  ;    configurazione guidata, se l'utente lascia «Avvia Call Bridge Translator adesso».
   ${If} $Aggiornamento == "1"
     Exec '"$INSTDIR\python\pythonw.exe" "$INSTDIR\voice_bridge.py"'
   ${EndIf}
@@ -386,15 +404,17 @@ Section "Uninstall"
   System::Call 'Kernel32::SetEnvironmentVariable(t "CB_CARTELLA", t "$INSTDIR")'
   nsExec::ExecToLog `"$PowerShell" -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -Command "Get-CimInstance Win32_Process | Where-Object { $$_.ExecutablePath -and $$_.ExecutablePath.StartsWith($$env:CB_CARTELLA + '\python\', [StringComparison]::OrdinalIgnoreCase) } | ForEach-Object { Stop-Process -Id $$_.ProcessId -Force -ErrorAction SilentlyContinue }"`
   Pop $0
-  ; Le impostazioni, il glossario e le voci scaricate in %APPDATA%\CallBridge restano: sono tuoi.
+  ; Le impostazioni, il glossario e le voci scaricate in %APPDATA%\CallBridgeTranslator restano: sono tuoi.
   Delete "$DESKTOP\${NOME}.lnk"
   RMDir /r "$SMPROGRAMS\${NOME}"
-  ; Solo se la cartella è davvero quella di Call Bridge (mai una cartella scelta male, come C:\).
+  ; Solo se la cartella è davvero quella di Call Bridge Translator (mai una cartella scelta male, come C:\).
   ${If} ${FileExists} "$INSTDIR\voice_bridge.py"
     RMDir /r "$INSTDIR"
   ${EndIf}
   DeleteRegKey HKCU "${CHIAVE_DISINSTALLA}"
+  DeleteRegKey HKCU "${CHIAVE_DISINSTALLA_CALLBRIDGE}"
   DeleteRegKey HKCU "${CHIAVE_DISINSTALLA_VECCHIA}"
+  DeleteRegKey HKCU "Software\CallBridgeTranslator"
   DeleteRegKey HKCU "Software\CallBridge"
   DeleteRegKey HKCU "Software\VoiceBridge"
 SectionEnd

@@ -224,7 +224,7 @@ ICONA = Path(__file__).resolve().parent.parent / "data" / "voicebridge.ico"
 
 
 def applica_icona(app) -> None:
-    """Icona di Call Bridge per tutte le finestre e, su Windows, sulla barra delle applicazioni: senza un
+    """Icona di Call Bridge Translator per tutte le finestre e, su Windows, sulla barra delle applicazioni: senza un
     AppUserModelID proprio Windows raggruppa la finestra sotto pythonw.exe e mostra l'icona di Python."""
     from PySide6.QtGui import QIcon
 
@@ -233,7 +233,7 @@ def applica_icona(app) -> None:
     if sys.platform == "win32":
         try:
             import ctypes
-            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("CallBridge.App")
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("CallBridgeTranslator.App")
         except (AttributeError, OSError):
             pass
 

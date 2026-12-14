@@ -1,4 +1,4 @@
-# Call Bridge
+# Call Bridge Translator
 
 [English](../../README.md) · [Italiano](README.it.md) · [Español](README.es.md) · [Français](README.fr.md) · **Deutsch** · [Português](README.pt.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
@@ -7,14 +7,14 @@ Ihr Gegenüber hört seine. Standardmäßig läuft alles auf Ihrem eigenen PC.
 
 ## Wofür es gedacht ist
 
-Call Bridge ist für Menschen, die in einer Sprache arbeiten müssen, die nicht ihre eigene ist: Support-Anrufe,
+Call Bridge Translator ist für Menschen, die in einer Sprache arbeiten müssen, die nicht ihre eigene ist: Support-Anrufe,
 Meetings mit Kolleginnen und Kollegen aus dem Ausland, gemischte Anrufe, in denen einige Ihre Sprache sprechen und
 andere nicht. Es tritt dem Meeting nicht als Bot bei und braucht auf der Gegenseite nichts: Für die Anruf-App ist
 es einfach ein Mikrofon.
 
 ## So funktioniert es
 
-1. **Zuhören.** Call Bridge nimmt den Ton des Anrufs auf und transkribiert ihn mit Whisper. Die Übersetzung
+1. **Zuhören.** Call Bridge Translator nimmt den Ton des Anrufs auf und transkribiert ihn mit Whisper. Die Übersetzung
    erscheint als Untertitel in einer kleinen Leiste, die über den anderen Fenstern bleibt.
 2. **Übersetzen.** Jeder Satz wird von einem Sprachmodell übersetzt, das auf Ihrem PC läuft (Ollama), Satz für
    Satz: Die ersten Worte kommen, ohne auf das Ende eines langen Beitrags zu warten.
@@ -41,7 +41,7 @@ Leiste, erklärt über die Schaltfläche (i).
 - Heruntergeladene Modelle, Stimmen und Installationsprogramme werden über festgelegte SHA-256-Fingerabdrücke oder
   digitale Signaturen geprüft.
 - **Internet-Sperre** (optional, im Setup oder unter Einstellungen › Datenschutz). Wenn Sie sie einschalten, lässt
-  Windows Call Bridge nicht mehr ins Internet, und alles bleibt auf dem PC. Cloud-Stimme, Cloud-Übersetzung und die
+  Windows Call Bridge Translator nicht mehr ins Internet, und alles bleibt auf dem PC. Cloud-Stimme, Cloud-Übersetzung und die
   Suche nach Updates funktionieren dann nicht. Schalten Sie sie am besten erst ein, wenn die Installation und die
   ersten Tests fertig sind. Ausgeschaltet wird sie an derselben Stelle; Windows fragt nach Administratorrechten.
 
@@ -55,7 +55,7 @@ Englisch, Französisch, Deutsch und Spanisch gemessen (mindestens 9 von 10 Sätz
 inbegriffen). Alle anderen Sprachen, auch Portugiesisch und Chinesisch, sind in den Listen als **experimentell**
 markiert: Sätze prüfen, besonders Wochentage, Zahlen und Daten.
 
-**Oberfläche in 200 Sprachen.** Menüs, Schaltflächen und Meldungen gibt es in 200 Sprachen (Einstellungen > Sprachen). 103 davon kann Call Bridge auch in Anrufen erkennen (die 100 von Whisper, dazu traditionelles Chinesisch für Taiwan, europäisches Portugiesisch und Serbisch in lateinischer Schrift). Die übrigen 97 sind **nur Menüs**: Sie können sie für die Oberfläche nutzen, aber ein Anruf in dieser Sprache wird nicht erkannt; in der Liste stehen sie in einer eigenen Gruppe, mit einem Hinweis. Italienisch ist das Original; alle anderen Sprachen wurden mit KI übersetzt und noch von keinem Muttersprachler geprüft. 41 gelten als zuverlässig; die anderen 159 sind unter dem Menü als *zu prüfen* markiert, und ein noch nicht übersetzter Text erscheint auf Englisch. Vollständige Liste (Anrufe ja oder nur Menüs, Schreibrichtung, Windows-Schrift, Zuverlässigkeit): [docs/INTERFACE-LANGUAGES.md](../INTERFACE-LANGUAGES.md).
+**Oberfläche in 200 Sprachen.** Menüs, Schaltflächen und Meldungen gibt es in 200 Sprachen (Einstellungen > Sprachen). 103 davon kann Call Bridge Translator auch in Anrufen erkennen (die 100 von Whisper, dazu traditionelles Chinesisch für Taiwan, europäisches Portugiesisch und Serbisch in lateinischer Schrift). Die übrigen 97 sind **nur Menüs**: Sie können sie für die Oberfläche nutzen, aber ein Anruf in dieser Sprache wird nicht erkannt; in der Liste stehen sie in einer eigenen Gruppe, mit einem Hinweis. Italienisch ist das Original; alle anderen Sprachen wurden mit KI übersetzt und noch von keinem Muttersprachler geprüft. 41 gelten als zuverlässig; die anderen 159 sind unter dem Menü als *zu prüfen* markiert, und ein noch nicht übersetzter Text erscheint auf Englisch. Vollständige Liste (Anrufe ja oder nur Menüs, Schreibrichtung, Windows-Schrift, Zuverlässigkeit): [docs/INTERFACE-LANGUAGES.md](../INTERFACE-LANGUAGES.md).
 
 ## Voraussetzungen
 
@@ -70,7 +70,7 @@ markiert: Sätze prüfen, besonders Wochentage, Zahlen und Daten.
 
 ## Installation
 
-Laden Sie `CallBridge-Setup-<Version>.exe` von der Seite „Releases“ herunter und starten Sie es (keine
+Laden Sie `CallBridgeTranslator-Setup-<Version>.exe` von der Seite „Releases“ herunter und starten Sie es (keine
 Administratorrechte nötig, außer für den Audiotreiber). Es installiert ein privates Python, die Bibliotheken,
 Ollama und den VB-CABLE-Treiber und öffnet dann eine Schritt-für-Schritt-Einrichtung: Mikrofon und Kopfhörer,
 Übersetzungsmodell, Stimmen und was in Zoom, Teams oder Meet auszuwählen ist. Das Installationsprogramm ist noch

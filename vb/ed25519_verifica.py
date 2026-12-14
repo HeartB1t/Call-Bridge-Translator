@@ -1,7 +1,7 @@
 """Ed25519 (RFC 8032) in Python puro, senza librerie esterne: firma e verifica.
 
 Serve all'aggiornamento verificato: il file che descrive la versione nuova è firmato con una chiave privata che
-non lascia mai il PC di chi pubblica; Call Bridge contiene solo la chiave pubblica e accetta l'aggiornamento solo
+non lascia mai il PC di chi pubblica; Call Bridge Translator contiene solo la chiave pubblica e accetta l'aggiornamento solo
 se la firma torna. È l'implementazione di riferimento della RFC 8032 (sezione 6), lenta ma corretta: si usa una
 volta per controllo, su pochi byte. La firma (`firma`) serve solo allo strumento di pubblicazione.
 """

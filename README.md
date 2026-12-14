@@ -1,4 +1,4 @@
-# Call Bridge
+# Call Bridge Translator
 
 **English** · [Italiano](docs/languages/README.it.md) · [Español](docs/languages/README.es.md) · [Français](docs/languages/README.fr.md) · [Deutsch](docs/languages/README.de.md) · [Português](docs/languages/README.pt.md) · [简体中文](docs/languages/README.zh-CN.md) · [日本語](docs/languages/README.ja.md) · [한국어](docs/languages/README.ko.md)
 
@@ -8,7 +8,7 @@ app that lets you choose a microphone. By default everything runs on your own PC
 nothing to install on the other side.
 
 <p align="center">
-  <img src="docs/images/barra-in-call-en.png" width="760" alt="The Call Bridge bar during a call: the other person's sentence, its translation, and your translated reply">
+  <img src="docs/images/barra-in-call-en.png" width="760" alt="The Call Bridge Translator bar during a call: the other person's sentence, its translation, and your translated reply">
 </p>
 
 <p align="center">
@@ -23,7 +23,7 @@ nothing to install on the other side.
 
 > ### ⬇ Download and install (Windows 10/11)
 > 1. Open the [**latest release**](https://github.com/HeartB1t/Call-Bridge/releases/latest) and download
->    **`CallBridge-Setup-<version>.exe`** (under *Assets*).
+>    **`CallBridgeTranslator-Setup-<version>.exe`** (under *Assets*).
 > 2. **Double-click it** and follow the guided setup: it installs and configures everything (details in
 >    [Installation](#installation)).
 >
@@ -31,13 +31,13 @@ nothing to install on the other side.
 
 ## What it is for
 
-Call Bridge is for people who have to work in a language that is not their own: support calls, meetings with
+Call Bridge Translator is for people who have to work in a language that is not their own: support calls, meetings with
 foreign colleagues, job interviews, mixed calls where some people speak your language and some do not.
 
 - **You read them.** What the other side says appears, translated, on a small bar that stays on top of your windows.
 - **They hear you.** Hold a key, speak in your language, release it: the call hears the translation with a natural
   voice, through a virtual microphone.
-- **Nothing changes for the others.** For the call app, Call Bridge is just a microphone. Nobody has to install
+- **Nothing changes for the others.** For the call app, Call Bridge Translator is just a microphone. Nobody has to install
   anything or accept a bot.
 
 ## How it works
@@ -51,7 +51,7 @@ for the end of a long turn.
 
 | Step | What happens | Where |
 |---|---|---|
-| **Listening** | Call Bridge captures the audio of the call (what you hear in your headphones). | your PC |
+| **Listening** | Call Bridge Translator captures the audio of the call (what you hear in your headphones). | your PC |
 | **Speech recognition** | [Whisper](https://github.com/SYSTRAN/faster-whisper) turns speech into text, in 100 languages. | your PC (NVIDIA GPU if present) |
 | **Translation** | A language model running in [Ollama](https://ollama.com) translates the sentence. | your PC |
 | **Checks** | Numbers, dates and times are compared between original and translation. If they do not match, the sentence waits for your OK. | your PC |
@@ -88,7 +88,7 @@ downloading anything.
 
 ## Installation
 
-1. **Download** `CallBridge-Setup-<version>.exe` from the [Releases](https://github.com/HeartB1t/Call-Bridge/releases)
+1. **Download** `CallBridgeTranslator-Setup-<version>.exe` from the [Releases](https://github.com/HeartB1t/Call-Bridge/releases)
    page. Next to it there is its SHA-256 fingerprint, if you want to check the file.
 2. **Run it.** No administrator rights are needed (only the audio driver asks for them). The setup is not digitally
    signed yet, so Windows SmartScreen may show a blue window: choose *More info* › *Run anyway*.
@@ -107,7 +107,7 @@ downloading anything.
    | 6. Zoom, Teams, Meet | tells you what to select in the call app, with the real device names of your PC |
    | 7. Done | saves and starts the bar, in "local only" mode |
 
-You can run it again at any time from the Start menu: **Configure Call Bridge**.
+You can run it again at any time from the Start menu: **Configure Call Bridge Translator**.
 
 ## Setting up Zoom, Teams and Meet
 
@@ -125,12 +125,12 @@ your PC.
 
 The default key to talk is **Ctrl+Space** (Settings › Audio). Avoid the Space bar alone: in Zoom it unmutes the
 microphone. For **interpreter mode** the call app's *speaker* becomes the second cable, the one ending with
-**(VB-Audio Hi-Fi Cable)**, and Call Bridge plays everything in your headphones: the guided configuration and the
+**(VB-Audio Hi-Fi Cable)**, and Call Bridge Translator plays everything in your headphones: the guided configuration and the
 [technical guide](docs/TECHNICAL-GUIDE.md#modalità-interprete) explain how.
 
 ## First call
 
-1. Start Call Bridge from the desktop icon. The bar says **Ready** when the models are loaded (the first time,
+1. Start Call Bridge Translator from the desktop icon. The bar says **Ready** when the models are loaded (the first time,
    Whisper is downloaded: a few minutes).
 2. Choose your language and theirs in Settings › Languages, or swap them with the **IT | EN** button on the bar.
 3. When they speak, read the subtitle. When you want to answer, hold **Ctrl+Space**, speak, release.
@@ -154,11 +154,11 @@ microphone. For **interpreter mode** the call app's *speaker* becomes the second
   Translation quality has been measured for Italian, English, French, German and Spanish (at least 9 correct
   sentences out of 10, numbers and dates included). The other languages are marked **experimental**: check the
   sentences, especially numbers and dates.
-- **Interface in 200 languages.** Menus, buttons and messages (Settings › Languages). 103 of them are languages Call Bridge can also recognise in calls (the 100 of Whisper, plus Traditional Chinese for Taiwan, European Portuguese and Serbian in Latin script). The other 97 are **menus only**: you can use them for the interface, but a call in that language is not recognised. Italian is the original; every other language was translated with AI and none has been reviewed by a native speaker yet. 41 of them are rated reliable; the other 159 are marked *to be reviewed*, and a text not yet translated shows in English. Full list: [docs/INTERFACE-LANGUAGES.md](docs/INTERFACE-LANGUAGES.md).
+- **Interface in 200 languages.** Menus, buttons and messages (Settings › Languages). 103 of them are languages Call Bridge Translator can also recognise in calls (the 100 of Whisper, plus Traditional Chinese for Taiwan, European Portuguese and Serbian in Latin script). The other 97 are **menus only**: you can use them for the interface, but a call in that language is not recognised. Italian is the original; every other language was translated with AI and none has been reviewed by a native speaker yet. 41 of them are rated reliable; the other 159 are marked *to be reviewed*, and a text not yet translated shows in English. Full list: [docs/INTERFACE-LANGUAGES.md](docs/INTERFACE-LANGUAGES.md).
 
 ## Models
 
-Call Bridge proposes the translation model that fits your PC. In Settings › Engines › **More models…** you can
+Call Bridge Translator proposes the translation model that fits your PC. In Settings › Engines › **More models…** you can
 see the other ones it knows how to verify (from 4B to 30B), how much space they need and whether your graphics card
 can hold them. **Download and try** downloads a model, checks its official fingerprint and translates a test
 sentence with the time it took. The model in use changes only when you press Save.
@@ -183,7 +183,7 @@ sentence with the time it took. The model in use changes only when you press Sav
 - **Hidden in screen sharing.** The bar does not appear in screen sharing or recordings (you can change it).
 - **Checked downloads.** Models, voices, installers and updates are accepted only with their pinned SHA-256
   fingerprint or a valid digital signature. Updates are checked only when you press the button.
-- **Internet block** (optional). Windows stops Call Bridge from connecting to the Internet: everything stays on
+- **Internet block** (optional). Windows stops Call Bridge Translator from connecting to the Internet: everything stays on
   the PC. Turn it on after installing and after your first tests.
 
 What the installer contains, what it downloads and where it saves data:
@@ -199,7 +199,7 @@ What the installer contains, what it downloads and where it saves data:
 
 ## Support the project
 
-Call Bridge is free. If it helps you, you can
+Call Bridge Translator is free. If it helps you, you can
 **[buy the developer a coffee on Ko-fi](https://ko-fi.com/heartb1t)** ☕. The same link is in Settings and in the
 right-click menu of the bar.
 

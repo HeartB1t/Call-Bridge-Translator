@@ -1,7 +1,7 @@
 """Cancellazione dell'eco sul microfono (per chi usa le casse invece delle cuffie).
 
 Il problema: con le casse, il microfono sente anche la call. Tenendo premuto il tasto mentre l'altro parla, Whisper
-trascriverebbe la sua voce come se fosse tua e Call Bridge la tradurrebbe e la direbbe nella call.
+trascriverebbe la sua voce come se fosse tua e Call Bridge Translator la tradurrebbe e la direbbe nella call.
 
 Come si toglie: sappiamo esattamente cosa suonano le casse, perché lo catturiamo già (il loopback della call, la
 corsia «loro»). Un filtro adattivo impara come quel suono arriva al microfono (ritardo, eco della stanza, volume)

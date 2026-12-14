@@ -1,4 +1,4 @@
-"""Lingua dell'interfaccia di Call Bridge (barra, Impostazioni, configurazione guidata, messaggi).
+"""Lingua dell'interfaccia di Call Bridge Translator (barra, Impostazioni, configurazione guidata, messaggi).
 
 È distinta dalle lingue della call: si può avere l'interfaccia in tedesco e tradurre una call dall'italiano al
 giapponese. L'italiano è la lingua di partenza: ogni testo si scrive in italiano nel codice, dentro t(...), e il
@@ -10,7 +10,7 @@ cartella con un dizionario TESTI {testo italiano: traduzione}: per aggiungere un
     etichetta.setText(t("Carico Whisper {modello}…", modello=nome))
 
 La lingua si decide una volta per processo, al primo testo: quella scelta nelle Impostazioni
-(«lingua_interfaccia»), oppure, se è vuota, quella di Windows; se Call Bridge non la conosce, l'inglese. Cambiarla
+(«lingua_interfaccia»), oppure, se è vuota, quella di Windows; se Call Bridge Translator non la conosce, l'inglese. Cambiarla
 vale dal prossimo avvio. Un testo che manca nel file della lingua esce in inglese (e un test lo segnala: tools/testi_mancanti.py li elenca)."""
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ import threading
 log = logging.getLogger("voicebridge.interfaccia")
 
 # Codice (quello di Whisper, vb/lingue.py): nome della lingua scritto nella lingua stessa (come compare nella tendina).
-# Sono le stesse 100 lingue che Call Bridge sa riconoscere nelle call: tradurre i menu in una lingua che l'app non
+# Sono le stesse 100 lingue che Call Bridge Translator sa riconoscere nelle call: tradurre i menu in una lingua che l'app non
 # capisce in call servirebbe a poco.
 _NOMI_NATIVI = {
     "it": "Italiano", "en": "English", "es": "Español", "fr": "Français", "de": "Deutsch", "pt": "Português",
@@ -50,7 +50,7 @@ _NOMI_NATIVI = {
     "yo": "Yorùbá", "yue": "粵語 (繁體)",
 }
 # Dalla 1.13: altre lingue in cui sono tradotti SOLO menu e messaggi.
-# Call Bridge non le riconosce nelle call (Whisper non le conosce): nella tendina stanno in un gruppo a parte,
+# Call Bridge Translator non le riconosce nelle call (Whisper non le conosce): nella tendina stanno in un gruppo a parte,
 # con una nota che lo dice. Scelte per numero di parlanti, più le lingue regionali italiane. (Le varianti cinese di Taiwan,
 # portoghese europeo e serbo latino stanno invece con le lingue riconosciute: vedi VARIANTI.)
 SOLO_MENU = {
@@ -167,7 +167,7 @@ def _ordine(voce: tuple[str, str]) -> tuple[int, str]:
 
 
 # Nell'ordine della tendina (cento voci: si apre con la barra di scorrimento, vedi tema.tendina_scorrevole).
-# Varianti di lingue che Call Bridge riconosce nelle call (serbo, portoghese, cinese): stanno con quelle, non tra le
+# Varianti di lingue che Call Bridge Translator riconosce nelle call (serbo, portoghese, cinese): stanno con quelle, non tra le
 # «solo menu», perché la call in quella lingua è riconosciuta.
 VARIANTI = {codice: SOLO_MENU.pop(codice) for codice in ("sr_latn", "pt_pt", "zh_tw")}
 LINGUE_INTERFACCIA = {**dict(sorted({**_NOMI_NATIVI, **VARIANTI}.items(), key=_ordine)),
@@ -239,7 +239,7 @@ def lingua_di_windows() -> str:
 
 
 def codice_da_windows(nome: str) -> str:
-    """«it_IT» -> «it», «nb_NO» -> «no», «zh_HK» -> «yue»: il codice che usa Call Bridge."""
+    """«it_IT» -> «it», «nb_NO» -> «no», «zh_HK» -> «yue»: il codice che usa Call Bridge Translator."""
     nome = nome.lower()
     for chiave in (nome, nome.split("_")[0]):
         if chiave in _DA_WINDOWS:
@@ -260,7 +260,7 @@ def _file_impostazioni():
     si carica, e la cartella dati non va spostata (migrazione) solo per sapere la lingua."""
     from pathlib import Path
     base = Path(os.environ.get("APPDATA") or os.path.expanduser("~/.config"))
-    for nome in ("CallBridge", "VoiceBridge"):
+    for nome in ("CallBridgeTranslator", "VoiceBridge"):
         percorso = base / nome / "impostazioni.json"
         if percorso.is_file():
             return percorso
@@ -399,7 +399,7 @@ def da_destra() -> bool:
 
 
 def solo_menu(codice: str) -> bool:
-    """Lingua in cui sono tradotti solo i menu: Call Bridge non la riconosce nelle call."""
+    """Lingua in cui sono tradotti solo i menu: Call Bridge Translator non la riconosce nelle call."""
     return codice in SOLO_MENU
 
 

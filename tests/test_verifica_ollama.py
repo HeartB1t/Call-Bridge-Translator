@@ -1,7 +1,7 @@
 """Controllo dei modelli di Ollama contro le manomissioni (vb/verifica_ollama, punto M6 della revisione).
 
 Il caso vero: un modello con lo stesso nome di quello ufficiale ma con lo stampo delle frasi (template) cambiato,
-istruzioni nascoste (SYSTEM) o parametri diversi. Call Bridge non lo deve usare e lo deve dire. E il caso del banco
+istruzioni nascoste (SYSTEM) o parametri diversi. Call Bridge Translator non lo deve usare e lo deve dire. E il caso del banco
 1.12.6: il modello ufficiale, che Ollama 0.40.22 descrive con lo stampo Jinja dei pesi, non va bloccato."""
 import hashlib
 import json
@@ -441,7 +441,7 @@ class TestRispostaVeraDiOllama0_40_22(unittest.TestCase):
 
     def test_verificato_solo_da_ollama_senza_avvisi(self):
         """Banco 1.13.1: gemma4:12b (nell'elenco «verificati solo da Ollama») si usa senza finestra
-        né avviso. Con istruzioni nascoste o con un nome che Call Bridge non conosce l'avviso resta."""
+        né avviso. Con istruzioni nascoste o con un nome che Call Bridge Translator non conosce l'avviso resta."""
         finto = self.ollama(nome="gemma4:12b", digest="e" * 64)
         esito = vo.controlla(finto.indirizzo, "gemma4:12b")
         self.assertEqual(esito.stato, "solo_ollama")

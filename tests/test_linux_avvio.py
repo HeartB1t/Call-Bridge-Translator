@@ -1,5 +1,5 @@
 """L'app vera (voice_bridge.py) che parte «su Linux»: i cavi si creano con pactl (finto) e l'audio riceve i nomi
-dei cavi di Call Bridge al posto di quelli di VB-Audio scritti nelle impostazioni."""
+dei cavi di Call Bridge Translator al posto di quelli di VB-Audio scritti nelle impostazioni."""
 import os
 import sys
 import unittest

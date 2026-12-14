@@ -1,4 +1,4 @@
-# Call Bridge
+# Call Bridge Translator
 
 [English](../../README.md) · **Italiano** · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
@@ -8,7 +8,7 @@ WhatsApp per Windows e qualsiasi app che ti lascia scegliere il microfono. Di se
 account, nessun bot nella riunione, niente da installare dall'altra parte.
 
 <p align="center">
-  <img src="../images/barra-in-call-it.png" width="760" alt="La barra di Call Bridge durante una call: la frase dell'interlocutore, la sua traduzione e la tua risposta tradotta">
+  <img src="../images/barra-in-call-it.png" width="760" alt="La barra di Call Bridge Translator durante una call: la frase dell'interlocutore, la sua traduzione e la tua risposta tradotta">
 </p>
 
 <p align="center">
@@ -23,7 +23,7 @@ account, nessun bot nella riunione, niente da installare dall'altra parte.
 
 > ### ⬇ Scarica e installa (Windows 10/11)
 > 1. Apri l'[**ultima versione**](https://github.com/HeartB1t/Call-Bridge/releases/latest) e scarica
->    **`CallBridge-Setup-<versione>.exe`** (sotto *Assets*).
+>    **`CallBridgeTranslator-Setup-<versione>.exe`** (sotto *Assets*).
 > 2. **Fai doppio clic** e segui il setup guidato: installa e configura tutto (dettagli in
 >    [Installazione](#installazione)).
 >
@@ -31,13 +31,13 @@ account, nessun bot nella riunione, niente da installare dall'altra parte.
 
 ## A cosa serve
 
-Call Bridge è per chi deve lavorare in una lingua che non è la sua: chiamate di supporto, riunioni con colleghi
+Call Bridge Translator è per chi deve lavorare in una lingua che non è la sua: chiamate di supporto, riunioni con colleghi
 stranieri, colloqui, call miste in cui qualcuno parla la tua lingua e qualcuno no.
 
 - **Tu leggi loro.** Quello che dicono compare, tradotto, su una piccola barra che resta sopra le altre finestre.
 - **Loro sentono te.** Tieni premuto un tasto, parli nella tua lingua, lo rilasci: nella call si sente la
   traduzione con una voce naturale, attraverso un microfono virtuale.
-- **Per gli altri non cambia niente.** Per l'app della call Call Bridge è solo un microfono. Nessuno deve
+- **Per gli altri non cambia niente.** Per l'app della call Call Bridge Translator è solo un microfono. Nessuno deve
   installare qualcosa o accettare un bot.
 
 ## Come funziona
@@ -51,7 +51,7 @@ fine di un intervento lungo.
 
 | Passo | Cosa succede | Dove |
 |---|---|---|
-| **Ascolto** | Call Bridge cattura l'audio della call (quello che senti in cuffia). | sul tuo PC |
+| **Ascolto** | Call Bridge Translator cattura l'audio della call (quello che senti in cuffia). | sul tuo PC |
 | **Riconoscimento** | [Whisper](https://github.com/SYSTRAN/faster-whisper) trasforma la voce in testo, in 100 lingue. | sul tuo PC (scheda NVIDIA se c'è) |
 | **Traduzione** | Un modello linguistico in [Ollama](https://ollama.com) traduce la frase. | sul tuo PC |
 | **Controlli** | Numeri, date e orari vengono confrontati tra originale e traduzione. Se non tornano, la frase aspetta il tuo OK. | sul tuo PC |
@@ -87,7 +87,7 @@ Il setup legge scheda video e memoria e sceglie i modelli adatti. Prima di scari
 
 ## Installazione
 
-1. **Scarica** `CallBridge-Setup-<versione>.exe` dalla pagina [Releases](https://github.com/HeartB1t/Call-Bridge/releases).
+1. **Scarica** `CallBridgeTranslator-Setup-<versione>.exe` dalla pagina [Releases](https://github.com/HeartB1t/Call-Bridge/releases).
    Accanto c'è la sua impronta SHA-256, se vuoi controllare il file.
 2. **Lancialo.** Non servono i permessi di amministratore (li chiede solo il driver audio). Il setup non è ancora
    firmato digitalmente, quindi Windows SmartScreen può mostrare una finestra blu: scegli *Ulteriori informazioni*
@@ -106,7 +106,7 @@ Il setup legge scheda video e memoria e sceglie i modelli adatti. Prima di scari
    | 6. Zoom, Teams, Meet | ti dice cosa scegliere nell'app della call, coi nomi veri dei dispositivi del tuo PC |
    | 7. Fatto | salva e avvia la barra, in modalità «solo locale» |
 
-La rilanci quando vuoi dal menu Start: **Configura Call Bridge**.
+La rilanci quando vuoi dal menu Start: **Configura Call Bridge Translator**.
 
 ## Impostare Zoom, Teams e Meet
 
@@ -123,12 +123,12 @@ L'altoparlante restano le tue cuffie. Il passo 6 della configurazione guidata mo
 
 Il tasto per parlare di serie è **Ctrl+Spazio** (Impostazioni › Audio). Evita la barra spaziatrice da sola: in Zoom
 riattiva il microfono. Per la **modalità interprete** l'*altoparlante* dell'app diventa il secondo cavo, quello che
-finisce con **(VB-Audio Hi-Fi Cable)**, e Call Bridge ti suona tutto in cuffia: lo spiegano la configurazione
+finisce con **(VB-Audio Hi-Fi Cable)**, e Call Bridge Translator ti suona tutto in cuffia: lo spiegano la configurazione
 guidata e la [guida tecnica](../TECHNICAL-GUIDE.md#modalità-interprete).
 
 ## La prima call
 
-1. Avvia Call Bridge dall'icona sul desktop. La barra dice **Pronto** quando i modelli sono caricati (la prima
+1. Avvia Call Bridge Translator dall'icona sul desktop. La barra dice **Pronto** quando i modelli sono caricati (la prima
    volta scarica Whisper: qualche minuto).
 2. Scegli la tua lingua e la loro in Impostazioni › Lingue, oppure inverti con il pulsante **IT | EN** sulla barra.
 3. Quando parlano, leggi il sottotitolo. Quando vuoi rispondere, tieni premuto **Ctrl+Spazio**, parla, rilascia.
@@ -158,7 +158,7 @@ guidata e la [guida tecnica](../TECHNICAL-GUIDE.md#modalità-interprete).
 
 ## Modelli
 
-Call Bridge propone il modello di traduzione adatto al tuo PC. In Impostazioni › Motori › **Altri modelli…** vedi
+Call Bridge Translator propone il modello di traduzione adatto al tuo PC. In Impostazioni › Motori › **Altri modelli…** vedi
 gli altri che sa verificare (da 4B a 30B), quanto spazio occupano e se la tua scheda video li regge. **Scarica e
 prova** scarica un modello, controlla la sua impronta ufficiale e traduce una frase di prova col tempo impiegato.
 Il modello in uso cambia solo quando premi Salva.
@@ -185,7 +185,7 @@ Il modello in uso cambia solo quando premi Salva.
   (si può cambiare).
 - **Scaricamenti verificati.** Modelli, voci, installatori e aggiornamenti vengono accettati solo con la loro
   impronta SHA-256 fissata o una firma digitale valida. Gli aggiornamenti si cercano solo quando premi il pulsante.
-- **Blocco di Internet** (facoltativo). Windows non lascia più collegare Call Bridge a Internet: tutto resta sul
+- **Blocco di Internet** (facoltativo). Windows non lascia più collegare Call Bridge Translator a Internet: tutto resta sul
   PC. Attivalo dopo l'installazione e le prime prove.
 
 Cosa contiene il setup, cosa scarica e dove salva i dati: [PRIVACY.txt](../../PRIVACY.txt).
@@ -200,7 +200,7 @@ Cosa contiene il setup, cosa scarica e dove salva i dati: [PRIVACY.txt](../../PR
 
 ## Sostieni il progetto
 
-Call Bridge è gratuito. Se ti è utile, puoi
+Call Bridge Translator è gratuito. Se ti è utile, puoi
 **[offrire un caffè allo sviluppatore su Ko-fi](https://ko-fi.com/heartb1t)** ☕. Lo stesso link è nelle
 Impostazioni e nel menu del tasto destro della barra.
 

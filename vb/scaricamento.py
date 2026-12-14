@@ -310,7 +310,7 @@ def scarica_file(url: str, destinazione: Path, etichetta: str, avanzamento=None,
         gia = parziale.stat().st_size if parziale.exists() else 0
         rinvii = _Rinvii()
         apri = _apri or urllib.request.build_opener(urllib.request.ProxyHandler(), rinvii).open
-        richiesta = urllib.request.Request(url, headers={"User-Agent": "CallBridge", "Accept-Encoding": "identity"})
+        richiesta = urllib.request.Request(url, headers={"User-Agent": "CallBridgeTranslator", "Accept-Encoding": "identity"})
         if gia:
             richiesta.add_header("Range", f"bytes={gia}-")
         try:
@@ -377,7 +377,7 @@ def scarica_file(url: str, destinazione: Path, etichetta: str, avanzamento=None,
         trovata = impronta(parziale)
         if trovata != (attesa or dichiarata):
             parziale.unlink(missing_ok=True)
-            chi = _t("registrata in Call Bridge") if attesa else _t("dichiarata dal sito")
+            chi = _t("registrata in Call Bridge Translator") if attesa else _t("dichiarata dal sito")
             raise ErroreScaricamento(_t("{etichetta}: l'impronta SHA-256 non è quella {chi}: file scartato.", etichetta=etichetta, chi=chi))
     parziale.replace(destinazione)
     return destinazione
@@ -485,7 +485,7 @@ def elenco_file_whisper(repo: str, timeout: float = 20.0, _apri=None) -> tuple[s
 
     url = f"https://huggingface.co/api/models/{repo}/revision/main?blobs=true"
     apri = _apri or urllib.request.build_opener(urllib.request.ProxyHandler(), _Rinvii()).open
-    with apri(urllib.request.Request(url, headers={"User-Agent": "CallBridge"}), timeout=timeout) as r:
+    with apri(urllib.request.Request(url, headers={"User-Agent": "CallBridgeTranslator"}), timeout=timeout) as r:
         dati = json.loads(r.read(4_000_000))
     commit = str(dati.get("sha", ""))
     if not re.fullmatch(r"[0-9a-f]{40}", commit):

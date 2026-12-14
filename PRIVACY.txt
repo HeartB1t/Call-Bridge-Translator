@@ -29,6 +29,6 @@ Dopo l'installazione
   - Il campione della propria voce, se lo si aggiunge, resta sul PC cifrato con DPAPI di Windows.
 
 Dove stanno i dati
-  Impostazioni, glossario, voci e modelli: %APPDATA%\CallBridge (restano se disinstalli; cancellali a mano).
-  Registro dell'installazione: %LOCALAPPDATA%\CallBridge\installazione.log
-  Resoconti delle call, se attivi: %LOCALAPPDATA%\CallBridge\resoconti (Impostazioni › Resoconti › Apri cartella).
+  Impostazioni, glossario, voci e modelli: %APPDATA%\CallBridgeTranslator (restano se disinstalli; cancellali a mano).
+  Registro dell'installazione: %LOCALAPPDATA%\CallBridgeTranslator\installazione.log
+  Resoconti delle call, se attivi: %LOCALAPPDATA%\CallBridgeTranslator\resoconti (Impostazioni › Resoconti › Apri cartella).

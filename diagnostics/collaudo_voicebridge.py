@@ -1,4 +1,4 @@
-"""Kit di collaudo di Call Bridge, da eseguire sul PC Windows con GPU, audio e modelli.
+"""Kit di collaudo di Call Bridge Translator, da eseguire sul PC Windows con GPU, audio e modelli.
 
 Copia la cartella `diagnostics` DENTRO la cartella di voicebridge (accanto a voice_bridge.py), attiva il venv e lancia:
 
@@ -57,10 +57,13 @@ FRASI_TRADUZIONI = QUI / "frasi_traduzioni.csv"
 
 
 def _cartella_risultati() -> Path:
-    """Dove scrivere registrazioni e risultati. Prova finale 1.12.1: i CSV finivano in Programs\\CallBridge\\collaudo,
-    la cartella del programma, che un aggiornamento sostituisce. Su Windows vanno nei dati dell'utente."""
-    locale = os.environ.get("LOCALAPPDATA", "") if os.name == "nt" else ""
-    return Path(locale) / "CallBridge" / "diagnostics" if locale else QUI
+    """Dove scrivere registrazioni e risultati. Prova finale 1.12.1: i CSV finivano in Programs\\CallBridgeTranslator\\collaudo,
+    la cartella del programma, che un aggiornamento sostituisce. Su Windows vanno nei dati dell'utente, nella
+    stessa cartella dell'app (quella col nome di prima viene spostata da vb/migrazione_nome.py)."""
+    if os.name != "nt" or not os.environ.get("LOCALAPPDATA"):
+        return QUI
+    from vb.migrazione_nome import cartella
+    return cartella("LOCALAPPDATA", QUI) / "collaudo"
 
 
 RISULTATI = _cartella_risultati()
@@ -628,7 +631,7 @@ def comando_controlla(args) -> int:
 
     proxy = {k: v for k, v in urllib.request.getproxies().items() if k in ("http", "https", "all")}
     print("  proxy configurati sul PC:", ", ".join(f"{k}={v}" for k, v in proxy.items()) or "nessuno",
-          "(Call Bridge 1.1 li spegne per il proprio processo)" if proxy else "")
+          "(Call Bridge Translator 1.1 li spegne per il proprio processo)" if proxy else "")
     GUARDIA.installa()
     GUARDIA.configura(True, imp.indirizzo_ollama)
     try:
@@ -641,7 +644,7 @@ def comando_controlla(args) -> int:
         voce("Ollama raggiungibile", False, f"{type(e).__name__}: {e}")
     # Dalla 1.1 la guardia spegne i proxy del processo e ferma i CONNECT verso host non permessi.
     dopo = {k: v for k, v in urllib.request.getproxies().items() if k in ("http", "https", "all")}
-    voce("Proxy spenti per Call Bridge", not dopo, ", ".join(f"{k}={v}" for k, v in dopo.items()) or "nessuno")
+    voce("Proxy spenti per Call Bridge Translator", not dopo, ", ".join(f"{k}={v}" for k, v in dopo.items()) or "nessuno")
     GUARDIA.configura(True, imp.indirizzo_ollama)
     prima = len(GUARDIA.registro)
     try:
@@ -649,7 +652,7 @@ def comando_controlla(args) -> int:
         voce("Guardia di rete blocca l'esterno", False, "example.com RAGGIUNTO in modalità solo locale")
     except Exception as e:  # noqa: BLE001
         nuove = list(GUARDIA.registro)[prima:]
-        fermata = any(not v.permessa for v in nuove) or "Call Bridge" in str(e)
+        fermata = any(not v.permessa for v in nuove) or "Call Bridge Translator" in str(e)
         voce("Guardia di rete blocca l'esterno", fermata,
              "bloccata dalla guardia" if fermata else f"NON fermata dalla guardia, fallita per altro: {e}"[:160])
 
@@ -769,7 +772,7 @@ def comando_traduzioni(args) -> int:
 def main() -> int:
     from vb.certificati import usa_certificati_di_sistema
     usa_certificati_di_sistema()
-    ap = argparse.ArgumentParser(description="Collaudo di Call Bridge")
+    ap = argparse.ArgumentParser(description="Collaudo di Call Bridge Translator")
     sub = ap.add_subparsers(dest="comando", required=True)
     c = sub.add_parser("controlla", help="verifica l'ambiente")
     c.add_argument("--whisper", action="store_true", help="carica anche Whisper e misura una trascrizione")

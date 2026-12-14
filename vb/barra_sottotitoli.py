@@ -927,7 +927,7 @@ class BarraSottotitoli(QWidget):
         # Le finestre Tool non chiudono l'app quando spariscono: questa è la finestra principale, quindi sì.
         self.setAttribute(Qt.WidgetAttribute.WA_QuitOnClose)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.setWindowTitle("Call Bridge")
+        self.setWindowTitle("Call Bridge Translator")
         # Versione in uso, scritta in piccolo nell'angolo in basso a destra (per capire subito quale
         # versione gira). Sta nel margine sotto l'ultima riga: la testata è piena (760 px) e non si allarga niente.
         from .versione import versione
@@ -996,7 +996,7 @@ class BarraSottotitoli(QWidget):
         self.pulsante_parla.tenuto.connect(self._parla_dal_pulsante)
         self.pulsante_impostazioni = PulsanteIcona("ingranaggio", _t("Impostazioni"))
         self.pulsante_impostazioni.clicked.connect(self.apri_impostazioni)
-        self.pulsante_chiudi = PulsanteIcona("chiusura", _t("Chiudi Call Bridge"))
+        self.pulsante_chiudi = PulsanteIcona("chiusura", _t("Chiudi Call Bridge Translator"))
         self.pulsante_chiudi.clicked.connect(self.close)
 
         self.riga_loro = _riga_testo()
@@ -1211,7 +1211,7 @@ class BarraSottotitoli(QWidget):
         if caffe.c_e_il_caffe():
             menu.addAction("☕ " + _t("Offri un caffè allo sviluppatore"), caffe.apri_caffe)
         menu.addSeparator()
-        menu.addAction(_t("Chiudi Call Bridge"), self.close)
+        menu.addAction(_t("Chiudi Call Bridge Translator"), self.close)
         menu.exec(e.globalPos())
 
     def mostra_spiegazione(self, dove: QPoint) -> None:
@@ -1480,7 +1480,7 @@ class BarraSottotitoli(QWidget):
             finestra.done(0)   # una finestra di blocco ha i suoi pulsanti: si rifà da capo
             finestra = None
         if finestra is None:
-            finestra = QMessageBox(QMessageBox.Icon.Critical if tipo else QMessageBox.Icon.Warning, "Call Bridge",
+            finestra = QMessageBox(QMessageBox.Icon.Critical if tipo else QMessageBox.Icon.Warning, "Call Bridge Translator",
                                    testo, QMessageBox.StandardButton.NoButton, self)
             if tipo == "manomesso":
                 rimedio = finestra.addButton(_t("Riscarica"), QMessageBox.ButtonRole.AcceptRole)

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="380" viewBox="0 0 1000 380" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif">
 <defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8c959f"/></marker></defs>
 <rect width="1000" height="380" rx="18" fill="#f6f8fa" stroke="#d0d7de"/>
-<text x="32" y="46" font-size="22" font-weight="700" fill="#1f2328">Come funziona Call Bridge</text>
+<text x="32" y="46" font-size="22" font-weight="700" fill="#1f2328">Come funziona Call Bridge Translator</text>
 <text x="32" y="72" font-size="13.5" fill="#57606a">Di serie tutto gira sul tuo PC. I servizi cloud sono facoltativi e spenti finché non li accendi tu.</text>
 <rect x="20" y="100" width="960" height="112" rx="14" fill="#0969da" fill-opacity="0.06"/>
 <text x="32" y="120" font-size="12" font-weight="700" letter-spacing="1.5" fill="#0969da">LORO → TE</text>

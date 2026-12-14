@@ -1,4 +1,4 @@
-"""Port su Linux: i cavi virtuali che Call Bridge crea da sé con pactl (vb/cavi_linux.py).
+"""Port su Linux: i cavi virtuali che Call Bridge Translator crea da sé con pactl (vb/cavi_linux.py).
 
 Qui pactl è finto (un piccolo server audio in memoria): si prova la logica, non l'audio vero. L'audio vero si
 prova solo su una macchina Linux con PipeWire o PulseAudio."""

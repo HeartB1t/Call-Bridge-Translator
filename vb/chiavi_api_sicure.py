@@ -2,8 +2,10 @@
 from __future__ import annotations
 from .interfaccia import t as _t
 
-SERVIZIO = "CallBridge"
-SERVIZIO_VECCHIO = "VoiceBridge"   # prima della 1.11: vb/migrazione_nome.py le sposta; finché non riesce si leggono qui
+SERVIZIO = "CallBridgeTranslator"
+# Nomi di prima («CallBridge» dalla 1.11, «VoiceBridge» fino alla 1.10): vb/migrazione_nome.py sposta le chiavi;
+# finché non riesce si leggono lì, dal nome più recente.
+SERVIZI_VECCHI = ("CallBridge", "VoiceBridge")
 SERVIZI = {"anthropic": "Claude API (Anthropic)", "elevenlabs": "ElevenLabs", "openai": "OpenAI", "deepl": "DeepL",
            "google": "Google Cloud Translation"}
 
@@ -11,7 +13,11 @@ SERVIZI = {"anthropic": "Claude API (Anthropic)", "elevenlabs": "ElevenLabs", "o
 def leggi_chiave(servizio: str) -> str | None:
     try:
         import keyring
-        return keyring.get_password(SERVIZIO, servizio) or keyring.get_password(SERVIZIO_VECCHIO, servizio) or None
+        for nome in (SERVIZIO, *SERVIZI_VECCHI):
+            valore = keyring.get_password(nome, servizio)
+            if valore:
+                return valore
+        return None
     except Exception:  # noqa: BLE001 - nessun backend disponibile = nessuna chiave
         return None
 
@@ -24,7 +30,7 @@ def imposta_chiave(servizio: str, valore: str) -> bool:
         # Prima si cancella sempre: su Windows keyring, salvando sopra una voce esistente, ricopia il valore
         # precedente in «servizio@CallBridge». Una chiave sostituita (magari revocata) resterebbe nel Credential
         # Manager (prova 1.11.0 sul PC: «elevenlabs@VoiceBridge»).
-        for nome in (SERVIZIO, SERVIZIO_VECCHIO):
+        for nome in (SERVIZIO, *SERVIZI_VECCHI):
             for _ in range(3):   # la voce semplice e l'eventuale copia «servizio@nome»
                 try:
                     keyring.delete_password(nome, servizio)

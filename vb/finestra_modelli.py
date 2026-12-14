@@ -1,6 +1,6 @@
 """Finestra «Modelli di traduzione» (Impostazioni, Motori): scaricare con Ollama un modello di traduzione.
 
-Due sezioni ben distinte: «Verificati da Call Bridge» (impronta ufficiale nostra, controllata dopo lo scaricamento e a
+Due sezioni ben distinte: «Verificati da Call Bridge Translator» (impronta ufficiale nostra, controllata dopo lo scaricamento e a
 ogni avvio) e «Verificati solo da Ollama» (libreria ufficiale di Ollama, che controlla i pezzi scaricati; un file
 cambiato dopo non si riconoscerebbe). In fondo un campo per qualunque altro modello della libreria di Ollama.
 Si apre anche scegliendo dalla tendina di Motori un modello segnato «da scaricare».
@@ -96,13 +96,13 @@ class FinestraModelli(QDialog):
         self._installati, self._imp, self._pc, self._libero = installati, imp, pc, libero
         self.pulsanti: dict[str, QPushButton] = {}
         self.giudizi: dict[str, cat.Giudizio] = {}
-        corpo.addWidget(self._titolo(_t("Verificati da Call Bridge"),
-                                     _t("Impronta ufficiale controllata da Call Bridge dopo lo scaricamento e a ogni "
+        corpo.addWidget(self._titolo(_t("Verificati da Call Bridge Translator"),
+                                     _t("Impronta ufficiale controllata da Call Bridge Translator dopo lo scaricamento e a ogni "
                                         "avvio: un modello cambiato sul disco viene bloccato.")))
         corpo.addLayout(self._griglia(cat.CATALOGO))
         corpo.addWidget(self._titolo(_t("Verificati solo da Ollama"),
                                      _t("Dalla libreria ufficiale di Ollama, che controlla l'integrità di ogni pezzo "
-                                        "scaricato. Call Bridge non ha la loro impronta: se il file venisse cambiato "
+                                        "scaricato. Call Bridge Translator non ha la loro impronta: se il file venisse cambiato "
                                         "dopo, non se ne accorgerebbe.")))
         corpo.addLayout(self._griglia(cat.SOLO_OLLAMA))
         # Qualunque altro modello della libreria di Ollama, scritto a mano (o scelto dalla tendina in Motori).

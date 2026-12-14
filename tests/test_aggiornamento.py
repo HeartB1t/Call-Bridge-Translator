@@ -17,7 +17,7 @@ SETUP = b"MZ" + b"setup finto " * 100
 
 
 def manifesto(versione="1.13.0", dati=SETUP, privata=PRIVATA, **altro):
-    m = {"versione": versione, "file": f"CallBridge-Setup-{versione}.exe",
+    m = {"versione": versione, "file": f"CallBridgeTranslator-Setup-{versione}.exe",
          "sha256": hashlib.sha256(dati).hexdigest(), "dimensione": len(dati)}
     m.update(altro)
     m["firma"] = ed.firma(privata, ag.testo_da_firmare(m)).hex()
@@ -37,7 +37,7 @@ class TestManifesto(unittest.TestCase):
         v = ag.controlla_manifesto(manifesto(), "1.12.0", PUBBLICA)
         self.assertEqual(v.versione, "1.13.0")
         self.assertEqual(v.indirizzo, "https://github.com/HeartB1t/Call-Bridge/releases/download/v1.13.0/"
-                                      "CallBridge-Setup-1.13.0.exe")
+                                      "CallBridgeTranslator-Setup-1.13.0.exe")
 
     def test_stessa_versione_o_piu_vecchia_niente(self):
         self.assertIsNone(ag.controlla_manifesto(manifesto("1.12.0"), "1.12.0", PUBBLICA))
@@ -55,9 +55,9 @@ class TestManifesto(unittest.TestCase):
                 ag.controlla_manifesto(grezzo, "1.12.0", PUBBLICA)
         # firma valida ma contenuto non ammesso
         for nome, m in {"nome file strano": dict(file="..\\\\evil.exe"),
-                        "file di un'altra versione": dict(file="CallBridge-Setup-9.9.9.exe"),
+                        "file di un'altra versione": dict(file="CallBridgeTranslator-Setup-9.9.9.exe"),
                         "dimensione enorme": dict(dimensione=10 ** 10)}.items():
-            dati = {"versione": "1.13.0", "file": "CallBridge-Setup-1.13.0.exe", "sha256": "0" * 64,
+            dati = {"versione": "1.13.0", "file": "CallBridgeTranslator-Setup-1.13.0.exe", "sha256": "0" * 64,
                     "dimensione": 10}
             dati.update(m)
             dati["firma"] = ed.firma(PRIVATA, ag.testo_da_firmare(dati)).hex()

@@ -282,7 +282,7 @@ def _reali(nomi: list[str]) -> list[str]:
 class PropostaDispositivi:
     microfono: str = ""           # microfono vero
     cuffie: str = ""              # cuffie vere (dove senti la traduzione nell'interprete)
-    microfono_virtuale: str = ""  # primo cavo, capo di uscita: Call Bridge ci parla dentro, la call lo usa come microfono
+    microfono_virtuale: str = ""  # primo cavo, capo di uscita: Call Bridge Translator ci parla dentro, la call lo usa come microfono
     microfono_call: str = ""      # primo cavo, capo di registrazione: da scegliere in Zoom/Teams come microfono
     cattura_loro: str = ""        # secondo cavo, capo di registrazione: da qui arriva la call (interprete)
     altoparlante_call: str = ""   # secondo cavo, capo di uscita: da scegliere in Zoom/Teams come altoparlante
@@ -390,8 +390,8 @@ def istruzioni_videochiamata(p: PropostaDispositivi, interprete: bool) -> dict[s
         p.cuffie or _t("le tue cuffie"))
     nota_microfono = (_t(" Compare nell'app solo dopo aver installato VB-Cable al passo 2.") if not p.microfono_call
                       else "")
-    comune = [_t('Microfono: «{microfono}» (è la tua voce tradotta da Call Bridge).{nota_microfono}', microfono=microfono, nota_microfono=nota_microfono),
-              _t("Altoparlante: «{altoparlante}» (così la call arriva a Call Bridge, che te la fa sentire nella tua "
+    comune = [_t('Microfono: «{microfono}» (è la tua voce tradotta da Call Bridge Translator).{nota_microfono}', microfono=microfono, nota_microfono=nota_microfono),
+              _t("Altoparlante: «{altoparlante}» (così la call arriva a Call Bridge Translator, che te la fa sentire nella tua "
                  "lingua in cuffia).", altoparlante=altoparlante) if interprete else
               _t("Altoparlante: «{altoparlante}».", altoparlante=altoparlante)]
     filtri = _t("Disattiva la soppressione del rumore dell'app (o mettila su Bassa): taglia la voce sintetica.")
@@ -506,7 +506,7 @@ def scarica_modello_ollama(indirizzo: str, modello: str, avanzamento=None, timeo
                 avanzamento(testo_scaricamento(str(ultimo.get("status", "")), fatto, totale), frazione)
     if ultimo.get("status") != "success":
         raise RuntimeError(_t("Ollama ha chiuso lo scaricamento senza confermarlo"))
-    # Appena scaricato, un modello che Call Bridge conosce deve essere identico a quello ufficiale
+    # Appena scaricato, un modello che Call Bridge Translator conosce deve essere identico a quello ufficiale
     # (vb/verifica_ollama): impronta del manifest, stampo, niente SYSTEM, parametri.
     from .verifica_ollama import controlla, riferimento, testo_modello_bloccato
     if riferimento(modello) is not None:

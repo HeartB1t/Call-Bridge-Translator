@@ -1,10 +1,10 @@
-"""Strumento di chi PUBBLICA Call Bridge (non va nel setup): chiave di firma e file `aggiornamento.json`.
+"""Strumento di chi PUBBLICA Call Bridge Translator (non va nel setup): chiave di firma e file `aggiornamento.json`.
 
     python installer/firma_aggiornamento.py genera  <file_chiave_privata>
-    python installer/firma_aggiornamento.py firma   <CallBridge-Setup-X.Y.Z.exe> <file_chiave_privata> <uscita.json>
+    python installer/firma_aggiornamento.py firma   <CallBridgeTranslator-Setup-X.Y.Z.exe> <file_chiave_privata> <uscita.json>
 
 - `genera` crea la coppia di chiavi Ed25519: la privata nel file indicato (tienilo FUORI dal repository, su un
-  supporto tuo: chi la ha può pubblicare aggiornamenti che Call Bridge accetta), la pubblica a schermo, da copiare
+  supporto tuo: chi la ha può pubblicare aggiornamenti che Call Bridge Translator accetta), la pubblica a schermo, da copiare
   in `vb/aggiornamento.py` (CHIAVE_PUBBLICA). Su Windows il file è cifrato con DPAPI: si legge solo col tuo utente.
 - `firma` scrive aggiornamento.json (versione, file, sha256, dimensione, firma) da allegare alla release vX.Y.Z
   insieme al setup.
@@ -52,7 +52,7 @@ def firma(setup: str, percorso_chiave: str, uscita: str) -> None:
     file = Path(setup)
     schema = aggiornamento.SCHEMA_FILE.fullmatch(file.name)
     if not schema:
-        raise SystemExit("il nome deve essere CallBridge-Setup-X.Y.Z.exe")
+        raise SystemExit("il nome deve essere CallBridgeTranslator-Setup-X.Y.Z.exe")
     dati_file = file.read_bytes()
     dati = {"versione": schema.group(1), "file": file.name, "sha256": hashlib.sha256(dati_file).hexdigest(),
             "dimensione": len(dati_file)}

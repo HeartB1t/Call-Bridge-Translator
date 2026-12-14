@@ -182,7 +182,7 @@ class TestVolumeProgramma(unittest.TestCase):
         self.assertFalse(self.ricordo.exists(), "rimesso: il ricordo non serve più")
 
     def test_dopo_una_chiusura_sbagliata_si_rimette_il_volume_vero(self):
-        VolumeProgramma(self.ricordo, self.sessioni).imposta(300, 0.2, self.ELENCO)   # e poi Call Bridge si chiude male
+        VolumeProgramma(self.ricordo, self.sessioni).imposta(300, 0.2, self.ELENCO)   # e poi Call Bridge Translator si chiude male
         self.assertEqual(json.loads(self.ricordo.read_text())["zoom"], 1.0)
         v = VolumeProgramma(self.ricordo, self.sessioni)
         v.imposta(300, 0.2, self.ELENCO)

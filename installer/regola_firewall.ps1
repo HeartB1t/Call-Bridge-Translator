@@ -1,5 +1,5 @@
 <#
-  Mette o toglie la regola del firewall «solo locale» di Call Bridge. Questo script gira SENZA privilegi:
+  Mette o toglie la regola del firewall «solo locale» di Call Bridge Translator. Questo script gira SENZA privilegi:
   prepara un comando fisso e chiede l'amministratore solo per quello.
 
     regola_firewall.ps1 -Modalita Locale  -Cartella <cartella del programma>
@@ -31,7 +31,7 @@ if ($Modalita -eq "Locale") {
     $NonLoopback = "@('0.0.0.0-126.255.255.255', '128.0.0.0-255.255.255.255', '::', '::2-ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff')"
     $Comando += "; foreach (`$E in @(" + ($Programmi -join ", ") + ")) { New-NetFirewallRule -DisplayName " +
         (Tra-Apici $NomeRegolaFirewall) + " -Direction Outbound -Action Block -Program `$E -RemoteAddress $NonLoopback " +
-        "-Profile Any -Description 'Call Bridge in modalita solo locale' | Out-Null }"
+        "-Profile Any -Description 'Call Bridge Translator in modalita solo locale' | Out-Null }"
 }
 try {
     $Processo = Start-Process (Join-Path $PSHOME "powershell.exe") -Verb RunAs -WindowStyle Hidden -PassThru `

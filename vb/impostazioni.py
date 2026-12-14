@@ -1,4 +1,4 @@
-"""Impostazioni di Call Bridge: un file JSON in %APPDATA%\\CallBridge (o ~/.config su Linux).
+"""Impostazioni di Call Bridge Translator: un file JSON in %APPDATA%\\CallBridgeTranslator (o ~/.config su Linux).
 
 Le chiavi API NON stanno qui: vivono nel Windows Credential Manager (vedi chiavi_api_sicure.py).
 """
@@ -82,7 +82,7 @@ MODELLI_CLOUD_PREDEFINITI = {"claude": MODELLO_CLAUDE, "openai": MODELLO_OPENAI}
 _NOME_MODELLO_CLOUD = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$")
 
 
-# Il modello di Ollama si sceglie solo dalla libreria ufficiale di Ollama (o tra quelli verificati da Call Bridge):
+# Il modello di Ollama si sceglie solo dalla libreria ufficiale di Ollama (o tra quelli verificati da Call Bridge Translator):
 # niente indirizzi di altri siti (hf.co/…), niente spazi utente (nome/modello), niente modelli «-cloud» che girano
 # sui server di Ollama e manderebbero fuori il testo della call. Vale nel campo, al Salva e alla lettura del file.
 _NOME_MODELLO_OLLAMA = re.compile(r"^[a-z0-9][a-z0-9._-]{0,79}(?::[a-z0-9][a-z0-9._-]{0,79})?$")
@@ -232,7 +232,7 @@ class Impostazioni:
     # Lingua dei menu e dei messaggi (vb/interfaccia), separata dalle lingue della call. "" = quella di Windows.
     lingua_interfaccia: str = ""
     # Tipo di call (AMBITI): istruzioni ed esempi del traduttore. Chi installa da zero parte da «generale»; chi
-    # aggiorna resta su «it_sicurezza», le istruzioni con cui ha usato Call Bridge finora.
+    # aggiorna resta su «it_sicurezza», le istruzioni con cui ha usato Call Bridge Translator finora.
     ambito: str = "generale"
     opacita: int = 88
     dimensione_testo: int = 15
@@ -251,7 +251,7 @@ class Impostazioni:
 
 
 def cartella_dati() -> Path:
-    # Dalla 1.11 «CallBridge»; la cartella «VoiceBridge» delle versioni prima viene spostata qui la prima volta
+    # Dalla 1.11 «CallBridgeTranslator»; la cartella «VoiceBridge» delle versioni prima viene spostata qui la prima volta
     # (vb/migrazione_nome.py). Se lo spostamento non riesce si continua a usare quella vecchia.
     from .migrazione_nome import cartella
     p = cartella("APPDATA", Path(os.path.expanduser("~/.config")))
@@ -273,7 +273,9 @@ AGGIUNTE_GLOSSARIO = {
 }
 
 
-_INIZIO_GLOSSARIO_GENERALE = "# Glossario di Call Bridge, versione generale."
+# Il glossario generale si riconosce dalla prima riga, anche in quelli copiati prima del nome «Call Bridge Translator».
+_INIZI_GLOSSARIO_GENERALE = ("# Glossario di Call Bridge Translator, versione generale.",
+                             "# Glossario di Call Bridge, versione generale.")
 
 
 def aggiorna_glossario(p: Path) -> None:
@@ -282,7 +284,7 @@ def aggiorna_glossario(p: Path) -> None:
     except OSError:
         return
     # Si riconosce dall'inizio dell'intestazione ("# aggiunte 1.4"): il resto della riga può cambiare tra versioni.
-    if _INIZIO_GLOSSARIO_GENERALE in testo:   # dalla 1.12.7 chi installa da zero ha il glossario generale: niente aggiunte
+    if any(inizio in testo for inizio in _INIZI_GLOSSARIO_GENERALE):   # dalla 1.12.7 chi installa da zero ha il glossario generale: niente aggiunte
         return
     nuovi = [blocco for blocco in AGGIUNTE_GLOSSARIO.values() if blocco.split(":")[0] not in testo]
     if nuovi:
@@ -349,7 +351,7 @@ def carica() -> Impostazioni:
         # Con la Diretta accesa, ripartire smutati manderebbe subito la voce nella call: si parte col Muto e lo si
         # dice sulla barra. Senza Diretta dal vivo non passa niente, quindi si lascia com'è.
         imp.muto = True
-        _AVVISI.append(_t("Dopo l'aggiornamento Call Bridge è ripartito col Muto acceso: nella call non esce niente "
+        _AVVISI.append(_t("Dopo l'aggiornamento Call Bridge Translator è ripartito col Muto acceso: nella call non esce niente "
                        "finché non lo spegni."))
     if isinstance(dati, dict) and "mostra_tempi" not in dati:
         imp.mostra_tempi = True

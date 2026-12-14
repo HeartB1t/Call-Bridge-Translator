@@ -270,7 +270,7 @@ class AudioWindows:
                 self.cuffie = sc.default_speaker()
             if self.programma is not None:
                 # La call la suona il suo programma direttamente in cuffia (in Zoom: altoparlante = le cuffie);
-                # Call Bridge abbassa solo quel programma al volume dell'originale e mette sopra la traduzione.
+                # Call Bridge Translator abbassa solo quel programma al volume dell'originale e mette sopra la traduzione.
                 self.loopback = self.programma
                 self._volume_programma = VolumeProgramma()
                 livello = volume_originale / 100

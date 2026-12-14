@@ -33,7 +33,7 @@ def da_controllare(modello: str) -> bool:
 
 def testo_proposta(modello: str) -> str:
     return _t("Il modello {modello} scrive il suo ragionamento invece della traduzione. In Impostazioni, Motori, "
-              "Traduzione scegli {consigliato}, oppure riapri Configura Call Bridge.",
+              "Traduzione scegli {consigliato}, oppure riapri Configura Call Bridge Translator.",
               modello=modello, consigliato=MODELLO_SENZA_RAGIONAMENTO)
 
 

@@ -62,7 +62,7 @@ CHIAMATE_TECNICHE = {"any", "Thread", "_nel_registro", "_annota", "with_suffix",
                      "MixerCuffie", "_Registratore", "new", "print", "PulsanteIcona_nome"}
 SALTA_TESTO = re.compile(
     r"\$|Start-Process|foreach|QComboBox|QWidget|QToolTip|QAbstractItemView|\(VB-Audio [^)]*\)$|python -m|^\^|\$$|"
-    r"^[\w.]+-(medium|high|low|x_low)$|^(VB-Cable|Hi-Fi Cable|Microsoft Teams|Call Bridge|Segoe UI|Sans Serif|"
+    r"^[\w.]+-(medium|high|low|x_low)$|^(VB-Cable|Hi-Fi Cable|Microsoft Teams|Call Bridge Translator|Segoe UI|Sans Serif|"
     r"Pro Audio|nvidia-smi|Zoom|Webex|WhatsApp|Discord|Slack|Skype|Ctrl\+\w+|it|en|ingranaggio|chiusura|microfono)$|^HeartB1t/|^claude-|requirements|"
     r"data discontinuity|%s|%d|^/|^[a-z]+(-[a-z]+)+$|^\s*\"|^\.")
 

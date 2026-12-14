@@ -1,4 +1,4 @@
-"""Legge dal registro ufficiale di Ollama le impronte dei modelli candidati per Call Bridge. Sola lettura:
+"""Legge dal registro ufficiale di Ollama le impronte dei modelli candidati per Call Bridge Translator. Sola lettura:
 non scarica pesi, non tocca Ollama ne' file. Uso: python leggi_impronte.py  ->  scrive impronte_modelli.json qui accanto.
 """
 import hashlib, json, urllib.request, urllib.error

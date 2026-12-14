@@ -1,4 +1,4 @@
-"""Scarica le voci neurali Piper (inglese e italiano) nella cartella dati di Call Bridge e le imposta.
+"""Scarica le voci neurali Piper (inglese e italiano) nella cartella dati di Call Bridge Translator e le imposta.
 
 Uso:  python installer/scarica_voci_piper.py            (voci predefinite)
       python installer/scarica_voci_piper.py --elenco   (tutte le voci disponibili)
@@ -46,7 +46,7 @@ def main() -> int:
         percorsi[lingua] = str(onnx)
     imp = imp_mod.carica()
     imp_mod.salva(replace(imp, voce_piper_en=percorsi["en"], voce_piper_it=percorsi["it"]))
-    print("Fatto. Voci impostate in Call Bridge (impronte SHA-256 registrate):", *percorsi.values(), sep="\n  ")
+    print("Fatto. Voci impostate in Call Bridge Translator (impronte SHA-256 registrate):", *percorsi.values(), sep="\n  ")
     return 0
 
 

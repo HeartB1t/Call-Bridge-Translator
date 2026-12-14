@@ -41,7 +41,7 @@ class TestScelta(unittest.TestCase):
         self.assertEqual(interfaccia.scegli("xx", ""), "en")
 
     def test_chi_aggiorna_resta_in_italiano(self):
-        cartella = Path(os.environ["APPDATA"]) / "CallBridge"
+        cartella = Path(os.environ["APPDATA"]) / "CallBridgeTranslator"
         cartella.mkdir(parents=True, exist_ok=True)
         f = cartella / "impostazioni.json"
         try:
@@ -78,7 +78,7 @@ class TestScelta(unittest.TestCase):
             interfaccia.imposta(vecchia)
 
     def test_le_lingue_sono_quelle_di_whisper(self):
-        """Tutte le lingue che Call Bridge riconosce nelle call hanno anche l'interfaccia (1.13)."""
+        """Tutte le lingue che Call Bridge Translator riconosce nelle call hanno anche l'interfaccia (1.13)."""
         from vb.lingue import _NOMI
         self.assertEqual(set(_NOMI) - set(interfaccia.LINGUE_INTERFACCIA), set())
 
@@ -240,9 +240,9 @@ class TestFileDiTraduzione(unittest.TestCase):
                                                                          f"{tradotto!r}")
                     self.assertEqual(tradotto.count("\n"), italiano.count("\n"),
                                      f"{codice}: righe diverse in {tradotto!r}")
-                    if "Configura Call Bridge" in italiano:
-                        self.assertIn("Configura Call Bridge", tradotto,
-                                      f"{codice}: «Configura Call Bridge» è il nome nel menu Start: resta così")
+                    if "Configura Call Bridge Translator" in italiano:
+                        self.assertIn("Configura Call Bridge Translator", tradotto,
+                                      f"{codice}: «Configura Call Bridge Translator» è il nome nel menu Start: resta così")
 
     def test_ogni_testo_si_formatta(self):
         for codice in file_lingue():
@@ -432,6 +432,6 @@ class TestDocumentazioneLingue(unittest.TestCase):
         self.assertIn(f"Interface in {len(interfaccia.LINGUE_INTERFACCIA)} languages", testo)
         self.assertIn(f"{affidabili} of them are rated reliable; the other {da_rivedere}", testo)
         solo_menu = len(interfaccia.SOLO_MENU)
-        self.assertIn(f"{len(interfaccia.LINGUE_INTERFACCIA) - solo_menu} of them are languages Call Bridge can also "
+        self.assertIn(f"{len(interfaccia.LINGUE_INTERFACCIA) - solo_menu} of them are languages Call Bridge Translator can also "
                       f"recognise in calls", testo)
         self.assertIn(f"The other {solo_menu} are **menus only**", testo)

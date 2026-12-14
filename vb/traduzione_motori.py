@@ -19,7 +19,7 @@ _NOMI_EN = {c: nome_inglese(c) for c in LINGUE}
 
 
 # Ambito delle call: cambia solo la riga sul tipo di call, la regola sui prestiti inglesi e una parte degli esempi.
-# «generale» per chi installa da zero (Call Bridge è per tutti); «it_sicurezza» per chi aggiorna, come prima.
+# «generale» per chi installa da zero (Call Bridge Translator è per tutti); «it_sicurezza» per chi aggiorna, come prima.
 AMBITI = ("generale", "it_sicurezza")
 _TIPO_DI_CALL = {
     "generale": "This is live speech in a work call",
@@ -367,7 +367,7 @@ def _senza_ragionamento(modello: str, istruzioni: str) -> str:
 KEEP_ALIVE_OLLAMA = "2h"
 # Contesto di Ollama FISSO. Senza, Ollama recente lo sceglie in base alla scheda video: su una 3090 da 24 GB un
 # contesto enorme che occupava circa 8 GB in più (in tutto 14,5-15,8 GB), e su un PC più piccolo un altro valore,
-# quindi un comportamento diverso da PC a PC. Le richieste di Call Bridge (istruzioni, esempi, contesto, frase)
+# quindi un comportamento diverso da PC a PC. Le richieste di Call Bridge Translator (istruzioni, esempi, contesto, frase)
 # stanno sotto i 1.500 token: 4096 basta e avanza; con un glossario molto lungo si passa a 8192. Deve essere lo
 # stesso in precarico e traduzione, altrimenti Ollama ricarica il modello alla prima frase.
 CONTESTO_OLLAMA = 4096
@@ -626,10 +626,10 @@ class TraduttoreOllama:
             log.info("modello %s verificato: impronta ufficiale e file originali", modello)
         elif esito.stato == "solo_ollama":
             # Banco 1.13.1, per questi modelli (es. gemma4:12b) niente WARNING né finestra.
-            log.info("modello %s verificato solo da Ollama: nell'elenco di Call Bridge, senza istruzioni nascoste",
+            log.info("modello %s verificato solo da Ollama: nell'elenco di Call Bridge Translator, senza istruzioni nascoste",
                      modello)
         elif esito.stato == "non_verificato":
-            log.warning("modello %s non verificato: non è tra quelli che Call Bridge conosce %s", modello, esito.motivo)
+            log.warning("modello %s non verificato: non è tra quelli che Call Bridge Translator conosce %s", modello, esito.motivo)
         elif esito.utilizzabile:
             log.warning("modello %s con impronta ufficiale ma non verificabile del tutto: %s", modello, esito.motivo)
         else:

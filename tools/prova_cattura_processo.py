@@ -1,16 +1,16 @@
 """Prova sul PC (Windows) della cattura per programma (vb/cattura_processo.py). Non cambia niente di permanente.
 
-Uso, dalla cartella di Call Bridge installato:
+Uso, dalla cartella di Call Bridge Translator installato:
     python\\python.exe tools\\prova_cattura_processo.py
 
 Cosa fa:
 1. dice se Windows supporta la cattura per processo;
-2. elenca i programmi di call aperti (Zoom, Teams, …) che Call Bridge troverebbe;
+2. elenca i programmi di call aperti (Zoom, Teams, …) che Call Bridge Translator troverebbe;
 3. avvia un processo figlio che suona un tono a 440 Hz per qualche secondo sull'uscita predefinita (volume basso)
    e cattura SOLO quel processo: il livello deve essere > 0, mentre un altro processo che non suona deve dare 0;
 4. abbassa il volume del processo del tono al 20 % nel mixer di Windows e cattura di nuovo: se il livello scende
    anche lui al 20 % la cattura è «dopo il volume», se resta uguale è «prima del volume». Poi rimette il volume.
-Stampa un riassunto JSON. Niente rete, niente file scritti fuori da %LOCALAPPDATA%\\CallBridge.
+Stampa un riassunto JSON. Niente rete, niente file scritti fuori da %LOCALAPPDATA%\\CallBridgeTranslator.
 """
 from __future__ import annotations
 

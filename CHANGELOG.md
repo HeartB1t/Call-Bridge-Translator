@@ -1,9 +1,13 @@
 # Modifiche
 
 ## 2.0.0, 14 dicembre 2026: la prima versione per tutti
-Call Bridge traduce le tue call a voce, in tempo reale, sul tuo PC. Questa versione riunisce tutto il lavoro fatto dopo la 1.10.6.
+Call Bridge Translator traduce le tue call a voce, in tempo reale, sul tuo PC. Questa versione riunisce tutto il lavoro fatto dopo la 1.10.6.
 
 ### Novità principali
+
+**Nome nuovo: Call Bridge Translator**
+- Il programma si chiama Call Bridge Translator: il nome dice cosa fa. Cambia ovunque, anche nelle cartelle e nelle chiavi interne (`%APPDATA%\CallBridgeTranslator`, `%LOCALAPPDATA%\CallBridgeTranslator`, cartella del programma, Credential Manager, regola del firewall).
+- Chi aggiorna non perde niente: al primo avvio impostazioni, glossario, voci, modelli, campione della voce clonata e chiavi API passano da soli sotto il nome nuovo, tutto o niente. Se lo spostamento non riesce, l'app continua con i dati di prima e lo dice. Per tornare a una versione precedente: `python -m vb.migrazione_nome --indietro`.
 
 **Lingue**
 - Le call funzionano in 100 lingue, quelle che il riconoscimento vocale conosce, e per ognuna è detto cosa funziona: voce, sottotitoli e controllo di numeri e date.
@@ -23,7 +27,7 @@ Call Bridge traduce le tue call a voce, in tempo reale, sul tuo PC. Questa versi
 - Facoltativa anche la cancellazione dell'eco del microfono.
 - L'audio della call si può prendere direttamente dal programma della call, senza secondo cavo virtuale. Questa modalità è sperimentale; di serie resta il cavo.
 - Dopo l'installazione dei cavi audio, i dispositivi predefiniti di Windows tornano com'erano.
-- Nelle Impostazioni e nel menu del tasto destro c'è il pulsante «Offri un caffè allo sviluppatore»: è facoltativo, Call Bridge resta gratuito.
+- Nelle Impostazioni e nel menu del tasto destro c'è il pulsante «Offri un caffè allo sviluppatore»: è facoltativo, Call Bridge Translator resta gratuito.
 
 **Sicurezza e affidabilità**
 - Il setup non esegue più, da amministratore, file che altri programmi potrebbero modificare.
@@ -32,7 +36,7 @@ Call Bridge traduce le tue call a voce, in tempo reale, sul tuo PC. Questa versi
 - Molte correzioni dalle prove su PC veri: frasi spezzate, sottotitoli provvisori, finestre che uscivano dallo schermo ad alta risoluzione, falsi allarmi sui modelli.
 
 ### Installazione
-Scarica `CallBridge-Setup-2.0.0.exe` e controlla l'impronta SHA-256 con il file `.sha256`. Poi avvia il setup: la configurazione guidata sceglie i modelli adatti al tuo PC. Se aggiorni una versione precedente, le impostazioni restano.
+Scarica `CallBridgeTranslator-Setup-2.0.0.exe` e controlla l'impronta SHA-256 con il file `.sha256`. Poi avvia il setup: la configurazione guidata sceglie i modelli adatti al tuo PC. Se aggiorni una versione precedente, le impostazioni restano.
 
 Il setup non è ancora firmato, quindi Windows SmartScreen può chiedere conferma.
 

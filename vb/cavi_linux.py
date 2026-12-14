@@ -1,19 +1,19 @@
-"""Cavi audio virtuali su Linux: li crea Call Bridge da solo, senza driver e senza password di amministratore.
+"""Cavi audio virtuali su Linux: li crea Call Bridge Translator da solo, senza driver e senza password di amministratore.
 
 Su Windows servono due driver di VB-Audio (VB-Cable e Hi-Fi Cable) da installare con i permessi di
 amministratore. Su Linux il server audio (PipeWire, o il vecchio PulseAudio) sa già creare dispositivi
 virtuali a richiesta: basta chiederlo con `pactl`, come utente normale. Durano finché il server audio resta
-acceso (al riavvio o alla nuova sessione spariscono): Call Bridge li ricrea a ogni avvio.
+acceso (al riavvio o alla nuova sessione spariscono): Call Bridge Translator li ricrea a ogni avvio.
 
 Ogni «cavo» è fatto da due pezzi:
 
     Primo cavo (la tua voce tradotta verso la call)
-        Call Bridge suona su  «Call Bridge Voice»        (null-sink: un'uscita che non va alle casse)
+        Call Bridge Translator suona su  «Call Bridge Voice»        (null-sink: un'uscita che non va alle casse)
         Zoom/Teams sceglie    «Call Bridge Microphone»   (remap-source: il «monitor» di quell'uscita, fatto
                                                           sembrare un microfono vero, col suo nome)
-    Secondo cavo (la call verso Call Bridge, per l'interprete)
+    Secondo cavo (la call verso Call Bridge Translator, per l'interprete)
         Zoom/Teams sceglie    «Call Bridge Speaker»      come altoparlante (null-sink)
-        Call Bridge ascolta   «Call Bridge Listen»       (remap-source sul monitor dell'altoparlante)
+        Call Bridge Translator ascolta   «Call Bridge Listen»       (remap-source sul monitor dell'altoparlante)
 
 Perché un remap-source e non il monitor diretto: il nome del monitor lo decide il sistema nella sua lingua
 («Monitor of …», «Monitor di …») e molte app (Zoom, il browser con Meet) non mostrano i monitor come
@@ -37,7 +37,7 @@ from dataclasses import dataclass
 
 log = logging.getLogger("voicebridge.cavi_linux")
 
-# Nomi interni (senza spazi, li usa pactl) e nomi mostrati (quelli che l'utente vede in Zoom e in Call Bridge).
+# Nomi interni (senza spazi, li usa pactl) e nomi mostrati (quelli che l'utente vede in Zoom e in Call Bridge Translator).
 VOCE, MICROFONO = "callbridge_voice", "callbridge_microphone"
 ALTOPARLANTE, ASCOLTO = "callbridge_speaker", "callbridge_listen"
 NOME_VOCE, NOME_MICROFONO = "Call Bridge Voice", "Call Bridge Microphone"
@@ -78,7 +78,7 @@ def _nomi(esegui: Esecutore, tipo: str) -> set[str]:
 
 
 def _moduli_nostri(esegui: Esecutore) -> list[str]:
-    """Id dei moduli caricati da Call Bridge (`pactl list short modules`: id, nome, argomenti)."""
+    """Id dei moduli caricati da Call Bridge Translator (`pactl list short modules`: id, nome, argomenti)."""
     nostri = []
     for r in _righe(esegui(["pactl", "list", "short", "modules"])):
         if len(r) > 2 and any(f"{chiave}={nome}" in r[2] for nome in NOMI_INTERNI
@@ -162,7 +162,7 @@ def assicura_cavi(interprete: bool = True, esegui: Esecutore = _esegui) -> Esito
 
 
 def togli_cavi(esegui: Esecutore = _esegui) -> int:
-    """Toglie tutti i cavi di Call Bridge (prima le sorgenti, poi le uscite a cui sono appese)."""
+    """Toglie tutti i cavi di Call Bridge Translator (prima le sorgenti, poi le uscite a cui sono appese)."""
     moduli = _moduli_nostri(esegui)
     for id_modulo in reversed(moduli):
         try:
@@ -175,7 +175,7 @@ def togli_cavi(esegui: Esecutore = _esegui) -> int:
 def adatta_nomi(microfono_virtuale: str, cattura_loro: str) -> tuple[str, str]:
     """Le impostazioni nascono con i nomi dei cavi di Windows («CABLE Input (VB-Audio Virtual Cable)», «Hi-Fi
     Cable Output …»), anche quando si copiano da un PC Windows. Su Linux quei cavi non esistono: al loro posto
-    si usano quelli di Call Bridge. Un dispositivo scelto dall'utente che non è un cavo VB-Audio resta com'è
+    si usano quelli di Call Bridge Translator. Un dispositivo scelto dall'utente che non è un cavo VB-Audio resta com'è
     (chi si è fatto i suoi cavi con PipeWire li tiene)."""
     from .interprete_cuffie import cavo_virtuale
 
@@ -203,14 +203,14 @@ def prepara_per_avvio(microfono_virtuale: str, cattura_loro: str, interprete: bo
     avvisi: list[str] = []
     if esegui is None and not disponibile():
         log.warning("pactl assente: niente cavi virtuali")
-        avvisi.append(_t("Non trovo «pactl»: senza, Call Bridge non può creare i suoi microfoni virtuali e la "
+        avvisi.append(_t("Non trovo «pactl»: senza, Call Bridge Translator non può creare i suoi microfoni virtuali e la "
                          "voce tradotta non va nella call. Installa il pacchetto «pipewire-pulse» (o «pulseaudio-utils»)."))
         return microfono_virtuale, cattura_loro, avvisi
     try:
         assicura_cavi(interprete, esegui or _esegui)
     except Exception:  # noqa: BLE001 - senza cavi si parte lo stesso, come su Windows senza VB-Cable
         log.exception("cavi virtuali non creati")
-        avvisi.append(_t("Non sono riuscito a creare i microfoni virtuali di Call Bridge: la voce tradotta non "
+        avvisi.append(_t("Non sono riuscito a creare i microfoni virtuali di Call Bridge Translator: la voce tradotta non "
                          "va nella call. Controlla che l'audio del sistema (PipeWire o PulseAudio) sia acceso."))
     return microfono_virtuale, cattura_loro, avvisi
 

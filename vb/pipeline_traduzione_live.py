@@ -1,4 +1,4 @@
-"""Il motore di Call Bridge: due corsie in parallelo.
+"""Il motore di Call Bridge Translator: due corsie in parallelo.
 
 Corsia "loro":  audio della call -> frasi (VAD) -> Whisper -> traduzione -> sottotitoli sulla barra.
 Corsia "mio":   push-to-talk -> Whisper -> [mascheramento] -> traduzione in streaming, frase per frase
@@ -568,7 +568,7 @@ class PipelineVoiceBridge:
                 self._forse_pronto()
 
     def _elabora_loro_o_riprova(self, tr, definitivo: bool, t0: float) -> None:
-        """Come _elabora_loro, ma se Ollama era spento (Call Bridge lo avvia) la frase definitiva si ritraduce appena
+        """Come _elabora_loro, ma se Ollama era spento (Call Bridge Translator lo avvia) la frase definitiva si ritraduce appena
         risponde, invece di perderla. Prova 1.11.95: in un parlato continuo quasi tutte le frasi passano dal pezzo
         «in sospeso» tradotto da solo, ramo che prima non riprovava. Un parziale non si riprova: arriva il finale."""
         try:
@@ -712,7 +712,7 @@ class PipelineVoiceBridge:
         if lingua in self._senza_voce:
             return
         self._senza_voce.add(lingua)
-        self.eventi.avviso(_t('Nessuna voce per {nome_lingua} su questo PC: la traduzione resta nei sottotitoli. Per la voce: Configura Call Bridge › Lingue, o ElevenLabs.', nome_lingua=nome_lingua(lingua)))
+        self.eventi.avviso(_t('Nessuna voce per {nome_lingua} su questo PC: la traduzione resta nei sottotitoli. Per la voce: Configura Call Bridge Translator › Lingue, o ElevenLabs.', nome_lingua=nome_lingua(lingua)))
 
     def _lavora_voce_loro(self) -> None:
         """Sintesi e consegna alle cuffie per la corsia "loro": coda e thread separati da quelli del microfono virtuale."""
@@ -923,9 +923,9 @@ class PipelineVoiceBridge:
         if isinstance(e, ErroreElevenLabs) and e.tipo in ("permesso", "chiave", "id_chiave"):
             self._voce_principale_ko = True
             if e.tipo == "permesso":
-                testo = _t("La chiave ElevenLabs non ha il permesso «Text to Speech»: su elevenlabs.io, API Keys, modifica la chiave e attivalo, poi riavvia Call Bridge. Intanto parlo con la voce locale.")
+                testo = _t("La chiave ElevenLabs non ha il permesso «Text to Speech»: su elevenlabs.io, API Keys, modifica la chiave e attivalo, poi riavvia Call Bridge Translator. Intanto parlo con la voce locale.")
             else:
-                testo = _t("ElevenLabs rifiuta la chiave: inseriscila di nuovo in Impostazioni, Voce, poi riavvia Call Bridge. Intanto parlo con la voce locale.")
+                testo = _t("ElevenLabs rifiuta la chiave: inseriscila di nuovo in Impostazioni, Voce, poi riavvia Call Bridge Translator. Intanto parlo con la voce locale.")
             log.warning("voce ElevenLabs spenta fino al riavvio: %s", e)
             self.eventi.errore(testo)
             return
@@ -992,7 +992,7 @@ class PipelineVoiceBridge:
         from .verifica_ollama import ModelloManomesso, testo_modello_bloccato
         if isinstance(e, ModelloManomesso):
             # Il modello non è quello originale: la frase non esce e la barra lo dice in rosso, ogni 30 s, finché
-            # non si rimette a posto (Configura Call Bridge, «Riscarica»).
+            # non si rimette a posto (Configura Call Bridge Translator, «Riscarica»).
             log.warning("traduzione bloccata: %s", e)
             if time.monotonic() - self._ultimo_avviso_ollama > 30:
                 self._ultimo_avviso_ollama = time.monotonic()
@@ -1017,7 +1017,7 @@ class PipelineVoiceBridge:
                 return
             if time.monotonic() - self._ultimo_avviso_ollama > 30:
                 self._ultimo_avviso_ollama = time.monotonic()
-                self.eventi.errore(_t("Il modello {modello} scrive il suo ragionamento invece della traduzione. In Impostazioni, Motori, Traduzione scegli {consigliato}, oppure riapri Configura Call Bridge.", modello=e.modello, consigliato=MODELLO_SENZA_RAGIONAMENTO))
+                self.eventi.errore(_t("Il modello {modello} scrive il suo ragionamento invece della traduzione. In Impostazioni, Motori, Traduzione scegli {consigliato}, oppure riapri Configura Call Bridge Translator.", modello=e.modello, consigliato=MODELLO_SENZA_RAGIONAMENTO))
             return
         indirizzo = getattr(self.traduttore, "indirizzo", None)
         if indirizzo and isinstance(e, (urllib.error.URLError, ConnectionError, TimeoutError)):

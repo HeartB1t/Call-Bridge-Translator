@@ -13,9 +13,9 @@ Cosa fa questo modulo:
   il resto della cattura (`_Registratore`) non cambia. Se il programma non è ancora aperto restituisce silenzio e
   lo cerca ogni due secondi; se si chiude, torna a cercarlo. Non si ferma mai;
 - `VolumeProgramma` (modalità interprete) abbassa il volume del solo programma della call nel mixer di Windows:
-  l'originale lo suona Zoom stesso, piano, e Call Bridge mette sopra la traduzione. All'uscita lo rimette com'era.
+  l'originale lo suona Zoom stesso, piano, e Call Bridge Translator mette sopra la traduzione. All'uscita lo rimette com'era.
 
-Se Windows non supporta la cattura per processo (`supportata()` falso) Call Bridge resta sul cavo come prima.
+Se Windows non supporta la cattura per processo (`supportata()` falso) Call Bridge Translator resta sul cavo come prima.
 Nessun permesso di amministratore, nessun driver.
 """
 from __future__ import annotations
@@ -61,7 +61,7 @@ def _testi_nomi_programmi():
 RICERCA_S = 2.0      # ogni quanto si cerca il programma quando non c'è
 # La cattura per processo sente il programma DOPO il suo volume nel mixer di Windows? (da confermare sul PC con
 # tools/prova_cattura_processo.py). Se sì, abbassando Zoom al 20 % anche la cattura scende al 20 %: si compensa
-# con un guadagno, e il volume non scende mai sotto il 5 % (a zero Call Bridge non sentirebbe più la call).
+# con un guadagno, e il volume non scende mai sotto il 5 % (a zero Call Bridge Translator non sentirebbe più la call).
 CATTURA_DOPO_IL_VOLUME = True
 VOLUME_MINIMO = 0.05
 
@@ -315,7 +315,7 @@ class _ClientWindows:
 
 
 def supportata() -> bool:
-    """Windows sa catturare l'audio di un solo processo? Si prova sul processo di Call Bridge stesso."""
+    """Windows sa catturare l'audio di un solo processo? Si prova sul processo di Call Bridge Translator stesso."""
     if sys.platform != "win32":
         return False
     try:
@@ -482,7 +482,7 @@ class VolumeProgramma:
     In modalità interprete con la cattura per programma, l'originale lo suona Zoom stesso: lo si abbassa qui, come
     prima faceva il cursore «voce originale» sul cavo. `rimetti()` lo riporta com'era.
 
-    Windows ricorda il volume per programma: se Call Bridge si chiudesse male, Zoom resterebbe basso. Per questo il
+    Windows ricorda il volume per programma: se Call Bridge Translator si chiudesse male, Zoom resterebbe basso. Per questo il
     volume di prima si scrive in un file appena lo si cambia e si cancella quando lo si rimette; alla volta dopo
     si riparte da quel valore (e non da quello già abbassato)."""
 
@@ -524,7 +524,7 @@ class VolumeProgramma:
 
     def imposta(self, pid_radice: int, livello: float, elenco: list[Processo] | None = None) -> int:
         """Abbassa le sessioni audio del processo e dei suoi figli. Torna quante ne ha toccate.
-        Il volume «di prima» di ogni sessione si legge una volta sola: dal ricordo su file se c'è (Call Bridge si
+        Il volume «di prima» di ogni sessione si legge una volta sola: dal ricordo su file se c'è (Call Bridge Translator si
         era chiuso male lasciandolo basso), se no dal mixer prima di toccarlo."""
         elenco = processi() if elenco is None else elenco
         famiglia = _famiglia(pid_radice, elenco)
@@ -565,7 +565,7 @@ class VolumeProgramma:
         self._toccati.clear()
 
     def ripristina_dal_ricordo(self) -> int:
-        """All'avvio, se un ricordo è rimasto (Call Bridge chiuso male o spento il PC con la call abbassata): rimette
+        """All'avvio, se un ricordo è rimasto (Call Bridge Translator chiuso male o spento il PC con la call abbassata): rimette
         i volumi di prima alle sessioni che ci sono adesso e cancella il ricordo."""
         ricordo = self._leggi_ricordo()
         if not ricordo:

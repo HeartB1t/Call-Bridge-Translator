@@ -1,5 +1,5 @@
 <#
-  Passo del setup.exe (gira come utente, senza amministratore): tutto quello che serve a Call Bridge per partire.
+  Passo del setup.exe (gira come utente, senza amministratore): tutto quello che serve a Call Bridge Translator per partire.
 
     1. Python 3.12 privato in <app>\python (pacchetto ufficiale python.org da NuGet: non tocca altri Python
        del PC, non va nel PATH). Si accetta solo se python.exe è firmato dalla Python Software Foundation.
@@ -9,7 +9,7 @@
     4. Ollama, se manca (firma «Ollama» verificata), installato in modo silenzioso per questo utente.
 
   Il resto (cavi, microfono, cuffie, modelli, voci) lo fa la configurazione guidata, che il setup apre subito dopo.
-  Registro: %LOCALAPPDATA%\CallBridge\installazione.log
+  Registro: %LOCALAPPDATA%\CallBridgeTranslator\installazione.log (o la cartella col nome di prima, se c'è)
 #>
 param(
     [string]$Cartella = (Split-Path -Parent $PSScriptRoot),
@@ -25,7 +25,7 @@ $Temporanea = Join-Path $env:TEMP ("callbridge-setup-" + [guid]::NewGuid().ToStr
 New-Item -ItemType Directory -Force -Path $Temporanea | Out-Null
 
 try {
-    Scrivi "=== Call Bridge: installazione dei componenti ===" "Cyan"
+    Scrivi "=== Call Bridge Translator: installazione dei componenti ===" "Cyan"
     Controlla-Prerequisiti
 
     if (-not $SoloOllama) {
@@ -77,9 +77,9 @@ try {
             & $Python -m pip install --disable-pip-version-check --no-warn-script-location --require-hashes --progress-bar off `
                 -r (Join-Path $Cartella "installer\requirements-cuda.lock") 2>&1 | ForEach-Object { Nel-Registro "$_" }
         }
-        if ($LASTEXITCODE -ne 0) { Scrivi "  CUDA non installato: Call Bridge userà il processore (più lento)." "Yellow" }
+        if ($LASTEXITCODE -ne 0) { Scrivi "  CUDA non installato: Call Bridge Translator userà il processore (più lento)." "Yellow" }
     } else {
-        Scrivi "3/4 Nessuna scheda NVIDIA: niente CUDA, Call Bridge userà il processore." "Yellow"
+        Scrivi "3/4 Nessuna scheda NVIDIA: niente CUDA, Call Bridge Translator userà il processore." "Yellow"
     }
 
     }

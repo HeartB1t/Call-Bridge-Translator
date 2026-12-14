@@ -1,4 +1,4 @@
-"""Una sola barra di Call Bridge alla volta.
+"""Una sola barra di Call Bridge Translator alla volta.
 
 Dalla prova della 1.10.1: con la versione vecchia ancora aperta, la nuova partiva ma non riusciva a prendere il
 tasto per parlare (RegisterHotKey lo dà a un solo programma). Ora chi parte per ultimo chiede alla barra già
@@ -27,7 +27,7 @@ def nome_canale() -> str:
         utente = getpass.getuser()
     except Exception:  # noqa: BLE001
         utente = "utente"
-    return "CallBridge-barra-" + hashlib.sha256(utente.encode("utf-8")).hexdigest()[:16]
+    return "CallBridgeTranslator-barra-" + hashlib.sha256(utente.encode("utf-8")).hexdigest()[:16]
 
 
 def chiudi_precedente(nome: str | None = None, attesa: float = 8.0) -> bool:

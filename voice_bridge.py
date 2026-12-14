@@ -1,4 +1,4 @@
-"""Call Bridge: traduzione in tempo reale delle chiamate Zoom/Teams/Meet.
+"""Call Bridge Translator: traduzione in tempo reale delle chiamate Zoom/Teams/Meet.
 
 Avvio:  python voice_bridge.py
 """
@@ -30,12 +30,12 @@ TEMPO_MASSIMO_AVVIO_S = 60.0
 def configura_log() -> None:
     # Nel log finiscono solo stati ed errori, mai il testo delle frasi.
     from vb import migrazione_nome
-    cartella = imp_mod.cartella_dati()   # qui, la prima volta, la cartella «VoiceBridge» diventa «CallBridge»
-    h = RotatingFileHandler(cartella / "callbridge.log", maxBytes=1_000_000, backupCount=2, encoding="utf-8")
+    cartella = imp_mod.cartella_dati()   # qui, la prima volta, la cartella «VoiceBridge» diventa «CallBridgeTranslator»
+    h = RotatingFileHandler(cartella / "callbridgetranslator.log", maxBytes=1_000_000, backupCount=2, encoding="utf-8")
     h.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
     logging.basicConfig(level=logging.INFO, handlers=[h])
     for riga in migrazione_nome.riepilogo():
-        (log.warning if riga.startswith("problema") else log.info)("passaggio al nome Call Bridge: %s", riga)
+        (log.warning if riga.startswith("problema") else log.info)("passaggio al nome Call Bridge Translator: %s", riga)
 
 
 class Controllore(QObject):
@@ -170,7 +170,7 @@ class Controllore(QObject):
             except Exception as e:  # noqa: BLE001 - il messaggio va all'utente, in parole semplici
                 from vb.certificati import spiega_errore
                 log.warning("riscaricamento di %s non riuscito", modello, exc_info=True)
-                self.ponte.allarme(_t("Riscaricamento di {modello} non riuscito: {errore} Riprova, oppure riapri Configura Call Bridge.", modello=modello, errore=spiega_errore(e)))
+                self.ponte.allarme(_t("Riscaricamento di {modello} non riuscito: {errore} Riprova, oppure riapri Configura Call Bridge Translator.", modello=modello, errore=spiega_errore(e)))
             finally:
                 self._riscarico.release()
         threading.Thread(target=lavoro, daemon=True, name="riscarica-modello").start()
@@ -194,7 +194,7 @@ class Controllore(QObject):
             log.error("avvio %d non finito in %.0f s dopo Whisper: stato dei thread qui sotto", generazione,
                       TEMPO_MASSIMO_AVVIO_S)
             _scrivi_stato_thread()
-            self.ponte.errore(_t("L'avvio si è bloccato mentre apriva microfono e cuffie. Chiudi Call Bridge (X) e "
+            self.ponte.errore(_t("L'avvio si è bloccato mentre apriva microfono e cuffie. Chiudi Call Bridge Translator (X) e "
                               "riaprilo; se succede ancora, scollega e ricollega le cuffie oppure riavvia il PC."))
             self.ponte.stato("errore")
 
@@ -259,12 +259,12 @@ class Controllore(QObject):
             microfono_virtuale, cattura_loro, avvisi_piattaforma = imp.microfono_virtuale, imp.cattura_loro, []
             from vb import cavi_linux
             if cavi_linux.serve():
-                # Su Linux i «cavi» li crea Call Bridge stesso con PipeWire/PulseAudio (vb/cavi_linux.py).
+                # Su Linux i «cavi» li crea Call Bridge Translator stesso con PipeWire/PulseAudio (vb/cavi_linux.py).
                 microfono_virtuale, cattura_loro, avvisi_piattaforma = cavi_linux.prepara_per_avvio(
                     imp.microfono_virtuale, imp.cattura_loro, imp.modalita_interprete)
                 if cavi_linux.wayland() and imp.modalita_tasto == "tieni":
                     avvisi_piattaforma.append(_t(
-                        "Su questo desktop (Wayland) il tasto per parlare non arriva a Call Bridge mentre sei in "
+                        "Su questo desktop (Wayland) il tasto per parlare non arriva a Call Bridge Translator mentre sei in "
                         "Zoom o Teams. Per ora entra con la sessione «Xorg» dalla schermata di accesso, oppure "
                         "usa la voce diretta."))
             # La tua voce dal vivo sul microfono virtuale: diretta (chi ti capisce ti sente subito) e/o in
@@ -367,7 +367,7 @@ class Controllore(QObject):
             motivo = spiega_errore(e).rstrip()
             if motivo and motivo[-1] not in ".!?…»":
                 motivo += "."
-            self.ponte.errore(_t('Avvio non riuscito. {motivo} Per sistemarlo riapri «Configura Call Bridge» dal menu Start.', motivo=motivo))
+            self.ponte.errore(_t('Avvio non riuscito. {motivo} Per sistemarlo riapri «Configura Call Bridge Translator» dal menu Start.', motivo=motivo))
             self.ponte.stato("errore")
 
     @staticmethod
@@ -680,12 +680,12 @@ def main() -> int:
     usa_certificati_di_sistema()
     configura_log()
     from vb.versione import versione
-    log.info("Call Bridge %s", versione())
+    log.info("Call Bridge Translator %s", versione())
     GUARDIA.installa()  # prima di qualsiasi altra cosa: da qui in poi ogni connessione passa dalla guardia
     from vb.diagnostica_memoria import Sorveglianza
     Sorveglianza().avvia()   # una riga ogni 5 minuti nel registro: memoria del processo, per le prove lunghe
     app = QApplication(sys.argv)
-    app.setApplicationName("Call Bridge")
+    app.setApplicationName("Call Bridge Translator")
     prepara_applicazione(app)
     # Una barra sola: se ne è aperta un'altra (anche di una versione appena installata sopra) la chiudo prima di
     # prendere il tasto per parlare, che Windows concede a un solo programma.
@@ -696,7 +696,7 @@ def main() -> int:
     istanza.chiudi_richiesto.connect(app.quit)
     imp = imp_mod.carica()
     from vb import migrazione_nome
-    migrazione_nome.migra_tutto()   # chiavi nel Credential Manager sotto «CallBridge» (copiate, rilette, poi tolte)
+    migrazione_nome.migra_tutto()   # chiavi nel Credential Manager sotto «CallBridgeTranslator» (copiate, rilette, poi tolte)
     ponte = PonteEventi()
     controllore = Controllore(ponte)
     GUARDIA.on_blocco = lambda v: ponte.avviso(_t('Connessione bloccata verso {host}:{porta} ({motivo})', host=v.host, porta=v.porta, motivo=v.motivo))

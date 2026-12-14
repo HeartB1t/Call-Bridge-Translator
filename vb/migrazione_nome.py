@@ -1,9 +1,13 @@
-"""Passaggio dei nomi interni da «VoiceBridge» a «CallBridge» (1.11.0), senza perdere niente.
+"""Passaggio dei nomi interni a «CallBridgeTranslator» (2.0.0), senza perdere niente.
 
-Cosa sposta, la prima volta che parte una versione col nome nuovo:
-- %APPDATA%\\VoiceBridge  -> %APPDATA%\\CallBridge   (impostazioni, glossario, voci, modelli: anche vari GB)
-- %LOCALAPPDATA%\\VoiceBridge -> %LOCALAPPDATA%\\CallBridge (registro dell'installazione, cavi in attesa)
-- le chiavi API nel Credential Manager di Windows, dal servizio «VoiceBridge» a «CallBridge».
+I nomi interni sono stati «VoiceBridge» fino alla 1.10 e «CallBridge» dalla 1.11 alla 2.0.0 col nome vecchio.
+Cosa sposta, la prima volta che parte una versione col nome nuovo, partendo dal nome più recente:
+- %APPDATA%\\CallBridge (o VoiceBridge) -> %APPDATA%\\CallBridgeTranslator (impostazioni, glossario, voci, modelli:
+  anche vari GB)
+- %LOCALAPPDATA%\\CallBridge (o VoiceBridge) -> %LOCALAPPDATA%\\CallBridgeTranslator (registro dell'installazione,
+  cavi in attesa, resoconti, aggiornamenti)
+- le chiavi API nel Credential Manager di Windows, dal servizio «CallBridge» (o «VoiceBridge») a
+  «CallBridgeTranslator».
 
 Come lo fa, perché sia sicuro:
 - le cartelle si RINOMINANO (stesso disco: istantaneo, i GB non si copiano). Se la cartella nuova esiste già (per
@@ -12,8 +16,10 @@ Come lo fa, perché sia sicuro:
 - una chiave si cancella dal vecchio nome solo dopo averla scritta col nome nuovo e RILETTA uguale;
 - se qualcosa non riesce (file aperto da un altro programma, permessi), il programma continua con la cartella
   vecchia e lo dice: niente resta a metà senza che si sappia;
-- c'è la strada di ritorno: `python -m vb.migrazione_nome --indietro` rimette tutto sotto «VoiceBridge» (per
-  tornare a una versione precedente alla 1.11).
+- c'è la strada di ritorno: `python -m vb.migrazione_nome --indietro` rimette tutto sotto «CallBridge» (per
+  tornare a una versione prima della 2.0.0 col nome nuovo, per esempio la 1.13.8).
+Il campione della voce clonata resta cifrato con l'entropia di prima (vb/protezione_dpapi.py): si sposta il file,
+non lo si ricifra, quindi resta leggibile.
 """
 from __future__ import annotations
 
@@ -27,11 +33,14 @@ from .interfaccia import t as _t
 
 log = logging.getLogger("voicebridge.migrazione")
 
-VECCHIO = "VoiceBridge"
-NUOVO = "CallBridge"
+NUOVO = "CallBridgeTranslator"
+# Nomi di prima, dal più recente: i dati del più recente vincono su quelli più vecchi.
+VECCHI = ("CallBridge", "VoiceBridge")
+VECCHIO = VECCHI[0]   # quello a cui riporta --indietro
 NOTA = "migrazione_nome.txt"
-SERVIZI_CHIAVI = ("anthropic", "elevenlabs")   # le chiavi nuove (OpenAI, DeepL, Google) nascono già sotto «CallBridge»
+SERVIZI_CHIAVI = ("anthropic", "elevenlabs", "openai", "deepl", "google")
 RUNONCE = r"Software\Microsoft\Windows\CurrentVersion\RunOnce"
+RUNONCE_VECCHI = ("CallBridgeConfigura", "VoiceBridgeConfigura")
 
 
 @dataclass
@@ -156,7 +165,7 @@ def migra_cartella(base: Path, da: str = VECCHIO, a: str = NUOVO) -> Esito:
         pass
     try:
         (nuova / NOTA).write_text(
-            f"Cartella spostata da {vecchia} a {nuova} da Call Bridge 1.11.\n"
+            f"Cartella spostata da {vecchia} a {nuova} da Call Bridge Translator 2.0.0.\n"
             f"Per tornare indietro: python -m vb.migrazione_nome --indietro\n", encoding="utf-8")
     except OSError:
         pass
@@ -190,15 +199,58 @@ def migra_chiavi(da: str = VECCHIO, a: str = NUOVO, keyring_mod=None) -> list[st
     return problemi
 
 
+def migra_tutte_le_chiavi(keyring_mod=None) -> list[str]:
+    """Le chiavi di tutti i nomi di prima, dal più recente: una chiave del nome più recente vince su una più vecchia."""
+    problemi_: list[str] = []
+    for vecchio in VECCHI:
+        problemi_ += migra_chiavi(da=vecchio, a=NUOVO, keyring_mod=keyring_mod)
+    return problemi_
+
+
 def togli_runonce_vecchio() -> None:
     if sys.platform != "win32":
         return
     try:
         import winreg
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUNONCE, 0, winreg.KEY_SET_VALUE) as k:
-            winreg.DeleteValue(k, "VoiceBridgeConfigura")
+            for nome in RUNONCE_VECCHI:
+                try:
+                    winreg.DeleteValue(k, nome)
+                except OSError:
+                    pass
     except OSError:
         pass
+
+
+def migra_base(base: Path) -> Esito:
+    """Porta sotto base/NUOVO le cartelle coi nomi di prima, dalla più recente.
+
+    La prima cartella di prima che c'è davvero è quella dei dati in uso: se il suo spostamento non riesce, si
+    continua su di lei (tutto o niente, come migra_cartella). Una cartella più vecchia ancora presente (per esempio
+    «VoiceBridge» rimasta con i soli doppioni dopo la 1.11) aggiunge solo ciò che manca; se non riesce lo si dice
+    e si resta sulla nuova, dove ci sono già i dati più recenti.
+    """
+    nuova = base / NUOVO
+    esito = Esito(nuova)
+    principale = True   # la prima cartella di prima che esiste: quella dei dati in uso
+    for vecchio in VECCHI:
+        if not (base / vecchio).is_dir():
+            continue
+        parziale = migra_cartella(base, da=vecchio, a=NUOVO)
+        esito.problemi += parziale.problemi
+        esito.spostata = esito.spostata or parziale.spostata
+        if parziale.cartella != nuova and principale:
+            esito.cartella = parziale.cartella   # i dati in uso non si sono spostati: si resta lì, interi
+            return esito
+        principale = False
+    # Percorsi nelle impostazioni ancora sotto un nome di prima (una correzione non riuscita una volta): si ritenta.
+    for vecchio in VECCHI:
+        try:
+            if riscrivi_percorsi_impostazioni(nuova, base / vecchio, nuova):
+                log.info("percorsi nelle impostazioni portati da %s a %s", base / vecchio, nuova)
+        except OSError as e:
+            esito.problemi.append(_t('percorsi nelle impostazioni non aggiornati ({name__})', name__=e.__class__.__name__))
+    return esito
 
 
 _FATTA: dict[str, Esito] = {}
@@ -210,11 +262,13 @@ def cartella(variabile: str, ripiego: Path) -> Path:
     chiave = str(base)
     if chiave not in _FATTA:
         try:
-            _FATTA[chiave] = migra_cartella(base)
+            _FATTA[chiave] = migra_base(base)
         except Exception as e:  # noqa: BLE001 - mai bloccare l'avvio per la migrazione
             log.warning("migrazione di %s non riuscita: %s", base, e)
-            vecchia = base / VECCHIO
-            _FATTA[chiave] = Esito(vecchia if vecchia.is_dir() else base / NUOVO, problemi=[str(e)])
+            usata = base / NUOVO
+            if not usata.is_dir():
+                usata = next((base / v for v in VECCHI if (base / v).is_dir()), usata)
+            _FATTA[chiave] = Esito(usata, problemi=[str(e)])
     return _FATTA[chiave].cartella
 
 
@@ -237,13 +291,13 @@ def avviso_per_utente() -> str:
     p = problemi()
     if not p:
         return ""
-    return (_t("Passaggio al nome Call Bridge non completo: continuo con i dati di prima, niente è perso. "
-            "Dettagli nel registro (callbridge.log)."))
+    return (_t("Passaggio al nome Call Bridge Translator non completo: continuo con i dati di prima, niente è perso. "
+            "Dettagli nel registro (callbridgetranslator.log)."))
 
 
 def migra_tutto() -> list[str]:
     """Chiavi e RunOnce (le cartelle si migrano da sole al primo uso). Restituisce i problemi."""
-    p = migra_chiavi()
+    p = migra_tutte_le_chiavi()
     togli_runonce_vecchio()
     for riga in p:
         log.warning("migrazione: %s", riga)
@@ -251,7 +305,8 @@ def migra_tutto() -> list[str]:
 
 
 def indietro() -> list[str]:
-    """Strada di ritorno: tutto di nuovo sotto «VoiceBridge» (per reinstallare una versione prima della 1.11)."""
+    """Strada di ritorno: tutto di nuovo sotto «CallBridge» (per reinstallare una versione prima della 2.0.0 col nome
+    nuovo, come la 1.13.8)."""
     problemi_: list[str] = []
     for variabile, ripiego in (("APPDATA", Path.home() / ".config"), ("LOCALAPPDATA", Path.home() / ".local" / "share")):
         base = Path(os.environ.get(variabile) or ripiego)
@@ -268,4 +323,4 @@ if __name__ == "__main__":
         esiti = indietro()
         print("Fatto." if not esiti else "Fatto con problemi:\n- " + "\n- ".join(esiti))
     else:
-        print("Uso: python -m vb.migrazione_nome --indietro   (rimette i dati sotto il nome VoiceBridge)")
+        print("Uso: python -m vb.migrazione_nome --indietro   (rimette i dati sotto il nome CallBridge)")

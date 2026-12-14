@@ -2,13 +2,13 @@
 
 Instradamento (vedi README):
 
-    Zoom/Teams ──altoparlante──▶ "Hi-Fi Cable Input" ══cavo virtuale══▶ "Hi-Fi Cable Output" ──▶ Call Bridge (cattura)
+    Zoom/Teams ──altoparlante──▶ "Hi-Fi Cable Input" ══cavo virtuale══▶ "Hi-Fi Cable Output" ──▶ Call Bridge Translator (cattura)
                                                                                                   │
     cuffie ◀── MixerCuffie: voce tradotta (Piper) + originale a volume basso, abbassato ancora mentre parla la voce
 
 Il secondo cavo: VB-Audio Hi-Fi Cable (gratuito, consigliato) oppure VB-Cable A+B ("CABLE-A Input/Output") o un
 ingresso virtuale di Voicemeeter. L'audio della call si cattura dal secondo cavo come MICROFONO, non in loopback delle cuffie: in loopback
-Call Bridge riascolterebbe la propria voce italiana e la ritradurrebbe (eco). Tu non senti più la call
+Call Bridge Translator riascolterebbe la propria voce italiana e la ritradurrebbe (eco). Tu non senti più la call
 direttamente: la senti solo attraverso il mixer.
 
 Il cuore è `Mixer`, senza dispositivi e testabile ovunque; `MixerCuffie` lo collega a un'uscita WASAPI.
@@ -277,7 +277,7 @@ _DRIVER_VB = re.compile(r"\(([^()]*vb-audio[^()]*cable[^()]*)\)\s*$")
 _BUS = re.compile(r"[ab][1-5]")
 
 
-# Cavi che Call Bridge crea da sé su Linux (vb/cavi_linux.py): due capi per cavo, nomi fissi in inglese.
+# Cavi che Call Bridge Translator crea da sé su Linux (vb/cavi_linux.py): due capi per cavo, nomi fissi in inglese.
 # Anche il «Monitor of …» del sistema è un capo dello stesso cavo.
 _CAVI_LINUX = {"call bridge voice": "call bridge cable 1", "call bridge microphone": "call bridge cable 1",
                "call bridge speaker": "call bridge cable 2", "call bridge listen": "call bridge cable 2"}
@@ -335,7 +335,7 @@ COME_SI_FA: str = ""
 @testi_fissi(globals())
 def _testi_come_si_fa():
     # Testi fissi ritradotti a ogni cambio della lingua dell'interfaccia (vb/interfaccia.testi_fissi).
-    COME_SI_FA = (_t("Installa Hi-Fi Cable (gratuito) da «Configura Call Bridge» (menu Start, passo 2), in Zoom/Teams "
+    COME_SI_FA = (_t("Installa Hi-Fi Cable (gratuito) da «Configura Call Bridge Translator» (menu Start, passo 2), in Zoom/Teams "
                   "imposta l'altoparlante su «… (VB-Audio Hi-Fi Cable)» e in ⚙ › Interprete scegli «… (VB-Audio Hi-Fi Cable)» "
                   "come audio della call."))
     return {"COME_SI_FA": COME_SI_FA}
@@ -346,9 +346,9 @@ def problemi_instradamento(cattura: str, cattura_presente: bool, microfono_virtu
     `cuffie` vuoto = uscita predefinita di sistema non ancora nota: non si giudica."""
     problemi = []
     if not cattura_presente:
-        problemi.append(_t("Il secondo cavo virtuale non c'è (cercavo «{valore}»): senza, la call non arriva a Call Bridge. {COME_SI_FA}", valore=cattura or 'Hi-Fi Cable Output', COME_SI_FA=COME_SI_FA))
+        problemi.append(_t("Il secondo cavo virtuale non c'è (cercavo «{valore}»): senza, la call non arriva a Call Bridge Translator. {COME_SI_FA}", valore=cattura or 'Hi-Fi Cable Output', COME_SI_FA=COME_SI_FA))
     elif stesso_cavo(cattura, microfono_virtuale):
-        problemi.append(_t("«{cattura}» è l'altro capo del microfono virtuale: Call Bridge riascolterebbe la tua voce tradotta e te la ritradurrebbe (eco). Serve un secondo cavo. {COME_SI_FA}", cattura=cattura, COME_SI_FA=COME_SI_FA))
+        problemi.append(_t("«{cattura}» è l'altro capo del microfono virtuale: Call Bridge Translator riascolterebbe la tua voce tradotta e te la ritradurrebbe (eco). Serve un secondo cavo. {COME_SI_FA}", cattura=cattura, COME_SI_FA=COME_SI_FA))
     if cuffie:
         if cuffie == microfono_virtuale or stesso_cavo(cuffie, microfono_virtuale):
             problemi.append(_t('Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta per te finirebbe nella call. Scegli le cuffie vere.', cuffie=cuffie))

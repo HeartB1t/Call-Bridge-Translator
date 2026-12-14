@@ -1,4 +1,4 @@
-"""Le lingue di Call Bridge: tutte quelle che Whisper riconosce, a livelli dichiarati.
+"""Le lingue di Call Bridge Translator: tutte quelle che Whisper riconosce, a livelli dichiarati.
 
 Il tetto vero non è la potenza del PC ma ciò che i modelli conoscono:
 - Whisper riconosce queste 100 lingue (elenco di faster-whisper), con qualità molto diversa tra l'una e l'altra;

@@ -190,7 +190,7 @@ class TestFinestra(unittest.TestCase):
             return 1.1, "Ciao a tutti."
         f, d = self.impostazioni(lavoro)
         self.assertIn("gemma3:27b", d.pulsanti)
-        self.assertNotEqual(d.proposto, "gemma3:27b", "si propone solo un modello verificato da Call Bridge")
+        self.assertNotEqual(d.proposto, "gemma3:27b", "si propone solo un modello verificato da Call Bridge Translator")
         d.nome_altro.setText("hf.co/qualcuno/modello")
         d.pulsante_altro.click()
         self.assertIn("✗", d.esito.text())

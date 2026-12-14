@@ -4,7 +4,7 @@ Un aggiornamento automatico è un punto d'attacco: chi riesce a fargli scaricare
 PC. Per questo:
 - si legge `aggiornamento.json` dalla release più recente del repository. Contiene versione, nome del file,
   impronta SHA-256 e dimensione, ed è FIRMATO (Ed25519) con una chiave privata che resta sul PC di chi pubblica.
-  Call Bridge contiene solo la chiave pubblica (`CHIAVE_PUBBLICA`): senza firma valida non si fa niente;
+  Call Bridge Translator contiene solo la chiave pubblica (`CHIAVE_PUBBLICA`): senza firma valida non si fa niente;
 - l'indirizzo del setup non si prende dal file: si ricostruisce sempre su github.com dal nome della versione,
   e il nome del file deve rispettare uno schema fisso;
 - si accetta solo una versione PIÙ NUOVA di quella installata (niente ritorno a una versione vecchia con un
@@ -37,7 +37,7 @@ REPOSITORY = "HeartB1t/Call-Bridge"
 MANIFESTO = f"https://github.com/{REPOSITORY}/releases/latest/download/aggiornamento.json"
 # Chiave pubblica Ed25519 (64 cifre esadecimali) di chi pubblica le versioni. Vuota = aggiornamento spento.
 CHIAVE_PUBBLICA = ""
-SCHEMA_FILE = re.compile(r"^CallBridge-Setup-(\d+\.\d+\.\d+)\.exe$")
+SCHEMA_FILE = re.compile(r"^CallBridgeTranslator-Setup-(\d+\.\d+\.\d+)\.exe$")
 SCHEMA_VERSIONE = re.compile(r"^\d+\.\d+\.\d+$")
 DIMENSIONE_MASSIMA = 200 * 1024 * 1024
 CAMPI = ("versione", "file", "sha256", "dimensione")
@@ -83,7 +83,7 @@ def controlla_manifesto(grezzo: bytes, installata: str, chiave_pubblica: str = "
     except (ValueError, KeyError, TypeError, UnicodeDecodeError, AttributeError) as e:
         raise AggiornamentoRifiutato(_t('file della versione nuova illeggibile ({name__})', name__=type(e).__name__)) from None
     if not ed25519_verifica.verifica(bytes.fromhex(chiave), testo_da_firmare(dati), firma):
-        raise AggiornamentoRifiutato(_t("firma non valida: il file non viene da chi pubblica Call Bridge"))
+        raise AggiornamentoRifiutato(_t("firma non valida: il file non viene da chi pubblica Call Bridge Translator"))
     versione, nome, impronta, dimensione = (dati[c] for c in CAMPI)
     if not (isinstance(versione, str) and SCHEMA_VERSIONE.fullmatch(versione)):
         raise AggiornamentoRifiutato(_t("numero di versione non valido"))
@@ -105,16 +105,21 @@ def versione_installata() -> str:
         return ""
     try:
         import winreg
-        chiave = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\CallBridge"
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, chiave) as k:
-            return str(winreg.QueryValueEx(k, "DisplayVersion")[0])
-    except OSError:
-        return ""
+        for nome in ("CallBridgeTranslator", "CallBridge"):   # «CallBridge»: installata col nome di prima
+            try:
+                chiave = rf"Software\Microsoft\Windows\CurrentVersion\Uninstall\{nome}"
+                with winreg.OpenKey(winreg.HKEY_CURRENT_USER, chiave) as k:
+                    return str(winreg.QueryValueEx(k, "DisplayVersion")[0])
+            except OSError:
+                continue
+    except ImportError:
+        pass
+    return ""
 
 
 def _scarica(url: str, limite: int, apri=None) -> bytes:
     apri = apri or urllib.request.urlopen
-    with apri(urllib.request.Request(url, headers={"User-Agent": "CallBridge"}), timeout=60) as r:
+    with apri(urllib.request.Request(url, headers={"User-Agent": "CallBridgeTranslator"}), timeout=60) as r:
         dati = r.read(limite + 1)
     if len(dati) > limite:
         raise AggiornamentoRifiutato(_t("file più grande del previsto"))

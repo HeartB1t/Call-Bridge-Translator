@@ -1,4 +1,4 @@
-# Glossario di Call Bridge, versione generale.
+# Glossario di Call Bridge Translator, versione generale.
 #
 # A cosa serve: i nomi, le sigle e i termini particolari che scrivi qui vengono riconosciuti meglio e restano
 # scritti giusti nei sottotitoli e nelle traduzioni. Aggiungi i tuoi: nomi di prodotti, di colleghi e clienti,

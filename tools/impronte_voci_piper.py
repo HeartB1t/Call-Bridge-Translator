@@ -1,6 +1,6 @@
 """Strumento di sviluppo (non va nel setup): sceglie una voce Piper per lingua e ne calcola le impronte SHA-256.
 
-Call Bridge scarica una voce solo se la sua impronta è fissata nel codice (vb/scaricamento.py, IMPRONTE_VOCI).
+Call Bridge Translator scarica una voce solo se la sua impronta è fissata nel codice (vb/scaricamento.py, IMPRONTE_VOCI).
 Questo script legge il catalogo ufficiale (huggingface.co/rhasspy/piper-voices, voices.json), sceglie per ogni
 lingua di Whisper una voce (quella preferita se esiste, altrimenti la prima di qualità medium, poi high, low,
 x_low), e prende le impronte:
@@ -39,7 +39,7 @@ QUALITA = ("medium", "high", "low", "x_low")
 
 
 def leggi(url: str, timeout: float = 60) -> bytes:
-    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "CallBridge-sviluppo"}),
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "CallBridgeTranslator-sviluppo"}),
                                 timeout=timeout) as r:
         return r.read()
 

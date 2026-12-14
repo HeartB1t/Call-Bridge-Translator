@@ -1,4 +1,4 @@
-"""Configurazione guidata di Call Bridge: l'ultimo passo del setup.exe, e si può rilanciare quando si vuole.
+"""Configurazione guidata di Call Bridge Translator: l'ultimo passo del setup.exe, e si può rilanciare quando si vuole.
 
     python configura_voicebridge.py
 
@@ -11,7 +11,7 @@ Sette passi, ognuno con un consiglio già scelto (basta premere Avanti):
  6. Zoom, Teams, Meet  cosa scegliere nell'app, con i nomi dei dispositivi di questo PC
  7. Fatto              salva e avvia
 
-La rete serve solo qui (scaricamenti). Call Bridge resta in «solo locale»: la configurazione non lo cambia.
+La rete serve solo qui (scaricamenti). Call Bridge Translator resta in «solo locale»: la configurazione non lo cambia.
 """
 from __future__ import annotations
 
@@ -143,12 +143,12 @@ class PaginaPC(Pagina):
         self.lingua.currentIndexChanged.connect(self._lingua_cambiata)
         riga_lingua.addWidget(self.lingua, 1)
         self.corpo.addLayout(riga_lingua)
-        self.corpo.addWidget(_nota(_t("Vale per menu e messaggi di Call Bridge, non per le lingue della call.")))
+        self.corpo.addWidget(_nota(_t("Vale per menu e messaggi di Call Bridge Translator, non per le lingue della call.")))
         # La configurazione è già nella lingua scelta: se quella traduzione non l'ha ancora rivista un madrelingua, lo dice.
         self.lingua_da_rivedere = _nota(_t("Questa lingua è tradotta con l'intelligenza artificiale e non è ancora stata rivista da un madrelingua: qualche testo può suonare strano."), AMBRA)
         self.lingua_da_rivedere.setVisible(interfaccia.da_rivedere(interfaccia.lingua()))
         self.corpo.addWidget(self.lingua_da_rivedere)
-        self.lingua_solo_menu = _nota(_t("Call Bridge non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi."), AMBRA)
+        self.lingua_solo_menu = _nota(_t("Call Bridge Translator non riconosce questa lingua nelle call: in questa lingua sono tradotti solo menu e messaggi."), AMBRA)
         self.lingua_solo_menu.setVisible(interfaccia.solo_menu(interfaccia.lingua()))
         self.corpo.addWidget(self.lingua_solo_menu)
         self.corpo.addSpacing(6)
@@ -221,7 +221,7 @@ class PaginaCavi(Pagina):
     def __init__(self):
         super().__init__(_t("2. Cavi audio virtuali"),
                          _t("Servono due «cavi» gratuiti di VB-Audio: uno porta la tua voce tradotta nella call, "
-                         "l'altro porta la call a Call Bridge (per sentirla nella tua lingua)."))
+                         "l'altro porta la call a Call Bridge Translator (per sentirla nella tua lingua)."))
         self.primo = _nota()
         self.pulsante_primo = QPushButton(_t("Installa VB-Cable"))
         self.pulsante_primo.clicked.connect(lambda: self._installa("vbcable"))
@@ -336,7 +336,7 @@ class PaginaCavi(Pagina):
             self.aggiorna()
             return
         if sys.platform != "win32" or not INSTALLA_DRIVER.is_file():
-            self.esito.setText(_t("Qui l'installazione automatica non è disponibile: rilancia il setup di Call Bridge."))
+            self.esito.setText(_t("Qui l'installazione automatica non è disponibile: rilancia il setup di Call Bridge Translator."))
             return
         self.pulsante_primo.setEnabled(False)
         self.pulsante_secondo.setEnabled(False)
@@ -433,7 +433,7 @@ class PaginaCavi(Pagina):
         if risposta != QMessageBox.StandardButton.Yes:
             return
         riprendi_dopo_riavvio()
-        subprocess.Popen(["shutdown", "/r", "/t", "10", "/c", "Call Bridge: riavvio per i cavi audio"],
+        subprocess.Popen(["shutdown", "/r", "/t", "10", "/c", "Call Bridge Translator: riavvio per i cavi audio"],
                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         self.guida.reject()
 
@@ -487,7 +487,7 @@ def installa_driver_vb(componente: str, avanza) -> str:
 
 
 def _nel_registro(titolo: str, *testi: str) -> None:
-    """Accoda al registro di installazione (%LOCALAPPDATA%\\CallBridge\\installazione.log)."""
+    """Accoda al registro di installazione (%LOCALAPPDATA%\\CallBridgeTranslator\\installazione.log)."""
     if not os.environ.get("LOCALAPPDATA"):
         return   # fuori da Windows (test): mai un registro nella cartella corrente
     from vb.migrazione_nome import cartella
@@ -503,7 +503,7 @@ def _nel_registro(titolo: str, *testi: str) -> None:
         pass
 
 
-COMANDO_TOGLI_REGOLE = ("foreach ($N in @('Call Bridge - blocco uscita non locale', 'VoiceBridge - blocco uscita non locale')) "
+COMANDO_TOGLI_REGOLE = ("foreach ($N in @('Call Bridge Translator - blocco uscita non locale', 'VoiceBridge - blocco uscita non locale')) "
                         "{ Get-NetFirewallRule -DisplayName $N -ErrorAction SilentlyContinue | Remove-NetFirewallRule }")
 
 
@@ -514,11 +514,11 @@ def comando_codificato(testo: str) -> str:
 
 
 def togli_regola_firewall(avanza) -> bool:
-    """Toglie la regola «solo locale» di Call Bridge (serve l'amministratore: Windows chiede il permesso).
+    """Toglie la regola «solo locale» di Call Bridge Translator (serve l'amministratore: Windows chiede il permesso).
     True se tolta."""
     if sys.platform != "win32":
         return False
-    avanza(_t("Il firewall di Windows blocca lo scaricamento (regola «solo locale» di Call Bridge): la tolgo. "
+    avanza(_t("Il firewall di Windows blocca lo scaricamento (regola «solo locale» di Call Bridge Translator): la tolgo. "
            "Windows ti chiede il permesso: rispondi Sì."))
     # Da amministratore gira solo un comando fisso scritto qui, mai script o python.exe della cartella del
     # programma (scrivibile da ogni programma dell'utente: revisione di sicurezza M2).
@@ -542,7 +542,7 @@ def installa_librerie_cuda(avanza) -> str:
     if python.name.lower() == "pythonw.exe":
         python = python.with_name("python.exe")
     if not elenco.is_file():
-        raise RuntimeError("manca requirements-cuda.lock: rilancia il setup di Call Bridge.")
+        raise RuntimeError("manca requirements-cuda.lock: rilancia il setup di Call Bridge Translator.")
     avanza(_t("La scheda video NVIDIA c'è ma mancano le sue librerie CUDA: le scarico e le installo (circa 1 GB, "
            "qualche minuto)…"))
     comando = [str(python), "-m", "pip", "install", "--disable-pip-version-check", "--no-warn-script-location",
@@ -575,7 +575,7 @@ def installa_ollama(avanza) -> str:
     """Solo il passo 4 di installa_dipendenze.ps1 (scarica, verifica la firma «Ollama», installa per l'utente),
     nascosto e senza amministratore."""
     if sys.platform != "win32" or not INSTALLA_DIPENDENZE.is_file():
-        raise RuntimeError(_t("qui l'installazione automatica non è disponibile: rilancia il setup di Call Bridge."))
+        raise RuntimeError(_t("qui l'installazione automatica non è disponibile: rilancia il setup di Call Bridge Translator."))
     avanza(_t("Scarico Ollama, verifico la firma e lo installo (qualche minuto)…"))
     comando = ["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden",
                "-File", str(INSTALLA_DIPENDENZE), "-Cartella", str(CARTELLA), "-SoloOllama"]
@@ -751,7 +751,7 @@ class PaginaOllama(Pagina):
         self._provato = ""
         self.corpo.addWidget(self.prova)
         self.corpo.addWidget(_nota(_t("Ollama parte da solo all'accensione del PC (icona vicino all'orologio). "
-                                   "Se lo chiudi, Call Bridge non può tradurre.")))
+                                   "Se lo chiudi, Call Bridge Translator non può tradurre.")))
         self.corpo.addStretch(1)
         self._stato = ""
         self._avvio_automatico = False
@@ -1089,7 +1089,7 @@ class PaginaVideochiamata(Pagina):
         manca = g.proposta.manca_secondo_cavo
         self.perche_spenta.setText(_t("La casella è spenta perché manca il secondo cavo (Hi-Fi Cable). Per accenderla: "
                                    "torna al passo 2, premi «Installa Hi-Fi Cable» (e riavvia se lo chiede), poi "
-                                   "torna qui. Senza, Call Bridge funziona lo stesso: traduce solo la tua voce.")
+                                   "torna qui. Senza, Call Bridge Translator funziona lo stesso: traduce solo la tua voce.")
                                    if manca else "")
         self.perche_spenta.setVisible(manca)
         self.vai_ai_cavi.setVisible(manca)
@@ -1118,17 +1118,17 @@ def tasto_leggibile(tasti: str) -> str:
 
 class PaginaFine(Pagina):
     def __init__(self):
-        super().__init__("7. Riepilogo", _t("Salvo le impostazioni. Call Bridge resta in «solo locale»: niente esce dal PC."))
+        super().__init__("7. Riepilogo", _t("Salvo le impostazioni. Call Bridge Translator resta in «solo locale»: niente esce dal PC."))
         self.mancanze = _nota("", AMBRA)
         self.corpo.addWidget(self.mancanze)
         self.riepilogo = _nota("", TESTO)
-        self.avvia = Casella(_t("Avvia Call Bridge adesso"), True)
+        self.avvia = Casella(_t("Avvia Call Bridge Translator adesso"), True)
         self.corpo.addWidget(self.riepilogo)
         self.corpo.addWidget(self.avvia)
         self.corpo.addWidget(_nota(
             _t("Voce clonata ElevenLabs o traduzione con Claude: si attivano dopo, in ⚙ Impostazioni, togliendo "
             "«Solo locale» nella scheda Privacy (poi Salva e riapri). Con «Solo locale» acceso l'elenco delle voci "
-            "ElevenLabs resta vuoto apposta: Call Bridge non contatta nessun servizio esterno.")))
+            "ElevenLabs resta vuoto apposta: Call Bridge Translator non contatta nessun servizio esterno.")))
         self.rilancia = _nota("")
         self.corpo.addWidget(self.rilancia)
         self.corpo.addStretch(1)
@@ -1139,10 +1139,10 @@ class PaginaFine(Pagina):
         # Dalla prova della 1.9.0: il testo diceva sempre «resta in solo locale» anche con «Solo locale: no»
         # sotto, e «Ctrl+Spazio» anche con un altro tasto salvato.
         self.descrizione.setText(
-            _t("Salvo le impostazioni. Call Bridge resta in «solo locale»: niente esce dal PC.") if nuove.solo_locale else
+            _t("Salvo le impostazioni. Call Bridge Translator resta in «solo locale»: niente esce dal PC.") if nuove.solo_locale else
             _t("Salvo le impostazioni. «Solo locale» è spento (scelta tua, in ⚙ › Privacy): i servizi cloud che hai "
             "scelto ricevono il testo delle frasi. La configurazione non lo cambia."))
-        self.rilancia.setText(_t('Puoi rilanciare questa configurazione quando vuoi dal menu Start: «Configura Call Bridge». Tasto per parlare: {tasto_leggibile}.', tasto_leggibile=tasto_leggibile(nuove.tasto_parla)))
+        self.rilancia.setText(_t('Puoi rilanciare questa configurazione quando vuoi dal menu Start: «Configura Call Bridge Translator». Tasto per parlare: {tasto_leggibile}.', tasto_leggibile=tasto_leggibile(nuove.tasto_parla)))
         audio = g.pagine[2]
         nessun_microfono = audio.microfono.count() == 0
         righe = [_t("Microfono: nessuno trovato") if nessun_microfono else
@@ -1167,8 +1167,8 @@ class PaginaFine(Pagina):
             manca.append(_t("le voci e Whisper (riconoscimento vocale): passo 5, premi Scarica"))
         if manca:
             self.titolo_passo.setText(_t("7. Quasi fatto: manca qualcosa"))
-            self.mancanze.setText(_t("Prima di usare Call Bridge manca:\n• ") + "\n• ".join(manca) +
-                                  _t("\nPuoi salvare adesso e finire dopo: rilancia «Configura Call Bridge» dal menu Start."))
+            self.mancanze.setText(_t("Prima di usare Call Bridge Translator manca:\n• ") + "\n• ".join(manca) +
+                                  _t("\nPuoi salvare adesso e finire dopo: rilancia «Configura Call Bridge Translator» dal menu Start."))
         else:
             self.titolo_passo.setText(_t("7. Fatto: tutto pronto"))
             self.mancanze.setText("")
@@ -1180,7 +1180,7 @@ class ConfigurazioneGuidata(QWizard):
 
     def __init__(self, pc=None, dispositivi=None):
         super().__init__()
-        self.setWindowTitle(_t("Configura Call Bridge"))
+        self.setWindowTitle(_t("Configura Call Bridge Translator"))
         # ClassicStyle: niente intestazione bianca né freccia Aero; colori espliciti per tutta la finestra e per i
         # pulsanti disattivati (prima testo scuro su fondo scuro).
         self.setWizardStyle(QWizard.WizardStyle.ClassicStyle)
@@ -1286,7 +1286,7 @@ def riapri_in_lingua(codice: str) -> None:
 
 
 CHIAVE_RUNONCE = r"Software\Microsoft\Windows\CurrentVersion\RunOnce"
-NOME_RUNONCE = "CallBridgeConfigura"   # fino alla 1.10 «VoiceBridgeConfigura» (lo toglie vb/migrazione_nome.py)
+NOME_RUNONCE = "CallBridgeTranslatorConfigura"   # prima «CallBridgeConfigura» e «VoiceBridgeConfigura» (li toglie vb/migrazione_nome.py)
 
 
 def riprendi_dopo_riavvio() -> bool:

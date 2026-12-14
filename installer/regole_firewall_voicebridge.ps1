@@ -1,8 +1,8 @@
 <#
-  Call Bridge: regole del firewall di Windows (barriera esterna, oltre alla guardia di rete interna).
+  Call Bridge Translator: regole del firewall di Windows (barriera esterna, oltre alla guardia di rete interna).
 
   Uso (PowerShell come amministratore, dalla cartella del progetto):
-    .\installer\regole_firewall_voicebridge.ps1 -Modalita Locale     # Python di Call Bridge può parlare solo con 127.0.0.1 / ::1
+    .\installer\regole_firewall_voicebridge.ps1 -Modalita Locale     # Python di Call Bridge Translator può parlare solo con 127.0.0.1 / ::1
     .\installer\regole_firewall_voicebridge.ps1 -Modalita Rimuovi    # toglie la regola (serve per scaricare i modelli o usare il cloud)
     .\installer\regole_firewall_voicebridge.ps1 -Modalita Stato
 
@@ -14,10 +14,10 @@ param(
     [string]$Python = (Join-Path (Split-Path -Parent $PSScriptRoot) ".venv\Scripts\python.exe")
 )
 
-$Nome = "Call Bridge - blocco uscita non locale"
+$Nome = "Call Bridge Translator - blocco uscita non locale"
 # Fino alla 1.10 la regola si chiamava così: si toglie sempre anche questa, e Stato la mostra.
 $NomeVecchio = "VoiceBridge - blocco uscita non locale"
-$Nomi = @($Nome, $NomeVecchio)
+$Nomi = @($Nome, "Call Bridge - blocco uscita non locale", $NomeVecchio)
 $NonLoopback = @(
     "0.0.0.0-126.255.255.255", "128.0.0.0-255.255.255.255",
     "::", "::2-ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff"
@@ -49,7 +49,7 @@ switch ($Modalita) {
         }
         foreach ($Exe in $Programmi | Where-Object { $_ } | Select-Object -Unique) {
             New-NetFirewallRule -DisplayName $Nome -Direction Outbound -Action Block -Program $Exe `
-                -RemoteAddress $NonLoopback -Profile Any -Description "Call Bridge in modalità solo locale" | Out-Null
+                -RemoteAddress $NonLoopback -Profile Any -Description "Call Bridge Translator in modalità solo locale" | Out-Null
             Write-Host "Bloccato il traffico non locale di: $Exe"
         }
         Write-Host "Ricorda: anche l'interprete base è bloccato per tutti i progetti Python che lo usano."

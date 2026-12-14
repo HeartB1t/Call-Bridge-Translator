@@ -37,7 +37,7 @@ FIREWALL: str = ""
 @testi_fissi(globals())
 def _testi_firewall():
     # Testi fissi ritradotti a ogni cambio della lingua dell'interfaccia (vb/interfaccia.testi_fissi).
-    FIREWALL = (_t("Il firewall di Windows blocca Call Bridge verso Internet (il «Blocco di Internet»). Per scaricare o "
+    FIREWALL = (_t("Il firewall di Windows blocca Call Bridge Translator verso Internet (il «Blocco di Internet»). Per scaricare o "
                 "usare i servizi cloud va tolto: Impostazioni, Privacy, «Togli il blocco» (Windows ti chiede il "
                 "permesso)."))
     return {"FIREWALL": FIREWALL}
@@ -58,9 +58,9 @@ def spiega_errore(errore: BaseException) -> str:
                                 "timed out", "Connection refused", "Network is unreachable", "10060", "10061")):
         return _t("Non riesco a raggiungere il sito: controlla che il PC sia collegato a internet e riprova.")
     if "bloccat" in testo.lower() and "guardia" in testo.lower():
-        return _t("La guardia di rete di Call Bridge ha bloccato la connessione (solo locale).")
+        return _t("La guardia di rete di Call Bridge Translator ha bloccato la connessione (solo locale).")
     # Mai «RuntimeError: …» all'utente: il dettaglio tecnico va nel registro, a video solo il messaggio.
     messaggio = str(errore).strip() or _t("errore imprevisto")
     if re.search(r"0x[0-9A-Fa-f]{8}|Traceback|File \"", messaggio):
-        return _t("Errore imprevisto: i dettagli sono nel registro di Call Bridge.")
+        return _t("Errore imprevisto: i dettagli sono nel registro di Call Bridge Translator.")
     return messaggio[:300]

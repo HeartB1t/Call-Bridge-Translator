@@ -1,6 +1,6 @@
 """Blocco di Internet con il firewall di Windows: la regola «solo locale» che si può scegliere nel setup.
 
-Con la regola attiva Windows blocca ogni connessione di Call Bridge verso Internet (restano quelle dentro il PC,
+Con la regola attiva Windows blocca ogni connessione di Call Bridge Translator verso Internet (restano quelle dentro il PC,
 cioè Ollama): niente voce o traduzione nel cloud, niente controllo degli aggiornamenti, niente scaricamenti di
 modelli e voci. Per questo si consiglia di attivarla dopo le prime prove.
 
@@ -21,7 +21,8 @@ log = logging.getLogger("voicebridge.firewall")
 RADICE = Path(__file__).resolve().parent.parent
 SCRIPT = RADICE / "installer" / "regola_firewall.ps1"
 # Gli stessi nomi di installer/comune.ps1 (anche quello di prima della 1.11).
-NOMI_REGOLA = ("Call Bridge - blocco uscita non locale", "VoiceBridge - blocco uscita non locale")
+NOMI_REGOLA = ("Call Bridge Translator - blocco uscita non locale", "Call Bridge - blocco uscita non locale",
+               "VoiceBridge - blocco uscita non locale")
 
 # Codici di uscita di regola_firewall.ps1
 FATTO, ERRORE, NEGATO, TEMPO = 0, 1, 2, 3

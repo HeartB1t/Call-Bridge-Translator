@@ -4,14 +4,14 @@ SOLO se lo attivi (Impostazioni › Privacy › «Crea un resoconto di ogni call
 che si è detto. Come funziona:
 
 - Una call comincia alla prima frase tradotta e finisce dopo `SILENZIO_FINE_CALL_S` senza frasi, oppure quando
-  chiudi la barra. Call Bridge non sa quando Zoom o Teams aprono e chiudono la riunione: il silenzio è l'unico
+  chiudi la barra. Call Bridge Translator non sa quando Zoom o Teams aprono e chiudono la riunione: il silenzio è l'unico
   segnale che vale per tutti i programmi.
 - Durante la call ogni frase viene aggiunta subito in fondo al file: se il PC si spegne, la trascrizione c'è.
 - A call finita il riassunto (in breve, punti salienti, decisioni, cose da fare) lo fa lo stesso motore della
   traduzione: Ollama in locale di serie. Con Claude e OpenAI il testo passa prima dal mascheramento (IP, host,
   utenti…) e nel file tornano i dati veri; con DeepL e Google, che non sanno riassumere, lo fa Ollama in locale.
   Si fa a call finita e non durante, così non toglie tempo alla traduzione dal vivo.
-- I file stanno in %LOCALAPPDATA%\\CallBridge\\resoconti (non in Roaming: nei PC aziendali Roaming viene copiato
+- I file stanno in %LOCALAPPDATA%\\CallBridgeTranslator\\resoconti (non in Roaming: nei PC aziendali Roaming viene copiato
   sul server) e si cancellano da soli dopo `giorni` giorni (0 = mai).
 
 Il riassunto che non si è potuto fare (barra chiusa, Ollama spento) resta segnato nel file e si fa al prossimo
@@ -144,11 +144,11 @@ def riga_markdown(r: Riga) -> str:
 
 
 def leggi_call(percorso: Path) -> Call:
-    """Rilegge un resoconto scritto da Call Bridge (per fare il riassunto rimasto in attesa)."""
+    """Rilegge un resoconto scritto da Call Bridge Translator (per fare il riassunto rimasto in attesa)."""
     testo = Path(percorso).read_text(encoding="utf-8")
     prima = testo.split("\n", 1)[0]
     if not prima.startswith(_INTESTAZIONE) or not prima.endswith("-->"):
-        raise ValueError("non è un resoconto di Call Bridge")
+        raise ValueError("non è un resoconto di Call Bridge Translator")
     dati = json.loads(prima[len(_INTESTAZIONE):-3])
     call = Call(Path(percorso), datetime.fromisoformat(dati["inizio"]), str(dati.get("mia", "it")),
                 str(dati.get("loro", "en")))
@@ -427,7 +427,7 @@ class RiassuntoreOllamaPerCloud(RiassuntoreOllama):
         self.nota_se_fallisce = _t(
             "Riassunto non fatto: {servizio} traduce ma non sa riassumere, e il riassunto lo fa Ollama su questo PC, "
             "che non ha risposto. Avvia Ollama (con un modello installato, vedi Impostazioni, Motori) e si riprova "
-            "al prossimo avvio di Call Bridge.", servizio=servizio)
+            "al prossimo avvio di Call Bridge Translator.", servizio=servizio)
 
 
 def riassuntore_per(imp, traduttore, mascheratore=None):
@@ -555,7 +555,7 @@ class RegistroResoconti:
         elif riassumi_ora:
             nota = _t("Riassunto in preparazione…")
         else:
-            nota = _t("Riassunto non ancora fatto: si fa da solo tra poco, o al prossimo avvio di Call Bridge.")
+            nota = _t("Riassunto non ancora fatto: si fa da solo tra poco, o al prossimo avvio di Call Bridge Translator.")
         try:
             _scrivi_intero(call.percorso, call.markdown(nota=nota))
         except OSError as e:
@@ -583,7 +583,7 @@ class RegistroResoconti:
                 _scrivi_intero(call.percorso, call.markdown(
                     nota=getattr(riassuntore, "nota_se_fallisce", "") or
                     _t("Riassunto non riuscito (motore non raggiungibile o risposta non valida): "
-                       "si riprova al prossimo avvio di Call Bridge.")))
+                       "si riprova al prossimo avvio di Call Bridge Translator.")))
             except OSError:
                 pass
             return False

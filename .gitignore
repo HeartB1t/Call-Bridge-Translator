@@ -19,6 +19,7 @@ risultati_*.csv
 installazione.log
 cavi_in_attesa.json
 VoiceBridge/
+CallBridgeTranslator/
 CallBridge/
 build*/
 *.exe
