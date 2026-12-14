@@ -268,7 +268,7 @@ TESTI = {
     'Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta per te finirebbe nella call. Scegli le cuffie vere.': 'የጆሮ ማዳመጫው ምናባዊው ማይክሮፎን («{cuffie}») መሆን አይችልም: ለአንተ የተተረጎመው ድምጽ ወደ ጥሪው ይገባል። ትክክለኛውን የጆሮ ማዳመጫ ምረጥ።',
     "Le due lingue coincidono: non c'è niente da tradurre.": 'ሁለቱ ቋንቋዎች አንድ ናቸው: የሚተረጎም ነገር የለም።',
     'Le mie cuffie': 'የእኔ የጆሮ ማዳመጫ',
-    'Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).': 'የሚመራው ማዋቀር ያወርዳቸዋል (ወይም «python installatore/scarica_voci_piper.py»)።',
+    'Le scarica la configurazione guidata (o «python installer/scarica_voci_piper.py»).': 'የሚመራው ማዋቀር ያወርዳቸዋል (ወይም «python installer/scarica_voci_piper.py»)።',
     'Legge da ElevenLabs le voci del tuo account': 'የመለያህን ድምጾች ከElevenLabs ያነባል',
     'Lettone': 'ላትቪያኛ',
     'Librerie CUDA installate.': 'የCUDA ቤተ-መጻሕፍት ተጭነዋል።',

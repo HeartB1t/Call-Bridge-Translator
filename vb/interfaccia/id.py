@@ -331,7 +331,7 @@ TESTI = {
     "Voce in uscita": "Suara keluaran",
     "Voce Piper inglese": "Suara Piper Inggris",
     "Voce Piper italiana": "Suara Piper Italia",
-    "Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).": "Diunduh oleh konfigurasi terpandu (atau “python installatore/scarica_voci_piper.py”).",
+    "Le scarica la configurazione guidata (o «python installer/scarica_voci_piper.py»).": "Diunduh oleh konfigurasi terpandu (atau “python installer/scarica_voci_piper.py”).",
     "La mia voce": "Suara saya",
     "Campione voce": "Sampel suara",
     "La voce è un dato biometrico: il WAV resta su questo PC, cifrato con DPAPI e legato al tuo account (l'originale puoi cancellarlo). Senza consenso la clonazione resta spenta.": "Suara adalah data biometrik: file WAV tetap di PC ini, dienkripsi dengan DPAPI dan terikat ke akun Anda (file aslinya boleh dihapus). Tanpa persetujuan, kloning tetap nonaktif.",

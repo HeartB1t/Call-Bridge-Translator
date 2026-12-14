@@ -269,7 +269,7 @@ TESTI = {
     'Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta per te finirebbe nella call. Scegli le cuffie vere.': 'Austiņas nevar būt virtuālais mikrofons («{cuffie}»): tev tulkotā balss nonāktu zvanā. Izvēlies īstās austiņas.',
     "Le due lingue coincidono: non c'è niente da tradurre.": 'Abas valodas sakrīt: nav ko tulkot.',
     'Le mie cuffie': 'Manas austiņas',
-    'Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).': 'Tās lejupielādē iestatīšanas vednis (vai «python installatore/scarica_voci_piper.py»).',
+    'Le scarica la configurazione guidata (o «python installer/scarica_voci_piper.py»).': 'Tās lejupielādē iestatīšanas vednis (vai «python installer/scarica_voci_piper.py»).',
     'Legge da ElevenLabs le voci del tuo account': 'Nolasa tava konta balsis no ElevenLabs',
     'Lettone': 'Latviešu',
     'Librerie CUDA installate.': 'CUDA bibliotēkas instalētas.',

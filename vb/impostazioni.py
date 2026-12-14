@@ -293,7 +293,7 @@ def percorso_glossario() -> Path:
     p = cartella_dati() / "glossario.txt"
     if not p.exists():
         # Dalla 1.12.7 il glossario di partenza è generale, senza termini di un settore. Chi aggiorna tiene il suo.
-        predefinito = Path(__file__).resolve().parent.parent / "dati" / "glossario_iniziale.txt"
+        predefinito = Path(__file__).resolve().parent.parent / "data" / "glossario_iniziale.txt"
         if predefinito.exists():
             p.write_text(predefinito.read_text(encoding="utf-8"), encoding="utf-8")
     aggiorna_glossario(p)

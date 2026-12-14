@@ -346,7 +346,7 @@ MANIFEST_INSTRUCT = (
 INSTRUCT = "qwen3:4b-instruct-2507-q4_K_M"
 # Le risposte vere di /api/show di Ollama 0.40.22 lette sul portatile di prova (banco 1.12.6): template e parameters
 # esatti. Per l'instruct il template è il chat_template Jinja del GGUF (template_source «gguf_chat_template»).
-VERE = json.loads((Path(__file__).parent / "dati" / "api_show_ollama_0_40_22.json").read_text(encoding="utf-8"))
+VERE = json.loads((Path(__file__).parent / "data" / "api_show_ollama_0_40_22.json").read_text(encoding="utf-8"))
 JINJA_4040 = VERE[INSTRUCT]["template"]
 PARAMETRI_INSTRUCT = VERE[INSTRUCT]["parameters"]
 

@@ -46,10 +46,10 @@ from vb import interfaccia
 from vb.interfaccia import t as _t
 
 CARTELLA = Path(__file__).resolve().parent
-INSTALLA_DRIVER = CARTELLA / "installatore" / "installa_driver.ps1"
+INSTALLA_DRIVER = CARTELLA / "installer" / "installa_driver.ps1"
 AGGIORNA_OGNI_MS = 3000   # le pagine con cavi, dispositivi e Ollama si ricontrollano da sole
 ATTESA_OLLAMA_S = 90   # il primo avvio dopo l'installazione o al boot può metterci decine di secondi
-INSTALLA_DIPENDENZE = CARTELLA / "installatore" / "installa_dipendenze.ps1"
+INSTALLA_DIPENDENZE = CARTELLA / "installer" / "installa_dipendenze.ps1"
 
 
 def _nota(testo: str = "", colore: str = GRIGIO) -> QLabel:
@@ -537,7 +537,7 @@ def togli_regola_firewall(avanza) -> bool:
 
 def installa_librerie_cuda(avanza) -> str:
     """pip install delle librerie CUDA fissate con le impronte (requirements-cuda.lock), come il passo 3 del setup."""
-    elenco = CARTELLA / "installatore" / "requirements-cuda.lock"
+    elenco = CARTELLA / "installer" / "requirements-cuda.lock"
     python = Path(sys.executable)
     if python.name.lower() == "pythonw.exe":
         python = python.with_name("python.exe")

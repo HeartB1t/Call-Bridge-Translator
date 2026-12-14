@@ -268,7 +268,7 @@ TESTI = {
     'Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta per te finirebbe nella call. Scegli le cuffie vere.': 'កាសមិនអាចជាមីក្រូហ្វូននិម្មិត («{cuffie}») បានទេ: សំឡេងដែលបកប្រែសម្រាប់អ្នកនឹងចូលទៅក្នុងការហៅ។ សូមជ្រើសកាសពិតប្រាកដរបស់អ្នក។',
     "Le due lingue coincidono: non c'è niente da tradurre.": 'ភាសាទាំងពីរដូចគ្នា: គ្មានអ្វីត្រូវបកប្រែទេ។',
     'Le mie cuffie': 'កាសរបស់ខ្ញុំ',
-    'Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).': 'ទាញយកដោយការរៀបចំដោយមានការណែនាំ (ឬ «python installatore/scarica_voci_piper.py»)។',
+    'Le scarica la configurazione guidata (o «python installer/scarica_voci_piper.py»).': 'ទាញយកដោយការរៀបចំដោយមានការណែនាំ (ឬ «python installer/scarica_voci_piper.py»)។',
     'Legge da ElevenLabs le voci del tuo account': 'ផ្ទុកសំឡេងក្នុងគណនីរបស់អ្នកពី ElevenLabs',
     'Lettone': 'ឡាតវី',
     'Librerie CUDA installate.': 'បានដំឡើងបណ្ណាល័យ CUDA។',

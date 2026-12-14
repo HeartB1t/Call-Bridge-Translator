@@ -269,7 +269,7 @@ TESTI = {
     'Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta per te finirebbe nella call. Scegli le cuffie vere.': 'Гӯшмонак наметавонад микрофони виртуалӣ бошад («{cuffie}»): овозе, ки барои шумо тарҷума шудааст, ба занг меравад. Гӯшмонаки воқеиро интихоб кунед.',
     "Le due lingue coincidono: non c'è niente da tradurre.": 'Ҳарду забон якхелаанд: чизе барои тарҷума нест.',
     'Le mie cuffie': 'Гӯшмонаки ман',
-    'Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).': 'Онҳоро танзими қадам ба қадам бор мекунад (ё «python installatore/scarica_voci_piper.py»).',
+    'Le scarica la configurazione guidata (o «python installer/scarica_voci_piper.py»).': 'Онҳоро танзими қадам ба қадам бор мекунад (ё «python installer/scarica_voci_piper.py»).',
     'Legge da ElevenLabs le voci del tuo account': 'Овозҳои ҳисоби шуморо аз ElevenLabs бор мекунад',
     'Lettone': 'Латишӣ',
     'Librerie CUDA installate.': 'Китобхонаҳои CUDA насб шуданд.',

@@ -220,7 +220,7 @@ QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0; }}
 """
 
 
-ICONA = Path(__file__).resolve().parent.parent / "dati" / "voicebridge.ico"
+ICONA = Path(__file__).resolve().parent.parent / "data" / "voicebridge.ico"
 
 
 def applica_icona(app) -> None:

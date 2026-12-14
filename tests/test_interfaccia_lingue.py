@@ -11,8 +11,8 @@ from pathlib import Path
 os.environ["APPDATA"] = tempfile.mkdtemp()
 RADICE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RADICE))
-sys.path.insert(0, str(RADICE / "sviluppo"))
-sys.path.insert(0, str(RADICE / "installatore"))
+sys.path.insert(0, str(RADICE / "tools"))
+sys.path.insert(0, str(RADICE / "installer"))
 
 from vb import interfaccia  # noqa: E402
 from vb.interfaccia import t  # noqa: E402
@@ -212,7 +212,7 @@ class TestFileDiTraduzione(unittest.TestCase):
 
     def test_testi_mancanti_per_lingua(self):
         """Un testo nuovo non ancora tradotto esce in inglese: si tollera (si traduce dopo, vedi
-        sviluppo/testi_mancanti.py) finché è poco. Oltre il 5% il file è da rifare o non è stato aggiornato."""
+        tools/testi_mancanti.py) finché è poco. Oltre il 5% il file è da rifare o non è stato aggiornato."""
         troppi = {}
         for codice in file_lingue():
             mancano = interfaccia.testi_mancanti(codice, self.chiavi)
@@ -220,7 +220,7 @@ class TestFileDiTraduzione(unittest.TestCase):
                 troppi[codice] = len(mancano)
             elif mancano:
                 print(f"\n[{codice}] {len(mancano)} testi ancora in inglese: {mancano[:3]}")
-        self.assertEqual(troppi, {}, "lingue con troppi testi non tradotti (python sviluppo/testi_mancanti.py)")
+        self.assertEqual(troppi, {}, "lingue con troppi testi non tradotti (python tools/testi_mancanti.py)")
 
     def test_file_coerenti(self):
         for codice in file_lingue():
@@ -423,7 +423,7 @@ class TestDocumentazioneLingue(unittest.TestCase):
     def test_tabella_aggiornata(self):
         from tabella_lingue_interfaccia import FILE, tabella
         self.assertEqual(FILE.read_text(encoding="utf-8"), tabella(),
-                         "docs/LINGUE-INTERFACCIA.md non aggiornato: python sviluppo/tabella_lingue_interfaccia.py")
+                         "docs/INTERFACE-LANGUAGES.md non aggiornato: python tools/tabella_lingue_interfaccia.py")
 
     def test_readme_dice_i_numeri_giusti(self):
         affidabili = len(interfaccia.AFFIDABILI)

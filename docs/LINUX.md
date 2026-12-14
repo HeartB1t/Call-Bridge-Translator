@@ -13,8 +13,8 @@ Serve: PC a 64 bit, Python 3.12 o più recente (Ubuntu 24.04, Fedora 40, Debian 
 PipeWire o PulseAudio (c'è di serie su tutti i desktop), `libxcb-cursor`.
 
 ```sh
-./installatore/linux/installa.sh            # installa o aggiorna, solo per il tuo utente, senza sudo
-./installatore/linux/installa.sh --rimuovi  # toglie il programma (impostazioni e modelli restano)
+./installer/linux/installa.sh            # installa o aggiorna, solo per il tuo utente, senza sudo
+./installer/linux/installa.sh --rimuovi  # toglie il programma (impostazioni e modelli restano)
 ```
 
 Poi Call Bridge è nel menu delle applicazioni. Il traduttore locale Ollama si installa a parte col comando
@@ -36,7 +36,7 @@ In Zoom, Teams o Meet:
 | Tasto per parlare | RegisterHotKey | pynput: funziona sotto **Xorg**; sotto **Wayland** no (vedi limiti) |
 | Chiavi API | Credential Manager | portachiavi del desktop (GNOME Portachiavi, KWallet) tramite keyring |
 | Librerie CUDA di Whisper | cartelle aggiunte al PATH | caricate a mano dal Python privato (`_precarica_librerie_cuda_linux`) |
-| Dipendenze con impronte | `installatore/requirements.lock` | `installatore/linux/requirements-linux.lock` (stesse versioni, senza i pacchetti di Windows) |
+| Dipendenze con impronte | `installer/requirements.lock` | `installer/linux/requirements-linux.lock` (stesse versioni, senza i pacchetti di Windows) |
 | Impostazioni | `%APPDATA%\CallBridge` | `~/.config/CallBridge` |
 | Programma | `C:\Users\…\Programs\CallBridge` | `~/.local/share/CallBridge/programma` |
 

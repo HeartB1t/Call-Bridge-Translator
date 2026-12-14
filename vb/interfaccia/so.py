@@ -269,7 +269,7 @@ TESTI = {
     'Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta per te finirebbe nella call. Scegli le cuffie vere.': 'Samaacaddu ma noqon karto makarafoonka macmalka ah («{cuffie}»): codka adiga laguu turjumay wuxuu geli lahaa wicitaanka. Dooro samaacaddaada dhabta ah.',
     "Le due lingue coincidono: non c'è niente da tradurre.": 'Labada luqadood waa isku mid: wax la turjumo ma jiraan.',
     'Le mie cuffie': 'Samaacaddayda',
-    'Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).': 'Waxaa soo dejiya hagaha dejinta (ama «python installatore/scarica_voci_piper.py»).',
+    'Le scarica la configurazione guidata (o «python installer/scarica_voci_piper.py»).': 'Waxaa soo dejiya hagaha dejinta (ama «python installer/scarica_voci_piper.py»).',
     'Legge da ElevenLabs le voci del tuo account': 'Wuxuu ka akhriyaa ElevenLabs codadka akoonkaaga',
     'Lettone': 'Latfiyaan',
     'Librerie CUDA installate.': 'Maktabadaha CUDA waa la rakibay.',

@@ -280,7 +280,7 @@ TESTI = {
     'Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta per te finirebbe nella call. Scegli le cuffie vere.': 'Akask ur yezmir ara ad yili d amikru uhlis («{cuffie}»): taɣect yettwasuqlen i kečč ad taweḍ ɣer usiwel. Fren akask n tidet.',
     "Le due lingue coincidono: non c'è niente da tradurre.": 'Snat n tutlayin d yiwet: ulac ayen ara yettwasuqlen.',
     'Le mie cuffie': 'Akask-iw',
-    'Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).': 'Ad tent-id-yessader umarag n twila (neɣ «python installatore/scarica_voci_piper.py»).',
+    'Le scarica la configurazione guidata (o «python installer/scarica_voci_piper.py»).': 'Ad tent-id-yessader umarag n twila (neɣ «python installer/scarica_voci_piper.py»).',
     'Legge da ElevenLabs le voci del tuo account': 'Yeqqar tiɣectin n umiḍan-ik seg ElevenLabs',
     'Lettone': 'Talitunit',
     'Librerie CUDA installate.': 'Timkarḍiwin CUDA ttwasebdadent.',

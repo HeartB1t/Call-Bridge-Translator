@@ -5,7 +5,7 @@ cioè Ollama): niente voce o traduzione nel cloud, niente controllo degli aggior
 modelli e voci. Per questo si consiglia di attivarla dopo le prime prove.
 
 Dalla 1.12 si accende e si spegne anche dalle Impostazioni (scheda Privacy). Il lavoro lo fa lo stesso script del
-setup, installatore/regola_firewall.ps1: gira senza privilegi e chiede l'amministratore solo per un comando fisso
+setup, installer/regola_firewall.ps1: gira senza privilegi e chiede l'amministratore solo per un comando fisso
 scritto dentro lo script (revisione di sicurezza M2). Qui non si costruisce nessun comando da amministratore.
 """
 from __future__ import annotations
@@ -19,8 +19,8 @@ from pathlib import Path
 log = logging.getLogger("voicebridge.firewall")
 
 RADICE = Path(__file__).resolve().parent.parent
-SCRIPT = RADICE / "installatore" / "regola_firewall.ps1"
-# Gli stessi nomi di installatore/comune.ps1 (anche quello di prima della 1.11).
+SCRIPT = RADICE / "installer" / "regola_firewall.ps1"
+# Gli stessi nomi di installer/comune.ps1 (anche quello di prima della 1.11).
 NOMI_REGOLA = ("Call Bridge - blocco uscita non locale", "VoiceBridge - blocco uscita non locale")
 
 # Codici di uscita di regola_firewall.ps1

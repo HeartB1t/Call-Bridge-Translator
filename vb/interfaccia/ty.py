@@ -280,7 +280,7 @@ TESTI = {
     'Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta per te finirebbe nella call. Scegli le cuffie vere.': 'E ʻore e tiʻa i te tariʻa faʻaroʻo ia riro ei micro hōhoʻa («{cuffie}»): e tae te reo i hurihia no ʻoe i roto i te piʻiraʻa. A maʻiti i te tariʻa faʻaroʻo mau.',
     "Le due lingue coincidono: non c'è niente da tradurre.": 'Hōʻē ā na reo e piti: ʻaita e mea e huri.',
     'Le mie cuffie': 'Tōʻu tariʻa faʻaroʻo',
-    'Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).': 'Nā te faʻaineineraʻa arataʻihia e huti mai (aore ra «python installatore/scarica_voci_piper.py»).',
+    'Le scarica la configurazione guidata (o «python installer/scarica_voci_piper.py»).': 'Nā te faʻaineineraʻa arataʻihia e huti mai (aore ra «python installer/scarica_voci_piper.py»).',
     'Legge da ElevenLabs le voci del tuo account': 'E taiʻo mai i te mau taʻi reo o tā ʻoe api mai ElevenLabs',
     'Lettone': 'Reo Latvia',
     'Librerie CUDA installate.': 'Ua haʻamauhia te mau vairaʻa porotarama CUDA.',

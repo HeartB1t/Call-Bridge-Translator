@@ -269,7 +269,7 @@ TESTI = {
     'Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta per te finirebbe nella call. Scegli le cuffie vere.': 'Il-headset ma jistax ikun il-mikrofonu virtwali («{cuffie}»): il-vuċi tradotta għalik tispiċċa fis-sejħa. Agħżel il-headset veru tiegħek.',
     "Le due lingue coincidono: non c'è niente da tradurre.": "Iż-żewġ lingwi huma l-istess: m'hemm xejn x'jiġi tradott.",
     'Le mie cuffie': 'Il-headset tiegħi',
-    'Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).': 'Iniżżilhom il-konfigurazzjoni ggwidata (jew «python installatore/scarica_voci_piper.py»).',
+    'Le scarica la configurazione guidata (o «python installer/scarica_voci_piper.py»).': 'Iniżżilhom il-konfigurazzjoni ggwidata (jew «python installer/scarica_voci_piper.py»).',
     'Legge da ElevenLabs le voci del tuo account': 'Jaqra mingħand ElevenLabs il-vuċijiet tal-kont tiegħek',
     'Lettone': 'Latvjan',
     'Librerie CUDA installate.': 'Il-libreriji CUDA ġew installati.',

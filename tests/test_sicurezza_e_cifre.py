@@ -94,7 +94,7 @@ class TestGlossario(unittest.TestCase):
 
     def test_file_predefinito(self):
         base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        g = Glossario.da_file(os.path.join(base, "dati", "glossario_soc.txt"))
+        g = Glossario.da_file(os.path.join(base, "data", "glossario_soc.txt"))
         self.assertIn("EDR", g.termini)
         self.assertGreater(len(g.varianti), 5)
 
@@ -182,7 +182,7 @@ class TestCifreDate(unittest.TestCase):
 class TestGlossarioAggiornato(unittest.TestCase):
     def test_errori_di_whisper_sulla_voce_vera(self):
         g = Glossario.da_file(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                                           "dati", "glossario_soc.txt"))
+                                           "data", "glossario_soc.txt"))
         self.assertEqual(g.correggi("Calcola l'ascita del file.")[0], "Calcola l'hash del file.")
         self.assertEqual(g.correggi("Blocca quelli P adesso.")[0], "Blocca quell'IP adesso.")
 
@@ -203,7 +203,7 @@ class TestGlossarioAggiornato(unittest.TestCase):
     def test_glossario_predefinito_ha_gia_le_aggiunte(self):
         from pathlib import Path
         from vb.impostazioni import AGGIUNTE_GLOSSARIO
-        testo = (Path(__file__).resolve().parent.parent / "dati" / "glossario_soc.txt").read_text(encoding="utf-8")
+        testo = (Path(__file__).resolve().parent.parent / "data" / "glossario_soc.txt").read_text(encoding="utf-8")
         for blocco in AGGIUNTE_GLOSSARIO.values():
             self.assertIn(blocco.splitlines()[0], testo)
 
@@ -213,9 +213,9 @@ class TestGlossarioGenerale(unittest.TestCase):
     BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
     def test_nessun_termine_attivo_di_un_settore(self):
-        g = Glossario.da_file(os.path.join(self.BASE, "dati", "glossario_iniziale.txt"))
+        g = Glossario.da_file(os.path.join(self.BASE, "data", "glossario_iniziale.txt"))
         self.assertEqual((g.termini, g.varianti, g.riservati), ([], {}, []), "solo esempi commentati")
-        testo = open(os.path.join(self.BASE, "dati", "glossario_iniziale.txt"), encoding="utf-8").read()
+        testo = open(os.path.join(self.BASE, "data", "glossario_iniziale.txt"), encoding="utf-8").read()
         for sigla in ("EDR", "SIEM", "XDR", "SOC", "CVE", "malware", "ransomware"):
             self.assertNotIn(sigla, testo)
         self.assertNotIn("—", testo)
@@ -243,8 +243,8 @@ class TestGlossarioGenerale(unittest.TestCase):
         self.assertTrue(testo.startswith("EDR\nSplunk = splank\n"))
 
     def test_il_pacchetto_non_porta_il_glossario_di_settore(self):
-        testo = open(os.path.join(self.BASE, "installatore", "crea_pacchetto.py"), encoding="utf-8").read()
-        self.assertIn("dati/glossario_iniziale.txt", testo)
+        testo = open(os.path.join(self.BASE, "installer", "crea_pacchetto.py"), encoding="utf-8").read()
+        self.assertIn("data/glossario_iniziale.txt", testo)
         self.assertNotIn("glossario_soc", testo)
 
     def test_testi_visibili_senza_sigle_di_settore(self):

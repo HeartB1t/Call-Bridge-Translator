@@ -280,7 +280,7 @@ TESTI = {
     'Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta per te finirebbe nella call. Scegli le cuffie vere.': 'Iihedifoni azinakuba yimayikhrofoni ebonakalayo («{cuffie}»): ilizwi eliguqulelwe wena linokuphelela emnxebeni. Khetha iihedifoni zakho zokwenyani.',
     "Le due lingue coincidono: non c'è niente da tradurre.": 'Iilwimi ezimbini ziyafana: akukho nto yokuguqulelwa.',
     'Le mie cuffie': 'Iihedifoni zam',
-    'Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).': 'Zikhutshelwa lulungiselelo olukhokelwayo (okanye «python installatore/scarica_voci_piper.py»).',
+    'Le scarica la configurazione guidata (o «python installer/scarica_voci_piper.py»).': 'Zikhutshelwa lulungiselelo olukhokelwayo (okanye «python installer/scarica_voci_piper.py»).',
     'Legge da ElevenLabs le voci del tuo account': 'Ifunda kwi-ElevenLabs amazwi e-akhawunti yakho',
     'Lettone': 'IsiLatvia',
     'Librerie CUDA installate.': 'Iilayibrari ze-CUDA zifakiwe.',

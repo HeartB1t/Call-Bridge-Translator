@@ -60,7 +60,7 @@ def _testi_nomi_programmi():
 
 RICERCA_S = 2.0      # ogni quanto si cerca il programma quando non c'è
 # La cattura per processo sente il programma DOPO il suo volume nel mixer di Windows? (da confermare sul PC con
-# sviluppo/prova_cattura_processo.py). Se sì, abbassando Zoom al 20 % anche la cattura scende al 20 %: si compensa
+# tools/prova_cattura_processo.py). Se sì, abbassando Zoom al 20 % anche la cattura scende al 20 %: si compensa
 # con un guadagno, e il volume non scende mai sotto il 5 % (a zero Call Bridge non sentirebbe più la call).
 CATTURA_DOPO_IL_VOLUME = True
 VOLUME_MINIMO = 0.05

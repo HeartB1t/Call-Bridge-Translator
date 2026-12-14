@@ -258,9 +258,9 @@ class TestRagionamentoCheDescriveLaSituazione(unittest.TestCase):
         from vb.traduzione_motori import _ragionamento_al_posto_della_traduzione
         radice = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         coppie = []
-        with open(os.path.join(radice, "collaudo", "frasi_prova_it_en.csv"), encoding="utf-8") as f:
+        with open(os.path.join(radice, "diagnostics", "frasi_prova_it_en.csv"), encoding="utf-8") as f:
             coppie += [(r["italiano"], r["inglese_riferimento"]) for r in csv.DictReader(f, delimiter=";")]
-        with open(os.path.join(radice, "collaudo", "frasi_traduzioni.csv"), encoding="utf-8") as f:
+        with open(os.path.join(radice, "diagnostics", "frasi_traduzioni.csv"), encoding="utf-8") as f:
             coppie += [(r["testo"], a) for r in csv.DictReader(f, delimiter=";") for a in r["attese"].split("|") if a]
         self.assertGreater(len(coppie), 50)
         scartate = [b for a, b in coppie if _ragionamento_al_posto_della_traduzione(a, b)]

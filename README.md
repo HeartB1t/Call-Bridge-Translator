@@ -1,6 +1,6 @@
 # Call Bridge
 
-**English** · [Italiano](docs/lingue/README.it.md) · [Español](docs/lingue/README.es.md) · [Français](docs/lingue/README.fr.md) · [Deutsch](docs/lingue/README.de.md) · [Português](docs/lingue/README.pt.md) · [简体中文](docs/lingue/README.zh-CN.md) · [日本語](docs/lingue/README.ja.md) · [한국어](docs/lingue/README.ko.md)
+**English** · [Italiano](docs/languages/README.it.md) · [Español](docs/languages/README.es.md) · [Français](docs/languages/README.fr.md) · [Deutsch](docs/languages/README.de.md) · [Português](docs/languages/README.pt.md) · [简体中文](docs/languages/README.zh-CN.md) · [日本語](docs/languages/README.ja.md) · [한국어](docs/languages/README.ko.md)
 
 **Real-time voice translation for your calls, for Windows 10 and 11.** You speak your language, the other side hears theirs,
 and you read what they say as subtitles. It works with Zoom, Microsoft Teams, Google Meet, WhatsApp desktop and any
@@ -8,7 +8,7 @@ app that lets you choose a microphone. By default everything runs on your own PC
 nothing to install on the other side.
 
 <p align="center">
-  <img src="docs/immagini/barra-in-call-en.png" width="760" alt="The Call Bridge bar during a call: the other person's sentence, its translation, and your translated reply">
+  <img src="docs/images/barra-in-call-en.png" width="760" alt="The Call Bridge bar during a call: the other person's sentence, its translation, and your translated reply">
 </p>
 
 <p align="center">
@@ -43,7 +43,7 @@ foreign colleagues, job interviews, mixed calls where some people speak your lan
 ## How it works
 
 <p align="center">
-  <img src="docs/immagini/come-funziona-en.svg" width="900" alt="Diagram: call audio goes to Whisper, then to the translator, then to the subtitle bar; your microphone goes to Whisper, the translator, the Piper voice and the virtual microphone">
+  <img src="docs/images/come-funziona-en.svg" width="900" alt="Diagram: call audio goes to Whisper, then to the translator, then to the subtitle bar; your microphone goes to Whisper, the translator, the Piper voice and the virtual microphone">
 </p>
 
 There are two independent lanes, and each works one sentence at a time, so the first words arrive without waiting
@@ -68,7 +68,7 @@ for the end of a long turn.
 | **Interpreter** (Settings) | You also *hear* the translation in your headphones, with the original voice low underneath. |
 
 <p align="center">
-  <img src="docs/immagini/barra-cifre-da-controllare-en.png" width="760" alt="A sentence held back because the time in the translation does not match the original, with Send and Discard buttons">
+  <img src="docs/images/barra-cifre-da-controllare-en.png" width="760" alt="A sentence held back because the time in the translation does not match the original, with Send and Discard buttons">
   <br><sub>A sentence whose numbers do not match waits on the bar until you choose <b>Send</b> or <b>Discard</b>.</sub>
 </p>
 
@@ -126,7 +126,7 @@ your PC.
 The default key to talk is **Ctrl+Space** (Settings › Audio). Avoid the Space bar alone: in Zoom it unmutes the
 microphone. For **interpreter mode** the call app's *speaker* becomes the second cable, the one ending with
 **(VB-Audio Hi-Fi Cable)**, and Call Bridge plays everything in your headphones: the guided configuration and the
-[technical guide](docs/GUIDA-TECNICA.md#modalità-interprete) explain how.
+[technical guide](docs/TECHNICAL-GUIDE.md#modalità-interprete) explain how.
 
 ## First call
 
@@ -138,8 +138,8 @@ microphone. For **interpreter mode** the call app's *speaker* becomes the second
 
 <table>
   <tr>
-    <td><img src="docs/immagini/impostazioni-lingue-en.png" width="420" alt="Settings, Languages tab"></td>
-    <td><img src="docs/immagini/impostazioni-motori-en.png" width="420" alt="Settings, Engines tab"></td>
+    <td><img src="docs/images/impostazioni-lingue-en.png" width="420" alt="Settings, Languages tab"></td>
+    <td><img src="docs/images/impostazioni-motori-en.png" width="420" alt="Settings, Engines tab"></td>
   </tr>
   <tr>
     <td align="center"><sub>Languages: your language, theirs, type of call, interface language.</sub></td>
@@ -154,7 +154,7 @@ microphone. For **interpreter mode** the call app's *speaker* becomes the second
   Translation quality has been measured for Italian, English, French, German and Spanish (at least 9 correct
   sentences out of 10, numbers and dates included). The other languages are marked **experimental**: check the
   sentences, especially numbers and dates.
-- **Interface in 200 languages.** Menus, buttons and messages (Settings › Languages). 103 of them are languages Call Bridge can also recognise in calls (the 100 of Whisper, plus Traditional Chinese for Taiwan, European Portuguese and Serbian in Latin script). The other 97 are **menus only**: you can use them for the interface, but a call in that language is not recognised. Italian is the original; every other language was translated with AI and none has been reviewed by a native speaker yet. 41 of them are rated reliable; the other 159 are marked *to be reviewed*, and a text not yet translated shows in English. Full list: [docs/LINGUE-INTERFACCIA.md](docs/LINGUE-INTERFACCIA.md).
+- **Interface in 200 languages.** Menus, buttons and messages (Settings › Languages). 103 of them are languages Call Bridge can also recognise in calls (the 100 of Whisper, plus Traditional Chinese for Taiwan, European Portuguese and Serbian in Latin script). The other 97 are **menus only**: you can use them for the interface, but a call in that language is not recognised. Italian is the original; every other language was translated with AI and none has been reviewed by a native speaker yet. 41 of them are rated reliable; the other 159 are marked *to be reviewed*, and a text not yet translated shows in English. Full list: [docs/INTERFACE-LANGUAGES.md](docs/INTERFACE-LANGUAGES.md).
 
 ## Models
 
@@ -166,7 +166,7 @@ sentence with the time it took. The model in use changes only when you press Sav
 ## Privacy and security
 
 <p align="center">
-  <img src="docs/immagini/impostazioni-privacy-en.png" width="520" alt="Settings, Privacy tab">
+  <img src="docs/images/impostazioni-privacy-en.png" width="520" alt="Settings, Privacy tab">
 </p>
 
 - **Local only, by default.** Speech, text and translation stay on your PC. Nothing leaves it unless you turn off
@@ -187,7 +187,7 @@ sentence with the time it took. The model in use changes only when you press Sav
   the PC. Turn it on after installing and after your first tests.
 
 What the installer contains, what it downloads and where it saves data:
-[LEGGIMI-PRIVACY.txt](LEGGIMI-PRIVACY.txt).
+[PRIVACY.txt](PRIVACY.txt).
 
 ## Limits
 
@@ -214,6 +214,6 @@ right-click menu of the bar.
 
 ## More
 
-- Technical guide, manual installation and interpreter mode (Italian): [docs/GUIDA-TECNICA.md](docs/GUIDA-TECNICA.md)
-- Release notes (Italian): [MODIFICHE.md](MODIFICHE.md)
+- Technical guide, manual installation and interpreter mode (Italian): [docs/TECHNICAL-GUIDE.md](docs/TECHNICAL-GUIDE.md)
+- Release notes (Italian): [CHANGELOG.md](CHANGELOG.md)
 - License: not chosen yet.

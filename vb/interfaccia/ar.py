@@ -331,7 +331,7 @@ TESTI = {
     "Voce in uscita": "الصوت الصادر",
     "Voce Piper inglese": "صوت Piper الإنجليزي",
     "Voce Piper italiana": "صوت Piper الإيطالي",
-    "Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).": "يُنزّلها معالج الإعداد (أو «python installatore/scarica_voci_piper.py»).",
+    "Le scarica la configurazione guidata (o «python installer/scarica_voci_piper.py»).": "يُنزّلها معالج الإعداد (أو «python installer/scarica_voci_piper.py»).",
     "La mia voce": "صوتي",
     "Campione voce": "عيّنة الصوت",
     "La voce è un dato biometrico: il WAV resta su questo PC, cifrato con DPAPI e legato al tuo account (l'originale puoi cancellarlo). Senza consenso la clonazione resta spenta.": "الصوت بيانات بيومترية: يبقى ملف WAV على هذا الجهاز، مشفّراً بـ DPAPI ومرتبطاً بحسابك (يمكنك حذف الأصلي). بدون موافقة يبقى الاستنساخ معطّلاً.",

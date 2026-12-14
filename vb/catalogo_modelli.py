@@ -70,7 +70,7 @@ def cerca(nome: str) -> ModelloVerificato | None:
 
 def descrivi(modello: ModelloVerificato) -> tuple[str, str]:
     """(descrizione, sistema consigliato) nella lingua dell'interfaccia. Le chiamate a _t con il testo scritto qui
-    servono a sviluppo/testi_interfaccia.py, che trova i testi da tradurre solo così."""
+    servono a tools/testi_interfaccia.py, che trova i testi da tradurre solo così."""
     testi = {
         nome_intero(MODELLO_4B): (_t("Leggero e veloce."),
                                   _t("PC con scheda NVIDIA da 4 a 8 GB, o senza scheda con almeno 16 GB di memoria.")),

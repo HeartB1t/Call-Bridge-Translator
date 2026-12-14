@@ -331,7 +331,7 @@ TESTI = {
     "Voce in uscita": "అవుట్‌పుట్ వాయిస్",
     "Voce Piper inglese": "Piper ఇంగ్లీష్ వాయిస్",
     "Voce Piper italiana": "Piper ఇటాలియన్ వాయిస్",
-    "Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).": "వీటిని గైడెడ్ కాన్ఫిగరేషన్ డౌన్‌లోడ్ చేస్తుంది (లేదా “python installatore/scarica_voci_piper.py”).",
+    "Le scarica la configurazione guidata (o «python installer/scarica_voci_piper.py»).": "వీటిని గైడెడ్ కాన్ఫిగరేషన్ డౌన్‌లోడ్ చేస్తుంది (లేదా “python installer/scarica_voci_piper.py”).",
     "La mia voce": "నా వాయిస్",
     "Campione voce": "వాయిస్ శాంపిల్",
     "La voce è un dato biometrico: il WAV resta su questo PC, cifrato con DPAPI e legato al tuo account (l'originale puoi cancellarlo). Senza consenso la clonazione resta spenta.": "వాయిస్ ఒక బయోమెట్రిక్ డేటా: WAV ఈ PCలోనే, DPAPIతో ఎన్‌క్రిప్ట్ అయి, మీ ఖాతాకు లింక్ అయి ఉంటుంది (అసలు ఫైల్‌ను తొలగించవచ్చు). అనుమతి లేకుండా క్లోనింగ్ ఆఫ్‌లోనే ఉంటుంది.",

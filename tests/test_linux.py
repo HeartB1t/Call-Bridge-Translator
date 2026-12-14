@@ -181,7 +181,7 @@ class TestInstallatoreLinux(unittest.TestCase):
         import re
         from pathlib import Path
         radice = Path(__file__).resolve().parent.parent
-        script = (radice / "installatore" / "linux" / "installa.sh").read_text(encoding="utf-8")
+        script = (radice / "installer" / "linux" / "installa.sh").read_text(encoding="utf-8")
         voci = re.search(r"for voce in (.*?); do", script, re.S).group(1).replace("\\\n", " ").split()
         for voce in voci:
             self.assertTrue((radice / voce).exists(), voce)
@@ -191,13 +191,13 @@ class TestInstallatoreLinux(unittest.TestCase):
     def test_lock_linux_senza_pacchetti_di_windows(self):
         from pathlib import Path
         radice = Path(__file__).resolve().parent.parent
-        testo = (radice / "installatore" / "linux" / "requirements-linux.lock").read_text(encoding="utf-8")
+        testo = (radice / "installer" / "linux" / "requirements-linux.lock").read_text(encoding="utf-8")
         for nome in ("pywin32==", "comtypes==", "\nevdev=="):
             self.assertNotIn(nome, testo)
         # Stesse versioni di Windows per i pacchetti in comune.
         def versioni(t):
             return dict(r.split(" ")[0].split("==") for r in t.splitlines() if "==" in r and not r.startswith((" ", "#")))
-        windows = versioni((radice / "installatore" / "requirements.lock").read_text(encoding="utf-8"))
+        windows = versioni((radice / "installer" / "requirements.lock").read_text(encoding="utf-8"))
         for nome, versione in versioni(testo).items():
             if nome in windows:
                 self.assertEqual(versione, windows[nome], nome)

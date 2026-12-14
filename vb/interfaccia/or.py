@@ -280,7 +280,7 @@ TESTI = {
     'Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta per te finirebbe nella call. Scegli le cuffie vere.': 'ଭର୍ଚୁଆଲ ମାଇକ୍ରୋଫୋନ ହେଡଫୋନ ହୋଇପାରିବ ନାହିଁ (“{cuffie}”): ଆପଣଙ୍କ ପାଇଁ ଅନୁବାଦିତ ସ୍ୱର କଲ୍\u200cକୁ ଚାଲିଯିବ। ଆପଣଙ୍କ ପ୍ରକୃତ ହେଡଫୋନ ବାଛନ୍ତୁ।',
     "Le due lingue coincidono: non c'è niente da tradurre.": 'ଦୁଇଟି ଭାଷା ସମାନ: ଅନୁବାଦ କରିବାକୁ କିଛି ନାହିଁ।',
     'Le mie cuffie': 'ମୋ ହେଡଫୋନ',
-    'Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).': 'ଗାଇଡେଡ ସେଟଅପ ଏଗୁଡ଼ିକୁ ଡାଉନଲୋଡ କରେ (କିମ୍ବା “python installatore/scarica_voci_piper.py”)।',
+    'Le scarica la configurazione guidata (o «python installer/scarica_voci_piper.py»).': 'ଗାଇଡେଡ ସେଟଅପ ଏଗୁଡ଼ିକୁ ଡାଉନଲୋଡ କରେ (କିମ୍ବା “python installer/scarica_voci_piper.py”)।',
     'Legge da ElevenLabs le voci del tuo account': 'ElevenLabsରୁ ଆପଣଙ୍କ ଆକାଉଣ୍ଟର ସ୍ୱରଗୁଡ଼ିକ ଲୋଡ କରେ',
     'Lettone': 'ଲାଟଭିଆନ',
     'Librerie CUDA installate.': 'CUDA ଲାଇବ୍ରେରୀ ଇନଷ୍ଟଲ ହେଲା।',

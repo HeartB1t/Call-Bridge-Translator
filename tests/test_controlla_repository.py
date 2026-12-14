@@ -1,4 +1,4 @@
-"""Controllo dell'intero repository (sviluppo/controlla_repository.py): segreti, dati personali, coautori."""
+"""Controllo dell'intero repository (tools/controlla_repository.py): segreti, dati personali, coautori."""
 import os
 import shutil
 import subprocess
@@ -6,7 +6,7 @@ import sys
 import unittest
 
 RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(RADICE, "sviluppo"))
+sys.path.insert(0, os.path.join(RADICE, "tools"))
 
 import controlla_repository as cr  # noqa: E402
 
@@ -39,9 +39,9 @@ class TestControllaRepository(unittest.TestCase):
 
     def test_tipi_di_file_vietati_e_immagini(self):
         self.assertTrue(cr.problemi_nel_file("registrazione.wav", b"RIFF"))
-        self.assertTrue(cr.problemi_nel_file("dati/trascrizioni_oggi.txt", b"ciao"))
+        self.assertTrue(cr.problemi_nel_file("data/trascrizioni_oggi.txt", b"ciao"))
         self.assertTrue(cr.problemi_nel_file("strano.dat", b"\xff\xfe\x00\x81"))
-        self.assertEqual(cr.problemi_nel_file("docs/immagini/barra.png", b"\x89PNG\r\n\x1a\n" + b"\x00" * 8), [])
+        self.assertEqual(cr.problemi_nel_file("docs/images/barra.png", b"\x89PNG\r\n\x1a\n" + b"\x00" * 8), [])
 
     @unittest.skipUnless(HA_GIT, "serve git")
     def test_commit_con_coautore_ed_email_personale(self):

@@ -67,7 +67,7 @@ def istruzioni_interprete(da: str, a: str, termini: str = "", ambito: str = "gen
 
 
 # Esempi fissi (few-shot), costruiti sugli errori della prova dal vivo del 3/12 ma volutamente DIVERSI dalle frasi
-# di collaudo/frasi_traduzioni.csv: così il collaudo misura se il modello ha capito, non se ricorda l'esempio.
+# di diagnostics/frasi_traduzioni.csv: così il collaudo misura se il modello ha capito, non se ricorda l'esempio.
 # Sono sempre uguali e stanno prima del testo da tradurre: Ollama riusa il prefisso già calcolato (cache), quindi
 # dopo la prima frase non costano latenza.
 ESEMPI: dict[tuple[str, str], list[tuple[str, str, str]]] = {

@@ -71,7 +71,7 @@ MODELLI_FISSATI: dict[str, Riferimento] = {
         # 4040 byte, identico byte per byte a tokenizer.chat_template del GGUF.
         ("40c21f34cf67d8c760ef72f8ad3ae5afad514299d4b06e91dd9a8d705af7b541",)),
     # Modelli più capaci da scaricare dall'app (vb/catalogo_modelli). Impronte lette il 13/12/2026 dal registro
-    # con collaudo/leggi_impronte.py sul portatile; 8b e 4b-instruct, già noti, tornavano uguali. Stampi e parametri
+    # con diagnostics/leggi_impronte.py sul portatile; 8b e 4b-instruct, già noti, tornavano uguali. Stampi e parametri
     # sono gli stessi blob delle famiglie già fissate.
     "qwen3:14b": Riferimento("bdbd181c33f2ed1b31c972991882db3cf4d192569092138a7d29e973cd9debe8", _STAMPO_QWEN3,
                              _PARAMETRI_QWEN3),

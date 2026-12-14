@@ -2160,7 +2160,7 @@ class TestDemoSchermate(unittest.TestCase):
         with tempfile.TemporaryDirectory() as cartella:
             ambiente = {k: v for k, v in os.environ.items() if k not in ("QT_QPA_PLATFORM", "VB_SENZA_DISPOSITIVI")}
             esito = subprocess.run(
-                [sys.executable, str(RADICE / "anteprima" / "demo_grafica_tempo_reale.py"), "--screenshot", cartella],
+                [sys.executable, str(RADICE / "preview" / "demo_grafica_tempo_reale.py"), "--screenshot", cartella],
                 cwd=cartella, env=ambiente, capture_output=True, text=True, timeout=180)
             self.assertEqual(esito.returncode, 0, esito.stderr[-2000:])
             self.assertEqual(sorted(p.stem for p in Path(cartella).glob("*.png")), self.ATTESE)

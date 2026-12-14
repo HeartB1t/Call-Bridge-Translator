@@ -55,8 +55,8 @@ class TestRegolaFirewall(unittest.TestCase):
             self.assertEqual(rf.cambia(True), rf.ERRORE)
 
     def test_nomi_uguali_al_setup(self):
-        comune = (rf.RADICE / "installatore" / "comune.ps1").read_text(encoding="utf-8")
-        nsi = (rf.RADICE / "installatore" / "VoiceBridge.nsi").read_text(encoding="utf-8")
+        comune = (rf.RADICE / "installer" / "comune.ps1").read_text(encoding="utf-8")
+        nsi = (rf.RADICE / "installer" / "VoiceBridge.nsi").read_text(encoding="utf-8")
         for nome in rf.NOMI_REGOLA:
             self.assertIn(f'"{nome}"', comune)
             self.assertIn(nome, nsi)

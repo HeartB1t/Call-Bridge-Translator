@@ -269,7 +269,7 @@ TESTI = {
     'Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta per te finirebbe nella call. Scegli le cuffie vere.': 'Hindi puwedeng ang headset ang virtual na mikropono («{cuffie}»): mapupunta sa call ang boses na isinalin para sa iyo. Piliin ang totoong headset mo.',
     "Le due lingue coincidono: non c'è niente da tradurre.": 'Pareho ang dalawang wika: walang isasalin.',
     'Le mie cuffie': 'Ang headset ko',
-    'Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).': 'Dina-download ng setup wizard (o «python installatore/scarica_voci_piper.py»).',
+    'Le scarica la configurazione guidata (o «python installer/scarica_voci_piper.py»).': 'Dina-download ng setup wizard (o «python installer/scarica_voci_piper.py»).',
     'Legge da ElevenLabs le voci del tuo account': 'Kinukuha mula sa ElevenLabs ang mga boses sa account mo',
     'Lettone': 'Latvian',
     'Librerie CUDA installate.': 'Na-install ang mga CUDA library.',

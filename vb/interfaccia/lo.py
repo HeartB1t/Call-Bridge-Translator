@@ -269,7 +269,7 @@ TESTI = {
     'Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta per te finirebbe nella call. Scegli le cuffie vere.': 'ຫູຟັງບໍ່ສາມາດເປັນໄມໂຄຣໂຟນສະເໝືອນ («{cuffie}»): ສຽງທີ່ແປໃຫ້ເຈົ້າຈະເຂົ້າໄປໃນການໂທ. ເລືອກຫູຟັງແທ້.',
     "Le due lingue coincidono: non c'è niente da tradurre.": 'ສອງພາສາຄືກັນ: ບໍ່ມີຫຍັງໃຫ້ແປ.',
     'Le mie cuffie': 'ຫູຟັງຂອງຂ້ອຍ',
-    'Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).': 'ຕົວຊ່ວຍຕັ້ງຄ່າຈະດາວໂຫຼດໃຫ້ (ຫຼື «python installatore/scarica_voci_piper.py»).',
+    'Le scarica la configurazione guidata (o «python installer/scarica_voci_piper.py»).': 'ຕົວຊ່ວຍຕັ້ງຄ່າຈະດາວໂຫຼດໃຫ້ (ຫຼື «python installer/scarica_voci_piper.py»).',
     'Legge da ElevenLabs le voci del tuo account': 'ອ່ານສຽງໃນບັນຊີຂອງເຈົ້າຈາກ ElevenLabs',
     'Lettone': 'ລັດເວຍ',
     'Librerie CUDA installate.': 'ຕິດຕັ້ງໄລບຣາຣີ CUDA ແລ້ວ.',

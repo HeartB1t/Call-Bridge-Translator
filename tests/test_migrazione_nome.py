@@ -271,7 +271,7 @@ class TestChiavi(unittest.TestCase):
 
 class TestSetupEFirewall(unittest.TestCase):
     def test_setup_sposta_il_programma_e_toglie_le_chiavi_vecchie(self):
-        nsi = (RADICE / "installatore" / "VoiceBridge.nsi").read_text(encoding="utf-8")
+        nsi = (RADICE / "installer" / "VoiceBridge.nsi").read_text(encoding="utf-8")
         self.assertIn('InstallDir "$LOCALAPPDATA\\Programs\\CallBridge"', nsi)
         self.assertIn('Rename "$VecchiaCartella" "$INSTDIR"', nsi)
         self.assertIn('DeleteRegKey HKCU "${CHIAVE_DISINSTALLA_VECCHIA}"', nsi)
@@ -280,11 +280,11 @@ class TestSetupEFirewall(unittest.TestCase):
         self.assertIn('StrCpy $INSTDIR "$VecchiaCartella"', nsi)
 
     def test_regola_firewall_col_nome_nuovo_e_vecchia_tolta(self):
-        ps = (RADICE / "installatore" / "regole_firewall_voicebridge.ps1").read_text(encoding="utf-8-sig")
+        ps = (RADICE / "installer" / "regole_firewall_voicebridge.ps1").read_text(encoding="utf-8-sig")
         self.assertIn('$Nome = "Call Bridge - blocco uscita non locale"', ps)
         self.assertIn('$NomeVecchio = "VoiceBridge - blocco uscita non locale"', ps)
         self.assertEqual(ps.count("foreach ($N in $Nomi)"), 3)
-        comune = (RADICE / "installatore" / "comune.ps1").read_text(encoding="utf-8-sig")
+        comune = (RADICE / "installer" / "comune.ps1").read_text(encoding="utf-8-sig")
         self.assertIn("Regola-Con-Nome $NomeRegolaFirewallVecchio", comune)
 
 

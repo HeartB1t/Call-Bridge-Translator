@@ -269,7 +269,7 @@ TESTI = {
     'Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta per te finirebbe nella call. Scegli le cuffie vere.': 'هيڊفون ورچوئل مائڪروفون نٿا ٿي سگهن («{cuffie}»): توهان لاءِ ترجمو ٿيل آواز ڪال ۾ هليو ويندو. اصل هيڊفون چونڊيو.',
     "Le due lingue coincidono: non c'è niente da tradurre.": 'ٻئي ٻوليون ساڳيون آهن: ترجمي لاءِ ڪجهه ناهي.',
     'Le mie cuffie': 'منهنجا هيڊفون',
-    'Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).': 'رهنمائي وارو سيٽ اپ انهن کي ڊائونلوڊ ڪري ٿو (يا «python installatore/scarica_voci_piper.py»).',
+    'Le scarica la configurazione guidata (o «python installer/scarica_voci_piper.py»).': 'رهنمائي وارو سيٽ اپ انهن کي ڊائونلوڊ ڪري ٿو (يا «python installer/scarica_voci_piper.py»).',
     'Legge da ElevenLabs le voci del tuo account': 'ElevenLabs مان توهان جي اڪائونٽ جا آواز پڙهي ٿو',
     'Lettone': 'لاٽوين',
     'Librerie CUDA installate.': 'CUDA لائبريريون انسٽال ٿي ويون.',

@@ -269,7 +269,7 @@ TESTI = {
     'Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta per te finirebbe nella call. Scegli le cuffie vere.': 'Heyrnartólini kunnu ikki vera sýnda mikrofonin («{cuffie}»): røddin, sum er umsett til tín, hevði endað í samtaluni. Vel tíni veruligu heyrnartól.',
     "Le due lingue coincidono: non c'è niente da tradurre.": 'Bæði málini eru tey somu: einki er at umseta.',
     'Le mie cuffie': 'Míni heyrnartól',
-    'Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).': 'Verða tikin niður av vegleiddu uppsetingini (ella «python installatore/scarica_voci_piper.py»).',
+    'Le scarica la configurazione guidata (o «python installer/scarica_voci_piper.py»).': 'Verða tikin niður av vegleiddu uppsetingini (ella «python installer/scarica_voci_piper.py»).',
     'Legge da ElevenLabs le voci del tuo account': 'Lesur røddirnar í tínari konto frá ElevenLabs',
     'Lettone': 'Lettiskt',
     'Librerie CUDA installate.': 'CUDA-søvn løgd inn.',

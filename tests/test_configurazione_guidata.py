@@ -632,11 +632,11 @@ class TestMessaggiChiari(unittest.TestCase):
 
     def test_certificati_di_windows_all_avvio(self):
         """1.7.2 in Sandbox: CERTIFICATE_VERIFY_FAILED al passo 5 su un Windows appena installato."""
-        for file in ("voice_bridge.py", "configura_voicebridge.py", "collaudo/collaudo_voicebridge.py"):
+        for file in ("voice_bridge.py", "configura_voicebridge.py", "diagnostics/collaudo_voicebridge.py"):
             testo = (RADICE / file).read_text(encoding="utf-8")
             main = testo[testo.index("def main() -> int:"):]
             self.assertIn("usa_certificati_di_sistema()", main[:400], file)
-        self.assertIn("truststore==", (RADICE / "installatore" / "requirements.lock").read_text(encoding="utf-8"))
+        self.assertIn("truststore==", (RADICE / "installer" / "requirements.lock").read_text(encoding="utf-8"))
         from vb import certificati
         with mock.patch.dict(sys.modules, {"truststore": mock.MagicMock()}) as moduli:
             certificati._FATTO = False
@@ -658,13 +658,13 @@ class TestMessaggiChiari(unittest.TestCase):
         # 1.11.0 sul PC: con DETACHED_PROCESS il runner di Ollama apriva una finestra di Windows Terminal
         self.assertNotIn('getattr(subprocess, "DETACHED_PROCESS"', sorgente)
         self.assertIn('getattr(subprocess, "CREATE_NO_WINDOW"', sorgente)
-        testo = (RADICE / "installatore" / "installa_dipendenze.ps1").read_text(encoding="utf-8")
+        testo = (RADICE / "installer" / "installa_dipendenze.ps1").read_text(encoding="utf-8")
         self.assertIn('Get-Process -Name "ollama app"', testo)
 
 
 class TestFileDelSetup(unittest.TestCase):
     """Lo script NSIS e il pacchetto: file citati presenti, verifiche non saltate, niente di personale dentro."""
-    CARTELLA = RADICE / "installatore"
+    CARTELLA = RADICE / "installer"
 
     def test_firewall_dopo_la_configurazione_e_anche_su_pythonw(self):
         """1.7.9 sul PC: la regola (creata prima della configurazione, solo su python.exe) bloccava pip e non l'app."""
@@ -708,8 +708,8 @@ class TestFileDelSetup(unittest.TestCase):
 
     def test_i_file_citati_esistono(self):
         nsi = (self.CARTELLA / "VoiceBridge.nsi").read_text(encoding="utf-8")
-        for citato in ("installatore\\installa_dipendenze.ps1", "configura_voicebridge.py", "voice_bridge.py",
-                       "installatore\\regola_firewall.ps1", "collaudo\\collaudo_voicebridge.py"):
+        for citato in ("installer\\installa_dipendenze.ps1", "configura_voicebridge.py", "voice_bridge.py",
+                       "installer\\regola_firewall.ps1", "diagnostics\\collaudo_voicebridge.py"):
             self.assertIn(citato, nsi)
             self.assertTrue((RADICE / citato.replace("\\", "/")).is_file(), citato)
         self.assertIn("RequestExecutionLevel user", nsi)
@@ -724,13 +724,13 @@ class TestFileDelSetup(unittest.TestCase):
             righe = cp.crea(Path(t) / "p")
             nomi = {r[0] for r in righe}
             for necessario in ("voice_bridge.py", "configura_voicebridge.py", "vb/pipeline_traduzione_live.py",
-                               "installatore/installa_dipendenze.ps1", "installatore/requirements.lock", "LEGGIMI-PRIVACY.txt"):
+                               "installer/installa_dipendenze.ps1", "installer/requirements.lock", "PRIVACY.txt"):
                 self.assertIn(necessario, nomi)
-            self.assertIn("dati/voicebridge.ico", nomi)
-            for mai in ("MODIFICHE.md", "collaudo/COLLAUDO.md"):
+            self.assertIn("data/voicebridge.ico", nomi)
+            for mai in ("CHANGELOG.md", "diagnostics/README.md"):
                 self.assertNotIn(mai, nomi)
-            self.assertFalse(any(n.startswith(("tests/", "anteprima/", "installatore/VoiceBridge")) for n in nomi))
-            self.assertTrue((Path(t) / "p" / "installatore" / "comune.ps1").read_bytes().startswith(b"\xef\xbb\xbf"))
+            self.assertFalse(any(n.startswith(("tests/", "preview/", "installer/VoiceBridge")) for n in nomi))
+            self.assertTrue((Path(t) / "p" / "installer" / "comune.ps1").read_bytes().startswith(b"\xef\xbb\xbf"))
 
     def test_il_controllo_trova_cio_che_non_deve_esserci(self):
         import importlib.util
@@ -790,7 +790,7 @@ class TestFileDelSetup(unittest.TestCase):
         self.assertNotIn("QDesktopServices.openUrl(QUrl(PAGINA_DRIVER_VB))\n        return", guida)
 
     def test_icona_ovunque(self):
-        ico = RADICE / "dati" / "voicebridge.ico"
+        ico = RADICE / "data" / "voicebridge.ico"
         self.assertEqual(ico.read_bytes()[:4], b"\x00\x00\x01\x00")
         nsi = (self.CARTELLA / "VoiceBridge.nsi").read_text(encoding="utf-8")
         for atteso in ("MUI_ICON", "MUI_UNICON", "DisplayIcon"):

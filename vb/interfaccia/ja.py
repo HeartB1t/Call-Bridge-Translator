@@ -331,7 +331,7 @@ TESTI = {
     "Voce in uscita": "出力音声",
     "Voce Piper inglese": "英語の Piper 音声",
     "Voce Piper italiana": "イタリア語の Piper 音声",
-    "Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).": "設定ウィザード（または「python installatore/scarica_voci_piper.py」）でダウンロードされます。",
+    "Le scarica la configurazione guidata (o «python installer/scarica_voci_piper.py»).": "設定ウィザード（または「python installer/scarica_voci_piper.py」）でダウンロードされます。",
     "La mia voce": "自分の声",
     "Campione voce": "音声サンプル",
     "La voce è un dato biometrico: il WAV resta su questo PC, cifrato con DPAPI e legato al tuo account (l'originale puoi cancellarlo). Senza consenso la clonazione resta spenta.": "声は生体情報です。WAV はこの PC に保存され、DPAPI で暗号化されてあなたのアカウントに紐付けられます（元のファイルは削除できます）。同意がない限り、クローン機能はオフのままです。",

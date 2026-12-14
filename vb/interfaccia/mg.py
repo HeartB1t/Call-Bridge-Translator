@@ -269,7 +269,7 @@ TESTI = {
     'Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta per te finirebbe nella call. Scegli le cuffie vere.': "Tsy azo atao ho mikrô virtoaly ny kasky («{cuffie}»): hiditra ao amin'ny antso ny feo nadika ho anao. Fidio ny tena kaskinao.",
     "Le due lingue coincidono: non c'è niente da tradurre.": 'Mitovy ny fiteny roa: tsy misy hadika.',
     'Le mie cuffie': 'Ny kaskiko',
-    'Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).': "Sintonin'ny torolalana fametrahana (na «python installatore/scarica_voci_piper.py»).",
+    'Le scarica la configurazione guidata (o «python installer/scarica_voci_piper.py»).': "Sintonin'ny torolalana fametrahana (na «python installer/scarica_voci_piper.py»).",
     'Legge da ElevenLabs le voci del tuo account': "Mamaky avy amin'ny ElevenLabs ny feo ao amin'ny kaontinao",
     'Lettone': 'Letoniana',
     'Librerie CUDA installate.': 'Voapetraka ny tranomboky CUDA.',

@@ -11,7 +11,7 @@ cartella con un dizionario TESTI {testo italiano: traduzione}: per aggiungere un
 
 La lingua si decide una volta per processo, al primo testo: quella scelta nelle Impostazioni
 («lingua_interfaccia»), oppure, se è vuota, quella di Windows; se Call Bridge non la conosce, l'inglese. Cambiarla
-vale dal prossimo avvio. Un testo che manca nel file della lingua esce in inglese (e un test lo segnala: sviluppo/testi_mancanti.py li elenca)."""
+vale dal prossimo avvio. Un testo che manca nel file della lingua esce in inglese (e un test lo segnala: tools/testi_mancanti.py li elenca)."""
 
 from __future__ import annotations
 

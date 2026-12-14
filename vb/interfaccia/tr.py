@@ -331,7 +331,7 @@ TESTI = {
     "Voce in uscita": "Çıkış sesi",
     "Voce Piper inglese": "İngilizce Piper sesi",
     "Voce Piper italiana": "İtalyanca Piper sesi",
-    "Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).": "Bunları kurulum sihirbazı indirir (veya «python installatore/scarica_voci_piper.py»).",
+    "Le scarica la configurazione guidata (o «python installer/scarica_voci_piper.py»).": "Bunları kurulum sihirbazı indirir (veya «python installer/scarica_voci_piper.py»).",
     "La mia voce": "Sesim",
     "Campione voce": "Ses örneği",
     "La voce è un dato biometrico: il WAV resta su questo PC, cifrato con DPAPI e legato al tuo account (l'originale puoi cancellarlo). Senza consenso la clonazione resta spenta.": "Ses biyometrik bir veridir: WAV bu bilgisayarda kalır, DPAPI ile şifrelenir ve hesabınıza bağlanır (asıl dosyayı silebilirsiniz). Onay olmadan klonlama kapalı kalır.",

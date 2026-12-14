@@ -269,7 +269,7 @@ TESTI = {
     'Le cuffie non possono essere il microfono virtuale («{cuffie}»): la voce tradotta per te finirebbe nella call. Scegli le cuffie vere.': "Ar selaouelloù ne c'hallont ket bezañ ar mikro galloudel («{cuffie}»): ar vouezh troet evidoc'h a echufe er galv. Dibabit ar selaouelloù gwirion.",
     "Le due lingue coincidono: non c'è niente da tradurre.": "Heñvel eo an div yezh: n'eus netra da dreiñ.",
     'Le mie cuffie': 'Ma selaouelloù',
-    'Le scarica la configurazione guidata (o «python installatore/scarica_voci_piper.py»).': "Pellgarget e vezont gant ar c'hefluniadur heñchet (pe «python installatore/scarica_voci_piper.py»).",
+    'Le scarica la configurazione guidata (o «python installer/scarica_voci_piper.py»).': "Pellgarget e vezont gant ar c'hefluniadur heñchet (pe «python installer/scarica_voci_piper.py»).",
     'Legge da ElevenLabs le voci del tuo account': 'Lenn a ra diwar ElevenLabs mouezhioù ho kont',
     'Lettone': 'Latvieg',
     'Librerie CUDA installate.': 'Levraouegoù CUDA staliet.',
