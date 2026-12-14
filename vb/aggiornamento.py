@@ -33,7 +33,7 @@ from .interfaccia import t as _t
 
 log = logging.getLogger("voicebridge.aggiornamento")
 
-REPOSITORY = "HeartB1t/Call-Bridge"
+REPOSITORY = "HeartB1t/Call-Bridge-Translator"
 MANIFESTO = f"https://github.com/{REPOSITORY}/releases/latest/download/aggiornamento.json"
 # Chiave pubblica Ed25519 (64 cifre esadecimali) di chi pubblica le versioni. Vuota = aggiornamento spento.
 CHIAVE_PUBBLICA = ""

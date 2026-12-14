@@ -12,7 +12,7 @@ nothing to install on the other side.
 </p>
 
 <p align="center">
-  <a href="https://github.com/HeartB1t/Call-Bridge/releases/latest"><b>⬇ Download</b></a> ·
+  <a href="https://github.com/HeartB1t/Call-Bridge-Translator/releases/latest"><b>⬇ Download</b></a> ·
   <a href="#installation">Installation</a> ·
   <a href="#setting-up-zoom-teams-and-meet">Zoom / Teams / Meet</a> ·
   <a href="#privacy-and-security">Privacy</a> ·
@@ -22,7 +22,7 @@ nothing to install on the other side.
 ---
 
 > ### ⬇ Download and install (Windows 10/11)
-> 1. Open the [**latest release**](https://github.com/HeartB1t/Call-Bridge/releases/latest) and download
+> 1. Open the [**latest release**](https://github.com/HeartB1t/Call-Bridge-Translator/releases/latest) and download
 >    **`CallBridgeTranslator-Setup-<version>.exe`** (under *Assets*).
 > 2. **Double-click it** and follow the guided setup: it installs and configures everything (details in
 >    [Installation](#installation)).
@@ -88,7 +88,7 @@ downloading anything.
 
 ## Installation
 
-1. **Download** `CallBridgeTranslator-Setup-<version>.exe` from the [Releases](https://github.com/HeartB1t/Call-Bridge/releases)
+1. **Download** `CallBridgeTranslator-Setup-<version>.exe` from the [Releases](https://github.com/HeartB1t/Call-Bridge-Translator/releases)
    page. Next to it there is its SHA-256 fingerprint, if you want to check the file.
 2. **Run it.** No administrator rights are needed (only the audio driver asks for them). The setup is not digitally
    signed yet, so Windows SmartScreen may show a blue window: choose *More info* › *Run anyway*.
@@ -191,7 +191,7 @@ What the installer contains, what it downloads and where it saves data:
 
 ## Limits
 
-- Windows only (Windows 10 and 11). Would you like it on Linux or macOS? [Open an issue](https://github.com/HeartB1t/Call-Bridge/issues/new) and tell us: if enough people ask, it will be considered.
+- Windows only (Windows 10 and 11). Would you like it on Linux or macOS? [Open an issue](https://github.com/HeartB1t/Call-Bridge-Translator/issues/new) and tell us: if enough people ask, it will be considered.
 - Speech recognition and machine translation make mistakes: always check what matters.
 - About one second of delay per sentence with a good NVIDIA card; more without.
 - Interpreter mode needs a second virtual cable (Hi-Fi Cable), which you install yourself.

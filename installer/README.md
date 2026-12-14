@@ -1,10 +1,10 @@
 # Cartella installer
 
 **Vuoi installare Call Bridge Translator?** Non serve niente di questa cartella: scarica `CallBridgeTranslator-Setup-<versione>.exe`
-dall'[ultima versione](https://github.com/HeartB1t/Call-Bridge/releases/latest) e fai doppio clic.
+dall'[ultima versione](https://github.com/HeartB1t/Call-Bridge-Translator/releases/latest) e fai doppio clic.
 
 *Want to install Call Bridge Translator? Download `CallBridgeTranslator-Setup-<version>.exe` from the
-[latest release](https://github.com/HeartB1t/Call-Bridge/releases/latest) and double-click it.*
+[latest release](https://github.com/HeartB1t/Call-Bridge-Translator/releases/latest) and double-click it.*
 
 Qui ci sono i file da cui si crea il setup e gli script che il setup usa:
 

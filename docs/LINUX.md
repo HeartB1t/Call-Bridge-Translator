@@ -1,7 +1,7 @@
 # Call Bridge Translator su Linux
 
 > **Messo da parte (dicembre 2026).** Call Bridge Translator oggi è solo per Windows. Questo lavoro resta qui e si riprende
-> se chi usa Linux lo chiede con una [segnalazione](https://github.com/HeartB1t/Call-Bridge/issues/new).
+> se chi usa Linux lo chiede con una [segnalazione](https://github.com/HeartB1t/Call-Bridge-Translator/issues/new).
 
 Stato: **primo passo del port** (dicembre 2026). Il codice gira su Linux e i pezzi principali sono stati
 provati nel cloud (vedi sotto cosa vuol dire). **Non è ancora stato provato su un PC Linux vero con una call

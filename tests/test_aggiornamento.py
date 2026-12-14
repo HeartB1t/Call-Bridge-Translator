@@ -36,7 +36,7 @@ class TestManifesto(unittest.TestCase):
     def test_firmato_e_piu_nuovo_si_accetta(self):
         v = ag.controlla_manifesto(manifesto(), "1.12.0", PUBBLICA)
         self.assertEqual(v.versione, "1.13.0")
-        self.assertEqual(v.indirizzo, "https://github.com/HeartB1t/Call-Bridge/releases/download/v1.13.0/"
+        self.assertEqual(v.indirizzo, "https://github.com/HeartB1t/Call-Bridge-Translator/releases/download/v1.13.0/"
                                       "CallBridgeTranslator-Setup-1.13.0.exe")
 
     def test_stessa_versione_o_piu_vecchia_niente(self):
@@ -117,3 +117,22 @@ class TestGuardia(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestNomeDelRepository(unittest.TestCase):
+    """Il repository si chiama Call-Bridge-Translator: nessun link al nome di prima nell'app o nei documenti."""
+
+    def test_nessun_link_al_nome_vecchio(self):
+        import re
+        radice = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        vecchio = re.compile("HeartB1t" + r"/Call-Bridge(?!-Translator)")
+        trovati = []
+        for cartella, sotto, file in os.walk(radice):
+            sotto[:] = [s for s in sotto if s not in (".git", "__pycache__", "graphics", "preview")]
+            for nome in file:
+                if nome.endswith((".py", ".md", ".nsi", ".nsh", ".ps1", ".sh", ".txt", ".yml", ".json")):
+                    percorso = os.path.join(cartella, nome)
+                    with open(percorso, encoding="utf-8", errors="ignore") as f:
+                        if vecchio.search(f.read()):
+                            trovati.append(os.path.relpath(percorso, radice))
+        self.assertEqual(trovati, [])

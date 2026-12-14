@@ -12,7 +12,7 @@ account, nessun bot nella riunione, niente da installare dall'altra parte.
 </p>
 
 <p align="center">
-  <a href="https://github.com/HeartB1t/Call-Bridge/releases/latest"><b>⬇ Scarica</b></a> ·
+  <a href="https://github.com/HeartB1t/Call-Bridge-Translator/releases/latest"><b>⬇ Scarica</b></a> ·
   <a href="#installazione">Installazione</a> ·
   <a href="#impostare-zoom-teams-e-meet">Zoom / Teams / Meet</a> ·
   <a href="#privacy-e-sicurezza">Privacy</a> ·
@@ -22,7 +22,7 @@ account, nessun bot nella riunione, niente da installare dall'altra parte.
 ---
 
 > ### ⬇ Scarica e installa (Windows 10/11)
-> 1. Apri l'[**ultima versione**](https://github.com/HeartB1t/Call-Bridge/releases/latest) e scarica
+> 1. Apri l'[**ultima versione**](https://github.com/HeartB1t/Call-Bridge-Translator/releases/latest) e scarica
 >    **`CallBridgeTranslator-Setup-<versione>.exe`** (sotto *Assets*).
 > 2. **Fai doppio clic** e segui il setup guidato: installa e configura tutto (dettagli in
 >    [Installazione](#installazione)).
@@ -87,7 +87,7 @@ Il setup legge scheda video e memoria e sceglie i modelli adatti. Prima di scari
 
 ## Installazione
 
-1. **Scarica** `CallBridgeTranslator-Setup-<versione>.exe` dalla pagina [Releases](https://github.com/HeartB1t/Call-Bridge/releases).
+1. **Scarica** `CallBridgeTranslator-Setup-<versione>.exe` dalla pagina [Releases](https://github.com/HeartB1t/Call-Bridge-Translator/releases).
    Accanto c'è la sua impronta SHA-256, se vuoi controllare il file.
 2. **Lancialo.** Non servono i permessi di amministratore (li chiede solo il driver audio). Il setup non è ancora
    firmato digitalmente, quindi Windows SmartScreen può mostrare una finestra blu: scegli *Ulteriori informazioni*
@@ -192,7 +192,7 @@ Cosa contiene il setup, cosa scarica e dove salva i dati: [PRIVACY.txt](../../PR
 
 ## Limiti
 
-- Solo Windows (Windows 10 e 11). Ti serve su Linux o macOS? [Apri una segnalazione](https://github.com/HeartB1t/Call-Bridge/issues/new) e diccelo: se lo chiedono in tanti, se ne riparla.
+- Solo Windows (Windows 10 e 11). Ti serve su Linux o macOS? [Apri una segnalazione](https://github.com/HeartB1t/Call-Bridge-Translator/issues/new) e diccelo: se lo chiedono in tanti, se ne riparla.
 - Riconoscimento vocale e traduzione automatica sbagliano: controlla sempre quello che conta.
 - Circa un secondo di ritardo a frase con una buona scheda NVIDIA; di più senza.
 - La modalità interprete richiede un secondo cavo virtuale (Hi-Fi Cable), da installare a mano.
