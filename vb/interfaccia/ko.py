@@ -865,4 +865,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ ‘{modello}’은(는) 사용할 수 없습니다. Ollama 공식 라이브러리의 모델(이름:변형)만 가능하며, 다른 사이트 주소나 ‘cloud’ 모델은 안 됩니다.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': '모델 {modello}이(가) 번역하지 않습니다: 번역 대신 다른 내용을 써서 문장 {n}개가 연속으로 버려졌습니다. 통화가 끝난 뒤 설정, 엔진에서 다른 모델을 선택하세요.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': '모델 {modello}이(가) 더 이상 번역하지 않습니다: 최근 문장 {n}개 중 하나도 나오지 않았습니다. 통화가 끝난 뒤 설정, 엔진에서 다른 모델(예: {consigliato})을 선택하세요.',
+    'Offri un caffè allo sviluppatore': '개발자에게 커피 한 잔 사 주기',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': '브라우저에서 열립니다. 선택 사항입니다: Call Bridge는 계속 무료입니다.',
 }

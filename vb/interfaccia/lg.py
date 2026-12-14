@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ “{modello}” tesobola kukozesebwa: modeli za mu tterekero entongole erya Ollama zokka (erinnya:enkyukakyuka), si ndagiriro za mikutu emirala wadde modeli za “cloud”.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': "Modeli {modello} tevvuunula: sentensi {n} eziddiriŋŋana zisuuliddwa kubanga ewandiika ebirala mu kifo ky'okuvvuunula. Essimu bw'ewedde, londa endala mu Ensengeka, Enjini.",
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': "Modeli {modello} tekyavvuunula: tewali n'emu ku sentensi {n} ezisembyeyo yavuddeyo. Essimu bw'ewedde, londa endala mu Ensengeka, Enjini, ng'okugeza {consigliato}.",
+    'Offri un caffè allo sviluppatore': 'Gulira omukozi wa pulogulaamu kaawa',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Kiggulwa mu browser. Si kya buwaze: Call Bridge esigala ya bwereere.',
 }

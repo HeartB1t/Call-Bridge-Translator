@@ -865,4 +865,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ “{modello}”ను వాడలేరు: Ollama అధికారిక లైబ్రరీ మోడల్\u200cలు మాత్రమే (పేరు:వేరియంట్), ఇతర సైట్\u200cల చిరునామాలు గానీ “cloud” మోడల్\u200cలు గానీ కాదు.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'మోడల్ {modello} అనువదించడం లేదు: అనువాదానికి బదులు వేరేది రాస్తున్నందున వరుసగా {n} వాక్యాలు తిరస్కరించబడ్డాయి. కాల్ ముగిశాక సెట్టింగ్\u200cలు, ఇంజిన్\u200cలలో వేరే మోడల్\u200cను ఎంచుకోండి.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'మోడల్ {modello} ఇక అనువదించడం లేదు: చివరి {n} వాక్యాలలో ఏదీ బయటకు రాలేదు. కాల్ ముగిశాక సెట్టింగ్\u200cలు, ఇంజిన్\u200cలలో వేరే మోడల్\u200cను ఎంచుకోండి, ఉదాహరణకు {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'డెవలపర్\u200cకు ఒక కాఫీ ఇప్పించండి',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'బ్రౌజర్\u200cలో తెరుచుకుంటుంది. ఇది ఐచ్ఛికం: Call Bridge ఉచితంగానే ఉంటుంది.',
 }

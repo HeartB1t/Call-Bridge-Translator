@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ Ny yll «{modello}» bos usys: modelyow a lyverva sodhogel Ollama hepken (hanow:dyffrans), na trigvaow a wiasvaow erell na modelyow «cloud».',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Nyns usi an model {modello} ow treylya: {n} lavar an eyl wosa y gila re beu tewlys dhe-ves drefen y skrif tra aral a-der an treylyans. Wosa an galow, dewis onan aral yn Settyansow, Jynnow.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': "Ny dreyl an model {modello} na fella: ny dheuth yn-mes onan vyth a'n {n} lavar diwettha. Wosa an galow, dewis onan aral yn Settyansow, Jynnow, rag ensampel {consigliato}.",
+    'Offri un caffè allo sviluppatore': "Prena koffi dhe'n displegyer",
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': "Y hwra ygeri y'n peurel. Dewisel yw: Call Bridge a wra gortos heb kost.",
 }

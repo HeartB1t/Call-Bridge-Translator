@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» paydalanıwǵa bolmaydı: tek Ollama rásmiy kitapxanasınıń modelleri (atı:variant), basqa saytlardıń mánzilleri de, «cloud» modeller de bolmaydı.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': '{modello} modeli awdarmay atır: {n} gáp izbe-iz taslandı, sebebi ol awdarmanıń ornına basqa nárse jazadı. Qońıraw tamamlanǵannan keyin Sazlawlar, Motorlar bóliminde basqasın tańlań.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': '{modello} modeli endi awdarmay atır: sońǵı {n} gáptiń birewi de shıqpadı. Qońıraw tamamlanǵannan keyin Sazlawlar, Motorlar bóliminde basqasın tańlań, mısalı {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Islep shıǵarıwshıǵa kofe satıp alıw',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Brauzerde ashıladı. Mindetli emes: Call Bridge biypul bolıp qaladı.',
 }

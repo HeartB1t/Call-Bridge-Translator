@@ -869,4 +869,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': "✗ Tsy azo ampiasaina ny «{modello}»: modely avy amin'ny tranomboky ofisialin'i Ollama ihany (anarana:karazany), tsy misy adiresin'ny tranonkala hafa na modely «cloud».",
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': "Tsy mandika ny modely {modello}: fehezanteny {n} misesy no nariana satria zavatra hafa no soratany fa tsy ny fandikana. Rehefa vita ny antso, misafidiana hafa ao amin'ny Fikirana, Motera.",
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': "Tsy mandika intsony ny modely {modello}: tsy nisy nivoaka na dia iray aza tamin'ireo fehezanteny {n} farany. Rehefa vita ny antso, misafidiana hafa ao amin'ny Fikirana, Motera, ohatra {consigliato}.",
+    'Offri un caffè allo sviluppatore': "Manomeza kafe ho an'ny mpamorona",
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': "Misokatra ao amin'ny navigateur. Tsy voatery izany: Call Bridge dia maimaim-poana foana.",
 }

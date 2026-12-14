@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ Ali malyaring gamitan ing «{modello}»: modelu mu ning opisyal a library ning Ollama (lagyu:variant), ala dapat address ning aliwang site o «cloud» a modelu.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Ing modelu {modello} ali ya manalikas: {n} a pangungusap a sunud-sunud ing mibasura uling aliwa ing isusulat na kesa king pamanalikas. Kaibat ning call, mamili kang aliwa king Settings, Engine.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Ing modelu {modello} ali ne manalikas: alang miglual kareng tauling {n} a pangungusap. Kaibat ning call, mamili kang aliwa king Settings, Engine, alimbawa {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Ibili me kape ing developer',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Mabuklat ya king browser. E ya kailangan: Call Bridge mananatili yang libri.',
 }

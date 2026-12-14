@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ Ti «{modello}» ket saan a mausar: dagiti laeng modelo manipud iti opisial a library ti Ollama (nagan:variant), awan ti address ti sabali a site ken awan ti «cloud» a modelo.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Saan nga agipatarus ti modelo a {modello}: {n} a sasao a sinasaruno ti naibelleng gapu ta sabali ti isuratna imbes a ti patarus. Kalpasan ti tawag, agpili iti sabali iti Settings, Engine.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Saanen nga agipatarus ti modelo a {modello}: awan uray maysa kadagiti naudi a {n} a sasao ti rimmuar. Kalpasan ti tawag, agpili iti sabali iti Settings, Engine, kas pagarigan ti {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Gatangan ti kape ti developer',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Aglukat iti browser. Saan a masapul: libre latta ti Call Bridge.',
 }

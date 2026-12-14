@@ -869,4 +869,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» प्रयोग गर्न सकिँदैन: Ollama को आधिकारिक लाइब्रेरीका मोडेलहरू मात्र (नाम:भेरियन्ट), अन्य साइटका ठेगाना र «cloud» मोडेलहरू होइनन्।',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'मोडेल {modello} ले अनुवाद गरिरहेको छैन: अनुवादको सट्टा अरू नै कुरा लेख्ने भएकाले लगातार {n} वाक्य हटाइए। कल सकिएपछि सेटिङहरू, इन्जिनहरूमा अर्को छान्नुहोस्।',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'मोडेल {modello} ले अब अनुवाद गर्दैन: पछिल्ला {n} वाक्यमध्ये एउटा पनि निस्किएन। कल सकिएपछि सेटिङहरू, इन्जिनहरूमा अर्को छान्नुहोस्, जस्तै {consigliato}।',
+    'Offri un caffè allo sviluppatore': 'विकासकर्तालाई एक कप कफी किनिदिनुहोस्',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'ब्राउजरमा खुल्छ। यो वैकल्पिक हो: Call Bridge निःशुल्क नै रहन्छ।',
 }

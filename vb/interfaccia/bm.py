@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» tɛ se ka baara la: Ollama ka gafebon sɛbɛ modɛliw dɔrɔn (tɔgɔ:sugu), siti wɛrɛw aderesi tɛ, «cloud» modɛliw fana tɛ.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': "Modɛli {modello} tɛ bayɛlɛmani kɛ: kumasen {n} tugunin bilara k'a sababu kɛ a bɛ fɛn wɛrɛ sɛbɛn bayɛlɛmani nɔ na. Wele banni kɔ, wɛrɛ sugandi Labɛnw kɔnɔ, Motɛrɛw.",
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Modɛli {modello} tɛ bayɛlɛmani kɛ tugun: laban kumasen {n} si ma bɔ. Wele banni kɔ, wɛrɛ sugandi Labɛnw kɔnɔ, Motɛrɛw, misali la {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Baarakɛla ye kafe san a ye',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'A bɛ da i ka navigatɛri kɔnɔ. A ka kan ni i sago ye: Call Bridge bɛ to sɔngɔ tɛ.',
 }

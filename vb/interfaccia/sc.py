@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» no si podet impreare: isceti modellos de sa biblioteca ufitziale de Ollama (nùmene:variante), nudda indiritzos de àteros situs né modellos «cloud».',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': "Su modellu {modello} no est tradusende: {n} frases de fila iscartadas ca iscriet àteru imbetzes de sa tradutzione. A mutida acabbada sèbera·nde un'àteru in Impostatziones, Motores.",
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': "Su modellu {modello} no tradusit prus: peruna de sas ùrtimas {n} frases est essida. A mutida acabbada sèbera·nde un'àteru in Impostatziones, Motores, pro esèmpiu {consigliato}.",
+    'Offri un caffè allo sviluppatore': 'Paga unu cafè a su isvilupadore',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': "S'abberit in su navigadore. Est facultativu: Call Bridge abarrat de badas.",
 }

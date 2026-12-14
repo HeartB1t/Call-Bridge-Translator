@@ -869,4 +869,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» ಅನ್ನು ಬಳಸಲಾಗುವುದಿಲ್ಲ: Ollama ಅಧಿಕೃತ ಲೈಬ್ರರಿಯ ಮಾಡೆಲ್\u200cಗಳು ಮಾತ್ರ (ಹೆಸರು:ರೂಪಾಂತರ), ಇತರ ಸೈಟ್\u200cಗಳ ವಿಳಾಸಗಳು ಅಥವಾ «cloud» ಮಾಡೆಲ್\u200cಗಳು ಬೇಡ.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': '{modello} ಮಾಡೆಲ್ ಅನುವಾದಿಸುತ್ತಿಲ್ಲ: ಅನುವಾದದ ಬದಲು ಬೇರೆ ಏನನ್ನೋ ಬರೆಯುವುದರಿಂದ ಸತತ {n} ವಾಕ್ಯಗಳನ್ನು ತಿರಸ್ಕರಿಸಲಾಗಿದೆ. ಕರೆ ಮುಗಿದ ನಂತರ ಸೆಟ್ಟಿಂಗ್\u200cಗಳು, ಎಂಜಿನ್\u200cಗಳಲ್ಲಿ ಬೇರೆ ಒಂದನ್ನು ಆರಿಸಿ.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': '{modello} ಮಾಡೆಲ್ ಇನ್ನು ಅನುವಾದಿಸುತ್ತಿಲ್ಲ: ಕೊನೆಯ {n} ವಾಕ್ಯಗಳಲ್ಲಿ ಯಾವುದೂ ಹೊರಬಂದಿಲ್ಲ. ಕರೆ ಮುಗಿದ ನಂತರ ಸೆಟ್ಟಿಂಗ್\u200cಗಳು, ಎಂಜಿನ್\u200cಗಳಲ್ಲಿ ಬೇರೆ ಒಂದನ್ನು ಆರಿಸಿ, ಉದಾಹರಣೆಗೆ {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'ಡೆವಲಪರ್\u200cಗೆ ಒಂದು ಕಾಫಿ ಕೊಡಿಸಿ',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'ಬ್ರೌಸರ್\u200cನಲ್ಲಿ ತೆರೆಯುತ್ತದೆ. ಇದು ಐಚ್ಛಿಕ: Call Bridge ಉಚಿತವಾಗಿಯೇ ಉಳಿಯುತ್ತದೆ.',
 }

@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ E le mafai ona faaaoga «{modello}»: na o faataitaiga mai le faletusi aloaia a Ollama (igoa:ituaiga), leai ni tuatusi o isi upega tafailagi poo ni faataitaiga «cloud».',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'O le faataitaiga {modello} e le o faaliliu: e {n} fuaiupu sosoo ua lafoaia ona e tusi se isi mea nai lo le faaliliuga. A uma le valaau, filifili se isi i Faatulagaga, Afi.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'O le faataitaiga {modello} ua le toe faaliliu: e leai se tasi o fuaiupu mulimuli e {n} na sau. A uma le valaau, filifili se isi i Faatulagaga, Afi, e pei o {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Faatau se kofe mo le tagata na fausia',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'E tatala i le browser. E le faamalosia: o Call Bridge e fua fua pea.',
 }

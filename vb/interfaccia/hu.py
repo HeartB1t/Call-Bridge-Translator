@@ -868,4 +868,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ A(z) „{modello}” nem használható: csak az Ollama hivatalos könyvtárának modelljei (név:változat), más oldalak címei és „cloud” modellek nem.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'A(z) {modello} modell nem fordít: {n} mondatot egymás után elvetettem, mert a fordítás helyett mást ír. A hívás után válassz másikat a Beállítások, Motorok részben.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'A(z) {modello} modell már nem fordít: az utolsó {n} mondatból egy sem jött ki. A hívás után válassz másikat a Beállítások, Motorok részben, például ezt: {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Hívd meg a fejlesztőt egy kávéra',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'A böngészőben nyílik meg. Nem kötelező: a Call Bridge ingyenes marad.',
 }

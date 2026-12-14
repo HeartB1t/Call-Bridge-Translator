@@ -869,4 +869,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ Kāore e taea te whakamahi a «{modello}»: ko ngā tauira anake o te whare pukapuka ōkawa o Ollama (ingoa:momo), kaua ngā wāhitau o ētahi atu pae, kaua hoki ngā tauira “cloud”.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Kāore te tauira {modello} e whakamāori ana: {n} rerenga i te raupapa kua makaia nā te mea ka tuhi kē ia i tētahi atu mea, kaua i te whakamāoritanga. Ina mutu te waea, kōwhiria tētahi atu i ngā Tautuhinga, Pūkaha.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Kua mutu te whakamāori a te tauira {modello}: kāore tētahi o ngā rerenga {n} whakamutunga i puta. Ina mutu te waea, kōwhiria tētahi atu i ngā Tautuhinga, Pūkaha, hei tauira {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Hokona he kawhe mā te kaiwhakawhanake',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Ka tuwhera i te pūtirotiro. He kōwhiringa noa tēnei: ka noho kore utu tonu a Call Bridge.',
 }

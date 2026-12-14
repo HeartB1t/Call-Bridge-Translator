@@ -869,4 +869,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» nu se poate folosi: doar modele din biblioteca oficială Ollama (nume:variantă), fără adrese ale altor site-uri și fără modele «cloud».',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Modelul {modello} nu traduce: {n} fraze la rând au fost aruncate pentru că scrie altceva în loc de traducere. După apel, alege altul în Setări, Motoare.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Modelul {modello} nu mai traduce: nicio frază din ultimele {n} nu a ieșit. După apel, alege altul în Setări, Motoare, de exemplu {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Fă-i cinste dezvoltatorului cu o cafea',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Se deschide în browser. Este opțional: Call Bridge rămâne gratuit.',
 }

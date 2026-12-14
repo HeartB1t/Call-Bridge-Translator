@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': "✗ «{modello}» खौ बाहायनो हाया: Ollama नि सरकारि लाइब्रेरिनि मडेलफोरल' (मुं:रोखोम), गुबुन साइटनि ठिकाना नङा आरो «cloud» मडेल नङा।",
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'मडेल {modello} आ राव सोलायाखै: राव सोलायनायनि सोलायाव गुबुन मोनसे लिरनाय जाहोनाव सारि सारि {n} बाथ्रा होखारनाय जादों। कल जोबनायनि उनाव सेटिंस, इन्जिन आव गुबुन मोनसे सायख।',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'मडेल {modello} आ आरो राव सोलायाखै: जोबथा {n} बाथ्रा निफ्राय मोनसेबो ओंखाराखै। कल जोबनायनि उनाव सेटिंस, इन्जिन आव गुबुन मोनसे सायख, बिदिन्थियाव {consigliato}।',
+    'Offri un caffè allo sviluppatore': 'डेभेलपारखौ कफि मोनसे होनाय',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'नोंनि ब्राउजारआव खेवगोन। बेयो गोनांथार नङा: Call Bridge बेसेन गैयैनो थागोन।',
 }

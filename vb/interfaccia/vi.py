@@ -865,4 +865,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ Không dùng được «{modello}»: chỉ dùng mô hình từ thư viện chính thức của Ollama (tên:biến thể), không dùng địa chỉ của trang khác hay mô hình «cloud».',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Mô hình {modello} không dịch: {n} câu liên tiếp bị loại vì nó viết thứ khác thay cho bản dịch. Sau cuộc gọi, hãy chọn mô hình khác trong Cài đặt, Công cụ.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Mô hình {modello} không còn dịch nữa: không câu nào trong {n} câu gần nhất được xuất ra. Sau cuộc gọi, hãy chọn mô hình khác trong Cài đặt, Công cụ, ví dụ {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Mời nhà phát triển một ly cà phê',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Mở trong trình duyệt. Đây là tùy chọn: Call Bridge vẫn miễn phí.',
 }

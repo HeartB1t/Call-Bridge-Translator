@@ -869,4 +869,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ Το «{modello}» δεν μπορεί να χρησιμοποιηθεί: μόνο μοντέλα της επίσημης βιβλιοθήκης του Ollama (όνομα:παραλλαγή), όχι διευθύνσεις άλλων ιστότοπων ούτε μοντέλα «cloud».',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Το μοντέλο {modello} δεν μεταφράζει: απορρίφθηκαν {n} συνεχόμενες φράσεις επειδή γράφει κάτι άλλο αντί για τη μετάφραση. Μετά την κλήση, διάλεξε άλλο στις Ρυθμίσεις, Μηχανές.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Το μοντέλο {modello} δεν μεταφράζει πια: καμία από τις τελευταίες {n} φράσεις δεν βγήκε. Μετά την κλήση, διάλεξε άλλο στις Ρυθμίσεις, Μηχανές, για παράδειγμα {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Κέρασε έναν καφέ στον προγραμματιστή',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Ανοίγει στο πρόγραμμα περιήγησης. Είναι προαιρετικό: το Call Bridge παραμένει δωρεάν.',
 }

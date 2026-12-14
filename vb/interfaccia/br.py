@@ -869,4 +869,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': "✗ «{modello}» ne c'haller ket implijout: patromoù eus levraoueg ofisiel Ollama hepken (anv:doare), chomlec'h lec'hiennoù all ebet ha patrom «cloud» ebet.",
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': "N'emañ ket ar patrom {modello} o troiñ: {n} frazenn diouzhtu a zo bet lezet a-gostez peogwir e skriv un dra all e-lec'h an droidigezh. Goude ar galv, dibabit unan all en Arventennoù, Luskerioù.",
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': "Ne dro ken ar patrom {modello}: hini ebet eus an {n} frazenn diwezhañ n'eo deuet er-maez. Goude ar galv, dibabit unan all en Arventennoù, Luskerioù, da skouer {consigliato}.",
+    'Offri un caffè allo sviluppatore': "Prenañ ur banne kafe d'an diorroer",
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Digeriñ a ra en ho merdeer. Diret eo: Call Bridge a chom digoust.',
 }

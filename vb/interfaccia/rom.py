@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» naštig labjardol: numa modelura andar e oficialno biblioteka le Ollamaki (anav:varianta), bi adresengo avere sajtonendar thaj bi «cloud» modelurengo.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'O modelo {modello} na nakhavel: {n} frazure jekh pala aver sas čhudine, vašoda kaj lekhavel vareso aver than e nakhavipe. Pala o akharipe alosar aver ande Thovimata, Motorura.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'O modelo {modello} na majnakhavel: niči jekh anda le palune {n} frazure na inklisto. Pala o akharipe alosar aver ande Thovimata, Motorura, sar misal {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Pokin jekh kafa e programeriske',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Phuterdol pe ando browser. Naj musaj: Call Bridge ačhel bi pokinimasko.',
 }

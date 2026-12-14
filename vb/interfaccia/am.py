@@ -868,4 +868,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» ጥቅም ላይ ሊውል አይችልም: ከOllama ይፋዊ ቤተ-መጽሐፍት የመጡ ሞዴሎች ብቻ (ስም:ዓይነት)፣ የሌሎች ድረ-ገጾች አድራሻዎች ወይም «cloud» ሞዴሎች አይፈቀዱም።',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'ሞዴሉ {modello} እየተረጎመ አይደለም: ከትርጉሙ ይልቅ ሌላ ነገር ስለሚጽፍ በተከታታይ {n} ዓረፍተ ነገሮች ተጥለዋል። ጥሪው ሲያልቅ በቅንብሮች፣ ሞተሮች ውስጥ ሌላ ምረጥ።',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'ሞዴሉ {modello} ከእንግዲህ አይተረጉምም: ከመጨረሻዎቹ {n} ዓረፍተ ነገሮች አንዱም አልወጣም። ጥሪው ሲያልቅ በቅንብሮች፣ ሞተሮች ውስጥ ሌላ ምረጥ፣ ለምሳሌ {consigliato}።',
+    'Offri un caffè allo sviluppatore': 'ለገንቢው ቡና ይጋብዙ',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'በአሳሽዎ ውስጥ ይከፈታል። አማራጭ ነው፤ Call Bridge ነጻ ሆኖ ይቀጥላል።',
 }

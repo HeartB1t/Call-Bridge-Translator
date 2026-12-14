@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': "✗ «{modello}» kin net brûkt wurde: allinnich modellen út 'e offisjele bibleteek fan Ollama (namme:fariant), gjin adressen fan oare siden en gjin «cloud»-modellen.",
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': "It model {modello} oerset net: {n} sinnen efterinoar binne ôfkard, om't it wat oars skriuwt yn stee fan 'e oersetting. Kies nei it petear in oar yn Ynstellings, Motoren.",
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': "It model {modello} oerset net mear: gjin inkelde fan 'e lêste {n} sinnen is derút kommen. Kies nei it petear in oar yn Ynstellings, Motoren, bygelyks {consigliato}.",
+    'Offri un caffè allo sviluppatore': 'Trakteer de ûntwikkelder op in kofje',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': "Iepenet yn 'e browser. It is net ferplichte: Call Bridge bliuwt fergees.",
 }

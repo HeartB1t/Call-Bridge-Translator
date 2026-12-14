@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ Cha noddys «{modello}» ve ymmydit: modylyn veih lioarlann oikoil Ollama ynrican (ennym:aght), gyn enmyssyn ynnydyn elley ny modylyn «bodjal».',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Cha nel yn modyl {modello} chyndaays: va {n} raaghyn ry-cheilley er nyn deilgey ersooyl, er-y-fa dy vel eh screeu red elley ayns ynnyd y chyndaays. Lurg y ghlaoaght, reih fer elley ayns Soiaghyn, Enjinyn.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': "Cha nel yn modyl {modello} chyndaays arragh: cha daink veg jeh ny {n} raaghyn s'jerree magh. Lurg y ghlaoaght, reih fer elley ayns Soiaghyn, Enjinyn, myr sampleyr {consigliato}.",
+    'Offri un caffè allo sviluppatore': "Kionnee cafee da'n troggeyder",
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': "T'eh fosley 'sy shirreyder. Cha nel eh eignagh: bee Call Bridge fergyn foast.",
 }

@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» ur yezmir ara ad yettwaseqdec: ala timudmin n temkarḍit tunṣibt n Ollama (isem:tanfalit), ulac tansiwin n yismal-nniḍen, ulac timudmin «cloud».',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Tamudemt {modello} ur tessuqul ara: {n} n tefyar yemḍefaren ttwaḍegrent acku tettaru ayen nniḍen deg wadeg n tsuqilt. Mi yekfa usiwel, fren tayeḍ deg Iɣewwaren, Imseddayen.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Tamudemt {modello} ur tessuqul ara akk: ula d yiwet seg {n} n tefyar tineggura ur d-teffiɣ. Mi yekfa usiwel, fren tayeḍ deg Iɣewwaren, Imseddayen, am {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Efk aqahwi i uneflay',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Ad yeldi deg yiminig. Mačči d ayen yettwaḥetmen: Call Bridge ad yeqqim d baṭel.',
 }

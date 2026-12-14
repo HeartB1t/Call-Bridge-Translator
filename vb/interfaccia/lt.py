@@ -869,4 +869,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ „{modello}“ negalima naudoti: tik oficialios Ollama bibliotekos modeliai (pavadinimas:variantas), jokių kitų svetainių adresų ir jokių „cloud“ modelių.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Modelis {modello} neverčia: atmesta {n} sakinių iš eilės, nes vietoje vertimo jis rašo ką kita. Pasibaigus skambučiui pasirinkite kitą skiltyje Nustatymai, Varikliai.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Modelis {modello} nebeverčia: neišėjo nė vienas iš paskutinių {n} sakinių. Pasibaigus skambučiui pasirinkite kitą skiltyje Nustatymai, Varikliai, pavyzdžiui, {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Nupirkti kūrėjui kavos',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Atidaroma naršyklėje. Tai neprivaloma: Call Bridge lieka nemokama.',
 }

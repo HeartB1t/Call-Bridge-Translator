@@ -869,4 +869,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ Hindi magagamit ang «{modello}»: mga model lang mula sa opisyal na library ng Ollama (pangalan:variant), walang address ng ibang site at walang «cloud» na model.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Hindi nagsasalin ang modelong {modello}: {n} sunod-sunod na pangungusap ang itinapon dahil iba ang isinusulat nito sa halip na ang salin. Pagkatapos ng call, pumili ng iba sa Mga Setting, Mga Engine.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Hindi na nagsasalin ang modelong {modello}: walang lumabas sa huling {n} pangungusap. Pagkatapos ng call, pumili ng iba sa Mga Setting, Mga Engine, halimbawa {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Ilibre ng kape ang developer',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Magbubukas sa browser. Opsyonal ito: mananatiling libre ang Call Bridge.',
 }

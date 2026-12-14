@@ -869,4 +869,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» មិនអាចប្រើបានទេ: មានតែម៉ូដែលពីបណ្ណាល័យផ្លូវការរបស់ Ollama (ឈ្មោះ:វ៉ារ្យ៉ង់) ប៉ុណ្ណោះ គ្មានអាសយដ្ឋានពីគេហទំព័រផ្សេង ឬម៉ូដែល «cloud» ទេ។',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'ម៉ូដែល {modello} មិនកំពុងបកប្រែទេ: ប្រយោគ {n} ជាប់ៗគ្នាត្រូវបានបោះចោល ព្រោះវាសរសេរអ្វីផ្សេងជំនួសការបកប្រែ។ ពេលការហៅបញ្ចប់ សូមជ្រើសរើសម៉ូដែលផ្សេងក្នុង ការកំណត់, ម៉ាស៊ីន។',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'ម៉ូដែល {modello} លែងបកប្រែហើយ: គ្មានប្រយោគណាមួយក្នុងចំណោម {n} ចុងក្រោយបានចេញមកទេ។ ពេលការហៅបញ្ចប់ សូមជ្រើសរើសម៉ូដែលផ្សេងក្នុង ការកំណត់, ម៉ាស៊ីន ឧទាហរណ៍ {consigliato}។',
+    'Offri un caffè allo sviluppatore': 'ទិញកាហ្វេមួយកែវជូនអ្នកអភិវឌ្ឍន៍',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'បើកក្នុងកម្មវិធីរុករក។ វាជាជម្រើសស្ម័គ្រចិត្ត៖ Call Bridge នៅតែឥតគិតថ្លៃ។',
 }

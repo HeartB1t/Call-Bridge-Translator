@@ -865,4 +865,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» hauwezi kutumika: miundo ya maktaba rasmi ya Ollama pekee (jina:aina), si anwani za tovuti nyingine wala miundo ya «cloud».',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Muundo {modello} hautafsiri: sentensi {n} mfululizo zimetupwa kwa sababu unaandika kitu kingine badala ya tafsiri. Simu ikiisha, chagua muundo mwingine katika Mipangilio, Injini.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Muundo {modello} hautafsiri tena: hakuna sentensi yoyote kati ya {n} za mwisho iliyotoka. Simu ikiisha, chagua muundo mwingine katika Mipangilio, Injini, kwa mfano {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Mnunulie msanidi kahawa',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Inafunguka kwenye kivinjari. Ni hiari: Call Bridge inabaki kuwa bure.',
 }

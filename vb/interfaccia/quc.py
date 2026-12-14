@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': "✗ «{modello}» man kakoj ta: xa ri modelo re ri oficial biblioteca re Ollama (b'i':variante), man ja ta ri kib'e jule' chik sitio, man ja ta ri modelo «cloud».",
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': "Ri modelo {modello} man kujalwachij ta: {n} tzij jun chirij jun chik xesax ruma kutz'ibaj jun chik jastaq pa uk'exwach ri jalwachinik. Are kk'is ri oyonik, kacha' jun chik pa Nuk'ulem, Motores.",
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': "Ri modelo {modello} man kujalwachij ta chik: majun xel chke ri k'isb'al {n} tzij. Are kk'is ri oyonik, kacha' jun chik pa Nuk'ulem, Motores, achi'el {consigliato}.",
+    'Offri un caffè allo sviluppatore': "Chaya' jun kafe che ri xb'anow re ri programa",
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': "Kjaq pa ri navegador. Man rajawaxik taj: Call Bridge man kloq' taj kakanaj.",
 }

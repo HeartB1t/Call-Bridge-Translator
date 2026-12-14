@@ -869,4 +869,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ “{modello}” teu bisa dipaké: ngan modél ti perpustakaan resmi Ollama (ngaran:varian), lain alamat situs séjén atawa modél “cloud”.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Modél {modello} henteu narjamahkeun: {n} kalimah berturut-turut dipiceun sabab éta nulis hal séjén lain tarjamahan. Sanggeus telepon réngsé, pilih modél séjén di Setélan, Mesin.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Modél {modello} geus teu narjamahkeun deui: taya hiji ogé tina {n} kalimah panungtung anu kaluar. Sanggeus telepon réngsé, pilih modél séjén di Setélan, Mesin, contona {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Méré kopi ka pamekar',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Dibuka dina browser. Ieu pilihan: Call Bridge tetep gratis.',
 }

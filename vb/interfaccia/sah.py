@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» туттуллар кыаҕа суох: Ollama официальнай библиотекатын модельлэрэ эрэ (аат:барыйаан), атын саайтар аадырыстара уонна «cloud» модельлэр сатамматтар.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': '{modello} модель тылбаастаабат: {n} этии субу-субу бырахылынна, тоҕо диэтэххэ тылбаас оннугар атыны суруйар. Кэпсэтии бүппүтүн кэннэ Туруоруулар, Движоктар диэн сиргэ атыны тал.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': '{modello} модель тылбаастыырын тохтотто: бүтэһик {n} этииттэн биирэ да тахсыбата. Кэпсэтии бүппүтүн кэннэ Туруоруулар, Движоктар диэн сиргэ атыны тал, холобур {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Оҥорооччуга кофе ылан биэр',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Браузерга арыллар. Булгуччута суох: Call Bridge босхо буолан хаалар.',
 }

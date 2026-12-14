@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» no por wòrdu usá: solamente modelonan di e biblioteka ofisial di Ollama (nòmber:variante), no adrès di otro sitio ni modelonan «cloud».',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'E modelo {modello} no ta tradusí: {n} frase seguí a wòrdu deskartá pasobra e ta skirbi otro kos na lugá di e tradukshon. Ora e yamada kaba, skohe un otro den Ajuste, Motor.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'E modelo {modello} no ta tradusí mas: ningun di e último {n} frasenan no a sali. Ora e yamada kaba, skohe un otro den Ajuste, Motor, por ehèmpel {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Ofresé e desaroyadó un kòfi',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'E ta habri den browser. Ta opshonal: Call Bridge ta keda gratis.',
 }

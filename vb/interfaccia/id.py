@@ -865,4 +865,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ “{modello}” tidak bisa dipakai: hanya model dari pustaka resmi Ollama (nama:varian), tanpa alamat situs lain dan tanpa model “cloud”.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Model {modello} tidak menerjemahkan: {n} kalimat berturut-turut dibuang karena model menulis hal lain, bukan terjemahan. Setelah panggilan selesai, pilih model lain di Pengaturan, Mesin.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Model {modello} tidak menerjemahkan lagi: tidak ada satu pun dari {n} kalimat terakhir yang keluar. Setelah panggilan selesai, pilih model lain di Pengaturan, Mesin, misalnya {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Traktir kopi untuk pengembang',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Dibuka di browser. Bersifat opsional: Call Bridge tetap gratis.',
 }

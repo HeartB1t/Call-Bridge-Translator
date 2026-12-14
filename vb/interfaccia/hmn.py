@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ “{modello}” siv tsis tau: tsuas yog cov qauv los ntawm lub tsev qiv qauv raug cai ntawm Ollama (npe:variant), tsis muaj chaw nyob ntawm lwm lub vev xaib thiab tsis muaj cov qauv “cloud”.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'Tus qauv {modello} tsis txhais: {n} kab lus sib law liag raug muab pov tseg vim nws sau lwm yam es tsis yog kev txhais. Thaum kev hu tiav lawm, xaiv lwm tus hauv Kev Teeb Tsa, Cav.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'Tus qauv {modello} tsis txhais lawm: tsis muaj ib kab lus twg ntawm {n} kab kawg tawm los. Thaum kev hu tiav lawm, xaiv lwm tus hauv Kev Teeb Tsa, Cav, piv txwv li {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Yuav ib khob kas fes rau tus tsim',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Qhib hauv browser. Tsis yuam: Call Bridge tseem dawb.',
 }

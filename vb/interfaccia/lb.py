@@ -869,4 +869,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': '✗ «{modello}» kann net benotzt ginn: nëmme Modeller aus der offizieller Ollama-Bibliothéik (Numm:Variant), keng Adresse vun anere Säiten a keng «cloud»-Modeller.',
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': 'De Modell {modello} iwwersetzt net: {n} Sätz hannereneen goufen ewechgehäit, well en eppes anescht amplaz vun der Iwwersetzung schreift. Wiel nom Uruff en anere Modell an Astellungen, Motoren.',
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': 'De Modell {modello} iwwersetzt net méi: keen vun de leschten {n} Sätz ass erauskomm. Wiel nom Uruff en anere Modell an Astellungen, Motoren, zum Beispill {consigliato}.',
+    'Offri un caffè allo sviluppatore': 'Dem Entwéckler e Kaffi offréieren',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': 'Gëtt am Browser opgemaach. Et ass fräiwëlleg: Call Bridge bleift gratis.',
 }

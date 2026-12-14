@@ -867,4 +867,6 @@ TESTI = {
     '✗ «{modello}» non si può usare: solo modelli della libreria ufficiale di Ollama (nome:variante), niente indirizzi di altri siti né modelli «cloud».': "✗ «{modello}» doo bee naalnish da: Ollama bi library t'áá íiyisíí át'éii bii' model t'éiyá (bízhi':variant), site łahgo át'éii bi address doodaii' «cloud» model ádin.",
     'Il modello {modello} non sta traducendo: {n} frasi di fila scartate perché scrive altro al posto della traduzione. A call finita scegline un altro in Impostazioni, Motori.': "Model {modello} doo ata' halne' da: ata' halne' bitis ła' yikʼeʼelchíígíí biniinaa {n} saad ałkéé' naazhjaa'ígíí bits'ą́ą́ dahiizhjaa'. Call altso yileehgo, Hasht'e' Ádíl'į́, Bee Naalnishí góne' ła' ha'íí'ą́.",
     'Il modello {modello} non traduce più: nessuna delle ultime {n} frasi è uscita. A call finita scegline un altro in Impostazioni, Motori, per esempio {consigliato}.': "Model {modello} t'áá doo ata' halne' da silíí': {n} saad akéé' naazhjaa'ígíí t'áá ła' ch'íníyáa da. Call altso yileehgo, Hasht'e' Ádíl'į́, Bee Naalnishí góne' ła' ha'íí'ą́, {consigliato} nahalingo.",
+    'Offri un caffè allo sviluppatore': 'Ííʼííłaaʼígíí gohwééh bá nahiníłnih',
+    'Si apre nel browser. È facoltativo: Call Bridge resta gratuito.': "Browser bii' ahoot'ááh. T'áá ni nínízingo: Call Bridge t'áá jiik'é dooleeł.",
 }
