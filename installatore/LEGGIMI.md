@@ -15,6 +15,6 @@ Qui ci sono i file da cui si crea il setup e gli script che il setup usa:
 | `firma_aggiornamento.py` | firma gli aggiornamenti, che l'app accetta solo con firma e impronta giuste |
 | `scarica_voci_piper.py` | scarica le voci Piper a mano (installazione senza setup) |
 | `regole_firewall_voicebridge.ps1` | regola del firewall a mano (installazione senza setup) |
-| `linux/installa.sh` | installazione su Linux (in preparazione) |
+| `linux/installa.sh` | prova di installazione su Linux, messa da parte: Call Bridge oggi è solo per Windows |
 
 Per ricompilare il setup: `installatore/compila_setup.sh <versione> <cartella>` (serve NSIS 3, va anche su Linux).

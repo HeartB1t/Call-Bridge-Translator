@@ -2,7 +2,7 @@
 
 **English** · [Italiano](docs/lingue/README.it.md) · [Español](docs/lingue/README.es.md) · [Français](docs/lingue/README.fr.md) · [Deutsch](docs/lingue/README.de.md) · [Português](docs/lingue/README.pt.md) · [简体中文](docs/lingue/README.zh-CN.md) · [日本語](docs/lingue/README.ja.md) · [한국어](docs/lingue/README.ko.md)
 
-**Real-time voice translation for your calls on Windows.** You speak your language, the other side hears theirs,
+**Real-time voice translation for your calls, for Windows 10 and 11.** You speak your language, the other side hears theirs,
 and you read what they say as subtitles. It works with Zoom, Microsoft Teams, Google Meet, WhatsApp desktop and any
 app that lets you choose a microphone. By default everything runs on your own PC: no account, no bot in the meeting,
 nothing to install on the other side.
@@ -191,7 +191,7 @@ What the installer contains, what it downloads and where it saves data:
 
 ## Limits
 
-- Windows only for now (a Linux version is in preparation: [docs/LINUX.md](docs/LINUX.md)).
+- Windows only (Windows 10 and 11). Would you like it on Linux or macOS? [Open an issue](https://github.com/HeartB1t/Call-Bridge/issues/new) and tell us: if enough people ask, it will be considered.
 - Speech recognition and machine translation make mistakes: always check what matters.
 - About one second of delay per sentence with a good NVIDIA card; more without.
 - Interpreter mode needs a second virtual cable (Hi-Fi Cable), which you install yourself.
