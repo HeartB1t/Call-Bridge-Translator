@@ -1,5 +1,41 @@
 # Modifiche
 
+## 2.0.0, 14 dicembre 2026: la prima versione per tutti
+Call Bridge traduce le tue call a voce, in tempo reale, sul tuo PC. Questa versione riunisce tutto il lavoro fatto dopo la 1.10.6.
+
+### Novità principali
+
+**Lingue**
+- Le call funzionano in 100 lingue, quelle che il riconoscimento vocale conosce, e per ognuna è detto cosa funziona: voce, sottotitoli e controllo di numeri e date.
+- Menu e messaggi sono disponibili in 200 lingue. Le lingue scritte da destra a sinistra hanno le finestre specchiate. Nella tendina delle lingue si cerca scrivendo, e le lingue con un alfabeto non latino mostrano accanto anche il nome in inglese.
+- Nuova impostazione «Tipo di call»: Generale, oppure Informatica e sicurezza.
+
+**Traduzione**
+- In Impostazioni, Motori, «Altri modelli…» trovi i modelli di traduzione locali, con il PC per cui ognuno è consigliato. L'app propone da sola quello adatto al tuo PC. Ogni modello si scarica, si verifica e si prova da dentro l'app.
+- Si accettano solo modelli della libreria ufficiale di Ollama. L'impronta di ogni modello è controllata, e un modello alterato viene bloccato con un avviso in rosso.
+- Traduzione in cloud a scelta, con la tua chiave: Claude, OpenAI, DeepL o Google Traduttore. Dati come indirizzi IP, email e nomi di host vengono mascherati prima di uscire dal PC.
+- Funziona anche sui PC con una scheda video da 4 GB.
+- Se un modello scrive commenti o ragionamenti al posto della traduzione, quella frase non va nella call. Dopo qualche frase scartata di fila compare un avviso sulla barra. L'app non cambia mai il modello da sola.
+
+**Barra e audio**
+- Puoi scegliere quali comandi vedere sulla barra. Ci sono Muto, voce diretta, voce in sottofondo e i tempi di risposta. Il pulsante delle lingue mostra la coppia scelta, per esempio «EN | JA».
+- Facoltativo: il resoconto di ogni call, con le frasi originali e tradotte e un riassunto fatto in locale.
+- Facoltativa anche la cancellazione dell'eco del microfono.
+- L'audio della call si può prendere direttamente dal programma della call, senza secondo cavo virtuale. Questa modalità è sperimentale; di serie resta il cavo.
+- Dopo l'installazione dei cavi audio, i dispositivi predefiniti di Windows tornano com'erano.
+- Nelle Impostazioni e nel menu del tasto destro c'è il pulsante «Offri un caffè allo sviluppatore»: è facoltativo, Call Bridge resta gratuito.
+
+**Sicurezza e affidabilità**
+- Il setup non esegue più, da amministratore, file che altri programmi potrebbero modificare.
+- Con la protezione dal cloud attiva, le frasi che contengono dati sensibili si dicono con la voce locale.
+- Un avvio non riuscito chiude tutto quello che aveva aperto, e non possono mai girare due barre insieme.
+- Molte correzioni dalle prove su PC veri: frasi spezzate, sottotitoli provvisori, finestre che uscivano dallo schermo ad alta risoluzione, falsi allarmi sui modelli.
+
+### Installazione
+Scarica `CallBridge-Setup-2.0.0.exe` e controlla l'impronta SHA-256 con il file `.sha256`. Poi avvia il setup: la configurazione guidata sceglie i modelli adatti al tuo PC. Se aggiorni una versione precedente, le impostazioni restano.
+
+Il setup non è ancora firmato, quindi Windows SmartScreen può chiedere conferma.
+
 ## In arrivo: primo passo verso Linux
 
 - Call Bridge parte anche su Linux (Python 3.12+, PipeWire o PulseAudio). La versione Windows non cambia.
