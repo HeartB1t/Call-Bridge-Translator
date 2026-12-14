@@ -196,8 +196,6 @@ Call Bridge is free. If it helps you, you can
 right-click menu of the bar.
 
 ## Credits
-
-- Inspired by [Cicada](https://github.com/wquguru/cicada).
 - Speech recognition: [faster-whisper](https://github.com/SYSTRAN/faster-whisper) with OpenAI Whisper models.
 - Translation: [Ollama](https://ollama.com) with open models (Qwen, Gemma and others); optionally Claude, OpenAI,
   DeepL or Google with your own key.
